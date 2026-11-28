@@ -1077,11 +1077,12 @@ def test_rename_and_examine_again_without_a_help_line(apo_on, check, monkeypatch
     monkeypatch.undo()
     exam_tip = "Re-check with Equalizer APO's read-only Benchmark tool and show full results"
     exam = (exam_tip, "Does Equalizer APO use the EQ? (Examine again)", exam_tip, "#dev-check")
-    rename_tip = "Set a custom name for this device (e.g., your headphone or IEM)"
-    check("devices: Rename… and Examine again keep their own tooltips, which a screen reader reads after their name; "
-          "the line about Equalizer APO keeps its name and its tag for F1, and a screen reader reads its tooltip",
+    # (2026-11-27: Rename…'s tooltip removed, both AIs' text audits; its name and F1 tag stay)
+    check("devices: Rename… shows no tooltip and keeps its name and F1 tag; Examine again keeps its own tooltip, which "
+          "a screen reader reads after its name; the line about Equalizer APO keeps its name and its tag for F1, and a "
+          "screen reader reads its tooltip",
           answer.startswith("Equalizer APO isn't loading AutoEQ Studio")
-          and got == {"Rename…": (rename_tip, "Rename… (a device)", rename_tip, "#dev-rename"),
+          and got == {"Rename…": ("", "Rename… (a device)", "", "#dev-rename"),
                       "Examine again 0": exam, "Examine again 1": exam,
                       "line": ("Does Equalizer APO use the EQ? (Examine again)", answer, "#dev-check")}, got)
 

@@ -1103,7 +1103,6 @@ class TraceWindow(QWidget):
         v.addWidget(self.curves_box)
         row = placed(v, QHBoxLayout())
         self.add_btn = QPushButton("Add a curve")  # (verb first, UI-RULES 15; Windows 11's +)
-        self.add_btn.setToolTip("Trace another curve on this graph (e.g. L/R channel)")
         self.add_btn.clicked.connect(self.add_curve)
         icons.put(self.add_btn, "add")
         row.addWidget(self.add_btn)

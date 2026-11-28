@@ -264,7 +264,6 @@ class DevicesScreen:
                               + (f" · Windows name: {rec['label']}" if rec.get("nickname") else "")))
         ren = QPushButton("Rename…")
         icons.put(ren, "rename")
-        ren.setToolTip("Set a custom name for this device (e.g., your headphone or IEM)")
         ren.clicked.connect(lambda: self.rename_device(key))
         ren.setProperty("card_place", "rename")
         from ui import help_window

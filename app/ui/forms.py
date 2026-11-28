@@ -231,7 +231,6 @@ class RangeRows(QWidget):
         self.add_btn = QPushButton("Add a range", self)
         from ui import icons
         icons.put(self.add_btn, "add")
-        self.add_btn.setToolTip("Add another gain range to try")
         self.add_btn.setProperty("help_key", path)
         self.add_btn.clicked.connect(self.add)
         lay.addWidget(self.add_btn, 0, Qt.AlignLeft)

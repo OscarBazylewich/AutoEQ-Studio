@@ -312,7 +312,6 @@ class Picker(QDialog):
         self.q.textChanged.connect(lambda _t: self._later.start())
         top.addWidget(self.q, 1)
         self.anykind = QCheckBox("Targets and measurements")
-        self.anykind.setToolTip("Shows both targets and measurements")
         self.anykind.toggled.connect(self.render)
         top.addWidget(self.anykind)
         srcs = placed(v, QHBoxLayout())
@@ -350,8 +349,8 @@ class Picker(QDialog):
         for w, key in ((self.anykind, "#pk-anykind"), (self.f_rig, "pk_filters"), (self.f_form, "pk_filters"),
                        (self.f_site, "pk_filters"), (self.f_sure, "#pk-f-sure"), (self.f_dl, "#pk-f-dl")):
             help_window.tag(w, key)
-        # (Available to download sets no tooltip of its own: it shows the first line of its Help entry, #pk-f-dl. The
-        # text survey, 2026-11-24, removed its longer one)
+        # (Available to download and Targets and measurements show no tooltip: their names say what they do, and their
+        # Help lines are empty, 2026-11-27)
         self.f_dl.toggled.connect(lambda on: self.set_filter("dl", on))
         self.f_clear = QPushButton("Clear the selections")  # (always there, off with no filter on: it made the row jump)
         self.f_clear.clicked.connect(self.clear_filters)

@@ -51,7 +51,7 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#compare-results", "#make-way", "#by
 
 @pytest.mark.timeout(600)  # (the tracer's labels read and three Auto traces first)
 def test_every_tagged_control_has_help(eq_screen, check):
-    from PySide6.QtWidgets import QLineEdit, QWidget
+    from PySide6.QtWidgets import QAbstractButton, QLineEdit, QWidget
     from ui import help_window
     page = eq_screen.page
     eqpage.open_traced_sample(eq_screen)  # (page.tracer, as trace_checks left it: line 2772)
@@ -69,9 +69,11 @@ def test_every_tagged_control_has_help(eq_screen, check):
     def line(key):
         h = HELP[help_window.help_key(key)]
         return h[0] if isinstance(h, list) else h
+    # (Add a range of Gain ranges has the setting's tag for F1 and no tooltip: its words name it, 2026-11-27)
     silent = sorted({w.property("help_key") for root in (page, page.tracer) for w in root.findChildren(QWidget)
                      if w.property("help_key") and help_window.help_key(w.property("help_key"))
-                     and line(w.property("help_key")) and not w.toolTip()})
+                     and line(w.property("help_key")) and not w.toolTip()
+                     and not (isinstance(w, QAbstractButton) and w.text() == "Add a range")})
     check("help: every tagged control whose Help line has words shows a tooltip", not silent, silent)
     # (the owner's rule of 2026-11-24: the line a screen reader reads after a control's name is its tooltip. A review
     # of the text survey found help_window.tag giving the Help line as the description, which stayed when the
@@ -163,9 +165,22 @@ def test_controls_without_a_tooltip(eq_screen, check):
           (btn.property("help_key"), entry, btn.toolTip(), e.get("title"), e.get("see")))
     own = {"Compare…": page.cmp_btn, "Automatically": page.way_btns["auto"], "Manually": page.way_btns["hand"]}
     got = {n: (w.toolTip(), bool(w.accessibleName()), qt.description(w)) for n, w in own.items()}
-    check("help: Compare… and the tabs Automatically and Manually keep the tooltip of their own, which a screen reader "
-          "reads after their name (no line of Help)",
-          all(tip and named and said == tip for tip, named, said in got.values()), got)
+    # (2026-11-27: the tabs' own tooltips removed, both AIs' text audits)
+    check("help: Compare… keeps the tooltip of its own, which a screen reader reads after its name (no line of Help); "
+          "the tabs Automatically and Manually show no tooltip and keep their name",
+          got["Compare…"][0] and got["Compare…"][1] and got["Compare…"][2] == got["Compare…"][0]
+          and got["Automatically"] == ("", True, "") and got["Manually"] == ("", True, ""), got)
+    from PySide6.QtWidgets import QPushButton
+    adj = page.settings.adjust()
+    edit = [b for b in page.findChildren(QPushButton) if b.text() == "Edit as a table…"]
+    plain = {"Trace a graph image…": page.trace_btn, "History…": page.hist_btn, "Hide previews": page.clear_prev_btn,
+             "Show in History…": page.eqd_show, "Clear the adjustments": adj.reset_btn}
+    if edit:
+        plain["Edit as a table…"] = edit[0]
+    got = {n: (w.toolTip(), w.text()) for n, w in plain.items()}
+    check("help: Trace a graph image…, History…, Hide previews, Show in History…, Clear the adjustments and Edit as a "
+          "table… show no tooltip; their words name them (2026-11-27)",
+          len(edit) == 1 and got == {n: ("", n) for n in plain}, got)
 
 
 def test_find_which_measurement_history_and_sources_lines(eq_screen, check):
@@ -211,10 +226,10 @@ def test_find_which_measurement_history_and_sources_lines(eq_screen, check):
             "Source": ("", "", True, "set-pk-filters"),
             "Known rig": ("Hide entries with an unknown, guessed, or mixed rig",
                           "Hide entries with an unknown, guessed, or mixed rig", True, "set-pk-f-sure"),
-            # (2026-11-27: Available to download and This IEM only lost their tooltip, both AIs' text audits)
+            # (2026-11-27: Available to download, Targets and measurements and This IEM only lost their tooltip,
+            # both AIs' text audits)
             "Available to download": ("", "", True, "set-pk-f-dl"),
-            "Targets and measurements": ("Shows both targets and measurements", "Shows both targets and measurements",
-                                         True, "set-pk-anykind"),
+            "Targets and measurements": ("", "", True, "set-pk-anykind"),
             "Model": ("All words must match the measurement name", "All words must match the measurement name", True,
                       "set-cmp-q"),
             "Rig of your target": ("", "", True, "set-cmp-rig"),
@@ -549,13 +564,13 @@ def test_tracer_help_lines(eq_screen, check):
     check("help: the 3 changed lines of the tracer that stay are the tooltips of their controls, which a screen reader "
           "reads too", got == {n: (line, line) for n, (_w, line) in words.items()}, got)
     # (2026-11-27: the lines of Align with grid lines, Dashed or dotted line, The graph shows and Add the target line
-    # as target… removed, both AIs' text audits)
+    # as target… removed, both AIs' text audits; and Add a curve's own tooltip)
     bare = {"Align with grid lines": tw.snap, "Dashed or dotted line": tw.dashed, "The graph shows": tw.shows,
-            "Add the target line as target…": tw.save_line}
+            "Add the target line as target…": tw.save_line, "Add a curve": tw.add_btn}
     got = {n: (w.toolTip(), qt.description(w), bool(w.accessibleName() or getattr(w, "text", str)()))
            for n, w in bare.items()}
-    check("help: Align with grid lines, Dashed or dotted line, The graph shows and Add the target line as target… of "
-          "the tracer show no tooltip and keep a name",
+    check("help: Align with grid lines, Dashed or dotted line, The graph shows, Add the target line as target… and "
+          "Add a curve of the tracer show no tooltip and keep a name",
           all(v == ("", "", True) for v in got.values()), got)
 
 

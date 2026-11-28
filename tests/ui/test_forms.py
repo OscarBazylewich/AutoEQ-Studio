@@ -721,12 +721,13 @@ def test_ranges_names_for_a_screen_reader(ranges, check):
     tips = {w.toolTip() for x in rows for w in (x.lo, x.hi)}
     keys = {w.property("help_key") for x in rows for w in (x.lo, x.hi, x.x)} | {r.rows.add_btn.property("help_key")}
     check("gain ranges: a screen reader's names (“Gain ranges, range 1, from (dB)”, “Remove gain range 1”), ✕'s "
-          "tooltip, Add a range's, the boxes' tooltip (Help's line and the limits, no F1), and each control's Help entry",
+          "tooltip, no tooltip on Add a range, the boxes' tooltip (Help's line and the limits, no F1), and each "
+          "control's Help entry",
           names == [("Gain ranges, range 1, from (dB)", "Gain ranges, range 1, to (dB)", "Remove gain range 1",
                      "Remove this range"),
                     ("Gain ranges, range 2, from (dB)", "Gain ranges, range 2, to (dB)", "Remove gain range 2",
                      "Remove this range")]
-          and r.rows.add_btn.toolTip() == "Add another gain range to try" and tips == {r.f.base_tip}
+          and r.rows.add_btn.toolTip() == "" and tips == {r.f.base_tip}
           and r.f.base_tip.endswith("\nAllowed: each value -20 to 20 dB") and "F1" not in r.f.base_tip
           and ".." not in r.f.base_tip and keys == {GAIN}, (names, tips, keys))
 

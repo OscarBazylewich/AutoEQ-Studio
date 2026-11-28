@@ -113,12 +113,10 @@ class EqCards:
         # (each opens a window: "…", and the tracer's own words, as Find…'s, UI-RULES 11 and 16)
         self.trace_btn = QPushButton("Trace a graph image…")
         icons.put(self.trace_btn, "trace")
-        self.trace_btn.setToolTip("Trace a graph image into a measurement or target")
         self.trace_btn.clicked.connect(self.open_trace)
         head.addWidget(self.trace_btn)
         self.hist_btn = QPushButton("History…")
         icons.put(self.hist_btn, "history")
-        self.hist_btn.setToolTip("View saved EQs")
         self.hist_btn.clicked.connect(lambda: self.open_history(False))
         head.addWidget(self.hist_btn)
         opts = placed(v, QHBoxLayout())  # (the graph's views, as AutoEQ Local's: kept between sessions)
@@ -149,7 +147,6 @@ class EqCards:
         # (a view of the graph, with the others: it popped into the header between Trace and History, moving them)
         self.clear_prev_btn = QPushButton("Hide previews")  # (Find…'s Preview and Hide, and the legend's words)
         icons.put(self.clear_prev_btn, "hide")
-        self.clear_prev_btn.setToolTip("Hide preview curves on the graph")
         self.clear_prev_btn.clicked.connect(self.clear_previews)
         self.clear_prev_btn.hide()
         opts.addWidget(self.clear_prev_btn)
@@ -252,7 +249,6 @@ class EqCards:
                 self.eqd_before = label("", wrap=False)
                 row2.addWidget(self.eqd_before)
                 self.eqd_show = QPushButton("Show in History…")  # (it opens History, this IEM's: UI-RULES 11, 16)
-                self.eqd_show.setToolTip("View past EQs for this IEM")
                 self.eqd_show.clicked.connect(lambda: self.open_history(True))
                 row2.addWidget(self.eqd_show)
                 row2.addStretch(1)
@@ -351,13 +347,10 @@ class EqCards:
         tabs = placed(v, QHBoxLayout())
         tabs.setSpacing(20)
         self.way_btns = {}
-        for key, words, tip in (("auto", "Automatically", "Automatically optimizes filters for your target and EQ "
-                                 "app"),
-                                ("hand", "Manually", "Build or edit filters yourself on the graph or in the table")):
+        for key, words in (("auto", "Automatically"), ("hand", "Manually")):
             b = QPushButton(words)
             b.setCheckable(True)
             theme.mark(b, nav=True, flush=True)  # (its words start at the labels' left edge: the UI audit)
-            b.setToolTip(tip)
             b.clicked.connect(lambda _=False, key=key: self.set_way(key))
             help_window.tag(b, "#make-way" if key == "auto" else "#by-hand")  # (F1: the entry named as it reads)
             tabs.addWidget(b)
