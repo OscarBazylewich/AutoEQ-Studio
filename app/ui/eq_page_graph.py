@@ -9,8 +9,9 @@ import json
 import numpy as np
 import paths
 import pyqtgraph as pg
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QEvent, QObject, QRect, Qt, QTimer
 from PySide6.QtGui import QColor, QFontMetrics
+from PySide6.QtWidgets import QLabel
 
 from ui import tasks, theme
 from ui.eq_page_parts import set_note
@@ -18,6 +19,36 @@ from ui.eq_page_parts import set_note
 # Settings to try's room for a message, in average characters: its label does not wrap, so a long message from
 # /api/auto made the whole page wider. A longer one ends in "…" there, its whole text in the tooltip.
 ESTIMATE_CHARS = 60
+# The graph with no curves because nothing is selected (eq\inputs.py's selected() raises these two): the usual axes and
+# one gray line in their middle (UI-RULES 21); the line under the graph keeps its cause (Calculate's bubble names that
+# line). With no curves, the graph was pyqtgraph's bare 0 to 1 axis (Gemini's finding 10, 2026-11-27).
+NOT_SELECTED = ("No target selected", "No measurement selected")
+EMPTY_GRAPH = "No curves yet. Select a target and a measurement."
+EMPTY_DB = (-15, 15)  # (the dB scale of the empty graph: as a levelled IEM's curves span it)
+
+
+class _Centred(QObject):
+    """Keeps a label in the middle of a graph's plotting area (inside its axes), only as large as its words."""
+
+    def __init__(self, label, graph):
+        super().__init__(graph)
+        self.label, self.graph = label, graph
+        graph.getPlotItem().vb.sigResized.connect(self.place)
+        graph.installEventFilter(self)
+
+    def eventFilter(self, obj, e):
+        if e.type() in (QEvent.Resize, QEvent.Show):
+            QTimer.singleShot(0, self, self.place)  # (after the graph has laid out its axes)
+        return False
+
+    def place(self, *_):
+        lab, g = self.label, self.graph
+        area = g.mapFromScene(g.getPlotItem().vb.sceneBoundingRect()).boundingRect()
+        lab.ensurePolished()
+        m = lab.contentsMargins()
+        w = min(lab.fontMetrics().horizontalAdvance(lab.text()) + m.left() + m.right() + 2, max(1, area.width() - 8))
+        h = lab.heightForWidth(w)
+        lab.setGeometry(QRect(area.center().x() - w // 2, area.center().y() - h // 2, w, h))
 
 
 class EqGraph:
@@ -147,6 +178,7 @@ class EqGraph:
             p.showGrid(x=True, y=True, alpha=0.25)
         # (the empty EQ graph's words on the graph's own colour: the 0 dB line went through them)
         self.eq_empty.setStyleSheet(f"background: {col['bg']}; padding: 2px 10px;")
+        self.empty_words().setStyleSheet(f"background: {col['bg']}; padding: 2px 10px;")
         self.legend.setLabelTextColor(col["axis"])  # (pyqtgraph's own grey was 2.9:1 on the light card: the axes')
         if getattr(self, "live_graph", None) is not None:
             self.live_graph.recolour()
@@ -219,9 +251,26 @@ class EqGraph:
             parts.append(f"{name} {vals[i]:+.1f} dB" if c["rel"] else f"{name} {vals[i]:.1f} dB")
         self.hover_lab.setText("  ·  ".join(parts))
 
+    def empty_words(self):
+        """The graph's gray line with no curves (EMPTY_GRAPH), made when first needed."""
+        lab = getattr(self, "graph_empty", None)
+        if lab is None:
+            lab = self.graph_empty = QLabel(EMPTY_GRAPH, self.plot)
+            lab.setAlignment(Qt.AlignCenter)
+            lab.setWordWrap(True)
+            lab.setAttribute(Qt.WA_TransparentForMouseEvents)
+            theme.mark(lab, role="muted")
+            lab.hide()
+            self._empty_place = _Centred(lab, self.plot)
+        return lab
+
     def _after_draw(self):
         self.curve_names.from_legend(self.legend)
         self.eq_empty.setVisible(not self.current()[1])
+        nothing = not self.curves and self.graph_note.text() in NOT_SELECTED
+        self.empty_words().setVisible(nothing)
+        if nothing:
+            self._empty_place.place()
 
     def draw(self):
         if self.holding_handle():  # (a filter's handle in hand: drawn when it's let go, or it would vanish mid-drag)
@@ -238,12 +287,19 @@ class EqGraph:
         QTimer.singleShot(0, self, self._after_draw)
         self._drawn = self._eq_drawn = self._live_series = None  # (the floating graph's curves: eq_page_live)
         if not c:
+            # (the usual empty axes, not pyqtgraph's 0 to 1: 20 Hz to 20 kHz, and a dB scale as with curves)
+            self.plot.setXRange(np.log10(20), np.log10(20000), padding=0)
+            self.plot.setYRange(*EMPTY_DB, padding=0)
+            self.plot.getAxis("left").setLabel("dB")
             if self.current()[1]:  # (an EQ by hand with no measurement chosen: the EQ itself, under the empty graph)
                 from eq import engines
                 from ui.eq_page_handles import eq_grid
                 f = eq_grid()
                 item = self._draw_eq(f, engines.eq_gain(f, self.enabled_filters(), self.S["site"]["sample_rate"]), col)
                 self._eq_drawn = {"f": f, "eq": item, "with": None}
+            else:
+                self.eqplot.setYRange(-12, 12, padding=0)  # (as with curves and no EQ yet)
+                self.eqplot.addLine(y=0, pen=pg.mkPen(col["axis"], width=1))
             self.draw_handles()  # (with no EQ shown: none, the old ones gone)
             self.hide_live_graph()  # (no graph to show while editing)
             return

@@ -370,6 +370,39 @@ def test_settings_to_try_with_no_curves(eq_screen, check):
           and found["back"], found)
 
 
+def test_empty_graph_has_its_axes_and_one_gray_line(eq_screen, check):
+    # (Gemini's finding 10, 2026-11-27: with no target and no measurement the graph was pyqtgraph's bare 0 to 1 axis,
+    # with no words)
+    from ui.eq_page_graph import EMPTY_DB, EMPTY_GRAPH
+    page = eq_screen.page
+    found = {}
+    try:
+        for cause in ("No target selected", "No measurement selected", "Made up: the curves failed"):
+            page.curves_loaded({"error": cause})
+            qt.pump(200)
+            (x0, x1), (y0, y1) = page.plot.getPlotItem().vb.viewRange()
+            lab = page.graph_empty
+            area = page.plot.mapFromScene(page.plot.getPlotItem().vb.sceneBoundingRect()).boundingRect()
+            found[cause] = {"x": (round(10 ** x0), round(10 ** x1)), "y": (round(y0), round(y1)),
+                            "words": lab.text() if lab.isVisibleTo(page.plot) else None,
+                            "in the middle": abs(lab.geometry().center().x() - area.center().x()) <= 2
+                            and abs(lab.geometry().center().y() - area.center().y()) <= 2,
+                            "under the graph": page.graph_note.text()}
+    finally:
+        page.load_curves()
+        eq_screen.wait_for(lambda: page.curves is not None, 60)
+        qt.pump(100)
+    found["with curves"] = page.graph_empty.isVisibleTo(page.plot)
+    usual = {"x": (20, 20000), "y": tuple(EMPTY_DB)}
+    check("make an EQ: with no target or no measurement the graph shows its usual axes (20 Hz to 20 kHz, a dB scale) "
+          "and one gray line in their middle, its cause still under the graph; another failure has the axes, not the "
+          "line; with curves the line goes",
+          all({k: v for k, v in found[c].items() if k in usual} == usual for c in found if c != "with curves")
+          and all(found[c]["words"] == EMPTY_GRAPH and found[c]["in the middle"] and found[c]["under the graph"] == c
+                  for c in ("No target selected", "No measurement selected"))
+          and found["Made up: the curves failed"]["words"] is None and found["with curves"] is False, found)
+
+
 def test_history_line_says_once_or_n_times(eq_screen, check):
     # (the text survey, 2026-11-23: the line below Measurement counts the EQs as "once" or "n times")
     import time
