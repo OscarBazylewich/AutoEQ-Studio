@@ -848,7 +848,8 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'The app shows the two EQs on your measurement and target. It shows their error in '
                                     'the error range, filters, pre-amp, maximum gain and Q, and the maximum difference '
                                     'between them. It also shows their filters at the same time. Show A and Show B '
-                                    'show an EQ that you made on the result card again.']}]},
+                                    "show that EQ on the result card again, an EQ from History as History's Show "
+                                    'does.']}]},
                {'title': 'Target › Adjust: your target',
                 'items': [{'key': '#target-adjust',
                            'title': 'Adjust… (on the Target row)',

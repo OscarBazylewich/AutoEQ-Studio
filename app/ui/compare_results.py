@@ -1,8 +1,8 @@
 """Two EQs side by side (the result card's Compare…): the result shown now (as edited), this session's runs (the best
 for each filter count) and this IEM's History, any two of them: on one graph with the measurement and the target,
 their numbers (the error in the scored range, filters, pre-amp, biggest boost and Q, how far apart they are) and their
-filters in two tables. Nothing is changed; Show A / Show B put one back on the result card when it's a result of
-this session.
+filters in two tables. Nothing is changed; Show A / Show B put one back on the result card: a result of this session,
+or a History EQ as History's Show does.
 The graph is drawn as Make an EQ's (in a card, the graph's own colours, never the accent): A in its blue (with the
 EQ), B in its pink, the three told apart from the orange measurement by colour-blind eyes too (the dataviz checks;
 the graph's green failed them beside the orange); the curves' names in a line under it, and a short line in each
@@ -95,7 +95,7 @@ def options(page):
     for e in sorted((e for e in page.history if e.get("device") == name), key=lambda e: e["when"], reverse=True):
         out.append({"label": f"History · {day_of(e['when'])} {time_of(e['when'])} · "
                              + count_words(e.get("n_filters", "?"), (e.get("result") or {}).get("engine")),
-                    "filters": _filters(e.get("filters") or []), "run": None, "rid": None})
+                    "filters": _filters(e.get("filters") or []), "run": None, "rid": None, "entry": e})
     return out
 
 
@@ -317,13 +317,15 @@ class CompareResults(QDialog):
                                + 2 * tbl.frameWidth() + 2)
 
     def show_on_card(self, i):
-        """A result of this session back on the result card (a History entry: History's Show does that)."""
+        """A result of this session back on the result card; a History EQ as History's Show puts it there (its files,
+        target adjustments and curve settings too, when the app still has them), said in this window's line."""
         o = self.chosen()[i]
         if o["label"].startswith("Shown: "):
             self.footer.say("Already on the result card")
             return
         if o["run"] is None:
-            self.footer.say("History EQ: open History… and click Show")
+            self.page.show_history_entry(o["entry"], say=self.footer.say)
+            self.render()  # (the curves can change with the entry's own target)
             return
         if o["run"] is not self.page.run_result:
             self.page.run_result = o["run"]

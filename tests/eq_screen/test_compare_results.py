@@ -75,19 +75,27 @@ def test_compare_texts_of_the_text_survey(eq_screen, history_eq, check):
         shows = [b for b in dlg.findChildren(QPushButton) if b.text() in ("Show A", "Show B")]
         lines = [lab.text() for lab in dlg.findChildren(QLabel) if lab.wordWrap()]
         said = {}
+        before, hist = page.run_result, dlg.chosen()[1].get("entry") or {}
         for i in (0, 1):
             dlg.show_on_card(i)
             said[dlg.chosen()[i]["label"].split(" · ")[0]] = dlg.footer.line.text.text()
         found = {"tooltips": [b.toolTip() for b in shows], "names": sorted(b.text() for b in shows),
-                 "lines": lines, "said": said}
+                 "lines": lines, "said": said,
+                 # (Gemini's finding 14, 2026-11-27: Show B on a History EQ only said "History EQ: open History… and
+                 # click Show"; now it shows it, as History's Show)
+                 "History EQ on the card": page.run_result is not before
+                 and bool(hist) and page.run_result.get("history") == hist.get("base")
+                 and [f["freq"] for f in page.enabled_filters()]
+                 == [f["freq"] for f in hist.get("filters", []) if f.get("enabled", True) is not False]}
     finally:
         qt.close(dlg)
     check("compare: no line above A and B, Show A and Show B have no tooltip (their words stay their names); Show A "
-          "on the shown EQ says “Already on the result card”, Show B on a History EQ “History EQ: open History… and "
-          "click Show”",
+          "on the shown EQ says “Already on the result card”, Show B on a History EQ puts it on the result card as "
+          "History's Show, said in Compare's own line (“From History: …”)",
           found["tooltips"] == ["", ""] and found["names"] == ["Show A", "Show B"] and found["lines"] == []
-          and sorted(found["said"].values()) == ["Already on the result card", "History EQ: open History… and click Show"],
-          found)
+          and "Already on the result card" in found["said"].values()
+          and any(v.startswith("From History: ") for v in found["said"].values())
+          and found["History EQ on the card"], found)
 
 
 def test_compare_one_filter_says_filter(eq_screen, history_eq, check):
