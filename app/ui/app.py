@@ -217,6 +217,7 @@ class App:
                 a.triggered.connect(lambda: (self.win.show_page("devices"), self.win.show_front()))
             comparing = bool(self.sw.compare and self.sw.compare["key"] == key)
             if comparing or self.sw.eq_file(key):  # (the on/off hotkey's, from the menu too)
+                m.addSeparator()  # (an act for now, apart from the group of EQs: Gemini's UI review, finding 12)
                 hk = self.sw.s.get("onoff_hotkey")
                 a = QAction("EQ off, to compare" + (f"\t{hk}" if hk else ""), m)
                 a.setCheckable(True)
