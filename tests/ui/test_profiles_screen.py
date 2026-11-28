@@ -11,6 +11,10 @@ def test_the_profiles_list(set_up_window, check):
     names = [win.prof_table.item(r, 0).text() for r in range(win.prof_table.rowCount())]
     # was selftest.py:593
     check("window: the profiles list", win.prof_table.rowCount() == 2, names)
+    # (2026-11-27: the gray line "Double-click a name to rename" above the table removed, both AIs' text audits)
+    from PySide6.QtWidgets import QLabel
+    lines = [w.text() for w in win.pages["profiles"].findChildren(QLabel) if "Double-click" in w.text()]
+    check("profiles: no gray line above the table tells how to rename", not lines, lines)
 
 
 def test_the_profiles_table_as_windows_11(set_up_window, qapp, check):

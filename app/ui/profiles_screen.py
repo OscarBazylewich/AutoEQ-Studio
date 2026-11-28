@@ -14,7 +14,7 @@ import paths
 from switcher import eqfile
 from ui import help_window, icons, placed, theme
 from ui.search_combo import natural_key
-from ui.window_parts import EmptyText, muted, profile_line
+from ui.window_parts import EmptyText, profile_line
 
 
 USED_BY_MOST = 0.3  # (the "Used by" column's largest part of the table's width: the name keeps its room)
@@ -55,7 +55,6 @@ class ProfilesScreen:
         w = QWidget()
         lay = QVBoxLayout(w)
         lay.setContentsMargins(0, 0, 0, 0)  # (lined up with the top bar, as every screen: UI-RULES 5)
-        lay.addWidget(muted("Double-click a name to rename"))
         # (the table's commands above it, near the rows they act on: under a table that fills the screen they were
         # 750 px from its one row)
         # (the general commands first, then a thin line and those for the selected profile, Delete… last and apart: as
