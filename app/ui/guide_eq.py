@@ -168,7 +168,7 @@ def eq_steps(page):
         finally:
             cw.CompareWindow.search_measurements = real
         from PySide6.QtCore import QSize
-        api.window(w, near=None, size=QSize(int(min(860, api.t.width() * 0.7)), int(min(680, api.t.height() * 0.7))))
+        api.window(w, near=None, size=QSize(int(min(860, api.t.width() * 0.7)), int(min(710, api.t.height() * 0.7))))
         w.q.setCursorPosition(0)
         g = theme.graph_colours()
         w.chart.setBackground(g["bg"])
