@@ -201,6 +201,25 @@ def test_f1_on_a_control(qapp, check):
           hw.entry_of_widget(bare) == "set-best-fit-filter-counts" and bare.toolTip() == "", bare.toolTip())
 
 
+def test_no_text_names_the_f1_key(qapp, check):
+    # (the owner, 2026-11-24: the F1 key stays, no text names it. Help's All settings, README.md and README.txt still
+    # did, Gemini's UI review, 2026-11-27)
+    from ui import help_window as hw
+    w = hw.open_at()
+    found = []
+    try:
+        for anchor in ["start", "settings"] + [sid for _t, sid, _e in w.sections] + list(hw._by_id()):
+            w.show_page(anchor)
+            if re.search(r"\bF1\b", w.view.toPlainText()):
+                found.append(anchor)
+    finally:
+        w.close()
+    for name in ("README.md", "README.txt"):
+        with open(os.path.join(paths.PROJECT, name), encoding="utf-8") as fh:
+            found += [f"{name}:{i}" for i, line in enumerate(fh, 1) if re.search(r"\bF1\b", line)]
+    check("help: no text names the F1 key (every page of Help's window, README.md, README.txt)", not found, found)
+
+
 LOOK = r'''
 import json, re, sys, time
 sys.path.insert(0, sys.argv[1])

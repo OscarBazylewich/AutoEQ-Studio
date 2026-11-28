@@ -456,7 +456,7 @@ def eq_steps(page):
                  "say": "Drag a handle: left and right for its frequency, up and down for its gain"},
                 {"at": lambda: page.editor, "x": 0.5, "y": 0.15, "say": "The table, the numbers and Listen change with it"},
                 {"at": lambda: page.eqplot, "x": 0.9, "y": 0.2,
-                 "say": "The mouse wheel on a handle: its Q. Right-click: its type, on or off, Remove"},
+                 "say": "The mouse wheel on a handle: its Q. Right-click: its type, Remove"},
                 {"at": lambda: page.eqplot, "x": 0.12, "y": 0.8,
                  "say": "Double-click where there is no handle: a new filter"}]
 

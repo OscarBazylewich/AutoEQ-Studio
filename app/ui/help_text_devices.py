@@ -19,9 +19,10 @@ HELP_DEVICES = {'#dev-check': ['', 'q-applies'],
 SETTINGS_DEVICES = [{'title': 'Devices',
                      'items': [{'key': '#dev-check',
                                 'title': 'Does Equalizer APO use the EQ? (Examine again)',
-                                'body': ['The line below the EQ of a device shows if Equalizer APO uses the EQ (✓) or '
-                                         'not (✕). AutoEQ Studio gets this information automatically from the Benchmark '
-                                         'tool of Equalizer APO. This tool only reads, and it does not change a file. '
+                                'body': ['The line below the EQ of a device shows if Equalizer APO uses the EQ: ✓ '
+                                         "when it does, the warning bar with the cause when it doesn't. AutoEQ Studio "
+                                         'gets this information automatically from the Benchmark tool of Equalizer '
+                                         'APO. This tool only reads, and it does not change a file. '
                                          'AutoEQ Studio gets the information again each time the EQ, config.txt or the '
                                          'device changes. On a device without Equalizer APO, the warning bar at the '
                                          'top of its card says so, and the line shows the other results, with no ✓.',

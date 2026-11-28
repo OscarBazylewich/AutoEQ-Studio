@@ -168,7 +168,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'Calculate (or Queue… for many EQs). Manually: you set the filters. You select the '
                                     'start (Start from) and click Start (Import an EQ file… for an EQ file). Then you '
                                     'change the filters on the EQ graph or in the table.',
-                                    'Your EQ app, below the tabs, is for the two tabs: the EQ stays in its limits, and '
+                                    'Your EQ app, above the tabs, is for the two tabs: the EQ stays in its limits, and '
                                     'Save filters writes its file. The card opens on the tab that you selected last. A '
                                     'manual EQ from Profiles shows Manually, and Calculate shows Automatically.']},
                           {'key': 'eq_app',

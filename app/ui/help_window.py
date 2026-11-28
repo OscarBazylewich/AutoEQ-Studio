@@ -353,7 +353,7 @@ class HelpWindow(QWidget):
                          + "".join(f"<li>{esc(st)}</li>" for st in WIKI["steps"]) + "</ol>")
         elif anchor == "settings":
             parts.append("<h2>All settings</h2><p class='muted'>The function of each setting, in full. The tooltip of a "
-                         "setting gives a short line about it, and F1 on a setting opens it here.</p><ul>"
+                         "setting gives a short line about it.</p><ul>"
                          + "".join(f"<li><a href='#{sid}'>{esc(title)}</a></li>"
                                    for title, sid, _e in self.sections[len(WIKI["groups"]) + 1:]) + "</ul>")
         elif anchor in groups:
@@ -404,7 +404,7 @@ class HelpWindow(QWidget):
 
 def tag(widget, key):
     """A control belongs to a setting: its line as the tooltip (when it has none), and F1 on it opens the setting's
-    entry (the tooltip does not say so, to stay short: Help, the Guide and README.txt tell about F1). An empty
+    entry (no text of the app names the F1 key: the owner, 2026-11-24; the key stays). An empty
     line in HELP (help_texts.py) means no tooltip from here: the control keeps its tag, its name and a tooltip that
     its own code gave it."""
     widget.setProperty("help_key", key)

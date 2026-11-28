@@ -111,7 +111,7 @@ Presets (top bar, on Make an EQ): a preset keeps all settings with a name, and y
 does not keep your files: the target and the measurement do not change. The menu also has Delete a preset and Reset
 all settings… (Undo gives you your settings again). The presets are in the Presets folder.
 Help: the names that the app uses (Q, shelf, rig, pre-amp…), the frequent problems and all settings, with a search
-box. When the pointer is on a setting, press F1: Help opens at that setting.
+box.
 
 
 ONLINE AND OFFLINE
