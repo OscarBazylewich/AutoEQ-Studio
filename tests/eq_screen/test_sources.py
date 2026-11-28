@@ -134,7 +134,18 @@ def test_added_database_off_then_removed(eq_screen, check):
         seen["Off shows it"] = [r.text(0) for r in rows() if r.text(0).endswith("example.org")]
         src.show_box.setCurrentIndex(src.show_box.findData("all"))
         src.render()
-        x = src.tree.itemWidget(row("second.example.org"), 2)
+        # (Gemini's UI review, 2026-11-27, finding 17: a database that you added had its ✕ where the others have
+        # "↗ website", and no way to its website. Now it has both: the website, then the ✕ in a column of its own)
+        it = row("second.example.org")
+        n = len(qt.OPENED_URLS)
+        net.set_offline(False)  # (the browser is stood in: helpers.qt's OPENED_URLS, nothing opens)
+        try:
+            src.item_clicked(it, 2)
+        finally:
+            net.set_offline(True)
+        seen["website"] = (it.text(2), it.text(3), src.tree.itemWidget(it, 2) is None,
+                           getattr(src.tree.itemWidget(it, 3), "text", lambda: None)(), qt.OPENED_URLS[n:])
+        x = src.tree.itemWidget(row("second.example.org"), 3)
         x.click()
         qt.pump(50)
         src._refresh_soon.stop()
@@ -159,6 +170,8 @@ def test_added_database_off_then_removed(eq_screen, check):
           seen["unticked"] == (mine, [mine[1]], (True, "off")), seen["unticked"])
     check("sources: the Off list shows a database that you added and switched off",
           seen["Off shows it"] == ["second.example.org"], seen["Off shows it"])
+    check("sources: a database that you added has its “↗ website” (a click opens it) and then its ✕, in a column of "
+          "its own", seen["website"] == ("↗ website", "", True, "✕", [mine[1]]), seen["website"])
     check("sources: a database's ✕ removes it, with “Removed …” and Undo; Undo puts it back in its place, still off",
           seen["removed"][:3] == ([mine[0], mine[2]], [], True) and seen["removed"][3] == "Removed “second.example.org”"
           and seen["undone"] == (mine, [mine[1]], True), (seen["removed"], seen["undone"]))

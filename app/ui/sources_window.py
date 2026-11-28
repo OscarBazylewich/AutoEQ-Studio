@@ -135,13 +135,14 @@ class Sources(QDialog):
         self.tree = QTreeWidget()
         self.tree.setObjectName("sourcesTree")  # (as the lists: theme_sheet's find_windows)
         self.tree.setMinimumHeight(110)  # (the window's main list: a few rows, however small the window)
-        self.tree.setHeaderLabels(["Database", "Curves", ""])
+        self.tree.setHeaderLabels(["Database", "Curves", "", ""])  # (its website, then the ✕ of one you added)
         self.tree.setAccessibleName("Online databases")
         hd = self.tree.header()
         hd.setStretchLastSection(False)
         hd.setSectionResizeMode(0, QHeaderView.Stretch)
         hd.setSectionResizeMode(1, QHeaderView.ResizeToContents)
         hd.setSectionResizeMode(2, QHeaderView.ResizeToContents)
+        hd.setSectionResizeMode(3, QHeaderView.ResizeToContents)
         self.tree.itemChanged.connect(self.item_changed)
         self.tree.itemClicked.connect(self.item_clicked)
         help_window.tag(self.tree, "databases")
@@ -344,7 +345,7 @@ class Sources(QDialog):
             vis = [r for r in members if (not f or f in r["name"].lower()) and (show == "all" or (show == "on") == r["on"])]
             if not vis:
                 continue
-            top = QTreeWidgetItem([title, f"{len(on)} of {len(members)} on" + (f" · {n:,}" if n else ""), ""])
+            top = QTreeWidgetItem([title, f"{len(on)} of {len(members)} on" + (f" · {n:,}" if n else ""), "", ""])
             # (its tick set here, not by Qt's auto-tristate: that switched every database off one by one before the
             # group's own change could ask about the ones you added)
             top.setFlags(top.flags() | Qt.ItemIsUserCheckable)
@@ -359,7 +360,8 @@ class Sources(QDialog):
                                                           else ""))
                 if d["on"] and not s and self.st.get("loading"):
                     count = "loading…"
-                it = QTreeWidgetItem([d["name"], count, "" if d["extra"] else "↗ website"])
+                # (one you added has its website too, its ✕ after it: Gemini's UI review, finding 17)
+                it = QTreeWidgetItem([d["name"], count, "↗ website", ""])
                 it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
                 it.setCheckState(0, Qt.Checked if d["on"] else Qt.Unchecked)
                 it.setData(0, Qt.UserRole, ("site", d))
@@ -373,13 +375,13 @@ class Sources(QDialog):
                     x.setAccessibleName(f"Remove {d['name']} from the list")
                     x.setAutoDefault(False)
                     x.clicked.connect(lambda _=False, d=d: self.remove_added(d))
-                    self.tree.setItemWidget(it, 2, x)
+                    self.tree.setItemWidget(it, 3, x)
             n_on = sum(d["on"] for d in vis)
             top.setCheckState(0, Qt.Checked if n_on == len(vis) else Qt.Unchecked if not n_on else Qt.PartiallyChecked)
             top.setExpanded(True)
         if not shown:  # (a list with nothing to show says so, UI-RULES 21)
             none = QTreeWidgetItem(["No matches. Try a different search or select All." if f or show != "all" else
-                                    "No databases yet. Click Add a database.", "", ""])
+                                    "No databases yet. Click Add a database.", "", "", ""])
             none.setFlags(Qt.NoItemFlags)
             none.setData(0, Qt.UserRole, ("none", None))
             self.tree.addTopLevelItem(none)
@@ -407,7 +409,7 @@ class Sources(QDialog):
 
     def item_clicked(self, it, col):
         kind, d = it.data(0, Qt.UserRole)
-        if kind != "site" or col != 2 or d["extra"]:
+        if kind != "site" or col != 2:
             return
         if net.offline():  # (said in this window's line, as every "Offline: …", UI-RULES 7)
             self.footer.say("Offline: switch to Online to open websites")
