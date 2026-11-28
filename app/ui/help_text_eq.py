@@ -175,7 +175,9 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'title': 'Your EQ app',
                            'body': ['The app or device that will use the EQ. The EQ stays in its limits (the number of '
                                     'bands, the gain, Q and frequency ranges, the sliders of a graphic EQ). Save '
-                                    'filters writes the file that the app imports. The ⓘ after the label Your EQ app '
+                                    'filters writes the file that the app imports: only its file type stays ticked in '
+                                    'More settings › Saved files, and a message names the ones unticked. The ⓘ after '
+                                    'the label Your EQ app '
                                     'tells its limits, with a link to their source. Not in the '
                                     'list, or '
                                     'not sure: no limits, and an Equalizer APO file, which many apps can read.']},

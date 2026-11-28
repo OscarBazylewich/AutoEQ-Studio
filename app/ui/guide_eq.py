@@ -708,7 +708,8 @@ def eq_steps(page):
         {"chapter": "2 · Settings", "title": "Your EQ app", "target": lambda: [page.app_combo, page.app_note],
          "text": "Select the app or device that will use the EQ (Windows, Mac, Linux, Android, iPhone, a DAC or "
                  "squig.link). It is above the tabs, because it is for the two tabs. The EQ stays in its limits (bands, "
-                 "gain, Q, the sliders of a graphic EQ). Save filters saves the file that the app or device imports. The "
+                 "gain, Q, the sliders of a graphic EQ). Save filters saves the file that the app or device imports (only its "
+                 "file type stays ticked in More settings › Saved files). The "
                  "ⓘ after its label shows the limits.",
          "demo": [{"click": lambda: page.app_combo, "say": "Click Your EQ app", "then": app_demo}]},
         {"chapter": "2 · Settings", "title": "Select an EQ method", "target": lambda: [page.mode_combo, page.mode_hint],

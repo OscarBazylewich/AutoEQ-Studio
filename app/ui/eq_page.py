@@ -365,6 +365,7 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         """Your EQ app: its limits and its file (AutoEQ Local's settings.js applyEqApp): the method that makes its
         EQ, its layout, a graphic EQ's slider range and steps, and Save writing exactly its file."""
         S, a = self.S, self.eq_app(key)
+        before = self.eq_app()
         S["eq_app"] = key
         was = S["mode"]
         S["mode"] = "site_sweep" if a and a["kind"] == "site" else "best_fit"
@@ -373,9 +374,17 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
             self.apply_bands(a)
         file = a["file"] if a else "apo"
         from eq import exports
+        # (the file types you had ticked yourself: not the one the EQ app before set, nor one on at the start)
+        own = {before["file"]} if before else {f for f, on in self.meta["defaults"]["export"].items() if on is True}
+        off = [f for f in exports.FORMATS if S["export"].get(f) and f != file and f not in own]
         for f in exports.FORMATS:
             S["export"][f] = f == file
         self.changed(curves=self.site_values_change(was, S["mode"]))
+        if off:  # (said at Your EQ app, the control you used: UI-RULES 24. Gemini's finding 13, 2026-11-27)
+            names = [FORMAT_NAMES.get(f, f) for f in off]
+            words = names[0] if len(names) == 1 else (" and ".join(names) if len(names) == 2
+                                                      else ", ".join(names[:-1]) + ", and " + names[-1])
+            self.status(f"Unticked {words} in More settings › Saved files")
 
     def refresh_auto(self):
         """The automatic settings (EqGraph's). On Manually they are Best fit's, whatever the method chosen on

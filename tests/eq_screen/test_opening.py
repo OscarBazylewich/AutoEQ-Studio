@@ -64,6 +64,35 @@ def test_eq_app_sets_method_and_files(eq_screen, check):
         page.choose_app("apo")  # (back as the old checks put it, line 1491)
 
 
+def test_eq_app_says_the_file_types_it_unticks(eq_screen, check):
+    page, said = eq_screen.page, eq_screen.said
+    kept = dict(page.S["export"])
+    seen = {}
+    try:
+        page.choose_app("apo")
+        n = len(said)
+        page.choose_app("poweramp")  # (APO's file was the EQ app's own: nothing of yours unticked)
+        seen["from an app's own file"] = said[n:]
+        page.S["export"]["rockbox"] = page.S["export"]["uapp"] = True  # (ticked by you in More settings › Saved files)
+        n = len(said)
+        page.choose_app("apo")
+        seen["two of yours"] = said[n:]
+        page.S["export"]["rockbox"] = True
+        n = len(said)
+        page.choose_app("apo")  # (the same app again: rockbox is yours, unticked)
+        seen["one of yours"] = said[n:]
+    finally:
+        page.S["export"].update(kept)
+        page.choose_app("apo")
+    # (Gemini's finding 13, 2026-11-27: the file types that you had ticked were unticked with no word)
+    check("ui: your EQ app names the file types of yours that it unticks (not the one the EQ app before set), with "
+          "their place",
+          seen == {"from an app's own file": [],
+                   "two of yours": ["Unticked USB Audio Player PRO (.xml) and Rockbox (.cfg) in More settings › "
+                                    "Saved files"],
+                   "one of yours": ["Unticked Rockbox (.cfg) in More settings › Saved files"]}, seen)
+
+
 def test_no_control_shown_as_a_window_of_its_own(eq_screen, check):
     # (only that the watch is there: a control shown as a window of its own in a test of this file has failed that
     # test already, through the stray_check fixture, which then empties the watch's `found`, so a check of `found` or
