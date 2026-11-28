@@ -403,7 +403,7 @@ def find_windows(t, img):
     symbol, from its icon font; Segoe MDL2 Assets on Windows 10); a row's ✕ is every quiet button (buttons(): its fill
     laid over the row's, so it shows on a pointed-at row).
     Sources: its tree of databases as the lists (a card with rounded corners, whole rows filled when pointed at or
-    chosen; their ticks say which are on). Other measurements of this model: the rank, a measurement's name, its reasons
+    chosen; their ticks say which are on; a group's Windows 11 chevron, as Help's contents). Other measurements of this model: the rank, a measurement's name, its reasons
     (+ good, − not), its chart's card, and a box filled while the mouse is over it (its curve is the one on top); a note
     to heed is every window's warning bar (window_parts.warning_card)."""
     return f"""
@@ -419,6 +419,8 @@ def find_windows(t, img):
     QTreeWidget#sourcesTree::item {{ padding: 4px 2px; }}
     QTreeWidget#sourcesTree::item:hover {{ background: {t['subtle_hover']}; }}
     QTreeWidget#sourcesTree::item:selected {{ background: {t['sel']}; color: {t['sel_ink']}; }}
+    QTreeWidget#sourcesTree::branch:has-children:closed {{ image: url({img['chevron_right']}); }}
+    QTreeWidget#sourcesTree::branch:has-children:open {{ image: url({img['chevron']}); }}
     QLabel#whichRank {{ font-family: "Segoe UI Variable Display"; font-size: 15pt; font-weight: 600; }}
     QLabel#whichName {{ font-weight: 600; }}
     QLabel[reason="plus"] {{ color: {t['good']}; }}

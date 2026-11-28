@@ -421,6 +421,46 @@ def test_page_is_no_tab_stop(eq_screen, check):
     check("access: Tab goes round Sources' controls only: from Close to its first tab, This PC", seen[0], seen[1])
 
 
+def _branch_mark(tree, item):
+    """The mark at the left of a group's row (in its branch's room): its size, and whether it is open at its top's
+    middle (a chevron pointing down is; Qt's filled triangle is not). None without a mark."""
+    img = tree.viewport().grab().toImage()
+    row = tree.visualItemRect(item)
+    bg = img.pixelColor(1, row.center().y())
+    differs = lambda c: sum(abs(a - b) for a, b in zip(c.getRgb()[:3], bg.getRgb()[:3])) > 120
+    pts = [(x, y) for x in range(0, max(0, row.left())) for y in range(row.top(), row.bottom())
+           if differs(img.pixelColor(x, y))]
+    if not pts:
+        return None
+    left, right = min(p[0] for p in pts), max(p[0] for p in pts)
+    top, bottom = min(p[1] for p in pts), max(p[1] for p in pts)
+    return {"size": (right - left + 1, bottom - top + 1), "open": not differs(img.pixelColor((left + right) // 2, top + 1))}
+
+
+def test_groups_have_the_chevrons_of_help(eq_screen, check):
+    # (faults-seen.md, 2026-11-27: Sources' groups had Qt's filled triangles, where Help's contents have Windows 11's
+    # chevrons, as the app's folds and drop-downs)
+    from ui.sources_window import Sources
+    src = Sources(eq_screen.page)
+    try:
+        src._refresh_soon.stop()
+        src.resize(760, 820)
+        src.show()
+        qt.pump(100)
+        top = src.tree.topLevelItem(0)
+        seen = {"open": _branch_mark(src.tree, top)}
+        top.setExpanded(False)
+        qt.pump(50)
+        seen["closed"] = _branch_mark(src.tree, top)
+    finally:
+        src._refresh_soon.stop()
+        qt.close(src)
+    opened, closed = seen["open"], seen["closed"]
+    check("sources: an open group has Windows 11's chevron pointing down (open at its top, as Help's contents), and a "
+          "closed one a chevron pointing right",
+          opened is not None and opened["open"] and closed is not None and closed["size"][0] < closed["size"][1], seen)
+
+
 def test_closed_straight_after_a_tick(eq_screen, check):
     # (after a tick its tree is drawn again a moment later, not inside the item's own signal; a window closed and
     # deleted in that moment had it reach for its deleted tree: found 2026-10-23, as Find…'s scroll place was)
