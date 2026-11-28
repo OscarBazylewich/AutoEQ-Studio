@@ -83,11 +83,11 @@ def trace_steps(tw):
         {"chapter": "1 · Axes", "title": "Read labels / Find axes again", "target": lambda: [tw.ocr_btn, tw.detect_btn],
          "before": tab(0),
          "text": "These buttons read the labels or find the grid lines again, for example to undo your manual changes."},
-        {"chapter": "2 · Trace", "title": "Trace automatically", "target": lambda: [tw.auto_btn, tw.tol, tw.swatch],
+        {"chapter": "2 · Trace", "title": "Trace automatically", "target": lambda: [tw.auto_btn, tw.tol, tw.swatch_lab, tw.swatch],
          "before": trace_tab_traced,
          "text": "This button finds a curve and follows it. Click it again for the next curve (for example, the other "
                  "channel). If a traced line stops before the end of the curve, the app tries again as a dashed "
-                 "line, or with more tolerance. The color box shows the color that you trace.",
+                 "line, or with more tolerance. Traced color shows the color that it follows.",
          "demo": [{"click": lambda: tw.auto_btn, "say": "It finds and follows a curve"},
                   {"at": lambda: tw.swatch, "say": "The color that it traced"}]},
         {"chapter": "2 · Trace", "title": "Dashed or dotted lines", "target": lambda: tw.dashed, "before": tab(1),

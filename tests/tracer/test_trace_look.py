@@ -121,6 +121,29 @@ def test_chosen_curve_row(eq_screen, check):
           (first, moved, fill, want, contrast, swatch))
 
 
+
+def test_traced_colour_has_its_words(eq_screen, check):
+    # (2026-11-27, faults seen in the pictures: beside Trace automatically an empty gray square showed: the swatch of
+    # the traced colour, gray for the sample's gray target line, with no words; it read as an empty control)
+    tw = _new(eq_screen)
+    seen = {}
+    try:
+        tw.show_tab(1)
+        qt.pump(50)
+        seen["no image"] = (tw.swatch_lab.isVisible(), tw.swatch.isVisible())
+        _sample(eq_screen, tw, 1)
+        tw.show_tab(1)
+        qt.pump(50)
+        seen["traced"] = (tw.swatch_lab.isVisible(), tw.swatch.isVisible())
+        seen["words"] = tw.swatch_lab.text()
+        lab, sw = tw.swatch_lab.geometry(), tw.swatch.geometry()
+        seen["before the swatch, on its line"] = lab.right() < sw.left() and abs(lab.center().y() - sw.center().y()) <= 2
+    finally:
+        qt.close(tw)
+    check("tracer: the traced colour's swatch has its words before it (“Traced color”), both shown only with a traced "
+          "curve", seen.get("no image") == (False, False) and seen.get("traced") == (True, True)
+          and seen.get("words") == "Traced color" and seen.get("before the swatch, on its line"), seen)
+
 def test_chosen_rows_buttons_pointed_at(eq_screen, check):
     # (2026-10-23: pointed at, the chosen curve's dot and ✕ showed almost no fill: the quiet buttons' own fill on the
     # chosen row's, #eaeaea on #ececec in light, #383838 on #3a3a3a in dark. Now as Find…'s row's ✕: Windows 11 lays

@@ -1065,6 +1065,10 @@ class TraceWindow(QWidget):
         self.auto_btn.clicked.connect(self.auto_trace)
         icons.put(self.auto_btn, "run")
         row.addWidget(self.auto_btn)
+        # (its words before the swatch: alone, a gray colour (a gray target line traced) read as an empty box, a
+        # control with nothing in it; faults seen in the pictures, 2026-11-27)
+        self.swatch_lab = _label("Traced color", "muted", wrap=False)
+        row.addWidget(self.swatch_lab)
         self.swatch = QLabel()
         self.swatch.setObjectName("trSwatch")  # (its frame: theme_sheet's tracer part; its colour: the traced one)
         self.swatch.setFixedSize(18, 18)
@@ -1308,6 +1312,7 @@ class TraceWindow(QWidget):
                 if changed_line else self.auto_words()))
         colour = cur and cur["colour"]
         self.swatch.setVisible(bool(colour))
+        self.swatch_lab.setVisible(bool(colour))
         if colour:  # (the colour traced: the picture's own, set here; its frame follows the theme, from the sheet)
             self.swatch.setStyleSheet(f"background: rgb{tuple(int(c) for c in colour)};")
         for k in ("d1", "d2"):
