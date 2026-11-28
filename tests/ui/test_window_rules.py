@@ -98,6 +98,62 @@ def test_the_tray_texts(devices_window, check):
           (line, elsewhere, own_tip, tips, plain, said))
 
 
+def _ink_box(img, x0, x1, y0, y1, ink):
+    """The box around the pixels near the colour `ink` in that part of the picture, from (x0, y0), or None."""
+    from PySide6.QtGui import QColor
+    near = lambda c: sum(abs(a - b) for a, b in zip(c.getRgb()[:3], ink.getRgb()[:3])) < 120
+    pts = [(x, y) for x in range(x0, x1) for y in range(y0, y1) if near(QColor(img.pixel(x, y)))]
+    if not pts:
+        return None
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs) - x0, max(xs) - x0, min(ys) - y0, max(ys) - y0
+
+
+def test_the_tray_marks_its_eq_with_a_dot(devices_window, qapp, check):
+    # (UI-RULES 33: in a menu, one of a group (a device's EQs in the tray) has a dot; a type or an on/off item has a
+    # check mark. The tray's EQ in use had the check mark of "EQ off, to compare": faults-seen.md, 2026-11-27)
+    from PySide6.QtCore import QCoreApplication, QEvent
+    from PySide6.QtGui import QAction, QActionGroup, QColor
+    from PySide6.QtWidgets import QMenu
+    from ui import theme_sheet, theme_tokens
+    from ui.app import App
+    w = devices_window
+    fake = types.SimpleNamespace(sw=w.sw, menu=QMenu(), win=w.win, on_onoff=lambda: None,
+                                 end_trial=lambda keep=False: None, switch=lambda key, pid: None, quit=lambda: None)
+    m = QMenu()
+    try:
+        App.build_menu(fake)
+        eqs = [a for a in fake.menu.actions() if a.text() == "Off" or a.text() in
+               [w.sw.profile_name(p) for p in w.sw.record(KEY)["profiles"]]]
+        grouped = bool(eqs) and all(a.actionGroup() is not None and a.actionGroup().isExclusive() for a in eqs)
+        # (a menu as the tray's: an item of an exclusive group, and an on/off item, both ticked)
+        one = QAction("One of a group", m, checkable=True)
+        group = QActionGroup(m)
+        group.setExclusive(True)
+        one.setActionGroup(group)
+        one.setChecked(True)
+        on = QAction("On or off", m, checkable=True)
+        on.setChecked(True)
+        m.addAction(one)
+        m.addAction(on)
+        # (the menus' part of the app's stylesheet on this menu only: this process's window has no theme. Without a
+        # stylesheet, Qt's Fusion draws the dot itself; the stylesheet's menus drew a check mark for both)
+        t = theme_tokens.build(False, theme_tokens.DEFAULT_ACCENT)
+        m.setStyleSheet(theme_sheet.scroll_areas_and_menus(t, {"chevron_right": ""}))
+        m.adjustSize()
+        img = m.grab().toImage()
+        rows = [m.actionGeometry(a) for a in (one, on)]
+        marks = [_ink_box(img, 2, 26, r.top() + 2, r.bottom() - 1, QColor(t["ink"])) for r in rows]
+    finally:
+        for menu in (fake.menu, m):
+            menu.deleteLater()  # (now: its actions' call-backs hold the stand-in, a loop the collector would find)
+        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    dot, tick = marks
+    round_dot = dot is not None and abs((dot[1] - dot[0]) - (dot[3] - dot[2])) <= 1 and 4 <= dot[1] - dot[0] <= 9
+    check("tray: the device's EQs are one group, and its chosen one has a round dot, not the check mark of an on/off "
+          "item (UI-RULES 33)", grouped and round_dot and tick is not None and dot != tick, (grouped, marks))
+
+
 def test_a_profile_taken_off_a_device_comes_back_with_undo(devices_window, qapp, check):
     from PySide6.QtWidgets import QToolButton
     w = devices_window

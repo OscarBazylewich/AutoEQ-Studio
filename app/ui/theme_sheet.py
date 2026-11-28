@@ -227,7 +227,11 @@ def scroll_areas_and_menus(t, img):
     is a note in this app ("No presets yet: …", "Calculate first", the tray's device playing): in the muted colour,
     readable (4.5:1), not the unavailable grey. A submenu's arrow is Windows 11's chevron. A menu's default item (the
     tray's Open AutoEQ Studio: the icon's own click) in semibold, as Windows marks it (a stylesheet's menu item drops
-    Qt's own bold). The square where two scroll bars meet is transparent (it had Qt's default colour)."""
+    Qt's own bold). The chosen one of a group (an exclusive QActionGroup: the tray's EQs) has a dot, as Windows 11's
+    menus; any other ticked item keeps Qt's check mark (UI-RULES 33). The square where two scroll bars meet is
+    transparent (it had Qt's default colour)."""
+    dot = lambda c: (f"qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5, stop:0 {c}, stop:0.42 {c}, "
+                     "stop:0.5 transparent, stop:1 transparent)")
     return f"""
     QScrollArea {{ background: transparent; border: none; }}
     QScrollArea > QWidget > QWidget {{ background: transparent; }}
@@ -240,6 +244,8 @@ def scroll_areas_and_menus(t, img):
     QMenu::item:default {{ font-weight: 600; }}
     QMenu::right-arrow {{ image: url({img['chevron_right']}); width: 12px; height: 12px; right: 8px; }}
     QMenu::separator {{ height: 1px; background: {t['stroke']}; margin: 4px 0; }}
+    QMenu::indicator:exclusive:checked {{ width: 14px; height: 14px; background: {dot(t['ink'])}; }}
+    QMenu::indicator:exclusive:checked:selected {{ background: {dot(t['sel_ink'])}; }}
     QScrollBar:vertical {{ background: transparent; width: 12px; margin: 0; }}
     QScrollBar::handle:vertical {{ background: {t['scroll']}; border-radius: 3px; min-height: 32px; margin: 2px 3px; }}
     QScrollBar:horizontal {{ background: transparent; height: 12px; margin: 0; }}
