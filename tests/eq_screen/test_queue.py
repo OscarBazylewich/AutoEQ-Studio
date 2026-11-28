@@ -83,8 +83,8 @@ def test_run_several_texts_of_the_text_survey(eq_screen, check, monkeypatch):
         qt.close(q)
     check("queue: the texts of the text survey: the line at the top, “Select an IEM and a target”, “1 EQ queued”; a "
           "row's progress is the job's message and the time (no “In progress: ”), its failure “Failed: …” or “Failed”",
-          lead == ("Generates an EQ for each selected IEM and target, saves each to History, and exports to Saved EQs if "
-                   "a file type is set in More settings › Saved files. Closing this window stops the queue.")
+          lead == ("Each EQ goes to History, and to Saved EQs if a file type is on (More settings › Saved files). "
+                   "Closing this window stops the queue.")
           and counts == ["Select an IEM and a target", "1 EQ queued"]
           and rows == ["Best fit adds one filter at a time: 3/12 · 6 s", "4 s", "Best fit adds one filter at a time: 1/12",
                        "Failed: No measurement", "Failed"], (lead, counts, rows))

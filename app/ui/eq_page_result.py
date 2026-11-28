@@ -193,7 +193,7 @@ class EqResult:
         # (the tooltips of these two numbers are set here; their Help lines are empty, so help_window.tag gives
         # none, and Maximum gain and Maximum Q show no tooltip: the text survey, 2026-11-24)
         self.chips["error"].setToolTip("Average difference between the EQ'd response and target (lower is better)")
-        self.chips["preamp"].setToolTip("Volume reduction to prevent clipping (highest EQ boost plus extra headroom)")
+        self.chips["preamp"].setToolTip("Highest EQ boost plus More headroom, to prevent clipping")
         # the best result for each filter count (the pick for its own count), as AutoEQ Local's chips (an EQ by hand
         # has one result, and no error worked out by a run: none to list)
         by_n = {}

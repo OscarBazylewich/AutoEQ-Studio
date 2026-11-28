@@ -71,7 +71,7 @@ class ProfilesScreen:
             b.clicked.connect(fn)
             if text == "Delete…":
                 row.addStretch(1)  # (last and apart: UI-RULES 14)
-                b.setToolTip("Delete the selected profile, its file, and all device assignments")
+                b.setToolTip("Delete profile, its file, and remove from all devices")
             if text == "Edit in Make an EQ":
                 line = QFrame()
                 theme.mark(line, vline=True)

@@ -76,8 +76,8 @@ class QueueWindow(QDialog):
         self._run_focus, self._table_focus = None, False  # (where the focus goes back to when the queue is done)
         v = QVBoxLayout(self)
         v.setContentsMargins(CARD, CARD, CARD, CARD)  # (Windows 11's roomier edges, as a card's)
-        lead = QLabel("Generates an EQ for each selected IEM and target, saves each to History, and exports to Saved "
-                      "EQs if a file type is set in More settings › Saved files. Closing this window stops the queue.")
+        lead = QLabel("Each EQ goes to History, and to Saved EQs if a file type is on (More settings › Saved files). "
+                      "Closing this window stops the queue.")
         lead.setWordWrap(True)
         theme.mark(lead, role="muted")
         v.addWidget(lead)

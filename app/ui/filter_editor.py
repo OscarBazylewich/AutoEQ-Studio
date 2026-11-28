@@ -376,7 +376,7 @@ class FilterEditor(QWidget):
             s.setSingleStep(1)
             s.setPageStep(10)
             s.setEnabled(on)
-            s.setToolTip(f"Filter {i + 1} gain: drag or use arrow keys (±0.1 dB). Double-click for 0 dB.")
+            s.setToolTip(f"Filter {i + 1} gain · double-click: 0 dB · arrow keys: ±0.1 dB")
             s.valueChanged.connect(lambda v, f=f, val=val: (f.__setitem__("gain", round(v / 10, 1)),
                                                              val.setText(f"{v / 10:+.1f}"), self._edited()))
             g.addWidget(s, 2, col, Qt.AlignHCenter)

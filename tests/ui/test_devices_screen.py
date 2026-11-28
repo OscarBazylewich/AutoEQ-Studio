@@ -1075,7 +1075,7 @@ def test_rename_and_examine_again_without_a_help_line(apo_on, check, monkeypatch
     got["line"] = (lab.accessibleName(), qt.description(lab), lab.property("help_key"))
     answer = lab.toolTip()
     monkeypatch.undo()
-    exam_tip = "Re-check with Equalizer APO's read-only Benchmark tool and show full results"
+    exam_tip = "Run Equalizer APO's read-only Benchmark again and show full results"
     exam = (exam_tip, "Does Equalizer APO use the EQ? (Examine again)", exam_tip, "#dev-check")
     # (2026-11-27: Rename…'s tooltip removed, both AIs' text audits; its name and F1 tag stay)
     check("devices: Rename… shows no tooltip and keeps its name and F1 tag; Examine again keeps its own tooltip, which "

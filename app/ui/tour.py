@@ -848,8 +848,7 @@ class _Steps(QFrame):
             it.setData(Qt.UserRole, i)
             if not ok:
                 it.setForeground(QColor(t["muted"]))
-                it.setToolTip("Its control is not on the screen (for example, there is no result): the next available step "
-                              "opens")
+                it.setToolTip("Not available now (e.g., no result yet): the next available step opens")
             if i == tr.i:
                 f = QFont(base)
                 f.setBold(True)

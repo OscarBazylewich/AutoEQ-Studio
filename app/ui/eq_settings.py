@@ -318,7 +318,7 @@ class EqSettings:
         window is made at its first use (adjust(), make_adjust_window)."""
         self.adjust_btn = QPushButton("Adjust…")
         icons.put(self.adjust_btn, "eq")  # (every button in the row with its symbol, UI-RULES 9)
-        self.adjust_btn.setToolTip("Fine-tune the target's tilt, bass, half-tilt, ear gain, treble, and air")
+        self.adjust_btn.setToolTip("Adjust target tilt, bass, half-tilt, ear gain, treble, and air")
         help_window.tag(self.adjust_btn, "#target-adjust")
         self.adjust_btn.clicked.connect(self.open_adjust)
         target_row.addWidget(self.adjust_btn)

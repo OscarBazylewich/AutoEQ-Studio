@@ -593,7 +593,7 @@ def test_tooltips_of_the_filter_controls(own_editor, check):
     check("filters: the type, the tick box and the ✕ of a slider column have no tooltip (their names stay)",
           tips == ["", "", ""], tips)
     check("filters: the tooltip of a slider gives its filter, the keys and the double-click",
-          slider == "Filter 1 gain: drag or use arrow keys (±0.1 dB). Double-click for 0 dB.", slider)
+          slider == "Filter 1 gain · double-click: 0 dB · arrow keys: ±0.1 dB", slider)
     check("filters: the tooltip of a frequency or Q box of the sliders is its filter and value, then the limits in ( )",
           bool(lim_f) and bool(lim_q) and freq == f"Filter 3 frequency ({lim_f})" and q == f"Filter 3 Q ({lim_q})",
           (freq, q))

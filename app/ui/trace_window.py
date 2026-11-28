@@ -452,7 +452,7 @@ class Stage(QWidget):
         choose.clicked.connect(win.choose_image)
         row.addWidget(choose)
         row.addStretch(1)
-        sub = _label("Supports graph screenshots from datasheets or websites (PNG, JPG, WebP)", "muted")
+        sub = _label("PNG, JPG, WebP, BMP, GIF, or TIFF", "muted")
         sub.setAlignment(Qt.AlignCenter)
         ev.addWidget(sub)
         self._zoom_bar()
@@ -1130,7 +1130,7 @@ class TraceWindow(QWidget):
         tools.addStretch(1)
         row = placed(v, QHBoxLayout())
         self.edit_btns = {}
-        for key, text, tip, fn in (("smooth", "Make smooth", "Smooth jagged steps on the selected curve (S)", self.smooth),
+        for key, text, tip, fn in (("smooth", "Make smooth", "Smooth the selected curve (S)", self.smooth),
                                    ("undo", "Undo", "Undo (Ctrl+Z)", self.undo), ("redo", "Redo", "Redo (Ctrl+Shift+Z)", self.redo),
                                    ("clear", "Clear", "Clear the selected curve (Delete)", self.clear)):
             if key == "clear":
@@ -1280,8 +1280,7 @@ class TraceWindow(QWidget):
             b.setVisible(on)
             b.setEnabled(yours)
             b.setText("custom ↺" if yours else "automatic")
-            b.setToolTip("Custom value. Click to reset to automatic." if yours else
-                         "Set automatically. Edit to override.")
+            b.setToolTip("Click to reset to automatic" if yours else "Edit to make it custom")
 
     def update_ui(self):
         t = self.t

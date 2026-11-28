@@ -309,11 +309,11 @@ def test_top_bar_tooltips(devices_window, online, check):
     check("window: Guide, Help, the bar of an EQ for 5 minutes, Keep it and Do not keep it have no tooltip; Presets "
           "and Online / Offline have the words of the text survey; the bar says “(all apps)”",
           seen == {"guide": ("", True), "help": ("", True),
-                   "presets": "Save or load Make an EQ settings as a preset (settings only)",
+                   "presets": "Save or load Make an EQ settings (not files)",
                    "trial buttons": [("Do not keep it", ""), ("Keep it", "")],
                    "trial bar": ("", "“Trial EQ” on Headset (EarPods) (all apps)"),
-                   "online": "Online: can access online databases. Click to go Offline (local data only).",
-                   "offline": "Offline: local data only, no internet access. Click to go Online."}, seen)
+                   "online": "Online: uses the online databases. Click to go offline.",
+                   "offline": "Offline: only data on this PC. Click to go online."}, seen)
 
 
 
@@ -323,8 +323,8 @@ def test_presets_reads_its_tooltip_to_a_screen_reader(devices_window, check):
     b = devices_window.win.presets_btn
     got = (b.property("tip"), qt.description(b), b.property("help_key"))
     check("window: a screen reader reads the tooltip of Presets as its description; F1 still opens its Help entry",
-          got == ("Save or load Make an EQ settings as a preset (settings only)",
-                  "Save or load Make an EQ settings as a preset (settings only)", "#presets"), got)
+          got == ("Save or load Make an EQ settings (not files)",
+                  "Save or load Make an EQ settings (not files)", "#presets"), got)
 
 
 def test_online_offline_shows_no_message(check):

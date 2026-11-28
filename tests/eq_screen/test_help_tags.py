@@ -95,8 +95,8 @@ def test_screen_reader_line_is_the_tooltip(eq_screen, check):
     from ui import help_window
     from ui.help_texts import HELP
     page = eq_screen.page
-    want = {"#queue": "Batch-generate EQs for multiple IEMs or targets; saves each to History",
-            "#target-adjust": "Fine-tune the target's tilt, bass, half-tilt, ear gain, treble, and air",
+    want = {"#queue": "Generate EQs for many IEMs or targets, one after another",
+            "#target-adjust": "Adjust target tilt, bass, half-tilt, ear gain, treble, and air",
             "#hand-close": "Return to previous EQ (edits stay in the list)",
             "#eq-graph": "Drag handle: frequency & gain · Scroll on handle: Q · Right-click: filter type or remove · "
                          "Double-click graph: add filter"}
@@ -514,7 +514,7 @@ def test_listen_without_help_lines(eq_screen, check):
     check("help: Same level and Hide the names keep the tooltip of their own, which a screen reader reads (no line of "
           "Help)",
           got == {"Same level": ("Matches loudness across all versions so volume doesn't skew comparisons",) * 2,
-                  "Hide the names": ("Labels versions A, B, C… in random order until you click “Show the names”",) * 2},
+                  "Hide the names": ("Shuffles and hides names as A, B, C…",) * 2},
           got)
     line = "Blind test to see if you can tell two versions apart"
     got = [(w.toolTip(), qt.description(w)) for w in (lis.abx_row, lis.abx_a, lis.abx_b, lis.abx_n, lis.abx_box)]
@@ -588,7 +588,7 @@ def test_numbers_of_your_result_without_a_help_line(eq_screen, check):
           got["boost"] == ("", "Maximum gain", "", "set-res-boost") and got["maxq"] == ("", "Maximum Q", "", "set-res-maxq"),
           got)
     error = "Average difference between the EQ'd response and target (lower is better)"
-    preamp = "Volume reduction to prevent clipping (highest EQ boost plus extra headroom)"
+    preamp = "Highest EQ boost plus More headroom, to prevent clipping"
     check("help: Error and Pre-amp of Your result keep the tooltip of their own, which a screen reader reads (no line "
           "of Help), and their entry in Help",
           got["error"] == (error, "Error", error, "set-res-error")

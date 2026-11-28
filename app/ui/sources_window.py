@@ -179,7 +179,7 @@ class Sources(QDialog):
         self.pages.setCurrentIndex(1)
         refresh = QPushButton("Update the lists")
         icons.put(refresh, "refresh")
-        refresh.setToolTip("Refresh all database lists (requires Online mode)")
+        refresh.setToolTip("Refresh database lists (needs Online)")
         refresh.clicked.connect(lambda: self.refresh(force=True))
         folder = QPushButton("Open the downloads folder")
         icons.put(folder, "folder")

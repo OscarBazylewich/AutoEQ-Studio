@@ -7,13 +7,13 @@ screens'. Words only: nothing is imported here.
 
 HELP_DEVICES = {'#dev-check': ['', 'q-applies'],
  '#presets': '',
- '#backup': 'Export all data to a .zip backup, or restore any backup file (restarts AutoEQ Studio)',
+ '#backup': 'Loading a backup restarts AutoEQ Studio',
  '#files-folder': ['', 'q-files'],
  '#dev-rename': '',
  '#dev-remove': '',
  '#prof-edit': ['', 'by-hand', 'set-use-update'],
  '#hotkey': 'Cycles through the active device\'s EQs, then Off (works in all apps)',
- '#onoff-hotkey': ['Toggles EQ on or off for the active device (works in all apps)', 'match-loudness'],
+ '#onoff-hotkey': ['Active device; works in all apps', 'match-loudness'],
  '#onoff-matched': ['', 'match-loudness']}
 
 SETTINGS_DEVICES = [{'title': 'Devices',

@@ -277,8 +277,7 @@ class EqCards:
         row.addWidget(find)
         add = QPushButton("Add…")
         icons.put(add, "add")
-        add.setToolTip("Import target files from this PC" if kind == "target" else
-                       "Import measurement files from this PC")
+        add.setToolTip("Add from this PC")
         add.clicked.connect(lambda _=False, k=kind: self.add_files(k))
         row.addWidget(add)
         if kind == "measurement":
@@ -448,7 +447,7 @@ class EqCards:
         self.cancel_btn.hide()
         self.queue_btn = QPushButton("Queue…")
         icons.put(self.queue_btn, "list")  # (every button in the row with its symbol, UI-RULES 9)
-        self.queue_btn.setToolTip("Batch-generate EQs for multiple IEMs or targets; saves each to History")
+        self.queue_btn.setToolTip("Generate EQs for many IEMs or targets, one after another")
         self.queue_btn.clicked.connect(self.open_queue)
         help_window.tag(self.queue_btn, "#queue")
         run_row.addWidget(self.run_btn)
@@ -591,7 +590,7 @@ class EqCards:
         self.all_btn.clicked.connect(self.open_all_results)
         pick.addWidget(self.all_btn)
         self.cmp_btn = QPushButton("Compare…")
-        self.cmp_btn.setToolTip("Compare two EQs side by side (other filter counts, session EQs, or History)")
+        self.cmp_btn.setToolTip("Compare two EQs on one graph")
         self.cmp_btn.clicked.connect(self.open_compare)
         help_window.tag(self.cmp_btn, "#compare-results")
         pick.addWidget(self.cmp_btn)

@@ -210,7 +210,7 @@ class HistoryWindow(QDialog):
             theme.mark(show, primary=True)
             self._enter.button = show
         icons.put(show, "view")  # (after the accent: its symbol is drawn in the accent's text colour then)
-        show.setToolTip("Load this EQ on the graph and result card, with its files if available")
+        show.setToolTip("Load this EQ, with its target and measurement if found")
         show.clicked.connect(lambda: (self.page.show_history_entry(e), self.accept()))
         # (Show, then ⋯ with the other commands: Copy, Keep to compare, Remove from the history; the UI audit,
         # 2026-11-08: the 3 buttons with words took half of the row, and an EQ used 5 lines)

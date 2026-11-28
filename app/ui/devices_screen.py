@@ -371,7 +371,7 @@ class DevicesScreen:
             row.addWidget(self.check_label, 1)
             chk = QPushButton("Examine again")
             icons.put(chk, "refresh")
-            chk.setToolTip("Re-check with Equalizer APO's read-only Benchmark tool and show full results")
+            chk.setToolTip("Run Equalizer APO's read-only Benchmark again and show full results")
             chk.clicked.connect(lambda: self.check_device(key))
             chk.setProperty("card_place", "check")
             help_window.tag(chk, "#dev-check")
@@ -398,7 +398,7 @@ class DevicesScreen:
             self._auto_check(key)
         hk, onoff = self.sw.s.get("hotkey"), self.sw.s.get("onoff_hotkey")
         lay.addWidget(muted("Switch profiles in the tray menu" + (f" or with {hk} while active." if hk else ".")
-                            + (f" Press {onoff} to toggle EQ." if onoff else "")))
+                            + (f" {onoff}: EQ on/off." if onoff else "")))
         lay.addStretch(1)
         self._card_rows = [str(pid) for pid in rec["profiles"]]
         self._card_focus_again(place, old_rows)

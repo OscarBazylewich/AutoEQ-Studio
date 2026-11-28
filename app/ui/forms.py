@@ -680,8 +680,7 @@ class Field(QWidget):
         self.tag.setVisible(bool(state))
         if state:
             self.tag.setText("custom ↺" if state == "yours" else "automatic")
-            self.tag.setToolTip("Custom value. Click to reset to automatic." if state == "yours"
-                                else "Set automatically. Edit to override.")
+            self.tag.setToolTip("Click to reset to automatic" if state == "yours" else "Edit to make it custom")
             self.tag.setEnabled(state == "yours")
         if self._pair is not None:
             self._pair_tags()

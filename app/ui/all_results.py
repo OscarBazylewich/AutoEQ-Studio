@@ -98,7 +98,7 @@ class AllResults(QDialog):
         fit_to_screen(self, (940, 720), (720, 560))
         v = QVBoxLayout(self)
         v.setContentsMargins(CARD, CARD, CARD, CARD)  # (Windows 11's roomier edges, as a card's)
-        lead = QLabel("Click a result to show it on the result card")
+        lead = QLabel("Click a result to show it in Your result")
         theme.mark(lead, role="muted")
         v.addWidget(lead)
         # (no note under the grid: the owner removed it in the text survey, 2026-11-24)

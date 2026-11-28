@@ -243,9 +243,9 @@ def test_all_results_texts_of_the_text_survey(four, check):
     muted = [lab.text() for lab in ar.findChildren(QLabel)  # (the footer's message line aside)
              if lab.property("role") == "muted" and not ar.footer.isAncestorOf(lab)]
     found = {"muted lines": muted, "grid shown": not ar.grid.isHidden(), "note": hasattr(ar, "grid_note")}
-    check("all results: the only gray line is “Click a result to show it on the result card”; under the grid there "
+    check("all results: the only gray line is “Click a result to show it in Your result”; under the grid there "
           "is no note (it told the lowest error, the highlighted cells and “up to … filters”)",
-          found == {"muted lines": ["Click a result to show it on the result card"], "grid shown": True, "note": False},
+          found == {"muted lines": ["Click a result to show it in Your result"], "grid shown": True, "note": False},
           found)
 
 

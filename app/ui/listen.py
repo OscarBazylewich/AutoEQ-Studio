@@ -304,7 +304,7 @@ class Listen(QGroupBox):
         # ABX test disables as one; the Play row stays enabled. The UI audit, 2026-11-08)
         ears.addWidget(self.lm)
         self.blind = QCheckBox("Hide the names")
-        self.blind.setToolTip("Labels versions A, B, C… in random order until you click “Show the names”")
+        self.blind.setToolTip("Shuffles and hides names as A, B, C…")
         self.blind.toggled.connect(self.hide_names_changed)
         ears.addWidget(self.blind)
         self.reveal_btn = QPushButton("Show the names")

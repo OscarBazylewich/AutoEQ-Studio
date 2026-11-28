@@ -271,7 +271,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
         self.presets_btn = QPushButton("Presets")
         theme.mark(self.presets_btn, nav=True)
         icons.put(self.presets_btn, "presets")
-        self.presets_btn.setToolTip("Save or load Make an EQ settings as a preset (settings only)")
+        self.presets_btn.setToolTip("Save or load Make an EQ settings (not files)")
         from ui import help_window
         help_window.tag(self.presets_btn, "#presets")
         # (the menu the button's own, so it shows Windows 11's chevron as every button with a menu does (the theme's
@@ -628,9 +628,9 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
             widths.append(self.online_btn.sizeHint().width())
         self.online_btn.setMinimumWidth(max(widths))
         self.online_btn.setText("Online" if not off else "Offline")
-        self.online_btn.setToolTip("Online: can access online databases. Click to go Offline (local data only)."
+        self.online_btn.setToolTip("Online: uses the online databases. Click to go offline."
                                    if not off else
-                                   "Offline: local data only, no internet access. Click to go Online.")
+                                   "Offline: only data on this PC. Click to go online.")
         if hasattr(self, "chk_offline"):
             self.chk_offline.blockSignals(True)
             self.chk_offline.setChecked(off)
