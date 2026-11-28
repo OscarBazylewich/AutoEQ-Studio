@@ -205,6 +205,38 @@ def test_history_message_box_in_the_history_window(places, check):
           and place == (True, True) and after == (not kept, not kept), (before, place, after))
 
 
+def test_manually_shows_best_fits_settings(places, check):
+    page, st = places.page, places.page.settings
+    rows = ("best_fit.filter_counts", "best_fit.layout", "best_fit.gain_max", "site_single.rows")
+    seen = {}
+
+    def look(name):
+        qt.settle(0.5, 60)
+        notes = {n.get("path") for n in (page.auto or {}).get("notes") or []}
+        tabs = [t.text() for t in st.adv_form.tab_btns.values() if not t.isHidden()]
+        seen[name] = ({p: _applies(st, p) for p in rows}, "Best fit" in tabs,
+                      "best_fit.filter_counts" in notes, "site_single.rows" in notes, page.S["mode"])
+    try:
+        _mode(places, "site_single")
+        look("Automatically")
+        page.set_way("hand", remember=False)
+        look("Manually")
+        page.set_way("auto", remember=False)
+        look("Automatically again")
+    finally:
+        page.set_way("auto", remember=False)
+        _mode(places, "best_fit")
+    best = ({"best_fit.filter_counts": True, "best_fit.layout": True, "best_fit.gain_max": True,
+             "site_single.rows": False}, True, True, False, "site_single")
+    site = ({"best_fit.filter_counts": False, "best_fit.layout": False, "best_fit.gain_max": False,
+             "site_single.rows": True}, False, False, True, "site_single")
+    # (the control audit's item E, 2026-11-27: on Manually the rows followed Automatically's method, so with a Website
+    # method chosen Best fit's rows were hidden, though Calculate from these filters runs Best fit with them)
+    check("settings: on Manually, Settings and More settings show Best fit's rows, its automatic values and their "
+          "lines in About these settings, with a Website method chosen on Automatically; the method chosen stays",
+          seen == {"Automatically": site, "Manually": best, "Automatically again": site}, seen)
+
+
 def test_rig_change_in_the_target_card(places, check):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest

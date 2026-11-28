@@ -138,10 +138,11 @@ class EqSettings:
         page, m = self.page, self.page.meta
         C = self.eq_settings.CHOICES
         S = lambda: page.S
-        mode = lambda *ms: lambda: S()["mode"] in ms
+        # (the method whose rows show: on Manually, Best fit's, as Calculate from these filters runs Best fit)
+        mode = lambda *ms: lambda: self.method() in ms
         lay = lambda: next((l for l in m.get("layouts", []) if l["key"] == S()["best_fit"]["layout"]), {})
-        fixed = lambda: S()["mode"] == "best_fit" and bool(lay().get("fixed"))
-        free = lambda: S()["mode"] == "best_fit" and not lay().get("fixed")
+        fixed = lambda: self.method() == "best_fit" and bool(lay().get("fixed"))
+        free = lambda: self.method() == "best_fit" and not lay().get("fixed")
         shelves = lambda: free() and lay().get("shelves", True)
         multi = mode("site_sweep", "best_fit")
         audible = lambda: multi() and S()["scoring"]["pick"] == "audible"
@@ -200,6 +201,8 @@ class EqSettings:
         self.fold.add(self.form)
         self._label_checks()
         slot.addWidget(self.fold)
+        # (the rows and the automatic values follow the tab Automatically or Manually: method())
+        above.currentChanged.connect(lambda _i: self.way_changed())
         tab_order(above, self.fold)  # (before Calculate, Queue… and Start, which are under it: it came after them)
         yield "settings"
 
@@ -241,7 +244,7 @@ class EqSettings:
                  mode("best_fit")),
                 (None, mine_row, mode("best_fit")),  # (under the box that it fills: UI-RULES 27)
                 ("", [("best_fit.start_keep", "check")],
-                 lambda: S()["mode"] == "best_fit" and S()["best_fit"]["start_filters"].strip()),
+                 lambda: self.method() == "best_fit" and S()["best_fit"]["start_filters"].strip()),
                 # (only the two methods that run many fits use it, pipeline.py: one box, last in the tab of the method
                 # shown; it had a tab of its own, This PC: the control audit, 2026-11-27)
                 ("CPU cores (0 = all the cores minus 1)", [("performance.cores", "num")], multi,
@@ -777,9 +780,22 @@ class EqSettings:
                                   f"{hz(S['scoring']['band_hz'][0])}–{hz(S['scoring']['band_hz'][1])}")
         # (only what the method in use has in More settings: the layout and the limits are Best fit's, the search
         # ranges are Website AutoEQ: find the best settings', CPU cores both's; the first item with a capital letter)
-        own = {"best_fit": "layout, limits, CPU, ", "site_sweep": "search ranges, CPU, "}.get(S["mode"], "")
+        own = {"best_fit": "layout, limits, CPU, ", "site_sweep": "search ranges, CPU, "}.get(self.method(), "")
         words = own + "website values and saved files"
         self.adv.summary.setText(words[0].upper() + words[1:])
+
+    def method(self):
+        """The method whose settings show: the one chosen on Automatically; on Manually, Best fit (Calculate from
+        these filters runs Best fit with its settings: the control audit's item E, 2026-11-27)."""
+        return "best_fit" if getattr(self.page, "way", "auto") == "hand" else self.page.S["mode"]
+
+    def way_changed(self):
+        """Automatically or Manually shown: the rows of its method, and their automatic values (page.refresh_auto)
+        when the method changes with it."""
+        if self.page.S["auto"]["enabled"] and getattr(self.page, "curves", None) and self.page.S["mode"] != "best_fit":
+            self.page.refresh_auto()
+        else:
+            self.refresh()
 
     def forms(self):
         """The forms of the settings' boxes made so far: Rig change's (in the Target and Measurement card), Settings'
@@ -791,7 +807,7 @@ class EqSettings:
         """{path: (value, reason)}: the Website methods' boxes that the website of the curves fixes (no gain boxes or no
         Q boxes on its AutoEQ panel: eq.site_values), with a Website method; else {}."""
         S, info = self.page.S, getattr(self.page, "site_info", None) or {}
-        if S["mode"] not in ("site_single", "site_sweep") or S["site"].get("profile") == "custom":
+        if self.method() not in ("site_single", "site_sweep") or S["site"].get("profile") == "custom":
             return {}
         return {p: (x["value"], x["tip"]) for p, x in (info.get("locks") or {}).items()
                 if isinstance(x, dict) and "value" in x and "tip" in x}

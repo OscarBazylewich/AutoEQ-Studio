@@ -377,6 +377,19 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
             S["export"][f] = f == file
         self.changed(curves=self.site_values_change(was, S["mode"]))
 
+    def refresh_auto(self):
+        """The automatic settings (EqGraph's). On Manually they are Best fit's, whatever the method chosen on
+        Automatically: Calculate from these filters runs Best fit with them, and Settings shows Best fit's rows there
+        (the control audit's item E, 2026-11-27). The method chosen stays as it is."""
+        if getattr(self, "way", "auto") != "hand" or self.S["mode"] == "best_fit":
+            EqGraph.refresh_auto(self)
+            return
+        was, self.S["mode"] = self.S["mode"], "best_fit"
+        try:
+            EqGraph.refresh_auto(self)
+        finally:
+            self.S["mode"] = was
+
     def apply_bands(self, a):
         """A graphic EQ app's sliders: its range and steps, or the defaults when it states none (settings.js)."""
         S, lim = self.S, self.meta.get("limits", {})

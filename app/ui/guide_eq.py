@@ -775,7 +775,9 @@ def eq_steps(page):
                  "Add filter starts it with its first filter. An EQ file (Equalizer APO, AutoEq, Room EQ Wizard or "
                  "Peace): click Import an EQ file… and select it. Pasted filters: paste them in the Filters box, then "
                  "click Start. Then you add and change the filters, and Save filters, Use on device and Listen operate "
-                 "as for a calculated EQ. A measurement and a target are optional. Close shows the previous EQ again.",
+                 "as for a calculated EQ. A measurement and a target are optional. Close shows the previous EQ again. "
+                 "On Manually, Settings and More settings show Best fit's settings: Calculate from these filters uses "
+                 "them.",
          "demo": [{"click": lambda: page.way_btns["hand"], "say": "Click Manually", "then": manual_demo}]},
         {"chapter": "3 · Calculate and examine", "title": "Examine it on the graph", "target": lambda: page.plot,
          "ready": has_curves,

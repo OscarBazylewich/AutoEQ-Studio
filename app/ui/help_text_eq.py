@@ -487,7 +487,9 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'A measurement and a target are optional: with them, the graph shows your IEM with '
                                     'the EQ, and the error. If the EQ started from a profile, Use on device › Update '
                                     'saves it into that profile. Close, on its result card, shows the result before '
-                                    'it.']},
+                                    'it.',
+                                    "On Manually, Settings and More settings show Best fit's settings: Calculate from "
+                                    'these filters uses them.']},
                           {'key': '#hand-start',
                            'title': 'Start and Import an EQ file… (Manually)',
                            'body': ['Below Start from on the Manually tab. It starts a manual EQ from the item in '
