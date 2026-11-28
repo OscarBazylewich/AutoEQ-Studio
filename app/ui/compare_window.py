@@ -93,15 +93,17 @@ class CompareWindow(QDialog):
         super().__init__(page)
         self.page, self.svc = page, page.svc
         self.data, self.hot, self.avg_hot, self.picked, self.busy, self.again = None, -1, None, {}, False, None
-        self.has_average = False  # (an average's box offered: its line's name under the chart)
+        self.has_average = False  # (an average's box offered: its line's name above the chart)
         self.setWindowTitle("Other measurements of this model")  # (its button's words, UI-RULES 17)
         # (Qt's own minimum counts each wrapped line of text once, and then squeezed the chart's card, cutting off its
-        # scale: room here for the note and the legend on two lines each. Both kept within the screen's free room: on
+        # scale: room here for the note and the legend on two lines each (690: at 660 the legend's second line was
+        # cut, and with the legend above the chart, its scale, 2026-11-27). Both kept within the screen's free room: on
         # a short screen the chart and the measurements' list give up what its smallest size is lower, each keeping
         # some, so Close stays in the window)
-        short = fit_to_screen(self, (940, 860), (700, 660))
+        short = fit_to_screen(self, (940, 860), (700, 690))
         both = 150 + 120 - short  # (their usual smallest heights: 150 and 120)
-        chart_min = max(60, both * 150 // 270)
+        chart_min = max(40, both * 150 // 270)  # (40: 60 until the names went above it; at 175 % the chart kept 60
+        # and went past its card's foot, its scale cut)
         list_min = max(40, both - chart_min)
         v = QVBoxLayout(self)
         v.setContentsMargins(CARD, CARD, CARD, CARD)  # (Windows 11's roomier edges, as every window's)
@@ -157,12 +159,13 @@ class CompareWindow(QDialog):
         theme.mark(chart_card, card=True)
         cc = QVBoxLayout(chart_card)
         cc.setContentsMargins(6, 6, 6, 4)
-        cc.addWidget(self.chart)
-        v.addWidget(chart_card, 1)
-        # (the lines' names in a line under the chart, each after a short line in its colour and style, as the other
-        # graphs of the app: the UI audit, 2026-11-08; 2 lines of words told them)
+        # (the lines' names in a line above the chart, each after a short line in its colour and style, as the other
+        # graphs of the app (UI-RULES 32; under it until 2026-11-27): the UI audit, 2026-11-08; 2 lines of words told
+        # them)
         self.names = CurveNames()
         cc.addWidget(self.names)
+        cc.addWidget(self.chart)
+        v.addWidget(chart_card, 1)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -531,7 +534,7 @@ class CompareWindow(QDialog):
         return not self.data.get("target_rig") or c.get("rig") == self.data["target_rig"]
 
     def _set_names(self, pens):
-        """The names under the chart: only of the lines that these measurements give (a line that the pointer shows,
+        """The names above the chart: only of the lines that these measurements give (a line that the pointer shows,
         on a row or an average's box, included), nothing before a search. Given again only when they change: the
         chart is drawn again at each move of the pointer from row to row."""
         d, items = self.data, []

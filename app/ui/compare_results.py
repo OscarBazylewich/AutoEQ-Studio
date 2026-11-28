@@ -5,7 +5,7 @@ filters in two tables. Nothing is changed; Show A / Show B put one back on the r
 or a History EQ as History's Show does.
 The graph is drawn as Make an EQ's (in a card, the graph's own colours, never the accent): A in its blue (with the
 EQ), B in its pink, the three told apart from the orange measurement by colour-blind eyes too (the dataviz checks;
-the graph's green failed them beside the orange); the curves' names in a line under it, and a short line in each
+the graph's green failed them beside the orange); the curves' names in a line above it, and a short line in each
 EQ's colour beside A and B and the titles of their filter tables (the UI audit, 2026-11-08). Redrawn when Windows switches light/dark or its accent colour.
 The numbers and both filter tables in Windows 11's table look, as Profiles and Run several (2026-10-23): no grid
 lines, each heading at the left over its words (the cells' room at the left: ui\\theme_sheet.py's eq_windows,
@@ -165,17 +165,18 @@ class CompareResults(QDialog):
         self.plot.getAxis("left").setLabel("dB")
         self.plot.setFixedHeight(PLOT_HIGH)  # (less on a short window: fit_plot)
         self.plot.showGrid(x=True, y=True, alpha=0.25)
-        # (the curves' names in a line under the graph, as every graph of the app; pyqtgraph's legend gathers them,
-        # hidden: the UI audit, 2026-11-08)
+        # (pyqtgraph's legend gathers the curves' names, hidden: they're in a line above the graph, UI-RULES 32)
         self.legend = self.plot.addLegend(offset=(10, -10))
         self.legend.setVisible(False)
         card = self.card = QFrame()  # (the graph in a card, as Make an EQ's)
         theme.mark(card, card=True)
         cl = QVBoxLayout(card)
-        cl.setContentsMargins(0, 0, 0, 4)
-        cl.addWidget(self.plot)
+        cl.setContentsMargins(0, 6, 0, 0)
+        # (the curves' names above the graph, as Make an EQ's and every graph of the app (UI-RULES 32): they were
+        # under it, 2026-11-27)
         self.names = CurveNames()
         cl.addWidget(self.names)
+        cl.addWidget(self.plot)
         v.addWidget(card)
         self.numbers = QTableWidget(0, 3)
         self.numbers.setObjectName("eqwNumbers")  # (room at the left of its cells: ui\theme_sheet.py)

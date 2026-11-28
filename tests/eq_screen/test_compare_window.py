@@ -230,7 +230,8 @@ def test_fits_a_small_screen(eq_screen, monkeypatch, check):
           "big screen it opens and shrinks as before",
           all(s["fits"] and s["Close in sight"] and not s["over"] and s["chart"][0] >= s["chart"][1] and s["chart"][2]
               and s["list"][0] >= s["list"][1] for s in small)
-          and big["opens"] == (940, 860) and big["smallest"] == (700, 660) and big["chart"][1:] == (150, True)
+          # (690: 660 until 2026-11-27, when the names went above the chart; at 660 their second line was cut)
+          and big["opens"] == (940, 860) and big["smallest"] == (700, 690) and big["chart"][1:] == (150, True)
           and big["list"][1] == 120 and big["Close in sight"] and not big["over"], seen)
     # (from test_smallest_size_fits, the test audit of 2026-11-25, whose other parts this test has: Qt's own smallest
     # size counts each wrapped line of text once, and at it the model's box was a few letters wide beside a long
@@ -386,6 +387,21 @@ def test_curve_names_samples_as_their_lines(eq_screen, monkeypatch, check):
     check("ui: each name's sample under Which measurement's chart has its lines' colour, alpha, width and style",
           len(samples) == 4 and all(s in lines for s in samples.values()), (samples, sorted(lines)))
 
+
+
+def test_curve_names_above_the_chart(eq_screen, monkeypatch, check):
+    # (2026-11-27, faults seen in the pictures: the names were under the chart; UI-RULES 32 puts a graph's names next
+    # to it, above Make an EQ's graph, as every graph of the app)
+    cw = _shown_with(eq_screen.page, monkeypatch)
+    try:
+        qt.pump(100)
+        top = lambda w: w.mapTo(cw, w.rect().topLeft()).y()
+        seen = {"names": (top(cw.names), top(cw.names) + cw.names.height()), "chart": top(cw.chart),
+                "same card": cw.names.parentWidget() is cw.chart.parentWidget()}
+    finally:
+        qt.close(cw)
+    check("ui: Other measurements of this model has its curve names in a line above the chart, in its card (UI-RULES "
+          "32)", seen["same card"] and seen["names"][1] <= seen["chart"], seen)
 
 def test_labels_in_one_column(eq_screen, monkeypatch, check):
     # (2026-11-10, the code's review: "Rig of your target" sat at the window's left edge and its list at the far

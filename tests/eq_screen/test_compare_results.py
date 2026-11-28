@@ -98,6 +98,22 @@ def test_compare_texts_of_the_text_survey(eq_screen, history_eq, check):
           and found["History EQ on the card"], found)
 
 
+
+def test_compare_curve_names_above_the_graph(eq_screen, history_eq, check):
+    # (2026-11-27, faults seen in the pictures: the names were under the graph; UI-RULES 32 puts a graph's names next
+    # to it, above Make an EQ's graph, as every graph of the app)
+    dlg = CompareResults(eq_screen.page)
+    try:
+        dlg.show()
+        qt.pump(200)
+        top = lambda w: w.mapTo(dlg, w.rect().topLeft()).y()
+        seen = {"names": (top(dlg.names), top(dlg.names) + dlg.names.height()), "graph": top(dlg.plot),
+                "same card": dlg.names.parentWidget() is dlg.plot.parentWidget(), "count": len(dlg.names.items)}
+    finally:
+        qt.close(dlg)
+    check("compare: the curves' names are in a line above the graph, in its card (UI-RULES 32)",
+          seen["same card"] and seen["names"][1] <= seen["graph"] and seen["count"] >= 3, seen)
+
 def test_compare_one_filter_says_filter(eq_screen, history_eq, check):
     # (2026-11-10: a result of one filter was "#98 · 1 filters · …" in Compare's lists)
     page = eq_screen.page
