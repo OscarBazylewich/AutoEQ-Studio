@@ -144,6 +144,30 @@ def test_traced_colour_has_its_words(eq_screen, check):
           "curve", seen.get("no image") == (False, False) and seen.get("traced") == (True, True)
           and seen.get("words") == "Traced color" and seen.get("before the swatch, on its line"), seen)
 
+
+def test_open_image_once(eq_screen, check):
+    # (Gemini's finding 15, 2026-11-27: with no picture, Open image… showed twice, in the top row and in the drop
+    # zone; the top row's now shows only with a picture, beside Remove image)
+    tw = _new(eq_screen)
+    seen = {}
+    shown = lambda: {"top row": tw.open_btn.isVisible(), "drop zone": tw.stage.choose_btn.isVisible(),
+                     "Remove image": tw.remove_btn.isVisible()}
+    try:
+        seen["no image"] = shown()
+        _sample(eq_screen, tw, 0)
+        seen["a picture"] = shown()
+        tw.remove_image()  # (no curve traced: no question)
+        qt.pump(100)
+        seen["removed"] = shown()
+        seen["focus after Remove image"] = tw.focusWidget() is tw.stage.choose_btn
+    finally:
+        qt.close(tw)
+    check("tracer: Open image… shows once: in the drop zone with no picture, in the top row beside Remove image with "
+          "one; after Remove image the drop zone's has the focus",
+          seen.get("no image") == {"top row": False, "drop zone": True, "Remove image": False}
+          and seen.get("a picture") == {"top row": True, "drop zone": False, "Remove image": True}
+          and seen.get("removed") == seen.get("no image") and seen.get("focus after Remove image"), seen)
+
 def test_chosen_rows_buttons_pointed_at(eq_screen, check):
     # (2026-10-23: pointed at, the chosen curve's dot and ✕ showed almost no fill: the quiet buttons' own fill on the
     # chosen row's, #eaeaea on #ececec in light, #383838 on #3a3a3a in dark. Now as Find…'s row's ✕: Windows 11 lays

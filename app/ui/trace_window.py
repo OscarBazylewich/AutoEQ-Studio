@@ -501,6 +501,11 @@ class Stage(QWidget):
     def update_empty(self):
         self.empty.setVisible(self.qimg is None)
         self.zoom_box.setVisible(self.qimg is not None)
+        # (the top row's Open image… only beside Remove image, with a picture: with none, the drop zone's Open
+        # image… is the one; two showed: Gemini's finding 15, 2026-11-27)
+        top = getattr(self.win, "open_btn", None)
+        if top is not None:
+            top.setVisible(self.qimg is not None)
         self.update()
 
     def resizeEvent(self, e):
@@ -2008,7 +2013,8 @@ class TraceWindow(QWidget):
         # deleted control away from isVisibleTo and isAncestorOf)
         if (had is None or had is not self.focusWidget() or not had.isVisibleTo(self)
                 or self.stage.isAncestorOf(had)):  # (also True for the picture itself)
-            self.open_btn.setFocus(Qt.OtherFocusReason)
+            # (the drop zone's Open image… while the top row's is hidden: with no picture shown)
+            (self.open_btn if self.open_btn.isVisibleTo(self) else self.stage.choose_btn).setFocus(Qt.OtherFocusReason)
 
     def dragEnterEvent(self, e):
         if e.mimeData().hasUrls() or e.mimeData().hasImage():

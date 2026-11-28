@@ -3024,7 +3024,10 @@ def test_a_load_with_the_focus_on_guide_gives_the_focus_to_the_picture(eq_screen
         tw.guide_btn.setFocus(Qt.TabFocusReason)
         QTest.keyClick(tw.guide_btn, Qt.Key_V, Qt.ControlModifier)
         qt.wait_for(lambda: tw.loading, 10)
-        during = QApplication.focusWidget() is tw.open_btn
+        # (where Qt moved it: Open image… of the top row until 2026-11-27, now hidden with no picture, so another
+        # control or none; what counts is that no control keeps it)
+        f = QApplication.focusWidget()
+        during = f is not tw.stage and f is not tw.guide_btn  # (None now: Qt finds no control to give it)
         qt.wait_for(lambda: not tw.loading, 20)
         qt.pump(100)
         after = QApplication.focusWidget() is tw.stage
@@ -3033,7 +3036,7 @@ def test_a_load_with_the_focus_on_guide_gives_the_focus_to_the_picture(eq_screen
         tw.close()
         qt.pump(30)
     check("tracer: a load that starts with the focus on Guide gives the focus to the new picture (Qt moved it to Open "
-          "image…, and Open image… kept it)", (during, after) == (True, True), (during, after))
+          "image…, and Open image… kept it)", (during, after) == (True, True), (during, after, repr(f)))
 
 
 def test_after_remove_image_open_image_has_the_focus(eq_screen, dialogs, check):
@@ -3066,7 +3069,7 @@ def test_after_remove_image_open_image_has_the_focus(eq_screen, dialogs, check):
         f = QApplication.focusWidget()
         if f is tw.stage:
             return "the picture"
-        if f is tw.open_btn:
+        if f in (tw.open_btn, tw.stage.choose_btn):  # (the top row's, or with no picture the drop zone's)
             return "Open image…"
         return f"{type(f).__name__} {f.text()!r}" if f is not None and hasattr(f, "text") else repr(f)
 
@@ -3185,7 +3188,7 @@ def test_the_focus_with_no_picture_after_remove_image_with_no_focus_during_the_r
     during = QApplication.focusWidget()
     tw.remove_btn.click()
     qt.pump(100)
-    seen = (during, tw.t.has_image, QApplication.focusWidget() is tw.open_btn)
+    seen = (during, tw.t.has_image, QApplication.focusWidget() in (tw.open_btn, tw.stage.choose_btn))
     check("tracer: Remove image pushed with no focus during the read gives the focus to Open image… (no control had "
           "it)", came and seen == (None, False, True), seen)
 
@@ -3315,7 +3318,7 @@ def test_remove_image_no_keeps_the_focus_on_remove_image_and_the_words_of_the_to
                 _copy(QImage(_graph().copy(0, 0, 1100 + i, 700)).scaled(1500, 900))  # (more than SYNC_PIXELS)
                 QTest.keyClick(before, Qt.Key_V, Qt.ControlModifier)
                 loading = qt.wait_for(lambda: tw.loading, 10)
-                during = QApplication.focusWidget() is (tw.open_btn if how.startswith("Guide") else before)
+                during = QApplication.focusWidget() in ((tw.open_btn, tw.stage.choose_btn) if how.startswith("Guide") else (before,))
             asked = len(dialogs.asked)
             if how.startswith("Guide"):
                 tw.remove_btn.click()
@@ -3922,7 +3925,7 @@ def test_remove_image_yes_gives_the_focus_to_open_image_after_a_box_that_was_the
 
     def focus():
         f = QApplication.focusWidget()
-        return ("Open image…" if f is tw.open_btn else "Remove image" if f is tw.remove_btn else
+        return ("Open image…" if f in (tw.open_btn, tw.stage.choose_btn) else "Remove image" if f is tw.remove_btn else
                 "Guide" if f is tw.guide_btn else repr(f))
     monkeypatch.setattr(QMessageBox, "question", question)
     seen = {}
