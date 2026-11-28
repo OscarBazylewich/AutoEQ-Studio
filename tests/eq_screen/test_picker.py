@@ -314,8 +314,10 @@ def test_lists_a_to_z(eq_screen, as_old, check):
     # this PC" since the control audit, 2026-11-27 (4-5): the tabs do it
     unsorted = []
     for c in page.findChildren(SearchCombo):
-        # (the Target and Measurement lists: A to Z by name, their own check above; the counts after a name aside)
-        if isinstance(c.window(), Picker) or c.count() < 3 or c in (page.target_combo, page.measurement_combo):
+        # (the Target and Measurement lists: A to Z by name, their own check above; the counts after a name aside.
+        # EQs that you made keeps its order, newest first, as made: UI-RULES 22, test_run_and_result.py)
+        if isinstance(c.window(), Picker) or c.count() < 3 or c in (page.target_combo, page.measurement_combo,
+                                                                     page.runs_combo):
             continue
         texts = [c.itemText(k) for k in range(c.count())]
         if not any(texts[k:] == sorted(texts[k:], key=natural_key) for k in (0, 1, c.pinned)):

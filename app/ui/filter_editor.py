@@ -32,6 +32,7 @@ TYPES = [("PK", "Peak"), ("LSQ", "Low shelf"), ("HSQ", "High shelf")]
 SLIDERS_HEIGHT = 460  # (the Sliders view at most, with its sideways scroll bar: never one up and down)
 TYPE_W, NUMBER_W = 130, 100  # (px: the table's Type column and each number column)
 TABLE_MOST = 560  # (px: the table at most; more rows scroll in it)
+EMPTY = "No filters. Click Add filter."  # (the gray line of both views with no filters, UI-RULES 21)
 
 
 def _hz(v):
@@ -92,7 +93,7 @@ class FilterEditor(QWidget):
         tb.addStretch(1)
         self.stack.addWidget(self.table_box)
         from ui.window_parts import EmptyText
-        self.empty = EmptyText(self.table, "No filters. Click Add filter.")
+        self.empty = EmptyText(self.table, EMPTY)
         self.sliders_scroll = QScrollArea()
         self.sliders_scroll.setWidgetResizable(True)
         self.sliders_scroll.setFixedHeight(SLIDERS_HEIGHT)
@@ -423,6 +424,13 @@ class FilterEditor(QWidget):
             fl.addWidget(x)
             g.addWidget(foot, 6, col, Qt.AlignHCenter)
             g.setColumnStretch(col, 1)  # (the columns share the width when they fit, as a graphic EQ's across the card)
+        self.sliders_empty = None
+        if not self.filters:  # (the table's gray line, in the room right of the pre-amp: the view was blank there)
+            from ui.window_parts import EmptyText
+            room = QWidget()
+            g.addWidget(room, 0, 2, 7, 1)
+            g.setColumnStretch(2, 1)
+            self.sliders_empty = EmptyText(room, EMPTY, count=lambda: len(self.filters))
         self.sliders_scroll.setWidget(holder)
         tab_order(self.sliders_scroll)  # (the new columns' controls directly after the view, as _build_table's rows)
         self._fit_sliders()

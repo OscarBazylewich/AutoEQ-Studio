@@ -298,8 +298,9 @@ class EqResult:
                       + f"  ·  {MODE_SHORT.get(run['mode'], run['mode'])}"
                       + (f"  ·  {best:.2f} dB" if best is not None else "")
                       + f"  ·  {run.get('device')} → {run.get('target_name')}", id(run))
+        # (newest first, as made, never sorted A to Z: an EQ opened from History went under every older run,
+        # UI-RULES 22)
         c.setCurrentIndex(max(0, c.findData(id(self.run_result))))
-        c.sort_items()
         self.runs_row.setVisible(len(self.session_runs) > 1)
 
     def choose_run(self, key):

@@ -180,6 +180,39 @@ def test_editor_as_tall_as_its_view(own_editor, check):
           table[0] == table[1] < sliders[2] and table[2] == 0 and sliders[:2] == (sliders[2], 0), (table, sliders))
 
 
+def test_no_filters_said_in_both_views(eq_screen, check):
+    # (Gemini's UI review, 2026-11-27: with no filters the Sliders view was blank right of the pre-amp, while the
+    # table said what to do. UI-RULES 21: an empty list shows one gray line that tells the next step)
+    from PySide6.QtWidgets import QDialog, QLabel, QVBoxLayout
+    from ui.filter_editor import FilterEditor
+    dlg = QDialog(eq_screen.page)
+    dlg.resize(820, 600)
+    ed = FilterEditor(eq_screen.page.meta.get("limits", {}))
+    QVBoxLayout(dlg).addWidget(ed, 1)
+    ed.set_filters([])
+    dlg.show()
+    qt.pump(150)
+    try:
+        def said(where):
+            return [lab.text() for lab in where.findChildren(QLabel) if lab.isVisibleTo(dlg)
+                    and lab.text() == "No filters. Click Add filter."]
+        table = said(ed.table)
+        ed.set_view("sliders")
+        qt.pump(100)
+        sliders = said(ed.sliders_scroll)
+        line = ed.sliders_empty.label if ed.sliders_empty else None
+        pre = ed.pre_meter.mapTo(ed, ed.pre_meter.rect().topRight()).x()
+        right_of_pre = line is not None and line.mapTo(ed, line.rect().topLeft()).x() > pre
+        ed.set_filters([dict(f) for f in FILTERS])
+        qt.pump(50)
+        after = said(ed.sliders_scroll)
+    finally:
+        qt.close(dlg)
+    check("filters: with no filters both views say “No filters. Click Add filter.” (the Sliders view right "
+          "of the pre-amp's column), and the line goes with the first filter",
+          len(table) == 1 and len(sliders) == 1 and right_of_pre and after == [], (table, sliders, right_of_pre, after))
+
+
 def test_editor_colours_are_the_themes(own_editor, eq_screen, check):
     from PySide6.QtCore import QPoint
     from ui import theme

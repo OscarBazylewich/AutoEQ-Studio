@@ -83,7 +83,9 @@ class QueueWindow(QDialog):
         v.addWidget(lead)
         cols = placed(v, QHBoxLayout(), 1)
         now_dev = page.measurement_combo.currentData()
-        now_tgt = page.S["files"].get("active_target")
+        # (the target that the page's Target box shows: the saved one is "" until a target is picked, and then none
+        # was ticked)
+        now_tgt = page.target_combo.currentData()
         left, right = placed(cols, QVBoxLayout()), placed(cols, QVBoxLayout())
         left.addWidget(theme.mark(QLabel("IEMs and headphones"), role="section"))
         # (both A to Z, numbers as numbers, as every list: "IEM 10" came before "IEM 2", UI-RULES 22)

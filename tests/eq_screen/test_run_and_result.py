@@ -73,6 +73,27 @@ def test_runs_this_session_chosen_again(eq_screen, chain, check):
           (len(runs), page.runs_combo.count()))
 
 
+def test_runs_this_session_newest_first(eq_screen, chain, check):
+    # (Gemini's UI review, 2026-11-27: "EQs that you made" was sorted A to Z, so "#1" came first and an EQ opened from
+    # History went under every run. UI-RULES 22: the list keeps its order, as made, the newest first)
+    page = eq_screen.page
+    kept = list(page.session_runs)
+    run = page.run_result
+
+    def fake(**more):
+        return dict({"mode": "best_fit", "results": [], "device": "X", "target_name": "Y"}, **more)
+    try:
+        page.session_runs = [fake(n=1), fake(n=2), fake(history=True, when="2026-11-01 10:00"), fake(n=3)]
+        page.render_runs()
+        rows = [page.runs_combo.itemText(i).split("  ·  ")[0] for i in range(page.runs_combo.count())]
+    finally:
+        page.session_runs = kept
+        page.run_result = run
+        page.render_runs()
+    check("review: EQs that you made lists the runs newest first, as made (never A to Z: an EQ from History opened "
+          "last is on top)", rows == ["#3", "From History (2026-11-01 10:00)", "#2", "#1"], rows)
+
+
 def test_max_q_and_the_sliders_view(eq_screen, chain, check):
     page = eq_screen.page
     page.show_result(page.run_result["pick"])  # (line 1827: the run's picked result shown again)

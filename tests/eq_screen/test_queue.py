@@ -138,6 +138,22 @@ def test_run_several_lists_a_to_z(eq_screen, check):
           names == ["Alpha", "target 2", "Target 10"], names)
 
 
+def test_run_several_ticks_the_target_that_the_page_shows(eq_screen, check, monkeypatch):
+    # (Gemini's UI review, 2026-11-27: Queue… ticked no target, so Start was off. It read the saved choice, which is
+    # "" until a target is picked, while the Target box shows the first target anyway)
+    page = eq_screen.page
+    monkeypatch.setitem(page.S["files"], "active_target", "")
+    shown = page.target_combo.currentData()
+    q = QueueWindow(page)
+    try:
+        ticked = (_ticked(q.devs), _ticked(q.tgts), q.start_btn.isEnabled())
+    finally:
+        qt.close(q)
+    check("queue: Run several ticks the target that Make an EQ shows (and the measurement), so Start is on at once, "
+          "also before a target was ever picked", bool(shown) and len(ticked[0]) == 1 and ticked[1] == [shown]
+          and ticked[2], (shown, ticked))
+
+
 def test_run_several_long_names_fit_their_list(eq_screen, check):
     # (a code review, 2026-11-10: a long target's name made a scroll bar across its list, and the end of the name was
     # out of sight; now the row is as wide as the list and the name goes on to a second line)
