@@ -168,9 +168,10 @@ def test_history_keeps_in_the_history_window(places, check):
         st.changed("history.keep", "saved")
         qt.close(w)
     # (it was in More settings › History, and History's gray line said "Change in More settings › History.")
-    check("history: History keeps is a list in the History window (its label above it, its Help and tooltip), and a "
+    # (2026-11-27: its tooltip removed, both AIs' text audits; its Help entry stays)
+    check("history: History keeps is a list in the History window (its label above it, its Help, no tooltip), and a "
           "choice there is the setting, saved",
-          before == ("saved", "History keeps", "history.keep", True) and after == ("all", "all")
+          before == ("saved", "History keeps", "history.keep", False) and after == ("all", "all")
           and "History keeps" in words and not [t for t in words if "More settings" in t], (before, after, words))
     tabs = [b.text() for b in st.adv_form.tab_btns.values()]
     # (Gemini's finding 7, 2026-11-27: More settings › History was a tab for this one tick box)
