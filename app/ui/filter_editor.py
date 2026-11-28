@@ -346,6 +346,9 @@ class FilterEditor(QWidget):
         self.pre_meter = _Meter(top)
         self.pre_meter.set_value(self._read_db(self.preamp_text))
         g.addWidget(self.pre_meter, 2, 1, Qt.AlignHCenter)
+        # (set apart from the filters by a line and room on its sides, so its bar reads as a meter: Gemini's finding 19)
+        g.setColumnMinimumWidth(1, max(cap.sizeHint().width(), COLUMN_W) + 2 * PRE_ROOM)
+        holder.apart = 1
         self.slider_vals = []
         self._slider_rows = []  # (per filter: its gain's words, its slider, its frequency and Q boxes: show_values)
         eq = theme.graph_colours()["eq"]
@@ -493,6 +496,7 @@ THUMB_R = 9              # (the thumb's radius: 18 px across, as every slider's 
 TRACK_PAD = THUMB_R + 3  # (room at the track's ends for the thumb)
 SLIDER_H = 210           # (a gain slider's height, its scale's and the pre-amp's alike: their dB at one height)
 COLUMN_W = 2 * THUMB_R + 14
+PRE_ROOM = 8             # (px more at each side of the pre-amp's column, before the line that sets it apart)
 
 
 def _track(h):
@@ -688,7 +692,14 @@ class _SliderGrid(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.scale = self.last = None
+        self.scale = self.last = self.apart = None
+
+    def divider_x(self):
+        """Where the line down after the pre-amp's column is (apart: that column), or None."""
+        g = self.layout()
+        if self.apart is None or g is None:
+            return None
+        return g.cellRect(0, self.apart).right() + g.horizontalSpacing() / 2 + 0.5
 
     def paintEvent(self, _e):
         if self.scale is None:
@@ -702,4 +713,9 @@ class _SliderGrid(QWidget):
             y = round(sc.top() + self.scale.y_of(db)) + 0.5
             p.setPen(QPen(QColor(t["stroke"] if db == 0 else t["line"]), 1))
             p.drawLine(QPointF(x0, y), QPointF(x1, y))
+        x = self.divider_x()
+        if x is not None:
+            m = self.layout().contentsMargins()
+            p.setPen(QPen(QColor(t["stroke"]), 1))
+            p.drawLine(QPointF(x, m.top()), QPointF(x, self.height() - m.bottom()))
         p.end()

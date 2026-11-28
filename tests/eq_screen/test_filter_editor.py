@@ -255,6 +255,34 @@ def test_editor_colours_are_the_themes(own_editor, eq_screen, check):
           "dark, none set in the code", ok and light["bar"][1] != dark["bar"][1], {"light": light, "dark": dark})
 
 
+def test_pre_amp_set_apart_from_the_sliders(own_editor, check):
+    # (Gemini's finding 19, 2026-11-27: the pre-amp's bar sat in the strip of sliders on their scale, and could look
+    # like one to drag. A line down and room on its sides set it apart)
+    from PySide6.QtCore import QPoint
+    from ui import theme
+    from ui.filter_editor import PRE_ROOM
+    ed = own_editor
+    ed.set_view("sliders")
+    qt.pump(100)
+    holder = ed.sliders_scroll.widget()
+    left = lambda w: w.mapTo(holder, QPoint(0, 0)).x()
+    sliders = sorted(holder.findChildren(QSlider), key=left)
+    bar_right = left(ed.pre_meter) + ed.pre_meter.width()
+    x = holder.divider_x()
+    seen = {"line at": x, "bar's right": bar_right, "first slider": left(sliders[0]) if sliders else None}
+    if x is not None and sliders:
+        img = qt.picture(holder)
+        y = ed.pre_meter.mapTo(holder, QPoint(0, 0)).y() + 4  # (above the dB lines' first)
+        seen["drawn"] = img.pixelColor(int(x), y).name()
+        seen["stroke"] = theme.tokens()["stroke"]
+        seen["column, bar"] = (holder.layout().cellRect(0, 1).width(), ed.pre_meter.width())
+    check("filters: Sliders has a line down between the pre-amp's bar and the first slider, in the theme's line colour, "
+          "and its column wider than the bar by room at each side",
+          x is not None and bool(sliders) and bar_right < x < seen["first slider"]
+          and _near(QColor(seen["drawn"]), seen["stroke"])
+          and seen["column, bar"][0] >= seen["column, bar"][1] + 2 * PRE_ROOM, seen)
+
+
 def _ink_span(img, rect):
     """(first, last): the columns of rect in a picture with words in them (far from the colour at its left), from
     rect's left, read along its middle band (clear of a box's borders); None without words."""
