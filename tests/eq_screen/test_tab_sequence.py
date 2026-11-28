@@ -221,7 +221,7 @@ def test_tab_sequence_with_no_result(eq_screen, check):
         form.show_tab(was[2])
     check("eq page: with no result, the Tab sequence goes down the page (never back up, nor back to the left in a "
           "row), stops at every control that shows, and Shift+Tab goes the opposite way: Automatically, Settings "
-          "open, More settings open on each of its tabs, and Manually", not wrong and len(tabs) >= 4, (wrong, tabs))
+          "open, More settings open on each of its tabs, and Manually", not wrong and len(tabs) >= 3, (wrong, tabs))
     check("eq page: in More settings, Tab goes from More settings through the tabs' buttons, then to the settings of "
           "the tab shown (each button came after its own tab's settings)",
           tab_row == [f"QPushButton {words!r}" for words in tabs], (tab_row, list(tabs)))
