@@ -264,6 +264,33 @@ def test_squiglink_note_hidden_while_loading(eq_screen, monkeypatch, check):
           and loaded == (True, "2 squig.link databases"), seen)
 
 
+def test_offline_line_in_the_middle_of_the_list(eq_screen, check):
+    # (UI-RULES 21: an empty list shows one gray line in its middle. Offline, Add a database's list said "Offline: go
+    # online to browse squig.link's list" near its top, in a list 600 px high: faults-seen.md, 2026-11-27)
+    import net
+    from ui.sources_window import Sources
+    was_off = net.offline()
+    net.set_offline(True)
+    src = Sources(eq_screen.page)
+    try:
+        src._refresh_soon.stop()
+        src.resize(760, 820)
+        src.show()
+        src.show_tab(2)
+        qt.pump(100)
+        lab, area = src.dir_empty.label, src.dir_list.viewport()
+        # (the label's words are centred in it: AlignCenter)
+        seen = {"text": lab.text(), "shown": lab.isVisible(), "line's middle": lab.geometry().center().y(),
+                "list's middle": area.height() // 2, "list's height": area.height()}
+    finally:
+        src._refresh_soon.stop()
+        qt.close(src)
+        net.set_offline(was_off)
+    check("sources: offline, Add a database's empty list says so in its middle (UI-RULES 21)",
+          seen["text"] == "Offline: go online to browse squig.link's list" and seen["shown"]
+          and seen["list's height"] > 300 and abs(seen["line's middle"] - seen["list's middle"]) <= 2, seen)
+
+
 def test_folders_list(eq_screen, dialogs, check):
     # (the control audit, 2026-11-27, 4-6: the folders were a box of typed paths, one on each line, and a wrong path
     # gave no word. Now a list: Add a folder… (Windows' folder dialog, stood in), a ✕ on each row with Undo in the

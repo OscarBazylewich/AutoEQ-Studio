@@ -327,7 +327,9 @@ class EmptyText(QObject):
             area = self.label.parentWidget()
             if area is None:
                 return
-            self.label.setGeometry(16, 0, max(0, area.width() - 32), min(area.height(), 120) or area.height())
+            # (the whole height: the line in the list's middle, UI-RULES 21; it was in the top 120 px, near the top of a
+            # tall list: faults-seen.md, 2026-11-27)
+            self.label.setGeometry(16, 0, max(0, area.width() - 32), area.height())
             self.label.setVisible(self.rows() == 0 and bool(self.label.text()))
         except RuntimeError:  # (its list was deleted with its window, and its model said so last)
             pass
