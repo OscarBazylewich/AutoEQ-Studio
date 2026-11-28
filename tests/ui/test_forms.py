@@ -336,6 +336,35 @@ def test_pairs_and_long_words(qapp, check):
         qt.close(dlg)
 
 
+def test_a_pair_both_automatic_shows_one_tag(qapp, check):
+    from helpers import qt
+    dlg, fold, form = _tab_form([("Best fit", [("Gain from (dB)", [("best_fit.gain_min", "num"),
+                                                                   ("best_fit.gain_max", "numlist")])])])
+    try:
+        fold.btn.setChecked(True)
+        dlg.resize(1100, 400)
+        dlg.show()
+        lo, hi = form.fields["best_fit.gain_min"], form.fields["best_fit.gain_max"]
+        seen = {}
+        for name, tags in (("both auto", {"best_fit.gain_min": "auto", "best_fit.gain_max": "auto"}),
+                           ("from custom", {"best_fit.gain_min": "yours", "best_fit.gain_max": "auto"}),
+                           ("to custom", {"best_fit.gain_min": "auto", "best_fit.gain_max": "yours"}),
+                           ("both custom", {"best_fit.gain_min": "yours", "best_fit.gain_max": "yours"}),
+                           ("only to", {"best_fit.gain_max": "auto"}),
+                           ("both auto again", {"best_fit.gain_min": "auto", "best_fit.gain_max": "auto"})):
+            form.refresh(tags)
+            qt.pump(20)
+            seen[name] = [t.text() for t in (lo.tag, hi.tag) if t.isVisible()]
+        # (Gemini's finding 7, 2026-11-27: Gain from (dB) showed "automatic automatic")
+        check("settings boxes: a pair with both values automatic shows one “automatic”; with one value custom, each "
+              "box keeps its own tag, so “custom ↺” resets only its box",
+              seen == {"both auto": ["automatic"], "from custom": ["custom ↺", "automatic"],
+                       "to custom": ["automatic", "custom ↺"], "both custom": ["custom ↺", "custom ↺"],
+                       "only to": ["automatic"], "both auto again": ["automatic"]}, seen)
+    finally:
+        qt.close(dlg)
+
+
 def test_a_group_ends_its_row_and_a_number_with_its_list(qapp, check):
     from PySide6.QtCore import QPoint
     from helpers import qt

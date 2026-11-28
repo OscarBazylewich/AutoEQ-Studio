@@ -441,6 +441,7 @@ class Field(QWidget):
         self._focus_from_tag = False  # (the box got the focus of its tag, not typed in since: it shows each new value)
         self._state = None  # (the tag's: None, "auto" or "yours")
         self._lock = None  # (set_lock's: None, or (value, reason))
+        self._pair = None  # (a "from … to" pair's two fields, its "from" first: the form sets it)
         lay = QHBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(6)
@@ -683,6 +684,15 @@ class Field(QWidget):
             self.tag.setToolTip("Custom value. Click to reset to automatic." if state == "yours"
                                 else "Set automatically. Edit to override.")
             self.tag.setEnabled(state == "yours")
+        if self._pair is not None:
+            self._pair_tags()
+
+    def _pair_tags(self):
+        """A pair with both values automatic shows one "automatic" for the two (the second box's), not "automatic
+        automatic" (Gemini's finding 7, 2026-11-27). With one value custom, each box keeps its own tag, so "custom ↺"
+        still resets only its own box."""
+        first, second = self._pair
+        first.tag.setVisible(bool(first._state) and not (first._state == second._state == "auto"))
 
 
 class FlowLayout(QLayout):
@@ -915,6 +925,7 @@ class Form(QWidget):
                     bl.addWidget(f)
                 if pair:  # (both tags after the second box, so they are in the tags' column and never on a box)
                     first, second = (self.fields[sp[0]] for sp in specs)
+                    first._pair = second._pair = (first, second)
                     second.layout().addWidget(first.tag)
                     second.layout().addWidget(second.tag)
                     second.layout().addStretch(1)
