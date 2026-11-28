@@ -753,7 +753,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': 'history.eqd_before',
                            'title': 'Show a message below Measurement if History has an EQ for it',
                            'body': ['Below Measurement, a line tells how many EQs History has for that IEM or '
-                                    'headphone, with a link to them.']}]},
+                                    'headphone, with a link to them. Set at the top of History.']}]},
                {'title': 'More settings › Website',
                 'items': [{'key': 'site.profile',
                            'title': 'Which website to copy',

@@ -249,7 +249,7 @@ def test_each_part_placed_in_the_step_that_makes_it(ahead, check):
           and seen["Settings and More settings in Make the EQ"]
           and seen["Settings' sections"] == ["Website AutoEQ: one set", "Website AutoEQ: find the best settings",
                                              "Best fit", "Error and selection"]
-          and seen["More settings' tabs"] == ["Best fit", "Website best settings", "Website", "Saved files", "History"]
+          and seen["More settings' tabs"] == ["Best fit", "Website best settings", "Website", "Saved files"]
           and seen["a label above its box"]
           and names == {"best_fit.layout": "Layout", "site.profile": "Which website to copy",
                         "export.extra_headroom": "More headroom (dB)",

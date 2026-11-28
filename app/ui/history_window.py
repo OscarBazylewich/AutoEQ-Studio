@@ -96,14 +96,23 @@ class HistoryWindow(QDialog):
         top.addWidget(self.only)
         self.only.setVisible(bool(page.curves))
         # (History keeps here, where its effect shows: it was in More settings › History, and a gray line here sent
-        # you there; the control audit, 2026-11-27. A form's cell, as in Settings: its label above it, its Help)
-        from ui.eq_settings import HISTORY_KEEPS
+        # you there; the control audit, 2026-11-27. A form's cell, as in Settings: its label above it, its Help. The
+        # tick box beside it, in the next cell: More settings had a tab for it alone, Gemini's finding 7)
+        from ui.eq_settings import HISTORY_KEEPS, label_checks
         from ui.forms import Form
         st = page.settings
-        self.keep_form = Form([("", [("History keeps", [("history.keep", "choice", HISTORY_KEEPS)])])], st.limits,
-                              st.get, st.changed, lambda _p: None, lambda t: self.footer.say(t))
+
+        def changed(path, value):
+            st.changed(path, value)
+            if path == "history.eqd_before":  # (the line under Measurement shows or hides at once)
+                page.history_note()
+        self.keep_form = Form([("", [("History keeps", [("history.keep", "choice", HISTORY_KEEPS)]),
+                                     ("", [("history.eqd_before", "check")])])], st.limits,
+                              st.get, changed, lambda _p: None, lambda t: self.footer.say(t))
+        label_checks(self.keep_form)
         self.keep_form.refresh()
         self.keep_box = self.keep_form.fields["history.keep"].box
+        self.eqd_box = self.keep_form.fields["history.eqd_before"].box
         v.addWidget(self.keep_form)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)

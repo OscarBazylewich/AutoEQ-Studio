@@ -86,7 +86,7 @@ class EqHistory:
         self.history_note()
 
     def history_note(self):
-        """Under Measurement: when you've EQ'd it before (More settings › History can turn it off)."""
+        """Under Measurement: when you've EQ'd it before (a tick box at the top of History can turn it off)."""
         mine = [e for e in self.history if self.curves and e.get("device") == self.curves["name"]]
         on = bool(self.S["history"].get("eqd_before")) and bool(mine)
         self.eqd_before.setVisible(on)

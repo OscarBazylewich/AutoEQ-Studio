@@ -10,8 +10,8 @@ Settings (the ones used most):
   Best fit's filter counts and shelves
 - Error and selection: the range the match is judged over, how a result is picked
 More settings, a tab for each section (less height; a method's tab only with its method): Best fit (its layout,
-bands, shelves, limits, penalties, and your own filters to start from), Website best settings, Website, Saved files,
-History. CPU cores is last in the tab of the method shown (Best fit's or Website best settings').
+bands, shelves, limits, penalties, and your own filters to start from), Website best settings, Website, Saved files. CPU
+cores is last in the tab of the method shown (Best fit's or Website best settings').
 The Target's Adjust… (AutoEQ Local's Adjust): a window with tilt, bass, half-tilt, ear gain, treble and air, each
 with − and +, a small graph of the target, Clear the adjustments and Save as a target… (the UI audit: in the page,
 the graph was out of view while you adjusted). Rig change (the rig conversion) is a row of the Target and
@@ -49,6 +49,20 @@ FORMATS = [("apo", "Equalizer APO / squiglink filters (.txt)"), ("graphic", "Gra
            ("convolution", "Convolution impulse response (.wav)"),
            ("report", "An HTML report")]
 HISTORY_KEEPS = [("saved", "EQs that you save or copy"), ("all", "All results, and the EQs that you save")]
+# (a tick box's words: beside it, in its box)
+CHECK_WORDS = {"best_fit.low_shelf": "Low shelf (a wide bass change)",
+               "best_fit.start_keep": "Keep them as they are (Best fit adds filters around them)",
+               "rig_convert.enabled": "Change the target for the measurement's rig",
+               "history.eqd_before": "Show a message below Measurement if History has an EQ for it",
+               **{"export." + k: n for k, n in FORMATS}}
+
+
+def label_checks(form):
+    """A form's tick boxes with their words beside them (the form's rows have them as the label: moved into the
+    box)."""
+    for path, f in form.fields.items():
+        if f.kind == "check" and path in CHECK_WORDS:
+            f.box.setText(CHECK_WORDS[path])
 
 
 def _muted_label(text):
@@ -266,9 +280,8 @@ class EqSettings:
                 ("Pre-amp rounding", [("export.preamp_rounding", "choice", [("safe", "Safe (lower value)"), ("site", "Same as squiglink")])]),
                 ("More headroom (dB)", [("export.extra_headroom", "num")]),
                 ("Q decimals in saved files", [("export.q_decimals", "num")])]),
-            # (History keeps is in the History window, where its effect shows: the control audit, 2026-11-27. This
-            # tick box's effect is on this page, under Measurement)
-            ("History", [("", [("history.eqd_before", "check")])]),
+            # (History's two settings, History keeps and its tick box, are at the top of the History window: the
+            # control audit, 2026-11-27, and Gemini's finding 7: a tab here for one tick box)
         ]
         self.adv_form = Form(sections[:2], self.limits, get, changed, make_auto, say, tabs=True)  # (Best fit, sweep)
         # (a tick box's words in the step that makes it: a screen reader's name is its words, and a box without words
@@ -289,7 +302,7 @@ class EqSettings:
         self.site_note.setWordWrap(True)
         theme.mark(self.site_note, role="muted")
         rest = [(t, rows() if callable(rows) else rows) for t, rows in sections[2:]]
-        self.adv_form.add_sections(rest)  # (Website, Saved files, History)
+        self.adv_form.add_sections(rest)  # (Website, Saved files)
         self._label_checks(self.adv_form)
         tab_order(self.adv.btn, *self.adv_form.tab_btns.values(), self.adv_form.pages)  # (the new tabs with the others)
         # (no refresh() here: the page's next step, the result card's, shows the settings (show_settings), which
@@ -506,14 +519,7 @@ class EqSettings:
 
     def _label_checks(self, form=None):
         """A checkbox's words beside it (the form's rows have them as the label: moved into the box)."""
-        names = {"best_fit.low_shelf": "Low shelf (a wide bass change)",
-                 "best_fit.start_keep": "Keep them as they are (Best fit adds filters around them)",
-                 "rig_convert.enabled": "Change the target for the measurement's rig",
-                 "history.eqd_before": "Show a message below Measurement if History has an EQ for it"}
-        names.update({"export." + k: n for k, n in FORMATS})
-        for path, f in (form or self.form).fields.items():
-            if f.kind == "check" and path in names:
-                f.box.setText(names[path])
+        label_checks(form or self.form)
 
     # ---------------------------------------------------------------- the automatic settings' box
     def _auto_box(self):
@@ -772,7 +778,7 @@ class EqSettings:
         # (only what the method in use has in More settings: the layout and the limits are Best fit's, the search
         # ranges are Website AutoEQ: find the best settings', CPU cores both's; the first item with a capital letter)
         own = {"best_fit": "layout, limits, CPU, ", "site_sweep": "search ranges, CPU, "}.get(S["mode"], "")
-        words = own + "website values, saved files, and history"
+        words = own + "website values and saved files"
         self.adv.summary.setText(words[0].upper() + words[1:])
 
     def forms(self):

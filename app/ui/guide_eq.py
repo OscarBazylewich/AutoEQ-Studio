@@ -630,6 +630,7 @@ def eq_steps(page):
                                                          "Its ⋯ has Copy, Keep to compare and Remove from the history")
         yield from api.at(w.q, 0.2, 0.5, 900, say="Search by IEM, target or method")
         yield from api.at(w.keep_box, 0.3, 0.5, 1100, say="History keeps: the EQs that you save or copy, or all results")
+        yield from api.at(w.eqd_box, 0.05, 0.5, 1100, say="A message below Measurement when History has an EQ for it")
 
     steps = [
         {"chapter": "The parts of AutoEQ Studio", "title": "How to make an EQ",

@@ -50,9 +50,10 @@ def test_each_tab_as_high_as_its_settings(one_set, check):
         st.adv.btn.setChecked(False)
     # (Qt's stack was as high as its highest page: up to 330 px of empty room above Calculate on the short tabs; and
     # the convolution file's words were cut at every width)
-    # (the tab This PC went on 2026-11-27: CPU cores is in the tab of the method; History stays short)
-    check("more settings: each tab is as high as its own settings (History is short), and no tick box's words are cut",
-          seen and all(abs(h - own) <= 2 for h, own in seen.values()) and seen["History"][0] < 200 and not cut,
+    # (the tab This PC went on 2026-11-27: CPU cores is in the tab of the method; the tab History went the same day:
+    # its tick box is at the top of the History window. Saved files is the shortest tab left)
+    check("more settings: each tab is as high as its own settings, and no tick box's words are cut",
+          seen and all(abs(h - own) <= 2 for h, own in seen.values()) and "History" not in seen and not cut,
           (seen, cut))
 
 
@@ -68,7 +69,8 @@ def test_tick_boxes_say_their_words(one_set, check):
     wrong = {p: n for p, n in names.items() if n[0] != n[1] or not n[0]}
     # (2026-11-10: "export.apo", "best_fit.start_keep" and "history.eqd_before" were what a screen reader said)
     check("more settings: a screen reader says each tick box's own words (never a setting's path or its tooltip)",
-          len(names) >= 12 and not wrong, wrong or len(names))
+          # (11: History's tick box went to the History window, 2026-11-27)
+          len(names) >= 11 and not wrong, wrong or len(names))
 
 
 def test_adjust_graph_in_the_theme(one_set, check):

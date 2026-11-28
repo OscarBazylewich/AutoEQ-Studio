@@ -172,9 +172,37 @@ def test_history_keeps_in_the_history_window(places, check):
           "choice there is the setting, saved",
           before == ("saved", "History keeps", "history.keep", True) and after == ("all", "all")
           and "History keeps" in words and not [t for t in words if "More settings" in t], (before, after, words))
-    check("history: More settings › History keeps only its tick box (the message below Measurement), whose effect is "
-          "on the page", "history.keep" not in st.adv_form.fields and "history.eqd_before" in st.adv_form.fields,
-          sorted(p for p in st.adv_form.fields if p.startswith("history.")))
+    tabs = [b.text() for b in st.adv_form.tab_btns.values()]
+    # (Gemini's finding 7, 2026-11-27: More settings › History was a tab for this one tick box)
+    check("history: More settings has no tab History and none of History's settings",
+          "History" not in tabs and not [p for p in st.adv_form.fields if p.startswith("history.")],
+          (tabs, sorted(p for p in st.adv_form.fields if p.startswith("history."))))
+
+
+def test_history_message_box_in_the_history_window(places, check):
+    from eq import settings
+    from ui.history_window import HistoryWindow
+    page = places.page
+    w = HistoryWindow(page)
+    try:
+        box = w.eqd_box
+        kept = page.S["history"]["eqd_before"]
+        before = (box.isChecked(), box.text(), box.property("help_key"), box.isVisibleTo(w))
+        lay = w.layout()
+        # (in the form of History keeps, which comes before the list in the window)
+        place = (w.keep_form.isAncestorOf(box), lay.indexOf(w.keep_form) < lay.indexOf(w.scroll))
+        box.click()
+        places.wait_for(lambda: settings.load()["history"]["eqd_before"] is (not kept), 5)
+        after = (page.S["history"]["eqd_before"], settings.load()["history"]["eqd_before"])
+        box.click()
+        places.wait_for(lambda: settings.load()["history"]["eqd_before"] is kept, 5)
+    finally:
+        page.S["history"]["eqd_before"] = kept
+        qt.close(w)
+    check("history: the tick box “Show a message below Measurement if History has an EQ for it” is at the top of the "
+          "History window, with History keeps, above the list; a click there is the setting, saved",
+          before == (kept, "Show a message below Measurement if History has an EQ for it", "history.eqd_before", True)
+          and place == (True, True) and after == (not kept, not kept), (before, place, after))
 
 
 def test_rig_change_in_the_target_card(places, check):
