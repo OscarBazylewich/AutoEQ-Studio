@@ -242,26 +242,24 @@ READY_BAT = (b"@echo off\r\n"
 READY_HEADS = ("START THE APP (", "DO THESE TESTS\n")  # (READY_START replaces the text from the first to the second)
 READY_START = (
     "START THE APP (1 minute)\n"
-    '  1. To unzip the zip file, right-click it. Click "Extract All". Then click "Extract". It is not sufficient to\n'
-    '     double-click the zip file, because the app cannot start from the zip file. Open the "AutoEQ Studio" folder\n'
-    "     that you get.\n"
-    '  2. Double-click "AutoEQ Studio.bat". If Windows shows "Windows protected your PC", click "More info". Then '
+    '  1. To unzip the zip file, right-click it, click "Extract All", then click "Extract". It is not enough to\n'
+    '     double-click the zip file: the app can\'t start from inside it. Open the "AutoEQ Studio" folder that you get.\n'
+    '  2. Double-click "AutoEQ Studio.bat". If Windows shows "Windows protected your PC", click "More info", then '
     "click\n"
-    '     "Run anyway". This message is usual for a program from the internet, and Windows shows it only one time. '
-    "You\n"
-    '     do not install other items: Python and all the parts that the app uses are in the "runtime" folder.\n'
-    "  The app opens, with an icon near the clock (the tray). If you cannot see the icon, click the ^ arrow.\n\n")
+    '     "Run anyway". This message is usual for a program from the internet, and Windows shows it only once. You\n'
+    '     don\'t install anything else: Python and all the parts that the app uses are in the "runtime" folder.\n'
+    "  The app opens, with an icon near the clock (the tray). If you can't see the icon, click the ^ arrow.\n\n")
 READY_CHANGES = (
     ('    - The files app.log and setup.log from the "data" folder. They contain none of your files. A folder path in\n'
      "      them can show the name of your Windows account.\n",
      '    - The file app.log from the "data" folder. It contains none of your files. A folder path in it can show the\n'
      "      name of your Windows account.\n"),
-    ("  - All the parts of the app operate on your PC. The app connects to the internet only to download its packages\n"
-     "    one time, and to search for curves and download them. If you click Online (at the top right), the app becomes\n"
-     "    offline and does not connect to the internet.\n",
-     "  - All the parts of the app operate on your PC. The app connects to the internet only to search for curves and\n"
-     "    to download them. If you click Online (at the top right), the app becomes offline and does not connect to\n"
-     "    the internet.\n"),
+    ("  - All the parts of the app work on your PC. The app connects to the internet only to download its packages\n"
+     "    once, and to search for curves and download them. If you click Online (at the top right), the app goes\n"
+     "    offline and doesn't connect to the internet.\n",
+     "  - All the parts of the app work on your PC. The app connects to the internet only to search for curves and to\n"
+     "    download them. If you click Online (at the top right), the app goes offline and doesn't connect to the\n"
+     "    internet.\n"),
     # (the venv folder only: an installed copy keeps its downloads and lists in %LOCALAPPDATA%\AutoEQ Studio too)
     ("      5. If the black window showed that it put the packages in %LOCALAPPDATA%\\AutoEQ Studio\\venv, also delete\n"
      "         that folder.\n", ""))

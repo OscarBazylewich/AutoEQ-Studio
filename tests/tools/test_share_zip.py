@@ -88,7 +88,7 @@ def test_ready_to_run_zip(qapp, check):
                                "libportaudio64bit.dll"))
           and not any("/site-packages/pip/" in a or "/PySide6/qml/" in a for a in rt)
           and bat.count(b"\n") == bat.count(b"\r\n") and b"goto :toolong" in bat
-          and "do not install other items: Python and all the parts that the app uses" in ready,
+          and "don't install anything else: Python and all the parts that the app uses" in ready,
           len(rt))
     # (2026-11-22: the parts of TESTING.txt about Python were changed with text.replace(), which changes nothing when
     # TESTING.txt has different words: that zip's TESTING.txt then had the steps for Python. Each part must now be in
