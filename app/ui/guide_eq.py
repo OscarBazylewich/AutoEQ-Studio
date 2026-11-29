@@ -699,10 +699,16 @@ def eq_steps(page):
                  "lets you set them. The card shows the steps of the tab and opens on the tab you used last. "
                  "Settings and More settings are for both tabs.",
          "demo": [{"run": way_demo, "say": "Each tab shows its steps"}]},
-        {"chapter": "2 · Settings", "title": "Your EQ app", "target": lambda: [page.app_combo, page.app_note],
+        # (with no EQ app chosen its ⓘ is hidden: then the step lights the list alone and leaves out the ⓘ, "alt")
+        {"chapter": "2 · Settings", "title": "Your EQ app",
+         "target": lambda: [page.app_combo, page.app_note] if page.app_note.text() else None,
+         "alt": lambda: [page.app_combo],
          "text": "Select the app or device that will play the EQ (Windows, Mac, Android, a DAC or squig.link). "
                  "The EQ stays in its limits, and Save filters saves its file type. The ⓘ after the label "
                  "shows the limits.",
+         "alt_text": "Select the app or device that will play the EQ (Windows, Mac, Android, a DAC or squig.link). "
+                     "The EQ stays in its limits, and Save filters saves its file type. With an app selected, an ⓘ "
+                     "after the label shows its limits.",
          "demo": [{"click": lambda: page.app_combo, "say": "Click Your EQ app", "then": app_demo}]},
         {"chapter": "2 · Settings", "title": "Select an EQ method", "target": lambda: [page.mode_combo, page.mode_hint],
          "before": auto_on, "after": auto_off,
@@ -718,12 +724,12 @@ def eq_steps(page):
          "after": lambda: (about_close(), settings_close()),
          "text": "Settings (above Calculate) has the settings that you can change: the automatic settings, the "
                  "filters, and Error and selection. About these settings tells you how each value was set; "
-                 "More settings has the rest. In a number box, ↑ ↓ or the mouse wheel change the value by one "
-                 "step.",
+                 "More settings has the rest. In a number box that you clicked, ↑ ↓ or the mouse wheel change "
+                 "the value by one step.",
          "alt_text": "Settings (above Calculate) has the settings that you can change: the automatic settings, "
                      "the filters, and Error and selection. With Automatic settings on, About these settings "
-                     "tells how each value was set; More settings has the rest. In a number box, ↑ ↓ or the "
-                     "mouse wheel change the value by one step.",
+                     "tells how each value was set; More settings has the rest. In a number box that you clicked, "
+                     "↑ ↓ or the mouse wheel change the value by one step.",
          "demo": [{"at": lambda: st.fold.btn, "x": 0.1, "say": "Settings: the settings that you can change"},
                   {"at": lambda: st.auto_on, "x": 0.1,
                    "say": "They change with the measurement and the target that you selected"},

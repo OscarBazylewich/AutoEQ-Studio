@@ -487,7 +487,7 @@ def describe(cfg, mode=None):
             tried = layouts.counts(bf["layout"])  # (an EQ app with several band counts: one EQ for each)
             what = (f"{_many(len(tried), 'EQ')} ({layouts.listed(tried, 'and')} bands)" if tried else
                     _many(len(layouts.bands(bf)[0]), "band gain"))
-            return f"{layouts.name(bf['layout'])}: {what}, {lo:g} to +{hi:g} dB ({step:g} dB steps)"
+            return f"{layouts.name(bf['layout'])}: {what}, {lo:g} to {hi:g} dB ({step:g} dB steps)"
         bf = device_settings(bf)
         nfit = engines.fit_count(bf, _count_mine(bf))  # (with your own filters: theirs too)
         fp = len(engines.fight_penalties(bf))

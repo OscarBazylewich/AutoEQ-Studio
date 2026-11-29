@@ -126,11 +126,11 @@ def test_fxsound_texts_of_what_a_run_tries(check):
     found = {auto: (autoset.describe(_fx(auto)), autoset.describe_short(_fx(auto))) for auto in (True, False)}
     check("automatic settings: the texts of what a run tries for FxSound name its 5 EQs and band counts, with "
           "Automatic settings on and off",
-          found == {a: ("FxSound: 5 EQs (5, 10, 15, 20, and 31 bands), -12 to +12 dB (1 dB steps)", "5 EQs, 5 to 31 bands")
+          found == {a: ("FxSound: 5 EQs (5, 10, 15, 20, and 31 bands), -12 to 12 dB (1 dB steps)", "5 EQs, 5 to 31 bands")
                     for a in (True, False)}, found)
     g10 = settings.with_auto({"mode": "best_fit", "best_fit": {"layout": "graphic_10"}})
     check("automatic settings: the texts for a graphic layout without band counts are as before",
-          (autoset.describe(g10), autoset.describe_short(g10)) == ("10-band graphic EQ: 10 band gains, -12 to +12 dB (0.1 dB steps)", "10 bands"),
+          (autoset.describe(g10), autoset.describe_short(g10)) == ("10-band graphic EQ: 10 band gains, -12 to 12 dB (0.1 dB steps)", "10 bands"),
           (autoset.describe(g10), autoset.describe_short(g10)))
 
 
@@ -359,7 +359,7 @@ def test_whole_text_of_each_kind_of_run(check):
                     "alone": f"{engines.fit_count(autoset.device_settings(alone['best_fit']), 2)} EQs (2 filter counts "
                              f"× 1 gain × 1 Q), {engines.RANDOM_STARTS} random starts each, on top of your 2 filters "
                              "(Best fit can adjust them), within Moondrop Free DSP limits",
-                    "fixed": f"10-band graphic EQ: 10 band gains, {lo:g} to +{hi:g} dB ({step:g} dB steps)"}, found)
+                    "fixed": f"10-band graphic EQ: 10 band gains, {lo:g} to {hi:g} dB ({step:g} dB steps)"}, found)
 
 
 def test_time_is_short(check):
@@ -373,10 +373,10 @@ def test_limits_line_of_an_eq_app(check):
     found = [layouts.summary(k) for k in ("app:roon", "app:hiby", "app:moondrop_free_dsp", "app:minidsp_il_dsp")]
     check("layouts: the line of an EQ app's limits in About these settings (no limit, filters of the two kinds, "
           "peaking filters, with shelves; gain, Q and frequency)",
-          found == ["Roon (MUSE parametric EQ) limits: unlimited filters, gain -24 to +24 dB",
-                    "HiBy Music (and HiBy devices) limits: up to 10 peaking/shelf filters, gain -12 to +12 dB, Q 0.2 "
+          found == ["Roon (MUSE parametric EQ) limits: unlimited filters, gain -24 to 24 dB",
+                    "HiBy Music (and HiBy devices) limits: up to 10 peaking/shelf filters, gain -12 to 12 dB, Q 0.2 "
                     "to 20, frequency 20 Hz to 20 kHz",
-                    "Moondrop Free DSP limits: up to 9 peaking filters, gain -12 to +3 dB, Q 0.2 to 10, frequency "
+                    "Moondrop Free DSP limits: up to 9 peaking filters, gain -12 to 3 dB, Q 0.2 to 10, frequency "
                     "40 Hz to 10 kHz",
-                    "miniDSP IL-DSP limits: up to 8 peaking filters + low/high shelves, gain -16 to +16 dB, Q 0.5 "
+                    "miniDSP IL-DSP limits: up to 8 peaking filters + low/high shelves, gain -16 to 16 dB, Q 0.5 "
                     "to 6"], found)

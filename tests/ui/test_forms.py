@@ -809,3 +809,38 @@ def test_number_boxes_step_with_the_keys_and_the_wheel(qapp, check):
     check("settings boxes: ↑ ↓ and the wheel (only while the box has the focus) step a number box by its step, with "
           "no − and +; a range's box steps by 1, never past the other box of its row",
           got == (("0.7", 0.7), "0.6", "0.6", [[-13, 6]], ("-13", "-13", [[-13, -13]]), (False, False)), got)
+
+
+def test_a_step_never_moves_against_its_direction(qapp, check):
+    # (a review of 2026-11-29: a row typed out of order, from 5 to 3, made ↑ on "from" go down to 3, and ↓ on "to"
+    # go up to 5: the step took the row's order before its direction)
+    got = []
+    for row, typed_in, key in (([1, 3], 0, Qt.Key_Up), ([5, 8], 1, Qt.Key_Down)):  # ("from" typed 5, "to" typed 3)
+        r = _Ranges([row], key_steps={"site_sweep.q_min": 0.1})
+        try:
+            box = (r.rows.rows[0].lo, r.rows.rows[0].hi)[typed_in]
+            r.typed(box, "5" if typed_in == 0 else "3")
+            QTest.keyClick(box, key)
+            got.append((r.rows.rows[0].lo.text(), r.rows.rows[0].hi.text()))
+        finally:
+            qt.close(r.dlg)
+    up, down = got
+    check("settings boxes: in a row typed out of order (from 5, to 3), ↑ on “from” and ↓ on “to” leave the numbers "
+          "as they are (a step never goes against its direction)", (up, down) == (("5", "3"), ("5", "3")), (up, down))
+
+
+def test_a_step_on_a_bad_text_at_a_limit_shows_the_value_in_use(qapp, check):
+    # (a review of 2026-11-29: "abc" in a box whose setting is at its limit stayed after ↓, with its bad mark)
+    r = _Ranges([[-12, 6]], key_steps={"site_sweep.q_min": 0.1})
+    try:
+        q = r.form.fields["site_sweep.q_min"]
+        r.S["site_sweep.q_min"] = 0.1  # (Q's minimum)
+        q.show_value(0.1, force=True)
+        r.typed(q.box, "abc")
+        bad_before = q.box.property("bad")
+        QTest.keyClick(q.box, Qt.Key_Down)
+        got = (bad_before, q.box.text(), q.box.property("bad"), r.S["site_sweep.q_min"])
+    finally:
+        qt.close(r.dlg)
+    check("settings boxes: ↓ in a box with a bad text (abc) whose value is at its limit shows the value in use, its bad "
+          "mark gone", got == (True, "0.1", None, 0.1), got)

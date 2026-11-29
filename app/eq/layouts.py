@@ -169,7 +169,7 @@ def summary(key):
              [f"up to {d['bands']} peaking/shelf filters"] if "bands" in d else
              [f"up to {d['peaks']} peaking filters" + (" + low/high shelves" if d["shelves"] else "")])
     if "gain" in d:
-        parts.append(f"gain {d['gain'][0]:+g} to {d['gain'][1]:+g} dB")
+        parts.append(f"gain {d['gain'][0]:g} to {d['gain'][1]:g} dB")
     if "q" in d:
         parts.append(f"Q {d['q'][0]:g} to {d['q'][1]:g}")
     if "freq" in d:

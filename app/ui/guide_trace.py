@@ -64,9 +64,9 @@ def trace_steps(tw):
                  "setting that you change shows “custom” until you click ↺ or open a new image."},
         {"chapter": "1 · Axes", "title": "Check the axes", "target": lambda: tw.boxes["d1"].parentWidget(),
          "before": tab(0),
-         "text": "The red lines mark two dB grid lines, and the blue lines two frequency grid lines. If one is "
-                 "wrong, drag it to another grid line and enter its value below. The green boxes show the "
-                 "labels that the app read.",
+         "text": "The red lines mark two dB grid lines, and the blue lines two frequency grid lines. Drag a wrong "
+                 "one onto another grid line, then enter its value at the side: “Red lines (dB)” or “Blue lines "
+                 "(Hz)”. The green boxes show the labels that the app read.",
          "demo": [{"at": lambda: tw.boxes["d1"], "say": "The top red line's dB"},
                   {"at": lambda: tw.boxes["d2"], "say": "The bottom red line's dB"},
                   {"at": lambda: tw.boxes["f1"], "say": "The left blue line's Hz"},

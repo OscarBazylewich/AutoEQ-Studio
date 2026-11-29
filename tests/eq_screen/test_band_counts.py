@@ -47,7 +47,7 @@ def test_no_box_for_the_band_counts(eq_screen, rows, check):
                       _in_sight(page, FILTERS), _in_sight(page, "best_fit.low_shelf"), st.fixed_note.text(),
                       st.fixed_note.isVisibleTo(page), [p for p in st.form.fields if "band_count" in p])
     st.auto_switched(False)
-    want = ("5 EQs, 5 to 31 bands", "FxSound: 5 EQs (5, 10, 15, 20, and 31 bands), -12 to +12 dB (1 dB steps)", False,
+    want = ("5 EQs, 5 to 31 bands", "FxSound: 5 EQs (5, 10, 15, 20, and 31 bands), -12 to 12 dB (1 dB steps)", False,
             False, "FxSound: Best fit adjusts band gains only. Edit range and step in More settings › Best fit.", True,
             [])
     check("band counts: with FxSound, Settings has no box for the band counts (Automatic settings on and off): "
@@ -96,17 +96,17 @@ def test_a_run_of_five_band_counts_on_the_result_card(eq_screen, five_counts, ch
     check("band counts: the width of Number of filters takes the longer of the two words of a count, “filters” and "
           "“bands”", fm.horizontalAdvance(COUNT_LONGEST) >= max(forms.values()),
           (forms, fm.horizontalAdvance(COUNT_LONGEST)))
-    # (the same form as Settings to try, "-12 to +12 dB (1 dB steps)": the line said "-12.0 to +12.0 dB (1.0 dB
+    # (the same form as Settings to try, "-12 to 12 dB (1 dB steps)": the line said "-12.0 to +12.0 dB (1.0 dB
     # steps)")
     check("band counts: the line of the result names the band count of the pick, and the range and step of the sliders "
           "as Settings to try does",
-          f"FxSound: {picked} bands, -12 to +12 dB (1 dB steps)" in got[4], got[4])
+          f"FxSound: {picked} bands, -12 to 12 dB (1 dB steps)" in got[4], got[4])
     half = page.run_label({"mode": "best_fit"}, {"engine": "graphic", "layout": "graphic_10", "n_filters": 10,
                                                  "gain_min": -6.5, "gain_max": 6.5, "step": 0.5})
     none = page.run_label({"mode": "best_fit"}, {"engine": "graphic", "layout": "graphic_10", "n_filters": 10})
     check("band counts: the line of a graphic EQ's result keeps a half dB, and a result with no range (an old History "
           "entry) still has its line",
-          half == "10-band graphic EQ: 10 bands, -6.5 to +6.5 dB (0.5 dB steps)" and none.startswith("10-band graphic EQ: 10 bands"),
+          half == "10-band graphic EQ: 10 bands, -6.5 to 6.5 dB (0.5 dB steps)" and none.startswith("10-band graphic EQ: 10 bands"),
           (half, none))
     a, b = {"id": 1, "ear": 0.18, "ear_at": 2500.0, "engine": "graphic"}, {"id": 2, "ear": 0.47, "ear_at": 6200.0,
                                                                          "engine": "graphic"}

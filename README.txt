@@ -41,9 +41,9 @@ To move all your data from a copy that you started from its folder:
   2. In the installed copy, load that backup.
 Update: start a newer Setup. It closes AutoEQ Studio first (or tells you to close it), and keeps your files and
 settings.
-Uninstall (Installed apps > AutoEQ Studio > Uninstall): it removes AutoEQ Studio from Equalizer APO and from Start
-with Windows. Each device gets the default settings of APO. Then you select if it also deletes your settings, History
-and downloaded curves. Documents\AutoEQ Studio always stays.
+Uninstall (Installed apps > AutoEQ Studio > Uninstall): it removes AutoEQ Studio from Start with Windows. It takes
+AutoEQ Studio's line out of Equalizer APO's config.txt and turns back on the lines that it turned off. Then you select
+if it also deletes your settings, History and downloaded curves. Documents\AutoEQ Studio always stays.
 Only one AutoEQ Studio can operate at a time. Before you start the installed copy, stop the copy from its folder:
   1. In the Settings of that copy, clear the Start with Windows tick box.
   2. Right-click its tray icon.
@@ -184,8 +184,8 @@ One column, from the top to the bottom:
 - Settings and More settings (in Make the EQ, click to open or close them): the values of the automatic settings, or
   your values. Each label is above its box. "About these settings" (click to open it) tells you how the app adjusts
   each value. A value that you change shows "custom", and ↺ makes it automatic again. More settings has a tab for
-  each part (the tab of a method shows only with that method). In a number box, ↑ ↓ or the mouse wheel change the
-  value by one step.
+  each part (the tab of a method shows only with that method). In a number box that you clicked, ↑ ↓ or the mouse
+  wheel change the value by one step.
   All lists are from A to Z (numbers in their sequence). A list with more than 15 items (More settings › Layout, the
   Source list of Find…, …) opens with a search box at the top. Best fit can start from your filters (More settings ›
   Best fit). Type them, or use "Edit as a table…" or "Load an EQ file…". The graph shows them as "With your filters".

@@ -21,7 +21,7 @@ TERMS = [{'title': 'Curves and sound',
           'terms': [{'id': 'frequency-response',
                      'title': 'Frequency response (FR)',
                      'body': ['The graph shows each frequency response from 20 Hz to 20 kHz. Your EQ changes the '
-                              'measurement of your IEM or headphone to bring it closer to the target.'],
+                              'sound of your IEM or headphone to bring its response closer to the target.'],
                      'see': ['target', 'measurement', 'hz']},
                     {'id': 'target',
                      'title': 'Target',
@@ -509,7 +509,7 @@ QUESTIONS = [{'id': 'q-which-method',
               'see': ['best-fit', 'website-autoeq', 'eq-app']},
              {'id': 'q-error',
               'q': 'The error value: is it good?',
-              'body': ['It is the average difference between the curve with the EQ and the target, across the error '
+              'body': ['It is the average difference between the curve with the EQ and the target, across the fit '
                        'range. Below about 0.5 dB, the EQ is very near to the target. You cannot hear '
                        'differences of 0.05 dB or less. Two units of one model are different by about '
                        '1 dB. So, an error that is 0.1 dB smaller only follows the measurement, not your '

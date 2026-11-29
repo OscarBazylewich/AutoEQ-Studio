@@ -8,7 +8,9 @@ import re
 
 from helpers import paths, session, subproc
 
-COVERS_FILES = ("app/ui/*.py",)  # (st-083 reads every ui file's help_window.tag(...) calls)
+COVERS_FILES = ("app/ui/*.py",  # (st-083 reads every ui file's help_window.tag(...) calls)
+                "app/tools/READ ME FIRST.txt", "app/tools/START HERE.txt", "app/tools/TESTING.txt",
+                "app/tools/make_share_zip.py")  # (the texts of the zips: no text names the F1 key)
 
 
 def test_words_name_the_apps_controls(check):
@@ -222,6 +224,13 @@ def test_no_text_names_the_f1_key(qapp, check):
         with open(os.path.join(paths.PROJECT, name), encoding="utf-8") as fh:
             found += [f"{name}:{i}" for i, line in enumerate(fh, 1) if re.search(r"\bF1\b", line)]
     check("help: no text names the F1 key (every page of Help's window, README.md, README.txt)", not found, found)
+    # (the texts that go out with the zips named it too: a review of 2026-11-29)
+    in_zips = []
+    for name in ("READ ME FIRST.txt", "START HERE.txt", "TESTING.txt", "make_share_zip.py"):
+        with open(os.path.join(paths.TOOLS, name), encoding="utf-8") as fh:
+            in_zips += [f"{name}:{i}" for i, line in enumerate(fh, 1) if re.search(r"\bF1\b", line)]
+    check("help: no text of the zips names the F1 key (READ ME FIRST.txt, START HERE.txt, TESTING.txt and the text "
+          "that make_share_zip.py puts in)", not in_zips, in_zips)
 
 
 LOOK = r'''

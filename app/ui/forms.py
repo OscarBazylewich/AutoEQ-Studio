@@ -418,6 +418,8 @@ class RangeRows(QWidget):
         if _WHOLE.fullmatch(other):  # (the row stays in order: "from" not above "to")
             lo, hi = (lo, min(hi, int(other))) if k == 0 else (max(lo, int(other)), hi)
         c = min(max(v + n, lo), hi)
+        if (c - v) * n < 0:  # (never against its direction: in a row typed as 5 to 3, ↑ on "from" went down to 3)
+            c = v
         if c == v and _WHOLE.fullmatch(t):
             return
         box.setText(str(c))
@@ -645,10 +647,14 @@ class Field(QWidget):
     def step_by(self, n):
         """The value n steps up (or down), kept within its limits (a value that isn't a number: from the one in use)."""
         v = self.read()
-        if isinstance(v, tuple) or v is None:
+        bad = isinstance(v, tuple) or v is None
+        if bad:
             v = self.form.get(self.path) or 0
         c = self.form.limits.clamp(self.path, _whole(round(v + n * self.step, 6)))
         if c == v or self.form.limits.check(self.path, c, self.form.get):
+            if bad:  # (a bad text with the value at its limit: the box shows the value in use, its bad mark gone)
+                self.show_value(self.form.get(self.path), force=True)
+                self._mark(None)
             return
         self.box.setText(number_text(c))
         self._mark(None)

@@ -17,7 +17,7 @@ room (window_parts.fit_to_screen). A tab for each part (This PC, Online database
 """
 import os
 
-from PySide6.QtCore import Qt, QTimer, QUrl
+from PySide6.QtCore import QEvent, Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QDialog, QFileDialog, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QPushButton, QStackedWidget, QTreeWidget, QTreeWidgetItem,
@@ -144,6 +144,7 @@ class Sources(QDialog):
         hd.setSectionResizeMode(2, QHeaderView.ResizeToContents)
         hd.setSectionResizeMode(3, QHeaderView.ResizeToContents)
         self.tree.itemChanged.connect(self.item_changed)
+        self.tree.installEventFilter(self)  # (Enter on a database's row opens its website: eventFilter)
         help_window.tag(self.tree, "databases")
         v.addWidget(self.tree, 1)
         v = page_of()
@@ -331,6 +332,11 @@ class Sources(QDialog):
         keys = {g for g, _t in groups}
         f = self.filter.text().strip().lower()
         show = self.show_box.currentData()
+        # (the focus and the selected row kept: a ✕ clicked or Space on a row draws the list again, and the focus went
+        # out of the window with the deleted button, the row back to none: UI-RULES 30)
+        focus_in = self.tree.isAncestorOf(self.focusWidget()) if self.focusWidget() is not None else False
+        now = self.tree.currentItem()
+        now = self._row_key(now) if now is not None else None
         self.tree.blockSignals(True)
         self.tree.clear()
         total_on, shown = 0, 0
@@ -369,14 +375,16 @@ class Sources(QDialog):
                     it.setToolTip(1, s["error"])
                 top.addChild(it)
                 # (the row's website as a quiet button, as every row's command: it was plain text that a click in its
-                # column opened, the debate's T46, 2026-11-28)
+                # column opened, the debate's T46, 2026-11-28. Not in the Tab sequence: about 150 of them came after
+                # the list. Enter on the row opens it from the keyboard; its name for a screen reader names the row)
                 site = QPushButton("↗ website")
                 theme.mark(site, quiet=True)
                 site.setAutoDefault(False)
+                site.setFocusPolicy(Qt.NoFocus)
+                site.setProperty("a11y_skip", True)  # (reached by Enter on its row: the accessibility checks know)
+                site.setAccessibleName(f"Open the website of {d['name']}")
                 site.clicked.connect(lambda _=False, d=d: self.open_site(d))
                 self.tree.setItemWidget(it, 2, site)
-                QWidget.setTabOrder(after, site)
-                after = site
                 if d["extra"]:  # (one you added: its row's ✕, as every list's, UI-RULES 18; it was the word Remove)
                     x = QPushButton("✕")
                     theme.mark(x, quiet=True)
@@ -396,9 +404,37 @@ class Sources(QDialog):
             none.setFlags(Qt.NoItemFlags)
             none.setData(0, Qt.UserRole, ("none", None))
             self.tree.addTopLevelItem(none)
+        if now is not None:
+            again = next((x for x in self._all_rows() if self._row_key(x) == now), None)
+            if again is not None:
+                self.tree.setCurrentItem(again)
         self.tree.blockSignals(False)
+        if focus_in and self.isVisible():
+            self.tree.setFocus(Qt.OtherFocusReason)
         self.db_status.setText("In progress…" if self.st.get("loading") else
                                f"{total_on} on · {self.st.get('count', 0):,} curves")
+
+    def _all_rows(self):
+        for i in range(self.tree.topLevelItemCount()):
+            top = self.tree.topLevelItem(i)
+            yield top
+            for j in range(top.childCount()):
+                yield top.child(j)
+
+    @staticmethod
+    def _row_key(it):
+        kind, d = it.data(0, Qt.UserRole) or (None, None)
+        return (kind, url_key(d["url"]) if kind == "site" else d)
+
+    def eventFilter(self, obj, ev):
+        if obj is self.tree and ev.type() == QEvent.KeyPress and ev.key() in (Qt.Key_Return, Qt.Key_Enter) \
+                and not ev.modifiers() & ~Qt.KeypadModifier:
+            it = self.tree.currentItem()
+            kind, d = (it.data(0, Qt.UserRole) or (None, None)) if it is not None else (None, None)
+            if kind == "site":
+                self.open_site(d)
+            return True  # (Enter on the list presses no button: UI-RULES 4)
+        return super().eventFilter(obj, ev)
 
     def item_changed(self, it, col):
         kind, d = it.data(0, Qt.UserRole)

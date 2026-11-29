@@ -184,6 +184,80 @@ def test_added_database_off_then_removed(eq_screen, check):
           and seen["undone"] == (mine, [mine[1]], True), (seen["removed"], seen["undone"]))
 
 
+def test_database_websites_by_the_keyboard(eq_screen, check):
+    # (a review of 2026-11-29: each of about 150 rows' "↗ website" was in the Tab sequence after the list, and a screen
+    # reader read only "↗ website". Now Tab passes them by, Enter on a row opens its website, each is named by its
+    # database, and the list keeps the focus and its row when a ✕ or a tick draws it again: UI-RULES 30)
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    import net
+    from ui.sources_window import Sources
+    page = eq_screen.page
+    S = page.S
+    kept = json.loads(json.dumps(S["databases"]))
+    was_off = net.offline()
+    net.set_offline(True)
+    mine = ["https://first.example.org/", "https://second.example.org/"]
+    S["databases"]["extra"] = list(mine)
+    S["databases"]["extra_off"] = []
+    seen = {}
+    try:
+        src = Sources(page)
+        src._refresh_soon.stop()
+        src.show()
+        src.activateWindow()
+        src.show_tab(1)
+        qt.pump(100)
+        rows = lambda: [src.tree.topLevelItem(i).child(j) for i in range(src.tree.topLevelItemCount())
+                        for j in range(src.tree.topLevelItem(i).childCount())]
+        row = lambda name: next((it for it in rows() if it.text(0) == name), None)
+        sites = [(r.text(0), src.tree.itemWidget(r, 2)) for r in rows()]
+        seen["not in Tab"] = bool(sites) and all(not (b.focusPolicy() & Qt.TabFocus) for _n, b in sites)
+        src.tree.setFocus(Qt.TabFocusReason)
+        qt.pump(20)
+        QTest.keyClick(src.focusWidget(), Qt.Key_Tab)
+        qt.pump(20)
+        seen["Tab after the list"] = type(src.focusWidget()).__name__, getattr(src.focusWidget(), "text", str)()
+        seen["names"] = [(n, b.accessibleName()) for n, b in sites if b.accessibleName() != f"Open the website of {n}"]
+        src.tree.setFocus(Qt.TabFocusReason)
+        src.tree.setCurrentItem(row("second.example.org"))
+        n = len(qt.OPENED_URLS)
+        net.set_offline(False)  # (the browser is stood in: helpers.qt's OPENED_URLS, nothing opens)
+        try:
+            QTest.keyClick(src.tree, Qt.Key_Return)
+        finally:
+            net.set_offline(True)
+        seen["Enter"] = qt.OPENED_URLS[n:]
+        src.tree.setCurrentItem(row("first.example.org"))
+        row("first.example.org").setCheckState(0, Qt.Unchecked)  # (as Space on the row)
+        qt.pump(50)
+        src._refresh_soon.stop()
+        seen["row kept"] = (src.tree.currentItem().text(0) if src.tree.currentItem() else None,
+                            src.focusWidget() is src.tree)
+        x = src.tree.itemWidget(row("second.example.org"), 3)
+        x.setFocus(Qt.MouseFocusReason)  # (as a click on it)
+        x.click()
+        qt.pump(50)
+        src._refresh_soon.stop()
+        seen["focus after ✕"] = (row("second.example.org") is None, src.focusWidget() is src.tree)
+        qt.close(src)
+    finally:
+        net.set_offline(was_off)
+        S["databases"].clear()
+        S["databases"].update(kept)
+        page.svc.call("/api/settings", {"settings": S})
+    check("sources: Tab passes by the rows' ↗ website (none is in the Tab sequence)",
+          seen["not in Tab"] and seen["Tab after the list"][1] != "↗ website", (seen["not in Tab"],
+                                                                                  seen["Tab after the list"]))
+    check("sources: each ↗ website is named “Open the website of <its database>” for a screen reader",
+          not seen["names"], seen["names"])
+    check("sources: Enter on a database's row opens its website", seen["Enter"] == [mine[1]], seen["Enter"])
+    check("sources: a tick changed on a row keeps that row selected and the focus in the list",
+          seen["row kept"] == ("first.example.org", True), seen["row kept"])
+    check("sources: after a database's ✕ removes it, the focus stays in the list", seen["focus after ✕"] == (True, True),
+          seen["focus after ✕"])
+
+
 def test_added_database_from_squiglink_off_keeps_its_name(eq_screen, monkeypatch, check):
     # (a review of 2026-11-27: a database added from squig.link's list and switched off has no list loaded, so its row
     # was made from its address, in "Added by you", and its own group's tick box never reached it. squig.link's list

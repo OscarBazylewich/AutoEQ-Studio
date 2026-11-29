@@ -210,7 +210,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': 'target_adjust.bass_gain',
                            'title': 'Bass shelf (dB)',
                            'body': ['Adds a bass shelf to the target: + for more bass, − for less bass. Most people '
-                                    'change this adjustment first. Usual values are +2 to +6 dB.']},
+                                    'change this adjustment first. Usual values are 2–6 dB.']},
                           {'key': 'target_adjust.bass_freq',
                            'title': 'Bass shelf: frequency (Hz)',
                            'body': ['The corner of the bass shelf: the shelf changes the bass below it. A lower value '
@@ -829,7 +829,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'The app updates the lists automatically at intervals of some days. Add a '
                                     'database: one from the list of squig.link, or a page of the same type. A database '
                                     'that you added stays in the list when disabled; its ✕ removes it (with Undo). '
-                                    'The ↗ website button of a row opens its website.']}]},
+                                    'The ↗ website button of a row, or Enter on the row, opens its website.']}]},
                {'title': 'Queue',
                 'items': [{'key': '#queue',
                            'title': 'Queue… (calculate EQs one after the other)',
@@ -838,7 +838,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'settings for each EQ. When a file type is set in More settings › Saved files, it '
                                     'saves each selected result in your Saved EQs folder with its automatic name (it '
                                     'does not replace a file). It also keeps it in History and in EQs that you made.',
-                                    'Cancel stops the EQ in progress and the EQs after it. Your selection of files '
+                                    'Stop stops the EQ in progress and the EQs after it. Your selection of files '
                                     'does not change.']}]},
                {'title': 'Your result: compare',
                 'items': [{'key': '#compare-results',

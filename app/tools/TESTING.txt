@@ -46,7 +46,7 @@ DO THESE TESTS
       short noises that are not in the music? Does the sound stop?
   [ ] Click "Trace a graph image…" (near the title of the graph). In the tracer, click Guide. Then trace a
       screenshot of a frequency response graph (for example, from a website about IEMs or headphones).
-  [ ] Click Help (at the top right). When the pointer is on a setting, press F1.
+  [ ] Click Help (at the top right). Search for a setting, then open its entry.
   [ ] Click Online (at the top right): the app becomes offline. Then use Find… again. Find… must show a message
       that starts with "Offline:".
 

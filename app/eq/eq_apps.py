@@ -49,7 +49,7 @@ APPS = {
     "squiglink": {
         "name": "squig.link (the website's EQ)", "platforms": ["Web"], "kind": "site", "file": "apo",
         "source": "https://squig.link/",
-        "note": "Up to 20 bands · -20 to +20 dB (integers) · Q 0.1–5"},
+        "note": "Up to 20 bands · -20 to 20 dB (integers) · Q 0.1–5"},
     # ---------------------------------------------------------------- Windows
     "apo": {
         "name": "Equalizer APO", "platforms": ["Windows"], "kind": "parametric", "file": "apo",
@@ -89,7 +89,7 @@ APPS = {
         "name": "Voicemeeter (Banana, Potato)", "platforms": ["Windows"], "kind": "parametric", "file": "voicemeeter",
         "bands": 6, "gain": (-36, 18), "freq": (20, 20000),
         "source": "https://vb-audio.com/Voicemeeter/VoicemeeterPotato_UserManual.pdf",
-        "note": "Up to 6 bands per bus · 20 Hz–20 kHz · -36 to +18 dB"},
+        "note": "Up to 6 bands per bus · 20 Hz–20 kHz · -36 to 18 dB"},
     "foobar2000": {
         "name": "foobar2000 (its equalizer)", "platforms": ["Windows"], "kind": "graphic", "file": None,
         "approx": True,
@@ -210,7 +210,7 @@ APPS = {
         "name": "Moondrop Free DSP", "platforms": ["Devices", "Android", "iOS"], "kind": "parametric", "file": None,
         "peaks": 9, "shelves": False, "gain": (-12, 3), "q": (0.2, 10), "freq": (40, 10000),
         "source": "https://headphones.com/blogs/reviews/moondrop-free-dsp-review-measurements",
-        "note": "Up to 9 peaking (no shelves) · 40 Hz–10 kHz · -12 to +3 dB · Q 0.2–10"},
+        "note": "Up to 9 peaking (no shelves) · 40 Hz–10 kHz · -12 to 3 dB · Q 0.2–10"},
     "minidsp_2x4hd": {
         "name": "miniDSP 2x4 HD", "platforms": ["Devices"], "kind": "parametric", "file": None,
         "bands": 10, "gain": (-16, 16), "q": (0.5, 6),
@@ -272,7 +272,7 @@ def summary(key):
                   f"{a['peaks']} peaking filters" + (" and two shelves" if a.get("shelves") else ", no shelves")]
                  if n else ["no limit on the number of filters"])
     if "gain" in a:
-        parts.append(f"{a['gain'][0]:+g} to {a['gain'][1]:+g} dB")
+        parts.append(f"{a['gain'][0]:g} to {a['gain'][1]:g} dB")
     if "step" in a:
         parts.append(f"{a['step']:g} dB steps")
     if "q" in a and a["kind"] == "parametric":
