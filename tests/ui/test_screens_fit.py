@@ -231,7 +231,7 @@ def test_the_empty_device_list(qapp, stub_app, tmp_path, check):
         qt.close(win)
     check("devices: an empty device list shows one gray line in its middle that tells the next step (UI-RULES 21), "
           "and the panel beside it does not say it again",
-          got[0] == 0 and got[1] and got[2] == "No playback devices found. Connect one to get started." and got[3] == "muted"
+          got[0] == 0 and got[1] and got[2] == "No playback devices found. Connect one." and got[3] == "muted"
           and not said_twice, (got, said_twice))
 
 

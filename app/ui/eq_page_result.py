@@ -27,20 +27,18 @@ from ui.search_combo import natural_key
 
 # Manually's Start from: an EQ's sources in the order every such list has (.claude/notes/UI-RULES.md 16), each with the
 # whole note behind the ⓘ; then each device's profile ("profile:<id>"; "profile:" when there's none yet)
-HAND_SOURCES = (("empty", "An empty EQ", "Double-click the graph or click Add filter to add bands, then drag handles "
-                 "or edit the table below"),
-                ("copy", "A copy of the selected EQ", "Edits a copy of the current result (original stays unchanged). "
-                 "Adjust filters on the graph or in the table below."),
-                ("file", "An EQ file", "Click Import an EQ file… to import an Equalizer APO, AutoEq, REW, or Peace "
-                 "file, then edit filters on the graph or table below"),
+HAND_SOURCES = (("empty", "An empty EQ", "Double-click the graph or click Add filter to add bands"),
+                ("copy", "A copy of the selected EQ", "Edits a copy of the current result; the original stays "
+                 "unchanged"),
+                ("file", "An EQ file", "Click Import an EQ file… for an Equalizer APO, AutoEq, REW, or Peace file"),
                 ("paste", "Pasted filters", "Paste Equalizer APO, REW, or line-by-line filters in the Filters box and "
-                 "click Start, then edit them on the graph or table below"))
+                 "click Start"))
 # (Start with Pasted filters and an empty Filters box: the bubble at Start)
 PASTE_FIRST = "Paste filters in the Filters box first"
 # (the card's Add filter while a calculated EQ with edits is shown: a new manual EQ there would lose the edits, which
 # are kept only in the filters shown, so nothing starts and this bubble at Add filter says why)
 EDITS_SHOWN = "Can't start an empty EQ: the EQ shown has edits. Use Add filter on the result card, or Undo all first."
-# (Start from with no profile: the bubble at Start says these words, and the ⓘ adds the sentence about the filters)
+# (Start from with no profile: the bubble at Start and the ⓘ say these words)
 NO_PROFILES = "No device profiles yet. Add one in Devices first, then select it here."
 # (Calculate with no curves: no files, or files that gave no curves, whose cause is in the line below the EQ graph)
 NO_FILES = "Add a target and at least one measurement first"
@@ -192,7 +190,7 @@ class EqResult:
         self.pick_lab.setVisible(bool(note))
         # (the tooltips of these two numbers are set here; their Help lines are empty, so help_window.tag gives
         # none, and Maximum gain and Maximum Q show no tooltip: the text survey, 2026-11-24)
-        self.chips["error"].setToolTip("Average difference between the EQ'd response and target (lower is better)")
+        self.chips["error"].setToolTip("Average difference from the target in the fit range")
         self.chips["preamp"].setToolTip("Highest EQ boost plus More headroom, to prevent clipping")
         # the best result for each filter count (the pick for its own count), as AutoEQ Local's chips (an EQ by hand
         # has one result, and no error worked out by a run: none to list)
@@ -649,11 +647,10 @@ class EqResult:
         key = self.hand_source.currentData() or "empty"
         note = next((n for k, _w, n in HAND_SOURCES if k == key), "")
         if key == "profile:":
-            note = NO_PROFILES + " Edit filters on the graph or table below."
+            note = NO_PROFILES
         elif key.startswith("profile:"):
             # ("click", not "use": "then use Use on device" had the same word 2 times; the user, 2026-11-24)
-            note = ("Edit a device profile's filters on the graph or table below, then click Use on device › Update "
-                    "to save back to it")
+            note = "Edit a device profile's filters, then click Use on device › Update to save back to it"
         self.hand_src_note.setText(note)
         words = "Import an EQ file…" if key == "file" else "Start"
         self.hand_start.setText(words)

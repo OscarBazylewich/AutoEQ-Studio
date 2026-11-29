@@ -217,7 +217,7 @@ class Listen(QGroupBox):
         self.vol_lab = QLabel()
         row.addWidget(self.vol_lab)
         self.lm = QCheckBox("Same level")
-        self.lm.setToolTip("Matches loudness across all versions so volume doesn't skew comparisons")
+        self.lm.setToolTip("Matches loudness across versions")
         self.lm.setChecked(st.get("lm", True))
         self.lm.toggled.connect(self.same_level_changed)
         for w, key in ((self.src, "#snd-src"), (self.vol, "#snd-vol"), (self.lm, "#snd-lm")):

@@ -981,7 +981,7 @@ def test_examine_again_keeps_the_focus_when_the_card_is_made_again(apo_on, check
 # For a connected device Remove stays on and a bubble at it tells why: UI-RULES 25)
 AWAY = "Headphones|Buds"  # (in Windows' list, not connected)
 GONE = "Headset|USB-C to 3.5mm Headphone Jack Adapter"  # (no longer in Windows' list)
-TIP = "Remove from Devices. Its profiles stay in Profiles."
+TIP = "Its profiles stay in Profiles"
 CONNECTED = "Disconnect this device before removing it"
 
 

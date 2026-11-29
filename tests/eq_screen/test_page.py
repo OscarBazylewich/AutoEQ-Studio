@@ -512,11 +512,10 @@ def test_start_from_with_no_profile(eq_screen, dialogs, check):
     none = "No device profiles yet. Add one in Devices first, then select it here."
     check("make the EQ: the ⓘ of Start from has the words of the selected item only, and with no profile the bubble "
           "at Start says the same words without the sentence about the filters",
-          found == {"empty": "Double-click the graph or click Add filter to add bands, then drag handles or edit the "
-                             "table below",
-                    "none": none + " Edit filters on the graph or table below.", "start": [("bubble", none)],
-                    "a profile": "Edit a device profile's filters on the graph or table below, then click Use on "
-                                 "device › Update to save back to it"}, found)
+          found == {"empty": "Double-click the graph or click Add filter to add bands",
+                    "none": none, "start": [("bubble", none)],
+                    "a profile": "Edit a device profile's filters, then click Use on device › Update to save back to "
+                                 "it"}, found)
 
 
 def test_your_eq_app_shows_one_line_of_limits(eq_screen, check):

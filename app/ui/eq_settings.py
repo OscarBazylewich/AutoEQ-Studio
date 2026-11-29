@@ -393,8 +393,8 @@ class EqSettings:
                 hh.setContentsMargins(0, 0, 0, 0)
                 hh.setSpacing(4)
                 hh.addWidget(h)
-                hh.addWidget(InfoMark("Tilt: − adds bass, + adds treble. Use ↑/↓ or the scroll wheel in any field. Hz "
-                                      "and Q apply only when value isn't 0.", "the values"))
+                hh.addWidget(InfoMark("Use ↑/↓ or the scroll wheel in any field. Hz and Q apply only when value isn't "
+                                      "0.", "the values"))
                 hh.addStretch(1)
                 g.addWidget(head, 0, col)
             else:

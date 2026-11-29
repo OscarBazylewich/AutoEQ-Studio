@@ -12,7 +12,7 @@ HELP_DEVICES = {'#dev-check': ['', 'q-applies'],
  '#dev-rename': '',
  '#dev-remove': '',
  '#prof-edit': ['', 'by-hand', 'set-use-update'],
- '#hotkey': 'Cycles through the active device\'s EQs, then Off (works in all apps)',
+ '#hotkey': 'Goes through its EQs, then Off; works in all apps',
  '#onoff-hotkey': ['Active device; works in all apps', 'match-loudness'],
  '#onoff-matched': ['', 'match-loudness']}
 

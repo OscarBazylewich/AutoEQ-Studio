@@ -16,7 +16,7 @@ FORMAT_NAMES = {"apo": "Equalizer APO / squiglink (.txt)", "graphic": "GraphicEQ
 MODE_SHORT = {"site_single": "Website AutoEQ", "site_sweep": "Website best settings", "best_fit": "Best fit",
               "manual": "Manually"}
 MODE_HINT = {"best_fit": "Closest match to the target for your EQ app or device",
-             "site_sweep": "Matches the squig.link or listener800 web AutoEQ",
+             "site_sweep": "Finds the best settings for squig.link / listener800 web AutoEQ",
              "site_single": "Uses a single fixed set of web AutoEQ parameters"}
 TICKS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]
 # (what pasted text can be: the words over the box of Listen's Paste filters window and the ⓘ of Manually's Filters

@@ -46,7 +46,10 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#compare-results", "#make-way", "#by
               "best_fit.low_shelf", "best_fit.bands.freqs", "best_fit.bands.q", "best_fit.bands.gain_min",
               "best_fit.bands.gain_max", "site_single.gain_min", "site_single.q_min", "x_name", "#opt-y",
               "#pk-f-dl", "#hist-this", "history.keep", "history.eqd_before", "site.profile", "#files-folder",
-              "#onoff-matched", "#tr-snap", "#tr-dashed", "#tr-shows", "#tr-target-line"}
+              "#onoff-matched", "#tr-snap", "#tr-dashed", "#tr-shows", "#tr-target-line",
+              # (2026-11-28, the debate with Gemini: Normalization, the ABX test's row and Filter rows of Website
+              # AutoEQ; their words or their choices say it)
+              "site.normalization", "#snd-abx", "site_single.rows"}
 
 
 @pytest.mark.timeout(600)  # (the tracer's labels read and three Auto traces first)
@@ -277,7 +280,7 @@ def test_settings_boxes_without_a_help_line(eq_screen, check):
           "text of the row keeps its tooltip", got == ("", "Settings to try", "", True), got)
     got = {p: fields[p].box.toolTip().split("\n") for p in ("scoring.band_hz.0", "scoring.band_hz.1")}
     check("help: a settings box whose Help line has words shows the line, then its limits",
-          [t[0] for t in got.values()] == ["Frequency range used to measure EQ error"] * 2
+          [t[0] for t in got.values()] == ["The error is measured only in this range"] * 2
           and all(len(t) == 2 and t[1].startswith("Allowed: ") for t in got.values()), got)
     # (2026-11-27: the lines of Sliders from … to removed, both AIs' text audits)
     got = {p: fields[p].box.toolTip() for p in ("best_fit.bands.gain_min", "best_fit.bands.gain_max")}
@@ -334,7 +337,7 @@ def test_more_settings_without_a_help_line(eq_screen, check):
     # (the lines that the survey changed: on the box with its limits after it, and on a list alone)
     got = {p: fields[p].box.toolTip().split("\n") for p in ("export.extra_headroom",)}
     check("help: a number box whose line the survey changed shows the new line, then its limits",
-          [t[0] for t in got.values()] == ["Extra negative pre-amp applied for more clipping headroom"]
+          [t[0] for t in got.values()] == ["For a player or effect that also adds gain"]
           and all(len(t) == 2 and t[1].startswith("Allowed: ") for t in got.values()), got)
     # (2026-11-27: the lines of Gain from … to and Q from … to of the website method removed, both AIs' text audits)
     got = {p: fields[p].box.toolTip() for p in ("site_single.gain_min", "site_single.gain_max", "site_single.q_max")}
@@ -343,7 +346,7 @@ def test_more_settings_without_a_help_line(eq_screen, check):
     got = {p: fields[p].box.toolTip() for p in ("site.profile", "export.preamp_rounding", "export.report")}
     check("help: a list or a tick box whose line the survey changed shows only the new line",
           got == {p: HELP[p][0] for p in got}
-          and got["export.report"] == "Standalone HTML report with the response graph and filter table", got)
+          and got["export.report"] == "A web page with the graph and the filters", got)
     got = (page.name_edit.toolTip(), page.name_edit.accessibleName())
     check("help: File name shows no tooltip and keeps its name (2026-11-27)", got == ("", "File name"), got)
 
@@ -513,13 +516,15 @@ def test_listen_without_help_lines(eq_screen, check):
     got = {n: (w.toolTip(), qt.description(w)) for n, w in (("Same level", lis.lm), ("Hide the names", lis.blind))}
     check("help: Same level and Hide the names keep the tooltip of their own, which a screen reader reads (no line of "
           "Help)",
-          got == {"Same level": ("Matches loudness across all versions so volume doesn't skew comparisons",) * 2,
+          got == {"Same level": ("Matches loudness across versions",) * 2,
                   "Hide the names": ("Shuffles and hides names as A, B, C…",) * 2},
           got)
-    line = "Blind test to see if you can tell two versions apart"
+    # (2026-11-28, the debate with Gemini: the line of the ABX test removed; Start ABX keeps its words)
     got = [(w.toolTip(), qt.description(w)) for w in (lis.abx_row, lis.abx_a, lis.abx_b, lis.abx_n, lis.abx_box)]
-    check("help: the row of the ABX test, its 3 lists and the panel of the test show the new line, which a screen "
-          "reader reads too", got == [(line, line)] * 5, got)
+    names = [w.accessibleName() for w in (lis.abx_a, lis.abx_b, lis.abx_n)]
+    check("help: the row of the ABX test, its 3 lists and the panel of the test show no tooltip; the 3 lists keep "
+          "their name for a screen reader, and the row its entry in Help",
+          got == [("", "")] * 5 and all(names) and bool(help_window.entry_of_widget(lis.abx_row)), (got, names))
 
 
 def test_tracer_help_lines(eq_screen, check):
@@ -556,8 +561,8 @@ def test_tracer_help_lines(eq_screen, check):
           "value that is not a number, the error",
           typed[("d1", "90")] == want["d1"] and typed[("fmin", "30")] == want["fmin"]
           and typed[("fmax", "15000")] == want["fmax"] and typed[("fmin", "x")] == "Enter a number", typed)
-    words = {"Follow all grid lines": (tw.every, "Uses all grid lines for irregular axes"),
-             "Color tolerance": (tw.tol, "Max color difference for a pixel to match the curve"),
+    words = {"Follow all grid lines": (tw.every, "For axes with uneven spacing"),
+             "Color tolerance": (tw.tol, "Higher = matches noisier or softer curve edges"),
              "Target of the graph": (tw.comp, "Reference target for a relative graph; added back to the traced "
                                               "curve")}
     got = {n: (w.toolTip(), qt.description(w)) for n, (w, _line) in words.items()}
@@ -587,7 +592,7 @@ def test_numbers_of_your_result_without_a_help_line(eq_screen, check):
     check("help: Maximum gain and Maximum Q of Your result show no tooltip, and a screen reader reads only their name",
           got["boost"] == ("", "Maximum gain", "", "set-res-boost") and got["maxq"] == ("", "Maximum Q", "", "set-res-maxq"),
           got)
-    error = "Average difference between the EQ'd response and target (lower is better)"
+    error = "Average difference from the target in the fit range"
     preamp = "Highest EQ boost plus More headroom, to prevent clipping"
     check("help: Error and Pre-amp of Your result keep the tooltip of their own, which a screen reader reads (no line "
           "of Help), and their entry in Help",
