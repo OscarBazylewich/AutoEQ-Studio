@@ -393,7 +393,35 @@ class RangeRows(QWidget):
     def eventFilter(self, obj, ev):
         if ev.type() == QEvent.FocusOut and ev.reason() != Qt.PopupFocusReason:
             self._left(obj)  # (an empty box or a lone "-" is no number, so Qt's editingFinished doesn't come)
+        if self.form.key_steps is not None and self._find(obj) is not None:
+            n = 0
+            if ev.type() == QEvent.KeyPress and ev.key() in (Qt.Key_Up, Qt.Key_Down):
+                n = 1 if ev.key() == Qt.Key_Up else -1
+            elif ev.type() == QEvent.Wheel and obj.hasFocus():  # (not while the page scrolls by)
+                n = (ev.angleDelta().y() > 0) - (ev.angleDelta().y() < 0)
+            else:
+                return False
+            if n:
+                self.step_box(obj, n)
+            return True
         return False
+
+    def step_box(self, box, n):
+        """A box's number n steps of 1 up (or down), within the setting's limits and the row's order (an empty box:
+        from the number the row had); used at once when the row is good, as a typed number is."""
+        i, k = self._find(box)
+        t = box.text()
+        had = self._had[i][k] if i < len(self._had) and self._had[i] else 0
+        v = int(t) if _WHOLE.fullmatch(t) else had
+        lo, hi = self._limits
+        other = (self.rows[i].hi, self.rows[i].lo)[k].text()
+        if _WHOLE.fullmatch(other):  # (the row stays in order: "from" not above "to")
+            lo, hi = (lo, min(hi, int(other))) if k == 0 else (max(lo, int(other)), hi)
+        c = min(max(v + n, lo), hi)
+        if c == v and _WHOLE.fullmatch(t):
+            return
+        box.setText(str(c))
+        self._typed(box)
 
     def add(self):
         """A row more, with the first usual range that the list doesn't have; the caret in its first box, its text
@@ -474,7 +502,10 @@ class Field(QWidget):
             self.box.setFixedWidth(LONG)
         lay.addWidget(self.box, 0)
         self.step = (form.steps or {}).get(path) if kind == "num" else None
-        if self.step:  # (− and +, and ↑ ↓ or the wheel in the box: a step down or up, as AutoEQ Local's number boxes)
+        buttons = bool(self.step)
+        if kind == "num" and not self.step:  # (↑ ↓ and the wheel only, no − and +: every settings number box, T44)
+            self.step = (form.key_steps or {}).get(path)
+        if buttons:  # (− and +, and ↑ ↓ or the wheel in the box: a step down or up, as AutoEQ Local's number boxes)
             for sign, text, tip in ((-1, "−", "Decrease (or press ↓)"), (1, "+", "Increase (or press ↑)")):
                 b = QToolButton()
                 b.setText(text)
@@ -485,6 +516,7 @@ class Field(QWidget):
                 b.clicked.connect(lambda _=False, sign=sign: self.step_by(sign))
                 lay.addWidget(b)
                 setattr(self, "minus" if sign < 0 else "plus", b)
+        if self.step:
             self.box.installEventFilter(self)
         self.tag = QToolButton()
         theme.mark(self.tag, tag=True)
@@ -825,16 +857,17 @@ class Form(QWidget):
     "follows" (section titles) puts the cell in the first of those sections that shows (one box for a setting that two
     methods' tabs share: refresh moves it);
     two specs in a row are a "from … to …" pair. changed(path, value) is called with each valid value set;
-    make_auto(path) for "custom ↺"; steps {path: step} gives a number box − and + (and ↑ ↓). Each row is a cell,
-    its label above its box, the cells in columns (FlowLayout); a widget as the label is a note across the form; a
+    make_auto(path) for "custom ↺"; steps {path: step} gives a number box − and + (and ↑ ↓); key_steps {path: step}
+    gives one ↑ ↓ and the wheel (while it has the focus) only, and a list of ranges' boxes a step of 1. Each row is a
+    cell, its label above its box, the cells in columns (FlowLayout); a widget as the label is a note across the form; a
     (None, widget) row goes under the box above it (a button that fills it: UI-RULES 27). tabs: a tab for each
     section (More settings), else a title above each section. add_sections(sections) adds more sections under them
     later, exactly as if they'd been in the list (Make an EQ makes More settings in two halves, one per step of its
     build)."""
 
-    def __init__(self, sections, limits, get, changed, make_auto, say, steps=None, tabs=False):
+    def __init__(self, sections, limits, get, changed, make_auto, say, steps=None, tabs=False, key_steps=None):
         super().__init__()
-        self.limits, self.get, self.say, self.steps = limits, get, say, steps
+        self.limits, self.get, self.say, self.steps, self.key_steps = limits, get, say, steps, key_steps
         self._changed, self._make_auto = changed, make_auto
         self.fields, self.rows, self._show_of = {}, [], {}
         self.tabs, self.tab_btns, self._sections = tabs, {}, []
@@ -909,7 +942,7 @@ class Form(QWidget):
                         f.box.setAccessibleName(name + (" (to)" if j else ""))
                     if spec[1] == "ranges":  # (its boxes and ✕ by the label: "Gain ranges, range 1, from (dB)")
                         f.box.set_name(name)
-                    if f.step:
+                    if hasattr(f, "minus"):
                         f.minus.setAccessibleName(name + " lower")
                         f.plus.setAccessibleName(name + " higher")
                     self.fields[spec[0]] = f

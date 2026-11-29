@@ -57,6 +57,19 @@ CHECK_WORDS = {"best_fit.low_shelf": "Low shelf",
                **{"export." + k: n for k, n in FORMATS}}
 
 
+# (the step of ↑ ↓ and of the wheel in each number box of Settings and More settings: no − and +, the debate's T44,
+# 2026-11-28. Frequencies: 10 Hz near the bass end, 500 Hz near the treble end; gains whole dB; Q 0.1)
+KEY_STEPS = {"site_single.rows": 1, "site_single.freq_low": 10, "site_single.freq_high": 500,
+             "site_single.gain_min": 1, "site_single.gain_max": 1, "site_single.q_min": 0.1, "site_single.q_max": 0.1,
+             "scoring.band_hz.0": 10, "scoring.band_hz.1": 500, "scoring.ear_db": 0.05,
+             "best_fit.bands.q": 0.1, "best_fit.bands.gain_min": 1, "best_fit.bands.gain_max": 1,
+             "best_fit.low_shelf_freq.0": 10, "best_fit.low_shelf_freq.1": 10,
+             "best_fit.freq_range.0": 10, "best_fit.freq_range.1": 500, "best_fit.gain_min": 1, "best_fit.q_min": 0.1,
+             "performance.cores": 1, "site_sweep.freq_low": 10, "site_sweep.q_min": 0.1,
+             "site.norm_hz": 50, "site.norm_db": 1, "site.treble_start_from": 500, "site.smooth_level": 1,
+             "site.scale_smoothing": 0.05, "export.extra_headroom": 0.5, "export.q_decimals": 1}
+
+
 def label_checks(form):
     """A form's tick boxes with their words beside them (the form's rows have them as the label: moved into the
     box)."""
@@ -197,7 +210,7 @@ class EqSettings:
                                    ("lowest", "Lowest error")])], multi),
                 ("Same sound below (dB)", [("scoring.ear_db", "num")], audible),
 ]),
-        ], self.limits, get, changed, make_auto, say)
+        ], self.limits, get, changed, make_auto, say, key_steps=KEY_STEPS)
         self.fold.add(self.form)
         self._label_checks()
         slot.addWidget(self.fold)
@@ -285,7 +298,8 @@ class EqSettings:
             # (History's two settings, History keeps and its tick box, are at the top of the History window: the
             # control audit, 2026-11-27, and Gemini's finding 7: a tab here for one tick box)
         ]
-        self.adv_form = Form(sections[:2], self.limits, get, changed, make_auto, say, tabs=True)  # (Best fit, sweep)
+        self.adv_form = Form(sections[:2], self.limits, get, changed, make_auto, say, tabs=True,  # (Best fit, sweep)
+                             key_steps=KEY_STEPS)
         # (a tick box's words in the step that makes it: a screen reader's name is its words, and a box without words
         # when Qt first draws it is named by its tooltip, theme._Names)
         self._label_checks(self.adv_form)

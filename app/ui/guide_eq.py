@@ -725,10 +725,13 @@ def eq_steps(page):
          "text": "Settings (a row in Make the EQ, above Calculate) has the settings that you can change. They are the "
                  "automatic settings (adjusted for your files), the filters, and Error and selection. About these "
                  "settings (a row that opens) tells you how the app adjusts each value. The app sets the other "
-                 "settings for you (More settings, below it).",
+                 "settings for you (More settings, below it). In a number box, ↑ ↓ or the mouse wheel change the "
+                 "value by one step.",
          "demo": [{"at": lambda: st.fold.btn, "x": 0.1, "say": "Settings: the settings that you can change"},
                   {"at": lambda: st.auto_on, "x": 0.1,
                    "say": "They change with the measurement and the target that you selected"},
+                  {"at": lambda: st.form.fields["scoring.band_hz.0"].box, "x": 0.5,
+                   "say": "A number box: ↑ ↓ or the mouse wheel, one step"},
                   {"at": lambda: st.why, "x": 0.3, "y": 0.3,
                    "say": "About these settings tells you how the app adjusts each value"}]},
         {"chapter": "2 · Settings", "title": "The settings that the app tries", "target": lambda: [page.sa],

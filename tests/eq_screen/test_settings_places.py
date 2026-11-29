@@ -296,3 +296,14 @@ def test_saved_files_file_types_as_a_group(places, check):
     # (Pre-amp rounding sat beside “An HTML report”, in the flow of the file types)
     check("settings: More settings › Saved files has the heading “File types” over the tick boxes, and its other "
           "settings start on a row under them", heads == ["File types"] and after > last, (heads, last, after))
+
+
+def test_every_number_box_steps_with_the_keys(places, check):
+    # (the debate's T44, 2026-11-28: every number box of Settings and More settings steps with ↑ ↓ and the wheel, with
+    # no − and +; the steps are eq_settings.KEY_STEPS)
+    st = places.page.settings
+    boxes = {p: f for form in (st.form, st.adv_form) for p, f in form.fields.items() if f.kind == "num"}
+    without = sorted(p for p, f in boxes.items() if not f.step)
+    buttons = sorted(p for p, f in boxes.items() if hasattr(f, "minus") or hasattr(f, "plus"))
+    check("settings: every number box of Settings and More settings has a step for ↑ ↓ and the wheel, and none has "
+          "− and +", len(boxes) > 20 and without == [] and buttons == [], (len(boxes), without, buttons))

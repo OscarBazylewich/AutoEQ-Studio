@@ -427,7 +427,7 @@ class _Ranges:
     a dialog of its own, shown and active. Like the page: a value set is stored and the form refreshed with its tag
     "custom ↺"; a click on the tag stores the automatic value again, the tag "automatic"."""
 
-    def __init__(self, value, auto=None):
+    def __init__(self, value, auto=None, key_steps=None):
         from PySide6.QtWidgets import QDialog, QVBoxLayout
         from eq import settings
         self.auto = {GAIN: [[-12, 6]], "best_fit.filter_counts": [1, 2, 3], **(auto or {})}
@@ -440,7 +440,7 @@ class _Ranges:
             ("Gain ranges", [(GAIN, "ranges")]),
             ("Q from", [("site_sweep.q_min", "num")])])],
             forms.Limits(settings.LIMITS, settings.LIMIT_PAIRS), self.S.get, self.changed, self.make_auto,
-            lambda s: None)
+            lambda s: None, key_steps=key_steps)
         lay.addWidget(self.form)
         self.form.refresh(self.tags)
         self.f = self.form.fields[GAIN]
@@ -767,3 +767,45 @@ def test_a_box_fixed_shows_the_value_off_with_its_reason(ranges, check):
           fixed == ([["-12", "12"]], False, False, "Fixed on HBB (no gain boxes on its AutoEQ panel)", False, "0.5",
                     False, "Fixed on HBB (no Q boxes on its AutoEQ panel)", [[-12, 6], [-12, 9]])
           and free == ([["-12", "6"], ["-12", "9"]], True, True, True, True, "automatic"), (fixed, free))
+
+
+def _wheel(box, delta):
+    from PySide6.QtCore import QPoint, QPointF
+    from PySide6.QtGui import QWheelEvent
+    ev = QWheelEvent(QPointF(5, 5), QPointF(box.mapToGlobal(QPoint(5, 5))), QPoint(0, 0), QPoint(0, delta),
+                     Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False)
+    QApplication.sendEvent(box, ev)
+    qt.pump(10)
+
+
+def test_number_boxes_step_with_the_keys_and_the_wheel(qapp, check):
+    # (the debate's T44, 2026-11-28: ↑ ↓, and the wheel while the box has the focus, step every settings number box,
+    # with no − and + beside it; a list of ranges' boxes step by 1 and keep their row in order)
+    r = _Ranges([[-12, 6]], key_steps={"site_sweep.q_min": 0.1})
+    try:
+        q = r.form.fields["site_sweep.q_min"]
+        q.box.setFocus(Qt.TabFocusReason)
+        qt.pump(20)
+        QTest.keyClick(q.box, Qt.Key_Up)
+        QTest.keyClick(q.box, Qt.Key_Up)
+        keys = (q.box.text(), r.S["site_sweep.q_min"])
+        _wheel(q.box, -120)
+        wheel = q.box.text()
+        lo, hi = r.rows.rows[0].lo, r.rows.rows[0].hi
+        lo.setFocus(Qt.TabFocusReason)
+        qt.pump(20)
+        _wheel(q.box, 120)  # (the box without the focus: the wheel does not change it)
+        no_focus = q.box.text()
+        QTest.keyClick(lo, Qt.Key_Down)
+        lower = r.S[GAIN]
+        hi.setFocus(Qt.TabFocusReason)
+        for _ in range(25):
+            QTest.keyClick(hi, Qt.Key_Down)
+        ordered = (lo.text(), hi.text(), r.S[GAIN])
+        buttons = (hasattr(q, "minus"), hasattr(q, "plus"))
+    finally:
+        qt.close(r.dlg)
+    got = (keys, wheel, no_focus, lower, ordered, buttons)
+    check("settings boxes: ↑ ↓ and the wheel (only while the box has the focus) step a number box by its step, with "
+          "no − and +; a range's box steps by 1, never past the other box of its row",
+          got == (("0.7", 0.7), "0.6", "0.6", [[-13, 6]], ("-13", "-13", [[-13, -13]]), (False, False)), got)

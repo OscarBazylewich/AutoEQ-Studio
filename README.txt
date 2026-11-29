@@ -191,7 +191,8 @@ One column, from the top to the bottom:
 - Settings and More settings (in Make the EQ, click to open or close them): the values of the automatic settings, or
   your values. Each label is above its box. "About these settings" (click to open it) tells you how the app adjusts
   each value. A value that you change shows "custom", and ↺ makes it automatic again. More settings has a tab for
-  each part (the tab of a method shows only with that method).
+  each part (the tab of a method shows only with that method). In a number box, ↑ ↓ or the mouse wheel change the
+  value by one step.
   All lists are from A to Z (numbers in their sequence). A list with more than 15 items (More settings › Layout, the
   Source list of Find…, …) opens with a search box at the top. Best fit can start from your filters (More settings ›
   Best fit). Type them, or use "Edit as a table…" or "Load an EQ file…". The graph shows them as "With your filters".

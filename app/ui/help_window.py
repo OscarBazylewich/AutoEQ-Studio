@@ -353,7 +353,8 @@ class HelpWindow(QWidget):
                          + "".join(f"<li>{esc(st)}</li>" for st in WIKI["steps"]) + "</ol>")
         elif anchor == "settings":
             parts.append("<h2>All settings</h2><p class='muted'>The function of each setting, in full. The tooltip of a "
-                         "setting gives a short line about it.</p><ul>"
+                         "setting gives a short line about it. In a number box, ↑ ↓ or the mouse wheel change the "
+                         "value by one step.</p><ul>"
                          + "".join(f"<li><a href='#{sid}'>{esc(title)}</a></li>"
                                    for title, sid, _e in self.sections[len(WIKI["groups"]) + 1:]) + "</ul>")
         elif anchor in groups:
