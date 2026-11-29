@@ -5,13 +5,13 @@ frequency-response graph (a maker's sheet, a review's screenshot) becomes a meas
   traces drawn over it, zoom (wheel, + / -, Show all) and move (Move, Space or the right button); the Hz and dB under
   the pointer
 - the side: Automatic settings (switch, About these settings), 1 Axes (the four values, Align with grid lines, Follow
-  all grid lines, Find axes again, Read labels), 2 Trace (Click curve, Make a line, Erase, Move; the curves with their
-  names; Add a curve; Trace automatically; Color tolerance; Dashed or dotted line; Make smooth, Undo, Redo, Clear),
+  all grid lines, Find axes again, Read labels), 2 Trace (Click curve, Draw, Erase, Move; the curves with their
+  names; Add a curve; Trace automatically; Color tolerance; Dashed or dotted line; Smooth, Undo, Redo, Clear),
   3 Save (Name, Points per octave, "The graph shows": the type of the graph, SHOWS, and for the 2 types with a
   difference from a target "Target of the graph"; the range; one add button whose name follows the type, Add as
   measurement or Add as target; Save .txt…; Add the target line as target…, shown only with a target line that the
   automatic read found; a gray line that tells what the add does for the type, what_words)
-- keys: T D E H tools, A Trace automatically, S Make smooth, F Show all, + - zoom, Delete clears, Ctrl+Z / Ctrl+Shift+Z
+- keys: T D E H tools, A Trace automatically, S Smooth, F Show all, + - zoom, Delete clears, Ctrl+Z / Ctrl+Shift+Z
   / Ctrl+Y, arrows move a selected line (Shift: 10 px), Ctrl+V pastes a picture; a key of a tab's control shows that tab
   first (the tools, A, S, Delete, Undo and Redo: 2 Trace; the arrows: 1 Axes). While the automatic read runs, no key
   changes the tracer (only Ctrl+V: a new picture), and the picture and the side take no input.
@@ -84,10 +84,10 @@ from ui.window_parts import fit_to_screen
 
 RED, BLUE, GREEN = "#d93025", "#1a73e8", "#16a34a"
 STROKES = ["#ff00d4", "#00a8e8", "#ff8a00", "#8e44ff", "#00b35f", "#e6b800"]
-# (the tools: key, name, tooltip. Click curve, Make a line and Erase have no tooltip: the text survey, 2026-11-24, the
+# (the tools: key, name, tooltip. Click curve, Draw and Erase have no tooltip: the text survey, 2026-11-24, the
 # Guide step Trace manually gives their keys T, D and E)
 TOOLS = [("trace", "Click curve", ""),
-         ("draw", "Make a line", ""),
+         ("draw", "Draw", ""),
          ("erase", "Erase", ""),
          ("pan", "Move", "Pan image: drag, Space+drag, or right-drag (H)")]
 TOOL_SYMBOLS = {"trace": "trace", "draw": "pen", "erase": "erase", "pan": "move"}  # (icons.GLYPHS' names)
@@ -1130,7 +1130,7 @@ class TraceWindow(QWidget):
         tools.addStretch(1)
         row = placed(v, QHBoxLayout())
         self.edit_btns = {}
-        for key, text, tip, fn in (("smooth", "Make smooth", "Smooth the selected curve (S)", self.smooth),
+        for key, text, tip, fn in (("smooth", "Smooth", "Smooth the selected curve (S)", self.smooth),
                                    ("undo", "Undo", "Undo (Ctrl+Z)", self.undo), ("redo", "Redo", "Redo (Ctrl+Shift+Z)", self.redo),
                                    ("clear", "Clear", "Clear the selected curve (Delete)", self.clear)):
             if key == "clear":

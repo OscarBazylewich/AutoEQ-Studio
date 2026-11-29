@@ -21,7 +21,7 @@ INSTALL IT
      Calculate. Guide (at the top right) shows you each part. Help tells you about each name that the app uses.
      When the pointer is on a setting, press F1: Help opens at that setting.
   When you close the window, the app stays in the tray near the clock. There, it continues to control the EQs of
-  your devices. If you cannot see its icon, click the ^ arrow. "Stop AutoEQ Studio" is in the right-click menu of
+  your devices. If you cannot see its icon, click the ^ arrow. "Exit AutoEQ Studio" is in the right-click menu of
   the tray icon.
 
 AN EQ FOR EACH DEVICE (optional)

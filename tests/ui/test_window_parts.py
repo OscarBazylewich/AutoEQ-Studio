@@ -62,7 +62,7 @@ def test_footer_order(qapp, check):
     dlg = QDialog()
     v = QVBoxLayout(dlg)
     v.addStretch(1)
-    extra, main = QPushButton("Clear the history…"), QPushButton("Start")
+    extra, main = QPushButton("Clear history…"), QPushButton("Start")
     footer = Footer(dlg, [extra], main=[main])
     v.addWidget(footer)
     dlg.resize(700, 200)

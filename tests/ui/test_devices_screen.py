@@ -166,15 +166,15 @@ def apo_on(set_up_window):
 
 
 def _bubbles_told(monkeypatch, told):
-    """Examine again's answer: a bubble at its button since the control audit (2026-11-27, 1-3), recorded in told as
+    """Check again's answer: a bubble at its button since the control audit (2026-11-27, 1-3), recorded in told as
     ("bubble", the button, the words); it was a message box that waited for OK."""
     from ui import bubble
     monkeypatch.setattr(bubble, "tell", lambda anchor, text, *a, **k: told.append(("bubble", anchor, text)))
 
 
 def _at_examine_again(win, x):
-    """x was told in a bubble at an Examine again that shows."""
-    return isinstance(x, tuple) and x[0] == "bubble" and x[1] is not None and x[1].text() == "Examine again" \
+    """x was told in a bubble at an Check again that shows."""
+    return isinstance(x, tuple) and x[0] == "bubble" and x[1] is not None and x[1].text() == "Check again" \
         and x[1].isVisibleTo(win)
 
 
@@ -187,7 +187,7 @@ def test_check_again(set_up_window, check, monkeypatch):
     win, sw = w.win, w.sw
     rec = sw.record(KEY)
     win._checks.clear()
-    chk = [b for b in win.dev_panel.findChildren(QPushButton) if b.text() == "Examine again" and b.isVisibleTo(win)]
+    chk = [b for b in win.dev_panel.findChildren(QPushButton) if b.text() == "Check again" and b.isVisibleTo(win)]
     pfile = os.path.join(sw.apo.profiles, sw.profiles()[rec["active"]]["file"])
     told = []
     monkeypatch.setattr(apo_check, "run", lambda apo, guid, timeout=60: (told.append(guid), {
@@ -223,8 +223,8 @@ def _visible_not_installed(win):
 
 def test_one_not_installed_sentence_on_a_device_without_apo(set_up_window, check, monkeypatch):
     # (the owner, 2026-11-25: on a device without Equalizer APO, the card's warning bar says so; a problem of the
-    # configuration still shows as the line's warning bar, with Examine again, but without "Also, Equalizer APO isn't
-    # installed …", and every other finding stays; the bubble of Examine again has all of the answer)
+    # configuration still shows as the line's warning bar, with Check again, but without "Also, Equalizer APO isn't
+    # installed …", and every other finding stays; the bubble of Check again has all of the answer)
     from switcher import check as apo_check
     w = set_up_window
     win, sw = w.win, w.sw
@@ -261,7 +261,7 @@ def test_check_again_on_a_device_with_apo(apo_on, check, monkeypatch):
     win, sw = w.win, w.sw
     rec = sw.record(KEY)
     win._checks.clear()
-    chk = [b for b in win.dev_panel.findChildren(QPushButton) if b.text() == "Examine again" and b.isVisibleTo(win)]
+    chk = [b for b in win.dev_panel.findChildren(QPushButton) if b.text() == "Check again" and b.isVisibleTo(win)]
     name = sw.profiles()[rec["active"]]["name"]
     told = []
     monkeypatch.setattr(apo_check, "run", lambda apo, guid, timeout=60: (told.append(guid), {
@@ -271,13 +271,13 @@ def test_check_again_on_a_device_with_apo(apo_on, check, monkeypatch):
     if chk:
         chk[0].click()
         qt.wait_for(lambda: len(told) >= 2, 10)
-    # (the line's Examine again went with the bad answer: the bubble is at the warning bar's, which shows)
+    # (the line's Check again went with the bad answer: the bubble is at the warning bar's, which shows)
     told = [(x[0], x[2], x[1] is not chk[0]) if _at_examine_again(win, x) else x for x in told]
     monkeypatch.undo()  # (put back before the line is read, as the old check did)
     line = win.check_label.text() if win.check_label is not None else ""
     bar = (win.check_warn is not None and win.check_warn.isVisibleTo(win), win.check_warn_text.text()
            if win.check_warn is not None else "", win.check_row is not None and win.check_row.isVisibleTo(win))
-    # was selftest.py:424 (the UI audit, 2026-11-08: a bad answer is Windows 11's warning bar, with Examine again in it)
+    # was selftest.py:424 (the UI audit, 2026-11-08: a bad answer is Windows 11's warning bar, with Check again in it)
     check("window: Check again asks APO for the device's endpoint and says all it found in a bubble at the Examine "
           "again that shows (the profile is selected, but APO isn't loading its file); the device's line says it too, "
           "as a warning bar in the line's place",
@@ -289,8 +289,8 @@ def test_check_again_on_a_device_with_apo(apo_on, check, monkeypatch):
 
 
 def test_examine_again_shows_no_wait_message(apo_on, check, monkeypatch):
-    # (the text survey, area 27, 2026-11-24: Examine again shows no message while it waits; the line beside it says
-    # "Checking Equalizer APO…", and then a bubble at Examine again shows all the results)
+    # (the text survey, area 27, 2026-11-24: Check again shows no message while it waits; the line beside it says
+    # "Checking Equalizer APO…", and then a bubble at Check again shows all the results)
     from switcher import check as apo_check
     win = apo_on.win
     win._checks.clear()
@@ -566,7 +566,7 @@ def test_symbols_beside_the_device_screens_words(set_up_window, check, qapp):
     win.render_device_panel()
     qapp.processEvents()  # (the panel's new parts are shown on Qt's next turn)
     buttons = {b.text(): b for b in win.dev_panel.findChildren(QPushButton) if b.isVisible()}
-    want = ("Rename…", "Add a profile", "Examine again")
+    want = ("Rename…", "Add a profile", "Check again")
     signs = [(lab.accessibleName(), lab.property("role")) for lab in win.dev_panel.findChildren(QLabel)
              if lab.property("glyph") == "true" and lab.isVisible()]
     # (the playing device has no APO on it: its card says so)
@@ -812,7 +812,7 @@ def test_the_device_list_keeps_the_focus_when_the_card_is_made_again(set_up_wind
 
 
 def _examine_again(w, monkeypatch, start, new, how):
-    """Examine again pressed (how: "Space" or "click") in the card of the playing device, with a stand-in for
+    """Check again pressed (how: "Space" or "click") in the card of the playing device, with a stand-in for
     Equalizer APO's Benchmark tool: its answer `start` ("bad": the warning bar shows; "good": the line shows) is on
     the card, then it answers `new`, only when the test lets it (so the card is seen while it waits). What was seen
     while it waited and after the answer: [the control with the focus, the line shows, the warning bar shows]; then
@@ -850,7 +850,7 @@ def _examine_again(w, monkeypatch, start, new, how):
     win.render_all()
     qt.wait_for(lambda: not win._checking, 20)
     qt.pump(50)
-    again = next(b for b in win.dev_panel.findChildren(QPushButton) if b.text() == "Examine again"
+    again = next(b for b in win.dev_panel.findChildren(QPushButton) if b.text() == "Check again"
                  and b.isVisibleTo(win))
     out = {"start": seen()[1:]}
     answer[0] = new
@@ -876,10 +876,10 @@ def _examine_again(w, monkeypatch, start, new, how):
 
 
 def test_examine_again_keeps_the_focus_in_the_card(set_up_window, check, qapp, monkeypatch):
-    # (2026-11-16, the verifier of the merged focus work: Examine again asks Equalizer APO again. While it waits, the
+    # (2026-11-16, the verifier of the merged focus work: Check again asks Equalizer APO again. While it waits, the
     # line shows in the place of the warning bar, and a bad answer puts the bar in the place of the line. The part
-    # that hid had the focus on its Examine again: the focus went to the window's Make an EQ button, where the next
-    # Space opened Make an EQ. Now the Examine again of the part that shows takes it)
+    # that hid had the focus on its Check again: the focus went to the window's Make an EQ button, where the next
+    # Space opened Make an EQ. Now the Check again of the part that shows takes it)
     import dataclasses
     w = set_up_window
     win, sw = w.win, w.sw
@@ -907,8 +907,8 @@ def test_examine_again_keeps_the_focus_in_the_card(set_up_window, check, qapp, m
 
     def wrong(how):
         """The cases of this way that are not as wanted (none: all 4 were seen, each as wanted)."""
-        want = {(how, start, new): {"start": bar if start == "bad" else line, "wait": ["Examine again", *line],
-                                    "after": ["Examine again", *(bar if new == "bad" else line)],
+        want = {(how, start, new): {"start": bar if start == "bad" else line, "wait": ["Check again", *line],
+                                    "after": ["Check again", *(bar if new == "bad" else line)],
                                     "next Space": [1, []]}
                 for start in ("bad", "good") for new in ("bad", "good")}
         return {k: got.get(k) for k in want if got.get(k) != want[k]}
@@ -923,8 +923,8 @@ def test_examine_again_keeps_the_focus_in_the_card(set_up_window, check, qapp, m
 
 
 def test_examine_again_keeps_the_focus_when_the_card_is_made_again(apo_on, check, qapp, monkeypatch):
-    # (2026-11-16: the EQ hotkey changes the device's EQ while Examine again in the warning bar has the focus. The
-    # card is made again and asks Equalizer APO again: the line shows, with its own Examine again. The two buttons
+    # (2026-11-16: the EQ hotkey changes the device's EQ while Check again in the warning bar has the focus. The
+    # card is made again and asks Equalizer APO again: the line shows, with its own Check again. The two buttons
     # had different places in the card, so the focus went to Add a profile, where Space opened its menu)
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication, QPushButton
@@ -948,7 +948,7 @@ def test_examine_again_keeps_the_focus_when_the_card_is_made_again(apo_on, check
         win.activateWindow()
         qt.wait_for(lambda: not win._checking, 20)
         qt.pump(50)
-        again = next(b for b in win.dev_panel.findChildren(QPushButton) if b.text() == "Examine again"
+        again = next(b for b in win.dev_panel.findChildren(QPushButton) if b.text() == "Check again"
                      and b.isVisibleTo(win))
         again.setFocus(Qt.TabFocusReason)
         qt.pump(20)
@@ -971,8 +971,8 @@ def test_examine_again_keeps_the_focus_when_the_card_is_made_again(apo_on, check
     check("devices: Examine again keeps the focus when the EQ hotkey changes the device's EQ while Examine again in "
           "the warning bar has the focus: on the Examine again of the line while Equalizer APO is asked again, then "
           "on the one of the warning bar (the focus went to Add a profile)",
-          (start, wait, after) == (["Examine again", False, True], ["Examine again", True, False],
-                                   ["Examine again", False, True]), (start, wait, after))
+          (start, wait, after) == (["Check again", False, True], ["Check again", True, False],
+                                   ["Check again", False, True]), (start, wait, after))
 
 
 # ---------------------------------------------------------------- Remove (a device), 2026-11-12
@@ -1055,7 +1055,7 @@ def test_the_help_of_remove_says_from_devices(check):
 
 def test_rename_and_examine_again_without_a_help_line(apo_on, check, monkeypatch):
     # (2026-11-24, the text survey, area 30: the Help lines of "#dev-rename" and "#dev-check" removed. Rename… and the
-    # two Examine again buttons keep the tooltips that their own code gives them, and a screen reader reads their
+    # two Check again buttons keep the tooltips that their own code gives them, and a screen reader reads their
     # name (the title of their Help entry), then their tooltip (the owner's rule of 2026-11-24); the line about
     # Equalizer APO keeps its tag for F1, and a screen reader reads its tooltip, all of the answer, after its name)
     from PySide6.QtWidgets import QPushButton
@@ -1067,24 +1067,24 @@ def test_rename_and_examine_again_without_a_help_line(apo_on, check, monkeypatch
     qt.wait_for(lambda: not win._checking, 10)
     buttons = win.dev_panel.findChildren(QPushButton)
     ren = next(b for b in buttons if b.text() == "Rename…")
-    again = [b for b in buttons if b.text() == "Examine again"]
+    again = [b for b in buttons if b.text() == "Check again"]
     got = {"Rename…": (ren.toolTip(), ren.accessibleName(), qt.description(ren), ren.property("help_key"))}
-    got.update({f"Examine again {i}": (b.toolTip(), b.accessibleName(), qt.description(b),
+    got.update({f"Check again {i}": (b.toolTip(), b.accessibleName(), qt.description(b),
                                        b.property("help_key")) for i, b in enumerate(again)})
     lab = win.check_label
     got["line"] = (lab.accessibleName(), qt.description(lab), lab.property("help_key"))
     answer = lab.toolTip()
     monkeypatch.undo()
     exam_tip = "Run Equalizer APO's read-only Benchmark again and show full results"
-    exam = (exam_tip, "Does Equalizer APO use the EQ? (Examine again)", exam_tip, "#dev-check")
+    exam = (exam_tip, "Does Equalizer APO use the EQ? (Check again)", exam_tip, "#dev-check")
     # (2026-11-27: Rename…'s tooltip removed, both AIs' text audits; its name and F1 tag stay)
     check("devices: Rename… shows no tooltip and keeps its name and F1 tag; Examine again keeps its own tooltip, which "
           "a screen reader reads after its name; the line about Equalizer APO keeps its name and its tag for F1, and a "
           "screen reader reads its tooltip",
           answer.startswith("Equalizer APO isn't loading AutoEQ Studio")
           and got == {"Rename…": ("", "Rename… (a device)", "", "#dev-rename"),
-                      "Examine again 0": exam, "Examine again 1": exam,
-                      "line": ("Does Equalizer APO use the EQ? (Examine again)", answer, "#dev-check")}, got)
+                      "Check again 0": exam, "Check again 1": exam,
+                      "line": ("Does Equalizer APO use the EQ? (Check again)", answer, "#dev-check")}, got)
 
 
 

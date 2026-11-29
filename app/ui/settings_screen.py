@@ -40,7 +40,7 @@ class _KeyWatch(QObject):
         return False
 
 
-MATCHED_WORDS = "Same level: “off” has the same loudness as the EQ (with a lower volume)"
+MATCHED_WORDS = "Match loudness when EQ is off"
 
 
 class _TickWords(QLabel):
@@ -79,7 +79,7 @@ class SettingsScreen:
         self.chk_autostart.toggled.connect(self.app.set_autostart)
         self.chk_notify = QCheckBox("Show a notification when the EQ changes")
         self.chk_notify.toggled.connect(lambda on: self.sw.set("notify", on))
-        self.chk_offline = QCheckBox("Offline: do not connect to the internet (use only the data on this PC)")
+        self.chk_offline = QCheckBox("Offline: use only the data on this PC")
         self.chk_offline.toggled.connect(lambda on: self.app.set_offline(on))
         bl.addWidget(self.chk_autostart)
         bl.addWidget(self.chk_notify)
@@ -129,20 +129,20 @@ class SettingsScreen:
             e.keySequenceChanged.connect(lambda seq: seq.isEmpty() and not watch.typing and emptied())
             e.findChild(QLineEdit).textEdited.connect(lambda text: not text and emptied())  # (the box's ✕)
             return e
-        g.addWidget(QLabel("Change the EQ of the active device"), 0, 0)
-        self.hotkey_edit = key_box("Hotkey to change the EQ of the active device", self.hotkey_changed, "hotkey")
+        g.addWidget(QLabel("Next EQ of the active device"), 0, 0)
+        self.hotkey_edit = key_box("Next EQ of the active device", self.hotkey_changed, "hotkey")
         g.addWidget(self.hotkey_edit, 0, 1)
         self.hotkey_note = QLabel()
         self.hotkey_note.setWordWrap(True)
         theme.mark(self.hotkey_note, role="warn")
         g.addWidget(self.hotkey_note, 1, 1, 1, 2)
         help_window.tag(self.hotkey_edit, "#hotkey")
-        g.addWidget(QLabel("Disable and enable its EQ, to compare"), 2, 0)
-        self.onoff_edit = key_box("Hotkey to disable the EQ and enable it again", self.onoff_hotkey_changed,
+        g.addWidget(QLabel("EQ off and on, to compare"), 2, 0)
+        self.onoff_edit = key_box("EQ off and on, to compare", self.onoff_hotkey_changed,
                                   "onoff_hotkey")
         g.addWidget(self.onoff_edit, 2, 1)
         help_window.tag(self.onoff_edit, "#onoff-hotkey")
-        # (Same level's words wrap: a tick box's words stay on one line, and in one line they made the card about
+        # (the tick box's words wrap: a tick box's words stay on one line, and in one line they made the card about
         # 777 px wide, so the window's smallest width went from 788 to 805 px once Settings showed; 2026-11-10. The
         # tick box's words are a label of their own beside it that wraps, each line under the first, as Windows wraps
         # a tick box's words; a click on them ticks the box, as on its own words)

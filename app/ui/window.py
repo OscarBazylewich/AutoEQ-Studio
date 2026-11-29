@@ -1,5 +1,5 @@
 """AutoEQ Studio's window: a top bar (in the title bar: the app's name, its screens, Make an EQ's Presets and Guide,
-Help, Online / Offline) over one screen at a time, with the banner and two bars over the screens.
+Help, Online) over one screen at a time, with the banner and two bars over the screens.
 - Make an EQ (ui\\eq_page.py): its code is loaded in a thread of its own (ui\\preload.py), never on the window's: the
   first time it's opened ("Opening Make an EQ…" shows meanwhile), or, once you've used it, ahead of the click while
   the window is open (at the first quiet moment a second or more after the window shows, or as soon as its tab is
@@ -9,12 +9,12 @@ Help, Online / Offline) over one screen at a time, with the banner and two bars 
   ui\\profiles_screen.py, ui\\settings_screen.py; Add AutoEQ Studio to APO…: ui\\setup_dialog.py); ui\\window_parts.py
   has the helpers they share.
 A bar over every screen while an EQ is being tried on a device (Use on device › Use for 5 minutes on): time left, Keep
-it, Do not keep it; one in the same look while a device's EQ is off for now, to compare (the on/off hotkey): Enable it
+it, Don't keep it; one in the same look while a device's EQ is off for now, to compare (the on/off hotkey): Enable it
 again (.claude/notes/UI-RULES.md 23). The banner over the device screens says when APO isn't installed or isn't using
 AutoEQ Studio yet.
-Online / Offline: offline, the app never connects to the internet (net.py). Help: ui\\help_window.py (F1 anywhere:
-F1Anywhere). Guide: ui\\guide.py, shown by ui\\tour.py; the tracer has its own. Messages: ui\\bubble.py. Closing the
-window leaves the app in the tray; Quit is in the tray icon's menu (ui\\app.py).
+Online (a toggle; off: offline): offline, the app never connects to the internet (net.py). Help: ui\\help_window.py
+(F1 anywhere: F1Anywhere). Guide: ui\\guide.py, shown by ui\\tour.py; the tracer has its own. Messages: ui\\bubble.py.
+Closing the window leaves the app in the tray; Exit AutoEQ Studio is in the tray icon's menu (ui\\app.py).
 What only this window has is styled in ui\\theme_sheet.py's window_screens(), by the objectNames and properties set
 here. On Windows 11 22H2 or later the background is Mica (ui\\winsys.mica; the user's choice from real pictures,
 2026-10-23): property mica=true tells the stylesheet to leave it clear; never in a contrast theme.
@@ -147,7 +147,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
         self.banner_holder = holder
         lay.addWidget(holder)
         # an EQ being tried on a device: the time that is left first (large), then a bold title and, below it in
-        # gray, the EQ and the device; Keep it, Do not keep it (the UI audit, 2026-11-08: the time was in the middle of
+        # gray, the EQ and the device; Keep it, Don't keep it (the UI audit, 2026-11-08: the time was in the middle of
         # a long text)
         self.trial_bar = QFrame()
         theme.mark(self.trial_bar, card=True)
@@ -163,7 +163,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
         keep = QPushButton("Keep it")  # (plain, as every notice's action: UI-RULES 8)
         icons.put(keep, "check")
         keep.clicked.connect(lambda: self.app.end_trial(True))
-        stop = QPushButton("Do not keep it")
+        stop = QPushButton("Don't keep it")
         icons.put(stop, "cancel")  # (✕: Windows 11's square "stop" read as an empty check box beside the words)
         stop.clicked.connect(lambda: self.app.end_trial(False))
         tl.addWidget(clock)
@@ -618,16 +618,10 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
     def render_online(self):
         off = net.offline()
         self.online_btn.setChecked(not off)
-        # (as wide either way: Presets, Guide and Help beside it moved a few px as it was switched; the button's own
-        # size for each word, as the text's width alone was a pixel off one way)
-        self.online_btn.ensurePolished()
+        # (a toggle with one name: always "Online", its look and its mark show the state, so it keeps one width;
+        # the debate's T41, 2026-11-28: the messages say "switch to Online" while it is off)
         self.online_btn.setIcon(online_mark(not off))
-        widths = []
-        for words in ("Offline", "Online"):
-            self.online_btn.setText(words)
-            widths.append(self.online_btn.sizeHint().width())
-        self.online_btn.setMinimumWidth(max(widths))
-        self.online_btn.setText("Online" if not off else "Offline")
+        self.online_btn.setText("Online")
         self.online_btn.setToolTip("Online: uses the online databases. Click to go offline."
                                    if not off else
                                    "Offline: only data on this PC. Click to go online.")

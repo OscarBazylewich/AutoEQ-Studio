@@ -13,7 +13,7 @@ More settings, a tab for each section (less height; a method's tab only with its
 bands, shelves, limits, penalties, and your own filters to start from), Website best settings, Website, Saved files. CPU
 cores is last in the tab of the method shown (Best fit's or Website best settings').
 The Target's Adjust… (AutoEQ Local's Adjust): a window with tilt, bass, half-tilt, ear gain, treble and air, each
-with − and +, a small graph of the target, Clear the adjustments and Save as a target… (the UI audit: in the page,
+with − and +, a small graph of the target, Clear adjustments and Save as a target… (the UI audit: in the page,
 the graph was out of view while you adjusted). Rig change (the rig conversion) is a row of the Target and
 Measurement card, under the Target's rows: it changes the target on the graph at once.
 
@@ -48,12 +48,12 @@ FORMATS = [("apo", "Equalizer APO / squiglink filters (.txt)"), ("graphic", "Gra
            # (Help's title for it; the apps that use it are in Help: with them, the words were cut at every width)
            ("convolution", "Convolution impulse response (.wav)"),
            ("report", "An HTML report")]
-HISTORY_KEEPS = [("saved", "EQs that you save or copy"), ("all", "All results, and the EQs that you save")]
+HISTORY_KEEPS = [("saved", "Saved or copied EQs"), ("all", "All results, and the EQs that you save")]
 # (a tick box's words: beside it, in its box)
-CHECK_WORDS = {"best_fit.low_shelf": "Low shelf (a wide bass change)",
-               "best_fit.start_keep": "Keep them as they are (Best fit adds filters around them)",
+CHECK_WORDS = {"best_fit.low_shelf": "Low shelf",
+               "best_fit.start_keep": "Keep them as they are",
                "rig_convert.enabled": "Change the target for the measurement's rig",
-               "history.eqd_before": "Show a message below Measurement if History has an EQ for it",
+               "history.eqd_before": "Show “Previously EQ'd” below Measurement",
                **{"export." + k: n for k, n in FORMATS}}
 
 
@@ -191,9 +191,9 @@ class EqSettings:
                 ("Shelf", [("best_fit.low_shelf", "check")], shelves),
                 (self.fixed_note, [], fixed)]),
             ("Error and selection", [
-                ("Fit from (Hz)", [("scoring.band_hz.0", "num"), ("scoring.band_hz.1", "num")]),
+                ("Fit range (Hz)", [("scoring.band_hz.0", "num"), ("scoring.band_hz.1", "num")]),
                 ("Best result", [("scoring.pick", "choice",
-                                  [("audible", "Minimum number of filters for the same sound"),
+                                  [("audible", "Fewest filters for the same sound"),
                                    ("lowest", "Lowest error")])], multi),
                 ("Same sound below (dB)", [("scoring.ear_db", "num")], audible),
 ]),
@@ -246,7 +246,7 @@ class EqSettings:
                  lambda: self.method() == "best_fit" and S()["best_fit"]["start_filters"].strip()),
                 # (only the two methods that run many fits use it, pipeline.py: one box, last in the tab of the method
                 # shown; it had a tab of its own, This PC: the control audit, 2026-11-27)
-                ("CPU cores (0 = all the cores minus 1)", [("performance.cores", "num")], multi,
+                ("CPU cores (0 = all but 1)", [("performance.cores", "num")], multi,
                  {"follows": ("Best fit", "Website best settings")})]),
             ("Website best settings", [
                 ("Frequency from", [("site_sweep.freq_low", "num"), ("site_sweep.freq_high", "numlist")],
@@ -443,7 +443,7 @@ class EqSettings:
         plot.setAccessibleName("Graph of the adjusted target")
         out.curve = plot.plot([], [])
         v.addWidget(plot)
-        out.reset_btn = QPushButton("Clear the adjustments")
+        out.reset_btn = QPushButton("Clear adjustments")
         out.reset_btn.clicked.connect(self.clear_adjustments)
         out.save_btn = QPushButton("Save as a target…")
         out.save_btn.setToolTip("Save and select as a new target, resetting adjustments to 0")
@@ -527,7 +527,7 @@ class EqSettings:
         w = QWidget()
         v = QVBoxLayout(w)
         v.setContentsMargins(0, 0, 0, 0)
-        self.auto_on = QCheckBox("Automatic settings: adjusted for your measurement and target")
+        self.auto_on = QCheckBox("Automatic settings")
         self.auto_on.toggled.connect(self.auto_switched)
         help_window.tag(self.auto_on, "#auto-on")
         v.addWidget(self.auto_on)
@@ -774,7 +774,7 @@ class EqSettings:
                  if s.strip() and not s.strip().lower().startswith(("#", ";", "//", "preamp")) and ": off" not in s.lower()])
         self.mine_note.setText(f"{n} starting filter{'s' if n != 1 else ''}" if n else "")
         hz = lambda v: f"{v / 1000:g} kHz" if v >= 1000 else f"{v:g} Hz"
-        self.fold.summary.setText(f"{'automatic' if on else 'manual'} · error range "
+        self.fold.summary.setText(f"{'automatic' if on else 'manual'} · fit range "
                                   f"{hz(S['scoring']['band_hz'][0])}–{hz(S['scoring']['band_hz'][1])}")
         # (only what the method in use has in More settings: the layout and the limits are Best fit's, the search
         # ranges are Website AutoEQ: find the best settings', CPU cores both's; the first item with a capital letter)

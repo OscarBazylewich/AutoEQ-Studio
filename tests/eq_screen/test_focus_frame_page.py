@@ -550,7 +550,7 @@ def test_each_window_of_the_page(eq_screen, check):
     tabs(tw, "the tracer", 6)
     tw.close()
     qt.pump(50)
-    box = QMessageBox(QMessageBox.Question, "Clear the history", "Do you want to delete all the entries?",
+    box = QMessageBox(QMessageBox.Question, "Clear history", "Do you want to delete all the entries?",
                       QMessageBox.Yes | QMessageBox.No, page)
     box.show()
     qt.pump(200)

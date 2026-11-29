@@ -1049,7 +1049,7 @@ class EqResult:
                                                           "AutoEQ Studio to APO… in Devices.")
         self.window().render_all() if hasattr(self.window(), "render_trial") else None
         self.status(f"Previewing “{name}” on {shown(self.sw.record(key))} for {minutes} minutes (updates live as you "
-                    f"edit). Choose Keep it or Do not keep it in the top bar or tray menu.{extra}", 10000)
+                    f"edit). Choose Keep it or Don't keep it in the top bar or tray menu.{extra}", 10000)
 
     def use_on(self, key):
         """The EQ shown becomes a profile of this device, switched on (APO applies it while the device plays)."""

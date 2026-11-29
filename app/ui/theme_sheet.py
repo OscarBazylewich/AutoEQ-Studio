@@ -118,9 +118,9 @@ def buttons(t, img):
 
 def top_bar(t, img):
     """The top bar: its screens' buttons (nav=true: the one shown has the accent's bar under it; the same look for the
-    tabs in a card, flush=true: their words start at the left edge of the labels under them, the UI audit), Online / Offline
-    (online=true), the bar itself (clear, on the window's background or its Mica, as Windows 11's own), the lines
-    between its groups (vline=true), and Minimize, Maximize and Close at its right end (it is the title bar:
+    tabs in a card, flush=true: their words start at the left edge of the labels under them, the UI audit), Online
+    (online=true: filled while on), the bar itself (clear, on the window's background or its Mica, as Windows 11's
+    own), the lines between its groups (vline=true), and Minimize, Maximize and Close at its right end (it is the title bar:
     ui\\titlebar.py; Close red when the pointer is on it, as Windows 11's; Maximize's look set by the native part
     while the pointer is on it, nc="hover" / "down", as Windows then sends the window no mouse events)."""
     return f"""

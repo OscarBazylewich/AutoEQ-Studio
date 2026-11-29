@@ -321,7 +321,7 @@ class DevicesScreen:
             rb.setChecked(True)
             rb.setProperty("card_place", "trial")
             group.addButton(rb)
-            # (no gray note under it: the bar at the window's top shows the time, Keep it and Do not keep it, and
+            # (no gray note under it: the bar at the window's top shows the time, Keep it and Don't keep it, and
             # the message after the start tells where they are; the note went with the text survey, 2026-11-24)
             bl.addWidget(rb)
         for pid in rec["profiles"]:
@@ -369,7 +369,7 @@ class DevicesScreen:
             self.check_label.setWordWrap(True)
             help_window.tag(self.check_label, "#dev-check")
             row.addWidget(self.check_label, 1)
-            chk = QPushButton("Examine again")
+            chk = QPushButton("Check again")
             icons.put(chk, "refresh")
             chk.setToolTip("Run Equalizer APO's read-only Benchmark again and show full results")
             chk.clicked.connect(lambda: self.check_device(key))
@@ -381,13 +381,13 @@ class DevicesScreen:
             row.setContentsMargins(0, 0, 0, 0)
             lay.addWidget(holder)
             self.check_row = holder
-            # (a bad answer: Windows 11's warning bar in the line's place, with its symbol, and Examine again in it;
+            # (a bad answer: Windows 11's warning bar in the line's place, with its symbol, and Check again in it;
             # the ✕ before it was the symbol of Remove, UI-RULES 10)
-            again = QPushButton("Examine again")
+            again = QPushButton("Check again")
             icons.put(again, "refresh")
             again.setToolTip(chk.toolTip())
             again.clicked.connect(lambda: self.check_device(key))
-            # (one place for the two Examine again buttons: only one shows. A card made again while the bar's button
+            # (one place for the two Check again buttons: only one shows. A card made again while the bar's button
             # had the focus shows the line, with the wait for Equalizer APO, and gave the focus to Add a profile)
             again.setProperty("card_place", "check")
             help_window.tag(again, "#dev-check")
@@ -494,7 +494,7 @@ class DevicesScreen:
 
     def _check_job(self, key):
         """What asking APO about a device needs: (the work, a function giving (ok, text, line) from its answer), or
-        None when Windows doesn't list the device now. ok and text: all of the answer (Examine again's bubble);
+        None when Windows doesn't list the device now. ok and text: all of the answer (Check again's bubble);
         line: what the device's line shows when it differs from (ok, text), see device_line."""
         from switcher import check
         from switcher import devices as D
@@ -543,7 +543,7 @@ class DevicesScreen:
                 lab.setText("Checking Equalizer APO…")
                 lab.setToolTip("")
                 # (a usual wait, in a note's gray: it kept the colour of the answer before, a warning's after a bad
-                # one, while Examine again asked)
+                # one, while Check again asked)
                 theme.mark(lab, role="muted")
             elif got:  # (_auto_check's (sig, ok, text), with the line's own answer (or None) as a 4th item when APO answered)
                 words, tip, look = device_line(got[1], got[2], got[3] if len(got) > 3 else None)
@@ -554,9 +554,9 @@ class DevicesScreen:
             if self.check_warn is not None:
                 self.check_warn_text.setText(lab.text())
                 self.check_warn_text.setToolTip(lab.toolTip())
-                # (the line and the warning bar take each other's place, each with its own Examine again. The part
+                # (the line and the warning bar take each other's place, each with its own Check again. The part
                 # that comes shows first, and its button takes the focus of the button that goes: hidden with the
-                # focus, Examine again gave it to the window's Make an EQ button, where Space opened Make an EQ,
+                # focus, Check again gave it to the window's Make an EQ button, where Space opened Make an EQ,
                 # 2026-11-16)
                 came, gone = (self.check_warn, self.check_row) if bad else (self.check_row, self.check_warn)
                 came.setVisible(True)
@@ -613,16 +613,16 @@ class DevicesScreen:
         tasks.background(work, done)
 
     def check_device(self, key):
-        """Examine again: APO asked now, and all it found said (switcher\\check.py)."""
+        """Check again: APO asked now, and all it found said (switcher\\check.py)."""
         rec = self.sw.record(key)
         if self._check_job(key) is None:
             bubble.tell(None, "Device not found in Windows. Connect it first.", near=self)
             return
-        # (no message while it waits: the line beside Examine again says "Checking Equalizer APO…", and a bubble then
+        # (no message while it waits: the line beside Check again says "Checking Equalizer APO…", and a bubble then
         # shows all the results; the message went with the text survey, 2026-11-24)
 
         def said(got):
-            """All of the answer, in a bubble at the Examine again in sight (the line and the warning bar swap, each
+            """All of the answer, in a bubble at the Check again in sight (the line and the warning bar swap, each
             with its own), which stays until a click elsewhere, ✕ or Esc. It was a message box that waited for OK
             (the control audit, 2026-11-27, 1-3). The answer can come up to 60 s later (Benchmark): with this
             device's card no longer in sight, the window's message says it, with the device's name (UI-RULES 24)."""
@@ -634,7 +634,7 @@ class DevicesScreen:
         self._auto_check(key, force=True, then=said)
 
     def examine_button(self, key):
-        """The Examine again of this device's card that is in sight, or None (another device, another screen)."""
+        """The Check again of this device's card that is in sight, or None (another device, another screen)."""
         try:
             if key != self.selected:
                 return None

@@ -20,7 +20,7 @@ START IT
      Guide (at the top right) shows you each part. Help tells you about each name that the app uses. When the
      pointer is on a setting, press F1: Help opens at that setting.
   When you close the window, the app stays in the tray near the clock. There, it continues to control the EQs of
-  your devices. If you cannot see its icon, click the ^ arrow. "Stop AutoEQ Studio" is in the right-click menu of
+  your devices. If you cannot see its icon, click the ^ arrow. "Exit AutoEQ Studio" is in the right-click menu of
   the tray icon.
 
 YOUR IEMs OR HEADPHONES
@@ -39,6 +39,6 @@ MORE INFORMATION
   - To remove the app:
       1. If you added AutoEQ Studio to APO, click Settings > "Remove AutoEQ Studio from APO…".
       2. In Settings, clear the Start with Windows tick box.
-      3. In the right-click menu of the tray icon, click "Stop AutoEQ Studio".
+      3. In the right-click menu of the tray icon, click "Exit AutoEQ Studio".
       4. Delete the "AutoEQ Studio" folder.
   - README.txt gives more information about each part of the app.

@@ -171,7 +171,7 @@ class CompareWindow(QDialog):
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.scroll.setMinimumHeight(list_min)  # (a measurement's card in sight however small the window)
         v.addWidget(self.scroll, 4)
-        how = Fold("How the app sorts them")
+        how = Fold("How they're ranked")
         text = QLabel("<b>Rig (max 40):</b> Matches your target's rig, or how accurately it can be compensated.<br>"
                       "<b>Consensus (max 25):</b> How closely it matches other measurements on the same rig.<br>"
                       "<b>Bass (max 15):</b> Lower bass than others may indicate a seal leak.<br>"
@@ -309,7 +309,7 @@ class CompareWindow(QDialog):
             none.setWordWrap(True)
             theme.mark(none, role="muted")
             lay.addWidget(none)
-        if d.get("errors"):  # (a fold, as How the app sorts them: the UI audit, 2026-11-08)
+        if d.get("errors"):  # (a fold, as How they're ranked: the UI audit, 2026-11-08)
             lay.addWidget(_not_loaded(d["errors"]))
         self.links_line = None
         if d.get("links"):

@@ -2,7 +2,7 @@
 
 - Play / Stop; the sound (music, pink or white noise, a sweep, a tone, your own file); volume; Same level
 - the versions: EQ off, the selected EQ (as edited) and this IEM's EQs to compare; click one or press 1-9; Hide the
-  names hides which is which until Show the names; Ears: the same version in each ear, or a different one
+  names hides which is which until Show the names; Ears: Same in both ears, or Different in each ear
   (Interchange)
 - the ABX test (2026-10-26, ui/abx.py): A and B from the versions and how many trials; each trial X is one of them
   at random, heard with Listen to A, B and X, answered with X is A or X is B; at the end the score and how often
@@ -38,7 +38,7 @@ from ui import bubble, help_window, icons, own_items, placed, tasks, theme, wind
 from ui.eq_page_parts import count_words, tab_order
 from ui.search_combo import SearchCombo
 
-SOUNDS = [("music", "Music (short, it starts again at the end)"), ("pink", "Pink noise"), ("white", "White noise"),
+SOUNDS = [("music", "Music (short loop)"), ("pink", "Pink noise"), ("white", "White noise"),
           ("sweep", "Sweep 20 Hz-20 kHz"),
           ("tone", "Tone (select a frequency)"), ("file", "Your audio file…")]
 COLOURS = ["c3", "c5", "c4", "c2"]  # (the EQs to compare on the graph, in turn)
@@ -144,9 +144,8 @@ class _Rows(QLayout):
 
 
 class _Ears(QWidget):
-    """Ears: two round buttons, "The same version in each ear" (the default, first) and "A different version in each
-    ear" (the control audit, 2026-11-27, 4-9: a drop-down hid the other of two choices; its A to Z put the default
-    second). changed: a click on one. currentData() is "both" or "split"; set_data() changes it, telling nothing."""
+    """Ears: two round buttons, "Same in both ears" (the default, first) and "Different in each ear" (the control
+    audit, 2026-11-27, 4-9: a drop-down hid the other of two choices; its A to Z put the default second). changed: a click on one. currentData() is "both" or "split"; set_data() changes it, telling nothing."""
     changed = Signal()
 
     def __init__(self, on="both"):
@@ -155,8 +154,8 @@ class _Ears(QWidget):
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(12)  # (as the row it is in: _Rows' gap)
-        self.both = QRadioButton("The same version in each ear")
-        self.split = QRadioButton("A different version in each ear")
+        self.both = QRadioButton("Same in both ears")
+        self.split = QRadioButton("Different in each ear")
         for b in (self.both, self.split):  # (one of the two on: round buttons of one parent are exclusive)
             row.addWidget(b)
             b.toggled.connect(lambda checked: checked and self.changed.emit())

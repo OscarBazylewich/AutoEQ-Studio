@@ -352,7 +352,7 @@ class Picker(QDialog):
         # (Available to download and Targets and measurements show no tooltip: their names say what they do, and their
         # Help lines are empty, 2026-11-27)
         self.f_dl.toggled.connect(lambda on: self.set_filter("dl", on))
-        self.f_clear = QPushButton("Clear the selections")  # (always there, off with no filter on: it made the row jump)
+        self.f_clear = QPushButton("Clear filters")  # (always there, off with no filter on: it made the row jump)
         self.f_clear.clicked.connect(self.clear_filters)
         for w in (self.f_sure, self.f_dl, self.f_clear):
             fl.add(w)
@@ -699,7 +699,7 @@ class Picker(QDialog):
             later.append(lambda: self._add_note(("No results" if ws or hidden else "No items")
                                             + (" · Still loading online lists…" if self.db.get("loading") else "")))
         if hidden:
-            later.append(lambda: self._add_note(f"{hidden:,} more hidden by filters: click “Clear the selections” above"))
+            later.append(lambda: self._add_note(f"{hidden:,} more hidden by filters: click Clear filters above"))
         self._pending = later
         self._make_more(max(FIRST_ROWS, place[0]) if place else FIRST_ROWS)
         if place:

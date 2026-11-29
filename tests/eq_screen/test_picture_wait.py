@@ -3539,7 +3539,7 @@ def test_remove_image_no_during_a_large_load_does_not_write_a_message_about_a_st
         return "empty" if text == trace_window.IDLE else text
     monkeypatch.setattr(QMessageBox, "warning", warning)
     try:
-        tw.set_tool("draw")  # (Make a line: the words of a different tool)
+        tw.set_tool("draw")  # (Draw: the words of a different tool)
         tw.add_btn.click()
         qt.pump(100)
         before = tw.status.text()

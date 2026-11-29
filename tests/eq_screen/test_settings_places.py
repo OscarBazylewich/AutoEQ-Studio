@@ -202,7 +202,7 @@ def test_history_message_box_in_the_history_window(places, check):
         qt.close(w)
     check("history: the tick box “Show a message below Measurement if History has an EQ for it” is at the top of the "
           "History window, with History keeps, above the list; a click there is the setting, saved",
-          before == (kept, "Show a message below Measurement if History has an EQ for it", "history.eqd_before", True)
+          before == (kept, "Show “Previously EQ'd” below Measurement", "history.eqd_before", True)
           and place == (True, True) and after == (not kept, not kept), (before, place, after))
 
 

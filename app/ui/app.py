@@ -146,7 +146,7 @@ class App:
         return f"EQ: {name}" if name else "EQ off"
 
     def end_trial(self, keep=False):
-        """A trial over (its time up, or Keep it / Do not keep it): kept as a profile, or the device's own EQ back."""
+        """A trial over (its time up, or Keep it / Don't keep it): kept as a profile, or the device's own EQ back."""
         t = self.sw.trial
         if not t:
             return
@@ -188,7 +188,7 @@ class App:
             self._trial_line = m.addAction(trial_words(self.sw, key))
             self._trial_line.setEnabled(False)
             m.addAction("Keep it", lambda: self.end_trial(True))
-            m.addAction("Do not keep it", lambda: self.end_trial(False))  # (the trial bar's words: one act, UI-RULES 16)
+            m.addAction("Don't keep it", lambda: self.end_trial(False))  # (the trial bar's words: one act, UI-RULES 16)
             m.addSeparator()
         if rec:
             head = m.addAction(shown(rec))
@@ -227,7 +227,7 @@ class App:
         else:
             m.addAction("No active device").setEnabled(False)
         m.addSeparator()
-        m.addAction("Stop AutoEQ Studio", self.quit)
+        m.addAction("Exit AutoEQ Studio", self.quit)
 
     def _menu_time(self):
         a = self._trial_line

@@ -292,15 +292,15 @@ TERMS = [{'title': 'Curves and sound',
           'terms': [{'id': 'error',
                      'title': 'Error (dB)',
                      'body': ['The average distance between the measurement with the EQ and the target, across the '
-                              'error range: the root mean square of the difference, in dB. 0 dB = the same curve as '
+                              'fit range: the root mean square of the difference, in dB. 0 dB = the same curve as '
                               'the target.',
                               'Below approximately 0.5 dB, the EQ is very near to the target. You cannot hear a '
                               'difference of 0.05 dB or less. Compare errors only between results with the same '
-                              'error range.'],
+                              'fit range.'],
                      'see': ['scored-range', 'simplest', 'unit-variation']},
                     {'id': 'scored-range',
-                     'title': 'Error range',
-                     'body': ['The frequencies where the app calculates the error (Fit from … to). Above and below '
+                     'title': 'Fit range',
+                     'body': ['The frequencies where the app calculates the error (Fit range). Above and below '
                               'this range, the EQ has no limits: filters can go there, but the app does not '
                               'calculate the error there. The automatic settings set it from the range where your '
                               'measurement is accurate.'],
@@ -334,7 +334,7 @@ TERMS = [{'title': 'Curves and sound',
                               'values into its AutoEQ panel.'],
                      'see': ['website-autoeq', 'simplest']},
                     {'id': 'simplest',
-                     'title': 'The minimum number of filters for the same sound',
+                     'title': 'Fewest filters for the same sound',
                      'body': ['Of all the results, the app selects the result with the minimum number of filters '
                               'for the same sound as the target. If 2 results have the same number of filters, it '
                               'selects the lower maximum Q, then the lower maximum gain. The same sound is a '
@@ -357,7 +357,7 @@ TERMS = [{'title': 'Curves and sound',
                                'the effect of each other (+ gain on − gain). These filters only make the '
                                'EQ more sensitive. The app tries each value in the list.',
                                'Gain penalty: it helps to prevent large gains that are not necessary.',
-                               'Treble limit: it keeps the average effect of the EQ above the error range near 0 '
+                               'Treble limit: it keeps the average effect of the EQ above the fit range near 0 '
                                'dB. Thus, filters do not go there without control.'],
                               'Each one makes the error a small quantity larger when Best fit makes such filters. '
                               'The app sets the gain penalty and the treble limit for you (the tests did not find better '
@@ -367,7 +367,7 @@ TERMS = [{'title': 'Curves and sound',
                      'title': 'Automatic settings, “custom” and ↺',
                      'body': ['When you select a target and a measurement, the app adjusts these settings of the '
                               'method for them:',
-                              ['The error range.',
+                              ['The fit range.',
                                'The number of filters.',
                                'The maximum and minimum gain.',
                                'The maximum Q.',
@@ -501,7 +501,7 @@ TERMS = [{'title': 'Curves and sound',
                     {'id': 'history',
                      'title': 'History',
                      'body': ['Your previous EQs, which the app keeps when you close it (History…, near the title of '
-                              'the graph). It keeps the EQs that you save or copy, or all results (More settings › '
+                              'the graph). It keeps saved or copied EQs, or all results (More settings › '
                               'History). Show opens an EQ again with its files and settings. Keep to compare adds '
                               'it to your EQs to compare.'],
                      'see': ['eqs-to-compare']},
@@ -614,7 +614,7 @@ QUESTIONS = [{'id': 'q-which-method',
               'q': 'How the automatic settings get their values',
               'body': ['Each value in “About these settings” comes from your measurement and target, and from tests '
                        'on measurements of IEMs and headphones:',
-                       ['Error range: to the frequency where the files of your measurement (seatings, channels) '
+                       ['Fit range: to the frequency where the files of your measurement (seatings, channels) '
                         'agree, frequently approximately 10 kHz. Above it, a measurement changes with the position '
                         'and the depth of the IEM in the ear. Thus, an EQ that follows it there does not help.',
                         'Filter counts: to the number where the result does not become better (32 filters for '
@@ -661,7 +661,7 @@ QUESTIONS = [{'id': 'q-which-method',
               'see': ['match-loudness', 'blind-test', 'eqs-to-compare']},
              {'id': 'q-applies',
               'q': 'You enabled an EQ, but you cannot hear it. Does Equalizer APO use it?',
-              'body': ['Go to Devices › the device. The line below its EQ tells you if APO uses it (Examine again '
+              'body': ['Go to Devices › the device. The line below its EQ tells you if APO uses it (Check again '
                        'examines it at this time). The usual causes are:',
                        ["APO is not installed on that device (use APO's Configurator, then restart).",
                         'config.txt has no line for AutoEQ Studio (Add AutoEQ Studio to APO… at the top of '
@@ -684,5 +684,5 @@ QUESTIONS = [{'id': 'q-which-method',
                        'installed it. If you started it from its folder, they are in its data folder. The downloaded '
                        'curves are in AppData\\Local\\AutoEQ Studio (its downloads folder).',
                        'The app downloads only the lists of the databases and the curves that you use or show as a '
-                       'preview. When AutoEQ Studio is Offline (top right), it does not download data.'],
+                       'preview. When Online (top right) is off, it does not download data.'],
               'see': ['databases']}]

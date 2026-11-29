@@ -18,7 +18,7 @@ HELP_DEVICES = {'#dev-check': ['', 'q-applies'],
 
 SETTINGS_DEVICES = [{'title': 'Devices',
                      'items': [{'key': '#dev-check',
-                                'title': 'Does Equalizer APO use the EQ? (Examine again)',
+                                'title': 'Does Equalizer APO use the EQ? (Check again)',
                                 'body': ['The line below the EQ of a device shows if Equalizer APO uses the EQ: ✓ '
                                          "when it does, the warning bar with the cause when it doesn't. AutoEQ Studio "
                                          'gets this information automatically from the Benchmark tool of Equalizer '
@@ -26,7 +26,7 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'AutoEQ Studio gets the information again each time the EQ, config.txt or the '
                                          'device changes. On a device without Equalizer APO, the warning bar at the '
                                          'top of its card says so, and the line shows the other results, with no ✓.',
-                                         'Examine again gets the information and shows all of it in a bubble at the '
+                                         'Check again gets the information and shows all of it in a bubble at the '
                                          'button (a click elsewhere, ✕ or Esc closes it). It shows if APO reads '
                                          'the file of AutoEQ Studio and finds the part for this device. It shows if APO '
                                          'loads the EQ that you selected for this device, and the lines that config.txt '
@@ -58,14 +58,14 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'have at this time (data\\backups). It replaces the files that have the same '
                                          'names, and it does not delete other files. Then AutoEQ Studio starts again.']},
                                {'key': '#hotkey',
-                                'title': 'Hotkey (Settings)',
+                                'title': 'Next EQ of the active device (Settings)',
                                 'body': ['This hotkey operates in all apps. It changes the EQ of the active device to '
                                          'each of its profiles in sequence, then to Off. The initial hotkey is '
                                          'Ctrl+Alt+E. You can click the box and press different keys. The ✕ in the box '
                                          'removes the hotkey. Windows does not accept keys that a different app '
                                          'uses.']},
                                {'key': '#onoff-hotkey',
-                                'title': 'Hotkey to disable the EQ and enable it again (Settings)',
+                                'title': 'EQ off and on, to compare (Settings)',
                                 'body': ['This hotkey operates in all apps (the initial hotkey is Ctrl+Alt+Space). It '
                                          'disables the EQ of the active device, to compare the sound with no EQ. Then it '
                                          'enables the EQ again. AutoEQ Studio does not save this condition. If you '
@@ -76,7 +76,7 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'device is off, a bar at the top of the window shows it, with Enable it again. '
                                          'This bar is the same as the bar of Use for 5 minutes on.']},
                                {'key': '#onoff-matched',
-                                'title': 'Same level (the on/off hotkey)',
+                                'title': 'Match loudness when EQ is off (the on/off hotkey)',
                                 'body': ['On (the initial setting): “off” is no EQ, at a lower volume. It has the same '
                                          'loudness as the EQ (pink noise as the ear hears it, as in Listen). Thus, you '
                                          'compare the sound, not the volume: a sound with more loudness is almost '
@@ -132,7 +132,7 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                 'body': ['With this menu item, the device uses the EQ in all apps for 5 minutes, and '
                                          'AutoEQ Studio does not make a profile of it. A bar at the top (and the tray '
                                          'icon menu) shows the remaining time. The bar has Keep it (the EQ becomes a '
-                                         'profile, and it is on) and Do not keep it. After the 5 minutes, or if AutoEQ '
+                                         'profile, and it is on) and Don\'t keep it. After the 5 minutes, or if AutoEQ '
                                          'Studio stops, the device has its EQ again.']},
                                {'key': '#use-update',
                                 'title': 'Update a profile (Use on device)',

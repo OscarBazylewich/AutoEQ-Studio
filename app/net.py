@@ -1,4 +1,4 @@
-"""Online or offline: one switch for the whole app (the top bar's Online / Offline, saved in data\\settings.json).
+"""Online or offline: one switch for the whole app (the top bar's Online, saved in data\\settings.json).
 
 Offline, AutoEQ Studio never connects to the internet: no database lists, no downloads, no looking things up. It uses
 only what's on this PC (your files, curves downloaded before, the lists it has). Online, it does both. Every connection

@@ -35,7 +35,7 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#compare-results", "#make-way", "#by
               # (area 26: the tracer's Automatic settings, Top, Bottom, Left, Right, Points per octave, Save
               # from … to and Name)
               "#tr-auto-on", "#tr-d1", "#tr-d2", "#tr-f1", "#tr-f2", "#tr-ppo", "#tr-fmin", "#tr-name",
-              # (area 30: the line about Equalizer APO and Examine again, Rename… and Edit in Make an EQ; and the lines
+              # (area 30: the line about Equalizer APO and Check again, Rename… and Edit in Make an EQ; and the lines
               # of Remove (a device) and Presets, which have own tooltips of the survey that stay)
               "#dev-check", "#dev-rename", "#prof-edit", "#dev-remove", "#presets",
               # (2026-11-27: the lines that both AIs' text audits call bloat; the owner let the survey's choices go)
@@ -174,7 +174,7 @@ def test_controls_without_a_tooltip(eq_screen, check):
     adj = page.settings.adjust()
     edit = [b for b in page.findChildren(QPushButton) if b.text() == "Edit as a table…"]
     plain = {"Trace a graph image…": page.trace_btn, "History…": page.hist_btn, "Hide previews": page.clear_prev_btn,
-             "Show in History…": page.eqd_show, "Clear the adjustments": adj.reset_btn}
+             "Show in History…": page.eqd_show, "Clear adjustments": adj.reset_btn}
     if edit:
         plain["Edit as a table…"] = edit[0]
     got = {n: (w.toolTip(), w.text()) for n, w in plain.items()}
@@ -405,7 +405,7 @@ def test_update_words_are_true_for_each_device(check):
     # (each item by the facts that were corrected, not word for word: the owner did not decide these words, the Help
     # pages are not in the text survey; the test audit, 2026-11-25. 2026-11-12: Keep it makes the EQ for 5 minutes a
     # new profile that is on, so that device does not use the new EQ after the 5 minutes: the two states are said
-    # apart, as switcher.core does. Do not keep it stops the EQ for 5 minutes before the 5 minutes: "when it stops",
+    # apart, as switcher.core does. Don't keep it stops the EQ for 5 minutes before the 5 minutes: "when it stops",
     # not "after")
     facts = (("Equalizer APO does not use AutoEQ Studio", "no device uses the new EQ immediately",
               "Add AutoEQ Studio to APO…"),

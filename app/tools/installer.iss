@@ -124,7 +124,7 @@ begin
     if Silent then
       QuitInstalled(Dir)
     else if MsgBox('AutoEQ Studio is open. Close it and continue?' + #13#10#13#10 +
-                   '(If it does not close, right-click its icon in the tray. Then click "Stop AutoEQ Studio".)',
+                   '(If it does not close, right-click its icon in the tray. Then click "Exit AutoEQ Studio".)',
                    mbConfirmation, MB_OKCANCEL) = IDOK then
       QuitInstalled(Dir)
     else

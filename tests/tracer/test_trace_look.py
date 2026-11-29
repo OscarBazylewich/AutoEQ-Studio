@@ -318,7 +318,7 @@ def test_symbols_beside_the_words(eq_screen, check):
 
 
 def test_buttons_without_a_tooltip(eq_screen, check):
-    # (the text survey, 2026-11-24: the owner removed the tooltips of the zoom bar, of Click curve, Make a line and
+    # (the text survey, 2026-11-24: the owner removed the tooltips of the zoom bar, of Click curve, Draw and
     # Erase, of Open image… and of Remove image; Move keeps one, in the owner's words. Zoom out and Zoom in show only a
     # symbol: they keep their names for a screen reader, which came from their tooltips before)
     tw = _new(eq_screen)

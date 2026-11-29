@@ -1,6 +1,6 @@
 """The Target's Adjust… (ui\\eq_settings.py): on the Target row, it opens a window (the UI audit, 2026-11-08) with a
 graph of the target; + and ↑ step the tilt and the target is drawn again; a gain's Hz and Q stay in place, greyed
-while it's 0; Clear the adjustments puts them back to 0 (Undo, in the window's own line, brings them back). And Save as a target…: the adjusted target kept as a target of its own, in use, the adjustments back to
+while it's 0; Clear adjustments puts them back to 0 (Undo, in the window's own line, brings them back). And Save as a target…: the adjusted target kept as a target of its own, in use, the adjustments back to
 0, its rig kept; Undo puts it all back. Moved from eq_checks.py's adjust_checks (lines 2383-2425) and
 target_save_checks (2428-2471), on a page opened as the old checks opened it (the eq_screen fixture), the target
 unadjusted at the start of each (each puts it back after, as there)."""

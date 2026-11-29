@@ -189,8 +189,8 @@ def _focus_name(w):
 
 def test_run_several_keeps_the_focus_on_its_buttons(eq_screen, check):
     # (2026-11-15, the verifier of the Calculate fault: Space on Start turned Start off with the focus, and Qt gave the
-    # focus to Close; a second Space then closed the window and stopped the queue. Now Cancel gets the focus while the
-    # queue runs, as Calculate's Cancel, and Start gets it back when the queue is done. Space on Cancel turns Cancel
+    # focus to Close; a second Space then closed the window and stopped the queue. Now Stop gets the focus while the
+    # queue runs, as Calculate's Cancel, and Start gets it back when the queue is done. Space on Stop turns Stop
     # off: the results' table has the focus until the queue stops)
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
@@ -228,7 +228,7 @@ def test_run_several_keeps_the_focus_on_its_buttons(eq_screen, check):
     finally:
         page.S = kept_S
         page.svc.call("/api/settings", {"settings": page.S})
-    start, cancel = "QPushButton 'Start'", "QPushButton 'Cancel'"
+    start, cancel = "QPushButton 'Start'", "QPushButton 'Stop'"
     check("queue: Space on Start gives the focus to Cancel while the queue runs, and back to Start when it is done; "
           "the window stays open (the focus went to Close, and a second Space closed the window and stopped the queue)",
           seen.get("done") == {"while it runs": cancel, "running": True, "stopped": True, "at the end": start,
@@ -272,7 +272,7 @@ def test_run_several_from_a_list_gives_the_focus_back_to_that_list(eq_screen, ch
         page.svc.call("/api/settings", {"settings": page.S})
     check("queue: the Enter key in the Targets list starts the queue, Cancel has the focus while it runs, and the list "
           "has it again when the queue is done (the focus went to Start)",
-          d == {"while it runs": "QPushButton 'Cancel'", "running": True, "stopped": True,
+          d == {"while it runs": "QPushButton 'Stop'", "running": True, "stopped": True,
                 "at the end": "QListWidget 'Targets'"}, d)
 
 

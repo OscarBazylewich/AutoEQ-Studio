@@ -47,7 +47,7 @@ and downloaded curves. Documents\AutoEQ Studio always stays.
 Only one AutoEQ Studio can operate at a time. Before you start the installed copy, stop the copy from its folder:
   1. In the Settings of that copy, clear the Start with Windows tick box.
   2. Right-click its tray icon.
-  3. Click Stop AutoEQ Studio.
+  3. Click Exit AutoEQ Studio.
 
 YOUR FILES
 ----------
@@ -73,11 +73,11 @@ START IT FROM ITS FOLDER
 Double-click "AutoEQ Studio.bat". The first time, it installs its Python packages (Qt, numpy, scipy and others,
 approximately 150 MB). It must have 64-bit Python 3.10 or a newer version. Then it opens its window and puts an icon
 near the clock (the tray). If you cannot see the icon, click the ^ arrow near the clock.
-When you close the window, the app continues in the tray. Stop AutoEQ Studio is in the right-click menu of the icon.
+When you close the window, the app continues in the tray. Exit AutoEQ Studio is in the right-click menu of the icon.
 If you start the app again while it operates, it only shows its window.
 
 The top bar is also the title bar of the window. It has the screens (Make an EQ, Devices, Profiles, Settings). On the
-right side, it has Presets and Guide (on Make an EQ), Help, Online / Offline, and the buttons Minimize, Maximize and
+right side, it has Presets and Guide (on Make an EQ), Help, Online, and the buttons Minimize, Maximize and
 Close. If the window has a small width, the screens, Presets and Guide show only their symbols (their names are in
 their tooltips). The window is light or dark, the same as Windows (Settings > Personalization > Colors), and it
 changes when Windows changes. With a Windows contrast theme (Settings > Accessibility > Contrast
@@ -102,7 +102,7 @@ The card of the Guide has:
   - "3 of 31" at the top: a list of all the steps (Go to a step). Below the list: "Play all steps" (all the Guide,
     automatically) and the speed of the demos.
   - ✕ at the top right: it closes the Guide (also Esc).
-  - Play again (R), Wait (P) and Complete the demo.
+  - Play again (R), Pause (P) and Stop demo.
   - Back / Next (the arrow keys) and Start again.
 If you scroll while a demo plays, the demo waits. Continue scrolls to the step again. After a demo, the items that it
 changed are as they were before it. A demo does not select, calculate, save or download. If the Animation effects
@@ -116,10 +116,11 @@ box.
 
 ONLINE AND OFFLINE
 ------------------
-Click Online / Offline (at the top, on the right side, and in Settings). When AutoEQ Studio is offline, it does not
-connect to the internet. It uses only the data on this PC: your files, the curves that you downloaded and the
-database lists that it has. The links to websites are disabled. When it is online, it can also use the internet (the
-online databases, the same as AutoEQ Local). The EQs of your devices change without the internet, online and offline.
+Click Online (at the top, on the right side) to switch it off or on, or use Offline in Settings. When Online is off,
+AutoEQ Studio is offline: it does not connect to the internet. It uses only the data on this PC: your files, the
+curves that you downloaded and the database lists that it has. The links to websites are disabled. When it is online,
+it can also use the internet (the online databases, the same as AutoEQ Local). The EQs of your devices change without
+the internet, online and offline.
 
 
 MAKE AN EQ
@@ -142,7 +143,7 @@ One column, from the top to the bottom:
   Adjust… (on the Target row) opens a window: tilt, bass, half-tilt, ear gain, treble and air, one row for each.
   Value: − and + (or ↑ ↓ and the mouse wheel in the box), and the graph of the window shows each change. Then Hz and Q
   (gray while the value is 0). Below the Target row, the app shows the adjustments that you made.
-  "Clear the adjustments" changes them to 0. "Save as a target…" saves the adjusted target as your target and uses
+  "Clear adjustments" changes them to 0. "Save as a target…" saves the adjusted target as your target and uses
   it. The adjustments go to 0, because they are in the new target. Undo, at the bottom of the window, gives you all
   of this again.
 - The graph: your measurement (orange), the target (dashed line) and, after you calculate, the measurement with the
@@ -156,7 +157,7 @@ One column, from the top to the bottom:
   error at the gray ends. If the app changed a target for a different rig, a band shows the possible error of that
   change.
   History… (near the title of the graph) has the EQs that you saved or copied. Show opens one, and its ⋯ has Copy,
-  Keep to compare and Remove from the history.
+  Keep to compare and Remove from History.
 - Make the EQ: first Your EQ app, for the two tabs. The EQ stays in its limits (the ⓘ after its label shows them),
   and Save writes its file. Then select how to make the EQ, on two tabs: Automatically or Manually (it opens on the
   tab that you selected last). Below the tabs: Settings and More settings (click to open or close them), then
@@ -241,7 +242,7 @@ One column, from the top to the bottom:
   shows its frequency) or your audio file. You hear it through the version that you select: EQ off, the selected EQ
   (edited) or one of your EQs to compare. Keys 1-9 change the version.
   Same level gives them all the same loudness. Thus, you compare the EQ, not the volume. Hide the names hides the
-  name of each version until you click Show the names. "A different version in each ear" puts one version in each
+  name of each version until you click Show the names. "Different in each ear" puts one version in each
   ear. Also click Interchange, because your left ear and your right ear are not the same.
   If the active device has its EQ on (Devices), you also hear that EQ: Listen tells you, with "Disable it".
   ABX test: can you hear the difference between two versions? Select A and B (two of the versions) and the number
@@ -250,7 +251,7 @@ One column, from the top to the bottom:
   The app does not show if you are correct until the end. Then it shows the number of correct trials. It also shows
   how frequently random selections get that number or more. Below 5 %, you can hear the difference. Above 5 %, it
   can be random.
-  While the test operates, Listen uses Same level and the same version in each ear. It hides the version buttons and
+  While the test operates, Listen uses Same level and Same in both ears. It hides the version buttons and
   keys 1-9, because with them, you can know X. "Stop the test" shows your results until that time. If you change A
   or B during the test (you edit the EQ or show a different result), the test stops and shows them too. The results
   stay until you close AutoEQ Studio.
@@ -266,7 +267,7 @@ step at a time.
    lines (dB) and the two blue lines (Hz) are on grid lines, with their values. Examine them on the picture. If a
    value is not correct, drag the line to a different grid line or type the value.
 2. Trace: Trace automatically finds a curve (click it again for the next curve: left, right …), or click a curve to
-   trace it. Make a line (manually), Erase (a box), Make smooth, Undo and Redo correct small areas. The tracer
+   trace it. Draw (manually), Erase (a box), Smooth, Undo and Redo correct small areas. The tracer
    connects the spaces in dashed or dotted curves. Each curve has a name (L, R): together, the curves are one device.
 3. Save: select the type of the graph in "The graph shows". The 4 types are a measurement, a target line, and each of
    them as the difference from a target ("compensated"). For a difference from a target, also select that target in
@@ -275,7 +276,7 @@ step at a time.
 The automatic settings adjust the color tolerance, the points per octave and the range to save for the picture.
 The tracer always reads the labels and follows the curves as accurately as possible (approximately 1 s). A value
 that you change shows "custom" (↺ makes it automatic again).
-Keys: T D E H the tools, A Trace automatically, S Make smooth, F Show all, + and - zoom, Delete clears the curve,
+Keys: T D E H the tools, A Trace automatically, S Smooth, F Show all, + and - zoom, Delete clears the curve,
 Ctrl+Z undo. The mouse wheel zooms, and the right button (or Space) moves the picture. On a touch screen, two fingers
 zoom and move the picture. With one finger, a tap traces and a finger that moves drags.
 A graph from a website: some databases do not let other programs download their files. Find… shows "trace from
@@ -359,7 +360,7 @@ show this name. During an EQ for 5 minutes, the card shows that EQ as selected.
 Remove (after Rename…) removes a device that is not connected from Devices. Its profiles stay in Profiles, and the
 message has Undo. A device in the Windows list shows again when you connect it, with no profiles and with its EQ off.
 The line below its EQ tells you if Equalizer APO uses the EQ (✓ in green). If APO does not use it, a warning bar
-shows the cause: AutoEQ Studio gets this information from Equalizer APO. Examine again shows all that it found.
+shows the cause: AutoEQ Studio gets this information from Equalizer APO. Check again shows all that it found.
 A device can have more than one profile (for example, a USB-C dongle that you use with different IEMs). Select one
 from the menu of the tray icon or with the hotkey.
 
@@ -374,7 +375,7 @@ Blue: an EQ is on for the active device. Gray: no EQ. Put the pointer on the ico
 icon to open its menu:
   - Open AutoEQ Studio (in bold: a click on the icon does this).
   - The active device, its profiles and Off (click one to change to it).
-  - Stop AutoEQ Studio.
+  - Exit AutoEQ Studio.
 A notification tells you which EQ is on when a different device becomes active or when you change the EQ. In
 Settings, you can disable the notifications.
 
@@ -384,9 +385,9 @@ If Windows does not accept a key (a different program uses it), Settings tells y
 On/off hotkey (Settings, Ctrl+Alt+Space at first): it disables the EQ of the active device. Then you can compare
 the EQ with no EQ, on all sound. When you press the hotkey again, it enables the EQ again (the menu of the tray icon
 also has it: "EQ off, to compare").
-With Same level (on at first), "off" has the same loudness as the EQ, with a lower volume. The app measures the
-loudness as Listen does: pink noise, as the ear hears it. Thus, the EQ is not better only because it has more
-loudness. The notification shows the difference in dB.
+With "Match loudness when EQ is off" (on at first), "off" has the same loudness as the EQ, with a lower volume. The
+app measures the loudness as Listen does: pink noise, as the ear hears it. Thus, the EQ is not better only because it
+has more loudness. The notification shows the difference in dB.
 The app does not save this condition: if you select an EQ for the device, or start AutoEQ Studio again, the EQ is
 on again. When the EQ is off, a bar at the top of the window shows it, with "Enable it again". This bar is the same
 as the bar of "EQ for 5 minutes". If no EQ is on, the hotkey enables the last EQ of the device.
@@ -422,7 +423,7 @@ the hotkey.
 
 EXAMINE EQUALIZER APO
 ---------------------
-Devices › a device: the line below its EQ shows if APO uses the EQ of that device ("Examine again" examines it
+Devices › a device: the line below its EQ shows if APO uses the EQ of that device ("Check again" checks it
 again). It shows if APO reads the AutoEQ Studio file, finds the device and loads its EQ. It also shows the other
 items that config.txt loads for all devices. It does not change your settings.
 It uses Benchmark.exe of Equalizer APO (in its folder). Benchmark.exe sends a test sound through your APO settings, as

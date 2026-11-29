@@ -80,7 +80,7 @@ class Sources(QDialog):
             self.pages.addWidget(w)
             return lay
         v = page_of()
-        v.addWidget(QLabel("Folders to search (with the folders in them)"))
+        v.addWidget(QLabel("Folders to search (including subfolders)"))
         # (a list with Windows' folder dialog, a ✕ on each row: the control audit, 2026-11-27, 4-6; a box of typed
         # paths, one on each line, took a wrong path with no word)
         self.folders = QTreeWidget()

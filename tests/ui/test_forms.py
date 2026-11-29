@@ -287,7 +287,7 @@ def test_tick_boxes_named_by_their_words(qapp, check):
                       forms.Limits({}, []), lambda p: None, lambda p, v: None, lambda p: None, lambda s: None)
     try:
         form.fields["export.apo"].box.setText("Equalizer APO / squiglink filters (.txt)")
-        form.fields["best_fit.low_shelf"].box.setText("Low shelf (a wide bass change)")
+        form.fields["best_fit.low_shelf"].box.setText("Low shelf")
 
         def said(path):
             iface = QAccessible.queryAccessibleInterface(form.fields[path].box)
@@ -297,7 +297,7 @@ def test_tick_boxes_named_by_their_words(qapp, check):
         check("settings boxes: a screen reader says a tick box's own words (never the setting's path), and a box's "
               "label",
               names == {"export.apo": "Equalizer APO / squiglink filters (.txt)",
-                        "best_fit.low_shelf": "Low shelf (a wide bass change)", "site.norm_hz": "Around (Hz)"}, names)
+                        "best_fit.low_shelf": "Low shelf", "site.norm_hz": "Around (Hz)"}, names)
     finally:
         qt.close(form)
 
@@ -400,7 +400,7 @@ def test_a_box_is_described_by_its_tooltip(qapp, check):
     form = forms.Form([("Saved files", [("", [("export.apo", "check")]),
                                         ("Shelf", [("best_fit.low_shelf", "check")]),
                                         ("Around (Hz)", [("site.norm_hz", "num")]),
-                                        ("Fit from (Hz)", [("scoring.band_hz.0", "num"), ("scoring.band_hz.1", "num")]),
+                                        ("Fit range (Hz)", [("scoring.band_hz.0", "num"), ("scoring.band_hz.1", "num")]),
                                         ("Layout", [("best_fit.layout", "choice", [("x", "Parametric")])])])],
                       forms.Limits({"site.norm_hz": {"min": 20, "max": 20000, "unit": "Hz"}}, []), lambda p: None,
                       lambda p, v: None, lambda p: None, lambda s: None)

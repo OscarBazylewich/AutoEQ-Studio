@@ -253,7 +253,7 @@ def test_each_part_placed_in_the_step_that_makes_it(ahead, check):
           and seen["a label above its box"]
           and names == {"best_fit.layout": "Layout", "site.profile": "Which website to copy",
                         "export.extra_headroom": "More headroom (dB)",
-                        "performance.cores": "CPU cores (0 = all the cores minus 1)"}
+                        "performance.cores": "CPU cores (0 = all but 1)"}
           and seen["shown"] == [True] and seen["opening shown"] is False,
           ([k for k, v in seen.items() if v is False], seen["More settings' tabs"], seen["names"], seen["shown"]))
 

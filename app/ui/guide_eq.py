@@ -547,7 +547,7 @@ def eq_steps(page):
             L.blind.setChecked(False)
         L.render_versions()
         # (Ears: two round buttons since the control audit, 2026-11-27, 4-9; a drop-down before)
-        api.say("Or a different version in each ear (also interchange them, because your ears are different)")
+        api.say("Or Different in each ear (also interchange them, because your ears are different)")
         yield from api.click(L.ears.split, 0.1)
         api.stage_blocked(L.ears.currentData, L.ears.set_data, "split", L.ears)
         L.render_versions()
@@ -627,10 +627,11 @@ def eq_steps(page):
                                                              int(min(520, api.t.height() * 0.6))))
         api.spot_on(w.frame)
         yield from api.at(w.scroll, 0.4, 0.25, 1500, say="Your previous EQs, by date. Show opens one with its files. "
-                                                         "Its ⋯ has Copy, Keep to compare and Remove from the history")
+                                                         "Its ⋯ has Copy, Keep to compare and Remove from History")
         yield from api.at(w.q, 0.2, 0.5, 900, say="Search by IEM, target or method")
-        yield from api.at(w.keep_box, 0.3, 0.5, 1100, say="History keeps: the EQs that you save or copy, or all results")
-        yield from api.at(w.eqd_box, 0.05, 0.5, 1100, say="A message below Measurement when History has an EQ for it")
+        yield from api.at(w.keep_box, 0.3, 0.5, 1100, say="History keeps: saved or copied EQs, or all results")
+        yield from api.at(w.eqd_box, 0.05, 0.5, 1100,
+                          say="Show “Previously EQ'd” below Measurement, when History has an EQ for it")
 
     steps = [
         {"chapter": "The parts of AutoEQ Studio", "title": "How to make an EQ",
@@ -812,7 +813,7 @@ def eq_steps(page):
                          "the ear hears it. If the limits of your EQ app prevent this, the line shows how large the "
                          "difference is, and where. “Number of filters” shows the best result for each number of "
                          "filters, and Compare… shows two EQs at the same time." + example(),
-         "demo": lambda: [{"at": lambda: page.chips["error"], "say": "The difference from the target, in the error range"},
+         "demo": lambda: [{"at": lambda: page.chips["error"], "say": "The difference from the target, in the fit range"},
                           *([{"at": lambda: page.pick_lab, "x": 0.2,
                               "say": "If the sound is the same as the target, as the ear hears it"}]
                             if page.pick_lab.isVisible() else []),
@@ -869,7 +870,7 @@ def eq_steps(page):
         {"chapter": "3 · Calculate and examine", "title": "Compare by ear", "target": lambda: page.listen,
          "ready": lambda: page.listen.isVisible(),
          "text": "Same level: you compare the sound, not the volume. Hide the names hides the names of the versions. "
-                 "You can also put a different version in each ear. An ABX test shows if you can hear a difference "
+                 "Different in each ear puts one version in each ear. An ABX test shows if you can hear a difference "
                  "between two EQs. In each trial, X is A or B, randomly, and you select one. At the end, it shows your "
                  "result, and how frequently random selections get the same result.",
          "demo": [{"run": compare_ear_demo, "say": "Hide the names, or a version in each ear"},
@@ -880,9 +881,9 @@ def eq_steps(page):
                  "You can load it again when necessary. It keeps settings, not your files.",
          "demo": [{"run": preset_demo, "say": "Save the settings as a preset, and load it again"}]},
         {"chapter": "More", "title": "History", "target": lambda: page.hist_btn,
-         "text": "Your previous EQs. The app keeps them after you close it: the EQs that you save or copy (or all "
+         "text": "Your previous EQs. The app keeps them after you close it: saved or copied EQs (or all "
                  "results: History keeps, at the top of History). Show opens an EQ again with its files. Its ⋯ menu has Copy, Keep "
-                 "to compare (it adds the EQ to your EQs to compare) and Remove from the history.",
+                 "to compare (it adds the EQ to your EQs to compare) and Remove from History.",
          "demo": lambda: [{"click": lambda: page.hist_btn, "say": "History: your previous EQs", "then": history_demo}]
          + ([{"at": lambda: page.eqd_show, "say": "Below Measurement: a message if History has an EQ for it. "
                                                   "Show in History… opens these EQs"}]
@@ -909,7 +910,7 @@ def eq_steps(page):
                  "methods use the values of your measurement's website, and a gray line says where they come from. "
                  "A website with no gain or Q boxes fixes those values, so their boxes are off. A list of more than 15 "
                  "items, for example Layout or Which website to copy, opens with a search box. The Settings screen "
-                 "(top bar) has the location of your files, backups, Online / Offline and Start with Windows.",
+                 "(top bar) has the location of your files, backups, Offline and Start with Windows.",
          # (More settings open on its Website tab for the step; with Best fit or Website AutoEQ: find the best
          # settings, the demo shows the method's tab first (Gain ranges' rows, CPU cores), then Website again)
          "demo": lambda: [{"at": lambda: st.adv.btn, "x": 0.1, "say": "More settings: the settings that the app sets for you",

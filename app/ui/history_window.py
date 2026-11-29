@@ -5,9 +5,9 @@ The window lists them by day, newest first (a search over IEM, target and method
 keeps (which EQs it keeps: the setting itself, in a form's cell). Each row, its
 buttons as every list's (.claude\\notes\\UI-RULES.md 18): Show (the EQ back on the graph and in the result card, with
 its files and curve settings when they're still in the app), then ⋯ (quiet, a menu: Copy, its filters as Equalizer
-APO text; Keep to compare, into Listen's EQs to compare; Remove from the history, with Undo in the window's line; the
-UI audit, 2026-11-08). Clear the history… removes them all, asked first (saved files stay). The footer is every
-window's (window_parts.Footer): Clear the history at the left, the window's own message line, Close.
+APO text; Keep to compare, into Listen's EQs to compare; Remove from History, with Undo in the window's line; the
+UI audit, 2026-11-08). Clear history… removes them all, asked first (saved files stay). The footer is every
+window's (window_parts.Footer): Clear history… at the left, the window's own message line, Close.
 Show and ⋯ show Windows 11's symbols; only the first row's Show (the newest of those listed) is in the accent, as
 Windows 11 keeps the accent for one main action (every row's was: a column of them), and Enter presses it.
 A row's target is in the theme's quieter colour, redone when Windows switches light/dark (follow_theme, which
@@ -118,7 +118,7 @@ class HistoryWindow(QDialog):
         self.scroll.setWidgetResizable(True)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # (rows wrap their words instead)
         v.addWidget(self.scroll, 1)
-        self.clear_btn = clear = QPushButton("Clear the history…")  # ("…": it asks first, UI-RULES 11)
+        self.clear_btn = clear = QPushButton("Clear history…")  # ("…": it asks first, UI-RULES 11)
         icons.put(clear, "delete")
         clear.setAutoDefault(False)
         clear.clicked.connect(self.clear_all)
@@ -131,7 +131,7 @@ class HistoryWindow(QDialog):
 
     def render(self, keep=False):
         """The entries, newest first: the first ones at once, the rest a batch at a time. keep: the place in the list
-        stays (after Remove from the history, or its Undo)."""
+        stays (after Remove from History, or its Undo)."""
         page = self.page
         bar = self.scroll.verticalScrollBar()
         pos = bar.value() if keep else 0
@@ -212,7 +212,7 @@ class HistoryWindow(QDialog):
         icons.put(show, "view")  # (after the accent: its symbol is drawn in the accent's text colour then)
         show.setToolTip("Load this EQ, with its target and measurement if found")
         show.clicked.connect(lambda: (self.page.show_history_entry(e), self.accept()))
-        # (Show, then ⋯ with the other commands: Copy, Keep to compare, Remove from the history; the UI audit,
+        # (Show, then ⋯ with the other commands: Copy, Keep to compare, Remove from History; the UI audit,
         # 2026-11-08: the 3 buttons with words took half of the row, and an EQ used 5 lines)
         more = QPushButton()
         icons.put(more, "more")
@@ -225,7 +225,7 @@ class HistoryWindow(QDialog):
                                                               say=self.footer.say))
         menu.addAction("Keep to compare", lambda: self.keep_to_compare(e))  # (the result card's words, UI-RULES 16)
         menu.addSeparator()
-        menu.addAction("Remove from the history", lambda: self.remove([e["key"]]))
+        menu.addAction("Remove from History", lambda: self.remove([e["key"]]))
         more.setMenu(menu)
         row.btns = btns = placed(h, QHBoxLayout())  # (kept: _fit_row measures it)
         btns.addWidget(show)
@@ -286,12 +286,12 @@ class HistoryWindow(QDialog):
                             f"{page.curves['name']}." if other else "Added to EQs to compare", 10000 if other else None)
 
     def remove(self, keys):
-        """Remove from the history (a row's ⋯ menu): out of the history, with Undo in this window's line
+        """Remove from History (a row's ⋯ menu): out of the history, with Undo in this window's line
         (UI-RULES 20)."""
         gone = [e for e in self.page.history if e.get("key") in set(keys)]
         r = self.page.svc.call("/api/history/remove", {"names": keys})
         if r.get("error"):
-            QMessageBox.warning(self, "Remove from the history", r["error"])
+            QMessageBox.warning(self, "Remove from History", r["error"])
             return
         mores = self._mores()  # (the row's ⋯ with the focus goes with its row: then no control had it, 2026-11-13)
         at = next((i for i, b in enumerate(mores) if b is self.focusWidget()), None)
@@ -328,13 +328,13 @@ class HistoryWindow(QDialog):
         n = len(self.page.history)
         if not n:  # (nothing said: the button is off then, and the empty list says "No EQs yet"; the text survey,
             return  # 2026-11-24, took out "The history is empty.")
-        if QMessageBox.question(self, "Clear the history",  # (its words the button's: clear, delete, never "remove")
+        if QMessageBox.question(self, "Clear history",  # (its words the button's: clear, delete, never "remove")
                                 f"Delete {'the EQ' if n == 1 else f'all {n} EQs'} from History? Saved files remain in your "
                                 "Saved EQs folder.", QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
             return  # (No the default: it can't be undone, UI-RULES 17)
         r = self.page.svc.call("/api/history/remove", {"all": True})
         if r.get("error"):  # (history.json couldn't be written: nothing is said cleared)
-            QMessageBox.warning(self, "Clear the history", r["error"])
+            QMessageBox.warning(self, "Clear history", r["error"])
             return
         self._show_entries(r.get("entries", []))  # (no message after it: the emptied list shows the result; the text
         # survey, 2026-11-24, took out "You cleared the history.")

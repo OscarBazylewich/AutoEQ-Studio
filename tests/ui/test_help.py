@@ -14,8 +14,12 @@ COVERS_FILES = ("app/ui/*.py",)  # (st-083 reads every ui file's help_window.tag
 def test_words_name_the_apps_controls(check):
     from ui.help_texts import WIKI
     words = json.dumps(WIKI, ensure_ascii=False)
-    gone = [w for w in ("(top bar)", "Match loudness", "AutoEQ Local", "Settings › Sources", "Settings › App",
+    # ("Match loudness" only as the Settings tick box's name since the debate's T38-2, 2026-11-28: AutoEQ Local's
+    # Listen called its Same level so)
+    gone = [w for w in ("(top bar)", "AutoEQ Local", "Settings › Sources", "Settings › App",
                         "Adjust next to", '"id": "presets"') if w in words]
+    if words.count("Match loudness") != words.count("Match loudness when EQ is off"):
+        gone.append("Match loudness")
     # (2026-11-12: an ⓘ is now AutoEQ Studio's own control, bubble.InfoMark after a label (UI-RULES 127); Help names
     # it only so, never as the ⓘ of AutoEQ Local's page)
     if words.count("ⓘ") != len(re.findall(r"[Tt]he ⓘ after the label ", words)):

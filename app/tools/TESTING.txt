@@ -56,7 +56,7 @@ DO THESE TESTS
   [ ] On Make an EQ, with a result, click "Use on device". Select a device. The EQ must be on for that device.
       Play music: do you hear the EQ? In Devices (or in the right-click menu of the tray icon), select Off. Then
       select the EQ again.
-  [ ] Devices > your device: does the line below its EQ agree with the sound that you hear? ("Examine again" gets
+  [ ] Devices > your device: does the line below its EQ agree with the sound that you hear? ("Check again" gets
       a new result from Equalizer APO.)
   [ ] Connect a different playback device (headphones, a dongle or a Bluetooth device). Does the tray icon show
       which EQ is on (in a notification or in its tooltip)?
@@ -66,7 +66,7 @@ DO THESE TESTS
   [ ] Make the window small. Then make it large. Then maximize it. In light mode and in dark mode (the Windows
       setting), can you read all the text?
   [ ] Close the window (the app stays in the tray). In the right-click menu of the tray icon, click
-      "Stop AutoEQ Studio". Start the app again. It must have your selections.
+      "Exit AutoEQ Studio". Start the app again. It must have your selections.
 
 SEND THIS INFORMATION
   Send these items:
@@ -87,7 +87,7 @@ MORE INFORMATION
   - To remove the app:
       1. If you added AutoEQ Studio to APO, click Settings > "Remove AutoEQ Studio from APO…".
       2. In Settings, clear the Start with Windows tick box.
-      3. In the right-click menu of the tray icon, click "Stop AutoEQ Studio".
+      3. In the right-click menu of the tray icon, click "Exit AutoEQ Studio".
       4. Delete the "AutoEQ Studio" folder.
       5. If the black window showed that it put the packages in %LOCALAPPDATA%\AutoEQ Studio\venv, also delete
          that folder.

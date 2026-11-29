@@ -67,7 +67,7 @@ def write(path, *, title, subtitle, curves, band, cards, grids=(), notes=""):
     if band[1] < 20000:
         shade = (f'<rect class="shade" x="{X(band[1]):.1f}" y="{MT}" width="{X(20000) - X(band[1]):.1f}" '
                  f'height="{H - MT - MB}"/><text class="tick" x="{(X(band[1]) + X(20000)) / 2:.1f}" y="{MT + 14}" '
-                 f'text-anchor="middle">not in the error range</text>')
+                 f'text-anchor="middle">not in the fit range</text>')
     dash = ' stroke-dasharray="6 4"'  # (outside the f-string: Python before 3.12 allows no backslash in one)
     paths = "".join(f'<path class="s" id="p-{k}" d="{path_d(c)}" stroke="{col}"'
                     f'{dash if k == "t" else ""}/>' for k, _, c, col, _ in series)

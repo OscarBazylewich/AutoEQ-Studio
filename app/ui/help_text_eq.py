@@ -197,7 +197,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': '#auto-on',
                            'title': 'Automatic settings',
                            'body': ['Adjusts the settings of the method for your measurement and target. These are the '
-                                    'error range, the filter counts, the minimum and maximum gain, the Q limits and '
+                                    'fit range, the filter counts, the minimum and maximum gain, the Q limits and '
                                     'the shelves. A setting that you change shows “custom”, and the app keeps it. '
                                     'Off: the app uses each setting as it is.',
                                     'More settings has the other settings, and the app sets them for you too.']}]},
@@ -277,7 +277,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': 'best_fit.freq_range',
                            'title': 'Filters from … to (Hz)',
                            'body': ['Where the app can put peaking filters (from … to). The app calculates the error '
-                                    'only in the error range. Thus, this range usually continues above it.']},
+                                    'only in the fit range. Thus, this range usually continues above it.']},
                           {'key': 'best_fit.gain_min',
                            'title': 'Gain from (dB)',
                            'body': ['The lowest gain that a filter can have, in dB.']},
@@ -312,7 +312,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'result shows only your filters.']},
                           {'key': 'performance.cores',
                            'title': 'CPU cores',
-                           'body': ['How many CPU threads the app uses when it calculates. 0 = all the cores minus 1, '
+                           'body': ['How many CPU threads the app uses when it calculates. 0 = all but 1, '
                                     'and not more than the free memory can hold. If the PC becomes slow while the app '
                                     'calculates, use a lower value.',
                                     'Last in More settings › Best fit, or › Website best settings with that method: '
@@ -345,13 +345,13 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'steps. Thus, the app calculates the error with the values that you set.']}]},
                {'title': 'Error and selection',
                 'items': [{'key': 'scoring.band_hz',
-                           'title': 'Fit from … to (Hz)',
+                           'title': 'Fit range (Hz)',
                            'body': ['The frequency range in which the app calculates the error (from … to). At other '
                                     'frequencies, the EQ has no limits. Automatic settings stop where the seatings of '
                                     'the measurement do not agree, frequently at approximately 10 kHz.']},
                           {'key': 'scoring.pick',
                            'title': 'Best result',
-                           'body': ['The result that the app selects. Minimum number of filters for the same sound: '
+                           'body': ['The result that the app selects. Fewest filters for the same sound: '
                                     'the automatic settings use this selection. It selects the minimum '
                                     'number of filters with a difference less than “Same sound below” at all '
                                     'frequencies. The app calculates the difference as the ear hears it: it makes it '
@@ -424,7 +424,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                {'title': 'The result',
                 'items': [{'key': 'res.error',
                            'title': 'Error',
-                           'body': ['The difference between the curve with the EQ and the target, in the error range '
+                           'body': ['The difference between the curve with the EQ and the target, in the fit range '
                                     '(dB, root mean square). Less than approximately 0.5 dB is very near.']},
                           {'key': 'res.preamp',
                            'title': 'Pre-amp',
@@ -642,14 +642,14 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'how frequently random selections get that number or more. If this is less than 5 '
                                     '%, you can hear the difference. If not, your result can be from random selections '
                                     '(a longer test can show a small difference).',
-                                    'During the test, Listen uses the same level and the same version in each ear. The '
+                                    'During the test, Listen uses Same level and Same in both ears. The '
                                     'app hides the version buttons and disables the keys 1–9 (they can show which version '
                                     'is X). Stop the test shows your results. A change to A or B (the filters, a '
                                     'different result) also stops the test and shows your results. The app keeps the results until you close AutoEQ Studio.']},
                           {'key': '#snd-ears',
                            'title': 'Ears',
-                           'body': ['The same version in each ear (change it with the buttons or the keys 1–9), or a '
-                                    'different version in each ear. For example, no EQ in the left ear and the EQ in '
+                           'body': ['Same in both ears (change it with the buttons or the keys 1–9), or Different in '
+                                    'each ear. For example, no EQ in the left ear and the EQ in '
                                     'the right ear. Also interchange the sides: your two ears are different.']},
                           {'key': '#snd-left', 'title': 'Left', 'body': ['The version that your left ear hears.']},
                           {'key': '#snd-right',
@@ -752,10 +752,10 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': 'history.keep',
                            'title': 'History keeps',
                            'body': ['The EQs that History (adjacent to the title of the graph) keeps after you close the '
-                                    'app, set at the top of History. The two selections are “EQs that you save or copy” and “All results, and the '
+                                    'app, set at the top of History. The two selections are “Saved or copied EQs” and “All results, and the '
                                     'EQs that you save”.']},
                           {'key': 'history.eqd_before',
-                           'title': 'Show a message below Measurement if History has an EQ for it',
+                           'title': 'Show “Previously EQ\'d” below Measurement',
                            'body': ['Below Measurement, a line tells how many EQs History has for that IEM or '
                                     'headphone, with a link to them. Set at the top of History.']}]},
                {'title': 'More settings › Website',
@@ -817,7 +817,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                {'title': 'Find… › Sources',
                 'items': [{'key': 'library.folders',
                            'title': 'Folders to search',
-                           'body': ['The folders in which the app searches for curve files, with the folders in them. '
+                           'body': ['The folders in which the app searches for curve files, including subfolders. '
                                     'Add a folder… opens Windows\' folder dialog; a folder\'s ✕ removes it (with Undo). '
                                     'With no folders added: your Downloads, Documents, Desktop and Music folders. '
                                     'Search again searches the folders again for new files. The '
@@ -846,7 +846,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'in the History of this IEM. It can also be an EQ that you made (the best result '
                                     'for each filter count).',
                                     'The app shows the two EQs on your measurement and target. It shows their error in '
-                                    'the error range, filters, pre-amp, maximum gain and Q, and the maximum difference '
+                                    'the fit range, filters, pre-amp, maximum gain and Q, and the maximum difference '
                                     'between them. It also shows their filters at the same time. Show A and Show B '
                                     "show that EQ on the result card again, an EQ from History as History's Show "
                                     'does.']}]},
@@ -861,7 +861,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'time, and the graph changes with it. Hz: where a shelf starts, or the center of '
                                     'the ear gain. Q: the slope of a shelf, or the width of the ear gain.',
                                     'Hz and Q are gray while the value is 0, because they have no effect then. Below the '
-                                    'Target row, the app shows the adjustments that you made. Clear the adjustments sets '
+                                    'Target row, the app shows the adjustments that you made. Clear adjustments sets '
                                     'them to 0. Undo, adjacent to the message at the bottom of the window, sets them to '
                                     'their previous values.'],
                            'see': ['target-adjustments']},

@@ -19,7 +19,7 @@ def test_readme_words_of_update_and_the_filters(check):
           "when the EQ for 5 minutes stops. A device with its EQ off to compare uses the change when its EQ is on "
           "again." in text
           # (2026-11-12: Keep it makes the EQ for 5 minutes a new profile, so "unless you click Keep it" was said of
-          # the compare too. Then "after the 5 minutes" was not exact: Do not keep it stops it before that time, and
+          # the compare too. Then "after the 5 minutes" was not exact: Don't keep it stops it before that time, and
           # the condition comes first)
           and "or with its EQ off to compare, uses the change after that" not in text
           and "uses the change after the 5 minutes" not in text, text[:0])

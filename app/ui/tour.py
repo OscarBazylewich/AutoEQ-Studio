@@ -10,7 +10,7 @@ The card: the step list (e.g. "1 · Select · 3 of 31", Windows 11's chevron aft
 foot Play all steps, one after another, and the demos' speed, ¼× to 4×) and ✕ (close the Guide, Esc) at the top
 right, a progress bar, "Demo · your work does not change" in gray under it, the title and words, the demo's actions
 (while it plays, only the one playing now), Play demo / Play again (R; Show the steps with animation effects off),
-Wait (P), Complete the demo, a step's own buttons (e.g. Open Help), Start again (the last step), Back / Next (← →).
+Pause (P), Stop demo, a step's own buttons (e.g. Open Help), Start again (the last step), Back / Next (← →).
 The card goes where it covers least of what's lit, what the demo uses and the pointer (and no marker, when it can),
 and stays put while that's as good as anywhere else.
 The look is Windows 11's, as the rest of the app: the card and what a demo shows inside the tour are styled by name in
@@ -1025,12 +1025,12 @@ class Tour(QWidget):
         self.replay_btn.setToolTip("Play this step's demo again (R)")
         self.replay_btn.clicked.connect(self.replay)
         demo_row.addWidget(self.replay_btn)
-        self.pause_btn = QPushButton("Wait")
+        self.pause_btn = QPushButton("Pause")
         _set_symbol(self.pause_btn, "pause")
-        self.pause_btn.setToolTip("Wait or continue the demo (P)")
+        self.pause_btn.setToolTip("Pause or continue the demo (P)")
         self.pause_btn.clicked.connect(self.toggle_pause)
         demo_row.addWidget(self.pause_btn)
-        self.skip_btn = QPushButton("Complete the demo")
+        self.skip_btn = QPushButton("Stop demo")
         theme.mark(self.skip_btn, quiet=True)  # (a less used action: the app's quiet button, not a link's look)
         self.skip_btn.clicked.connect(self.skip_demo)
         demo_row.addWidget(self.skip_btn)
@@ -1201,14 +1201,14 @@ class Tour(QWidget):
         self.skip_btn.setVisible(playing)
         if not playing:
             self.paused = self.paused_by_you = False
-            self._pause_label("Wait")
+            self._pause_label("Pause")
         self._show_acts()
 
-    def _pause_label(self, text, tip="Wait or continue the demo (P)"):
-        """Wait, or Continue (paused): its words, symbol and tooltip."""
+    def _pause_label(self, text, tip="Pause or continue the demo (P)"):
+        """Pause, or Continue (paused): its words, symbol and tooltip."""
         self.pause_btn.setText(text)
         self.pause_btn.setToolTip(tip)
-        _set_symbol(self.pause_btn, "pause" if text == "Wait" else "play")
+        _set_symbol(self.pause_btn, "pause" if text == "Pause" else "play")
 
     def _show_acts(self):
         """The demo's actions, numbered, in the card (while it plays, only the one playing now: on a quiet fill with
@@ -1724,7 +1724,7 @@ class Tour(QWidget):
                 pass
         self.scrolled = {}
         self.paused = self.paused_by_you = False
-        self._pause_label("Wait")
+        self._pause_label("Pause")
         self._show_acts()
         self.follow(force=True)
         self._tick()

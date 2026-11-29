@@ -249,10 +249,10 @@ def test_history_look_follows_the_theme(made_up_history, eq_screen, check):
     check("history: a row's target is in the theme's quieter colour, redone when Windows switches light/dark (it kept "
           "the colour it was drawn in)", follows, {"light": light["heads"][:1], "dark": dark["heads"][:1]})
     # (2026-10-23, the restyle's checkers: Show has its symbol too now, and its accent on the first row only, below)
-    # (the UI audit, 2026-11-08: Show, then ⋯ with Copy, Keep to compare and Remove from the history)
+    # (the UI audit, 2026-11-08: Show, then ⋯ with Copy, Keep to compare and Remove from History)
     check("history: a row has Show (the main one, its accent) and ⋯, a quiet button with its symbol (the row's card shows "
           "through it, light and dark), its menu Copy, Keep to compare and Remove from the history",
-          any(accent for accent, _symbol in shows) and menu == ["Copy", "Keep to compare", "Remove from the history"]
+          any(accent for accent, _symbol in shows) and menu == ["Copy", "Keep to compare", "Remove from History"]
           and all(_near(*d["under ✕"]) for d in (light, dark)), (menu, shows, light["under ✕"], dark["under ✕"]))
     check("history: only the first row's Show (the newest) is in the accent, the others plain (every row's was: a "
           "column of accent buttons); every Show has Windows 11's symbol beside its words",
@@ -271,7 +271,7 @@ def test_history_more_names_its_eq(made_up_history, check):
 
 
 def test_history_remove_gives_the_focus_to_the_next_row(made_up_history, eq_screen, check, monkeypatch):
-    # (2026-11-13, measured with the fault of Calculate: Remove from the history, from a row's ⋯ menu, made the rows
+    # (2026-11-13, measured with the fault of Calculate: Remove from History, from a row's ⋯ menu, made the rows
     # again; the ⋯ with the focus went with its row, and the focus went to no control)
     from PySide6.QtCore import QCoreApplication, QEvent, Qt
     from PySide6.QtWidgets import QApplication, QPushButton

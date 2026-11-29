@@ -40,8 +40,8 @@ def test_the_tray_menu_open_first_quit_last(devices_window, check):
         QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
     check("tray: Open AutoEQ Studio first and in bold (the icon's own click, as Windows' tray menus), Quit alone at the "
           "end; a trial's items say Keep it and Stop now, as its bar does",
-          items[:1] == ["Open AutoEQ Studio"] and default == "Open AutoEQ Studio" and items[-1:] == ["Stop AutoEQ Studio"]
-          and "Keep it" in trial and "Do not keep it" in trial and "Stop trying" not in trial, (items, default, trial))
+          items[:1] == ["Open AutoEQ Studio"] and default == "Open AutoEQ Studio" and items[-1:] == ["Exit AutoEQ Studio"]
+          and "Keep it" in trial and "Don't keep it" in trial and "Stop trying" not in trial, (items, default, trial))
 
 
 def test_the_tray_texts(devices_window, check):

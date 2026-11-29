@@ -412,7 +412,7 @@ for _ in range(3):  # (the device panel, made again on each change: its buttons 
         icons.put(b, "rename")
     for b in rows:
         shiboken6.delete(b)
-icons.put(QPushButton("Examine again", holder), "refresh")
+icons.put(QPushButton("Check again", holder), "refresh")
 listed = len(icons._shown)
 gone = QPushButton("Gone", holder)
 icons.put(gone, "remove")

@@ -806,7 +806,7 @@ class Tracer:
                 + ((" (dashed line)" if retried == "dashed" else " (higher color tolerance)") if retried else "")
                 + "." + (" Stopped early: for dashed or dotted lines, enable “Dashed or dotted line” and click again; "
                          "otherwise click the untraced section." if short else
-                         " Click another section to extend, or use Make a line / Erase for touch-ups."))
+                         " Click another section to extend, or use Draw / Erase for touch-ups."))
 
     @staticmethod
     def hue_bin(r, g, b):

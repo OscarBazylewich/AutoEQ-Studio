@@ -190,7 +190,7 @@ def test_ears_are_two_round_buttons(card, check):
     seen["back"] = (lis.engine.ears, (sw.s.get("listen") or {}).get("ears"), lis.ab_box.isVisibleTo(lis))
     check("listen: Ears is two round buttons, “The same version in each ear” (the default, on) first, then “A "
           "different version in each ear”; a click on one switches the ears and is kept",
-          seen["buttons"] == ["The same version in each ear", "A different version in each ear"]
+          seen["buttons"] == ["Same in both ears", "Different in each ear"]
           and seen["no list"] and seen["on"] == [True, False]
           and seen["clicked"] == ("split", "split", True) and seen["back"] == ("both", "both", True), seen)
 

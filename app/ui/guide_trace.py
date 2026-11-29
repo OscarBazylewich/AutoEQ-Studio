@@ -8,7 +8,7 @@ curve last.
 from ui import tour
 
 # (the demo of the step Trace manually: what each tool does, in the words of the step's text, and its key)
-TOOL_DEMO = {"trace": "Click a curve to follow it (T)", "draw": "Drag along the curve to make a line manually (D)",
+TOOL_DEMO = {"trace": "Click a curve to follow it (T)", "draw": "Drag along the curve to draw it manually (D)",
              "erase": "Drag a box around an incorrect part (E)", "pan": "Drag the picture (H)"}
 
 
@@ -102,13 +102,13 @@ def trace_steps(tw):
                   {"at": lambda: tw.add_btn, "say": "Start a new curve (the other channel)"}]},
         {"chapter": "2 · Trace", "title": "Trace manually", "target": lambda: list(tw.tool_btns.values()),
          "before": tab(1),
-         "text": "Click curve: click a curve to follow it. Make a line: drag along the curve to make a line manually. "
+         "text": "Click curve: click a curve to follow it. Draw: drag along the curve to draw it manually. "
                  "Erase: drag a box around an incorrect part. Move: drag the picture. The keys are T, D, E and H.",
-         # (not the tools' tooltips: Click curve, Make a line and Erase have none since the text survey, 2026-11-24)
+         # (not the tools' tooltips: Click curve, Draw and Erase have none since the text survey, 2026-11-24)
          "demo": lambda: [{"at": (lambda b=b: b), "say": TOOL_DEMO[k]} for k, b in tw.tool_btns.items()]},
         {"chapter": "2 · Trace", "title": "Correct the curve", "target": lambda: list(tw.edit_btns.values()),
          "before": tab(1),
-         "text": "Make smooth makes the pixel steps smooth. Undo and Redo (Ctrl+Z, Ctrl+Shift+Z) are for all curves. "
+         "text": "Smooth makes the pixel steps smooth. Undo and Redo (Ctrl+Z, Ctrl+Shift+Z) are for all curves. "
                  "Clear removes the traced line of the selected curve.",
          "demo": lambda: [{"at": (lambda b=b: b), "say": b.toolTip()} for b in tw.edit_btns.values()]},
         {"chapter": "3 · Save", "title": "The graph shows",

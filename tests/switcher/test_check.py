@@ -81,7 +81,7 @@ def test_sentences_without_a_full_stop_joined(bench, check):
 def test_the_card_says_apo_is_not_installed(bench, check):
     # (the owner, 2026-11-25: Devices' card of a device without APO says so in its own warning bar, so its line
     # leaves that sentence out (said_on_card) and keeps every other finding; ok is then the configuration's own.
-    # Without said_on_card the answer is all of it, as Examine again's message box shows it)
+    # Without said_on_card the answer is all of it, as Check again's message box shows it)
     apo, eq, found = bench.apo, bench.eq, bench.found
     right = c.explain(apo, found, "My IEM", eq, apo_on_device=False, said_on_card=True)
     problem = c.explain(apo, dict(found, loaded=found["loaded"][:3]), "My IEM", eq, apo_on_device=False,

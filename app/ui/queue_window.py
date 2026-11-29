@@ -1,11 +1,11 @@
 """Several EQs in one go (Make an EQ › Queue…): tick IEMs (measurements in the app) and targets, and each pair is
 run in turn with the settings and method you have now (the automatic settings worked out for each pair), the picked
 result kept in History and in "EQs that you made", and saved into your Saved EQs folder under its automatic name when
-More settings › Saved files has a file type (never over a file: " (2)" …). Cancel (beside Start, there all along and
+More settings › Saved files has a file type (never over a file: " (2)" …). Stop (beside Start, there all along and
 off until it runs: nothing moves) stops the run going on and the rest; closing the window does too. Your own choice
 of files is put back after: the runs use their own copy of the settings. Its buttons are every window's footer
 (window_parts.Footer: its own message line, where it says how many it completed, then how many are queued, Start in
-the accent with Cancel, and Close at the bottom right).
+the accent with Stop, and Close at the bottom right).
 """
 import copy
 import os
@@ -103,7 +103,7 @@ class QueueWindow(QDialog):
         theme.mark(self.start_btn, primary=True)
         icons.put(self.start_btn, "run")  # (Windows 11's symbol beside the words)
         self.start_btn.clicked.connect(self.start)
-        self.cancel_btn = QPushButton("Cancel")  # (beside Start, off until it runs: UI-RULES 13; no symbol, as every
+        self.cancel_btn = QPushButton("Stop")  # (beside Start, off until it runs: UI-RULES 13; no symbol, as every
         # footer's Cancel and Close: UI-RULES 9)
         self.cancel_btn.setEnabled(False)
         self.cancel_btn.clicked.connect(self.cancel)
@@ -151,7 +151,7 @@ class QueueWindow(QDialog):
                 self.table.setItem(i, j, QTableWidgetItem(text))
         self.running, self.stop, self.i = True, False, -1
         self.before = copy.deepcopy(page.S)  # (your choice of files: put back at the end)
-        # (Cancel on first, with the focus when a control that goes off has it, as Calculate's Cancel: Start, off with
+        # (Stop on first, with the focus when a control that goes off has it, as Calculate's Cancel: Start, off with
         # the focus, gave it to Close, and a second Space closed the window and stopped the queue, 2026-11-15)
         self.cancel_btn.setEnabled(True)
         had = self.focusWidget()
@@ -253,7 +253,7 @@ class QueueWindow(QDialog):
     def cancel(self):
         self.stop = True
         self.page.svc.call("/api/cancel")
-        if self.focusWidget() is self.cancel_btn and self.table.isVisible():  # (Cancel goes off with the focus: the
+        if self.focusWidget() is self.cancel_btn and self.table.isVisible():  # (Stop goes off with the focus: the
             self.table.setFocus(Qt.OtherFocusReason)  # results have it until the queue stops, then Start, in finish)
             self._table_focus = True
         self.cancel_btn.setEnabled(False)
@@ -267,7 +267,7 @@ class QueueWindow(QDialog):
         for w in (self.devs, self.tgts):
             w.setEnabled(True)
         self.update_count()
-        # (the focus back where the queue began, else on Start, before Cancel goes off: Qt gave it to Close)
+        # (the focus back where the queue began, else on Start, before Stop goes off: Qt gave it to Close)
         f = self.focusWidget()
         if f is self.cancel_btn or (f is self.table and self._table_focus):
             back = self._run_focus

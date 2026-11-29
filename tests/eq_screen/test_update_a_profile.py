@@ -916,7 +916,7 @@ def test_the_message_is_true_after_the_compare(eq_screen, result, tmp_path, chec
 def test_a_device_with_an_eq_for_5_minutes_and_its_eq_off_to_compare(eq_screen, result, tmp_path, check, keep):
     # (2026-11-12, from the verification: the on/off hotkey while the EQ for 5 minutes plays gives one device both
     # states. The message says it as the EQ for 5 minutes, which plays again when the compare ends; Keep it then
-    # keeps that EQ, and Do not keep it gives the new EQ of the profile)
+    # keeps that EQ, and Don't keep it gives the new EQ of the profile)
     page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
     ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
     tried = "Preamp: -1 dB\r\nFilter 1: ON PK Fc 250 Hz Gain -2 dB Q 2\r\n"

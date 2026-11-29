@@ -436,7 +436,7 @@ def _adj_shape(page, key, v):
 def adjust_demo(page):
     """Adjust…: its window (one made for the demo, in the Guide's frame: the page's own is not touched), a value
     typed into some rows (drawn over the box, not set) and the target in the window's graph with each one (then as it
-    was), and Clear the adjustments."""
+    was), and Clear adjustments."""
     st = page.settings
     hold = {}
 
@@ -480,5 +480,5 @@ def adjust_demo(page):
     acts.append({"at": lambda: hold["w"].plot if hold.get("w") else st.adjust_btn,
                  "say": "The graph of the window shows the target while you change the values"})
     acts.append({"at": lambda: hold["w"].reset_btn if hold.get("w") else st.adjust_btn,
-                 "say": "“Clear the adjustments” sets all the values to 0"})
+                 "say": "“Clear adjustments” sets all the values to 0"})
     return acts

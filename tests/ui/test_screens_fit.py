@@ -118,7 +118,7 @@ def test_the_wait_line_is_not_a_warning(devices_window, check):
             win._checks[KEY] = (win._check_sig(KEY), False, "Equalizer APO isn't installed on this device, so EQ won't apply.")
             win._show_check(KEY)
             roles.append(lab.property("role"))
-            win._checks.pop(KEY)  # (as Examine again does: asked again, no answer yet)
+            win._checks.pop(KEY)  # (as Check again does: asked again, no answer yet)
             win._checking.add(KEY)
             win._show_check(KEY)
             roles += [lab.text(), lab.property("role"), win.check_row.isVisibleTo(win)]
@@ -209,8 +209,11 @@ def test_settings_keeps_the_smallest_width(devices_window, qapp, check):
           "made it 805), and not more than with Devices shown; the Hotkeys card needs less than Same level's words on "
           "one line, they wrap, and a click on them ticks the box; its name has all its words",
           settings_w <= 788 and settings_w <= max(w for w, _m in widths["devices"]) and lines and ticked
-          and found["card"] == "Hotkeys" and need < one_line
-          and found["name"].startswith("Same level: ") and "loudness" in found["name"], found)
+          and found["card"] == "Hotkeys"
+          # (no "need < one_line" since the debate's T38-2, 2026-11-28: "Match loudness when EQ is off" is shorter than
+          # the card's labels and boxes, so the card no longer needs less than the words on one line; the widths above
+          # are what that guarded)
+          and found["name"] == "Match loudness when EQ is off", found)
 
 
 def test_the_empty_device_list(qapp, stub_app, tmp_path, check):

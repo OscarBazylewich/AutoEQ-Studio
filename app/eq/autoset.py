@@ -448,7 +448,7 @@ class _Plan:
         noticed in pink noise (Toole and Olive 1988). BENCHMARKS.md has the tests."""
         self.values["scoring.pick"] = "audible"
         self.values["scoring.ear_db"] = EAR_DB
-        # (the selection "Minimum number of filters for the same sound" of Best result, in fewer words)
+        # (the selection "Fewest filters for the same sound" of Best result)
         self.note("scoring.pick", f"Fewest {'bands' if bands else 'filters'} for the same sound (≤ {EAR_DB:g} dB)")
 
 

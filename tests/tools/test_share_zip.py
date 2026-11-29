@@ -127,13 +127,14 @@ NAMES = {"window.py": ("Make an EQ", "Devices", "Settings", "Guide", "Help", "On
                               "All results…", "Table", "Sliders", "Save filters", "Use on device",
                               "Open the Saved EQs folder"),
          "listen.py": ("Listen", "Play", "EQ off"), "picker.py": ("Use",),
-         "devices_screen.py": ("Off", "Examine again"), "app.py": ("Stop AutoEQ Studio",),
+         "devices_screen.py": ("Off", "Check again"), "app.py": ("Exit AutoEQ Studio",),
          "settings_screen.py": ("Start with Windows (in the tray)", "Your files", "Backup",
                                 "Remove AutoEQ Studio from APO…"),
          "setup_dialog.py": ("Add to APO",)}
-# (the names of the controls before 2026-11-08)
+# (the names of the controls before 2026-11-08; "Check again" is the Devices button's name again since the debate's
+# T37-1, 2026-11-28)
 OLD = ("press Run", "Press Run", "Run again", "Quit", "Set up", "Take AutoEQ Studio", "Relative to target",
-       "Trace image", "Check again")
+       "Trace image")
 
 
 def _read_text(name):

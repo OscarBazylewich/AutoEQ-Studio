@@ -224,12 +224,17 @@ def test_online_offline(devices_window, online, check):
     win = devices_window.win
     win.online_btn.click()
     off = (net.offline(), win.online_btn.text(), win.chk_offline.isChecked())
+    off_look = (win.online_btn.isChecked(), win.online_btn.icon().cacheKey())
     win.online_btn.click()
+    on_look = (win.online_btn.isChecked(), win.online_btn.icon().cacheKey())
     # was selftest.py:371
-    # (the UI audit, 2026-11-08: the mark is a small picture, not "○" or "●": "○ Offline" read as "O Offline")
+    # (the UI audit, 2026-11-08: the mark is a small picture, not "○" or "●": "○ Offline" read as "O Offline".
+    # The debate's T41, 2026-11-28: the button always reads "Online"; its fill and its mark show the state)
     check("window: Online / Offline at the top switches the whole app, and Settings shows it",
-          off == (True, "Offline", True) and not net.offline() and win.online_btn.text() == "Online"
+          off == (True, "Online", True) and not net.offline() and win.online_btn.text() == "Online"
           and not win.online_btn.icon().isNull(), off)
+    check("window: the top bar's Online keeps its name when off; it is not filled then, and its mark changes",
+          off_look[0] is False and on_look[0] is True and off_look[1] != on_look[1], (off_look, on_look))
 
 
 def test_a_tab_click_draws_no_screen_again(devices_window, check, monkeypatch):
@@ -310,7 +315,7 @@ def test_top_bar_tooltips(devices_window, online, check):
           "and Online / Offline have the words of the text survey; the bar says “(all apps)”",
           seen == {"guide": ("", True), "help": ("", True),
                    "presets": "Save or load Make an EQ settings (not files)",
-                   "trial buttons": [("Do not keep it", ""), ("Keep it", "")],
+                   "trial buttons": [("Don't keep it", ""), ("Keep it", "")],
                    "trial bar": ("", "“Trial EQ” on Headset (EarPods) (all apps)"),
                    "online": "Online: uses the online databases. Click to go offline.",
                    "offline": "Offline: only data on this PC. Click to go online."}, seen)
