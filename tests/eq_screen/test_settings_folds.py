@@ -80,7 +80,8 @@ def test_automatic_settings_off(eq_screen, fold, check):
     st.auto_switched(False)
     # was eq_checks.py:1526
     check("ui: settings: with automatic settings off, no tags and nothing in Why these values",
-          not f.tag.isVisible() and "off" in st.why.text().lower(), st.why.text())
+          # (2026-11-28, the debate with Gemini: no "Automatic settings are off." line; the row that opens is hidden)
+          not f.tag.isVisible() and st.why.text() == "" and not st.why_fold.isVisibleTo(st.fold), st.why.text())
 
 
 def test_rows_say_the_condition_and_the_tick_box_says_nothing(eq_screen, check, monkeypatch):

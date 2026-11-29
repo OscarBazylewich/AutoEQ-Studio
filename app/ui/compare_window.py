@@ -209,7 +209,7 @@ class CompareWindow(QDialog):
         if self.q.text().strip():
             self.search_measurements(auto=True)
         else:
-            self.status.setText("Enter a model name, e.g., “HD 600”")
+            self.status.setText("")
             self.q.setFocus()
 
     def keyPressEvent(self, e):

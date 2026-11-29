@@ -273,13 +273,16 @@ def test_your_eq_app_placeholder(eq_screen, check):
         page.S["eq_app"] = ""
         page.show_settings()
         none = (combo.currentIndex(), combo.shows_placeholder(), combo.shown_text())
+        marks = [page.app_note.isHidden()]
         i = combo.findData("other")
         combo.setCurrentIndex(i)
         combo.activated.emit(i)
         other = (page.S["eq_app"], combo.shows_placeholder(), page.S["mode"])
+        marks.append(page.app_note.isHidden())
         page.S["eq_app"] = ""  # (as Reset all settings… gives it: nothing chosen)
         page.show_settings()
         back = (combo.currentIndex(), combo.shows_placeholder())
+        marks.append(page.app_note.isHidden())
     finally:
         page.choose_app(was) if was else None
         page.S["eq_app"] = was
@@ -290,6 +293,31 @@ def test_your_eq_app_placeholder(eq_screen, check):
           "Select your EQ app" not in rows and rows[0].startswith("Not in the list, or not sure")
           and none == (-1, True, "Select your EQ app") and other == ("other", False, "best_fit")
           and back == (-1, True), (rows[:2], none, other, back))
+    # (2026-11-28, the debate with Gemini: the ⓘ's sentence for no app chosen removed, so the ⓘ hides until a row is
+    # chosen)
+    check("Your EQ app: the ⓘ after its label is hidden while no app is chosen, and shows for “Not in the list, or "
+          "not sure”", marks == [True, False, True], marks)
+
+
+def test_about_these_settings_hidden_while_automatic_settings_is_off(eq_screen, check):
+    # (2026-11-28, the debate with Gemini: the gray line "Automatic settings are off." removed; the row that opens is
+    # hidden then, so no empty row stays)
+    page = eq_screen.page
+    st = page.settings
+    was, was_open = bool(page.S["auto"]["enabled"]), st.fold.btn.isChecked()
+    st.fold.btn.setChecked(True)
+    try:
+        st.auto_on.setChecked(True)
+        on = (st.why_fold.isVisibleTo(st.fold), st.why.text() != "")
+        st.auto_on.setChecked(False)
+        off = (st.why_fold.isVisibleTo(st.fold), st.why.text())
+        st.auto_on.setChecked(True)
+        again = st.why_fold.isVisibleTo(st.fold)
+    finally:
+        st.auto_on.setChecked(was)
+        st.fold.btn.setChecked(was_open)
+    check("settings: About these settings shows while Automatic settings is on, and is hidden with no words while it "
+          "is off", on == (True, True) and off == (False, "") and again, (on, off, again))
 
 
 def test_graph_card_title_lined_up_with_the_cards(eq_screen, check):
@@ -546,8 +574,7 @@ def test_your_eq_app_shows_one_line_of_limits(eq_screen, check):
                     "then the layout": "10 fixed bands (Custom Best fit layout overrides this EQ app's limits.)",
                     "shapes, then the layout": f"10 fixed bands. {shapes}. (Custom Best fit layout overrides this EQ "
                                                "app's limits.)",
-                    "no app": "Choose your playback EQ app or device to match its band, gain, and Q limits and "
-                              "export format",
+                    "no app": "",
                     "not in the list": "No filter limits. Exports in Equalizer APO format, supported by most EQ "
                                        "apps."}, found)
     # each app of the list, as the page shows it: its line, the sentence about band shapes for the apps whose maker

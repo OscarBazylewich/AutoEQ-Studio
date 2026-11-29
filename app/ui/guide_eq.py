@@ -719,21 +719,34 @@ def eq_steps(page):
                  "nearest EQ to the target. The website methods give the values that you type in the AutoEQ of the "
                  "graph website of your measurement.",
          "demo": [{"click": lambda: page.mode_combo, "say": "Click the method", "then": mode_demo}]},
+        # (About these settings is hidden while Automatic settings is off: then the step lights the rest, "alt")
         {"chapter": "2 · Settings", "title": "Automatic settings",
-         "target": lambda: [st.fold.btn, st.fold.summary, st.auto_on, st.why_fold.btn], "before": about_open,
+         "target": lambda: [st.fold.btn, st.fold.summary, st.auto_on, st.why_fold.btn] if st.auto_on.isChecked()
+         else None,
+         "alt": lambda: [st.fold.btn, st.fold.summary, st.auto_on], "before": about_open,
          "after": lambda: (about_close(), settings_close()),
          "text": "Settings (a row in Make the EQ, above Calculate) has the settings that you can change. They are the "
                  "automatic settings (adjusted for your files), the filters, and Error and selection. About these "
                  "settings (a row that opens) tells you how the app adjusts each value. The app sets the other "
                  "settings for you (More settings, below it). In a number box, ↑ ↓ or the mouse wheel change the "
                  "value by one step.",
+         "alt_text": "Settings (a row in Make the EQ, above Calculate) has the settings that you can change. They are "
+                     "the automatic settings (adjusted for your files), the filters, and Error and selection. With "
+                     "Automatic settings on, About these settings (a row that opens) tells you how the app adjusts "
+                     "each value. The app sets the other settings for you (More settings, below it). In a number box, "
+                     "↑ ↓ or the mouse wheel change the value by one step.",
          "demo": [{"at": lambda: st.fold.btn, "x": 0.1, "say": "Settings: the settings that you can change"},
                   {"at": lambda: st.auto_on, "x": 0.1,
                    "say": "They change with the measurement and the target that you selected"},
                   {"at": lambda: st.form.fields["scoring.band_hz.0"].box, "x": 0.5,
                    "say": "A number box: ↑ ↓ or the mouse wheel, one step"},
                   {"at": lambda: st.why, "x": 0.3, "y": 0.3,
-                   "say": "About these settings tells you how the app adjusts each value"}]},
+                   "say": "About these settings tells you how the app adjusts each value"}],
+         "alt_demo": [{"at": lambda: st.fold.btn, "x": 0.1, "say": "Settings: the settings that you can change"},
+                      {"at": lambda: st.auto_on, "x": 0.1,
+                       "say": "They change with the measurement and the target that you selected"},
+                      {"at": lambda: st.form.fields["scoring.band_hz.0"].box, "x": 0.5,
+                       "say": "A number box: ↑ ↓ or the mouse wheel, one step"}]},
         {"chapter": "2 · Settings", "title": "The settings that the app tries", "target": lambda: [page.sa],
          "before": auto_on, "after": auto_off,
          "text": "Best fit adds filters one at a time, with each maximum gain and maximum Q for your curves. It stops "

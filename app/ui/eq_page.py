@@ -344,9 +344,9 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
                                + (f". {shapes}" + ("" if own else ".") if shapes else "")
                                + ("" if own else " (Custom Best fit layout overrides this EQ app's limits.)")).strip()
             return text + (f' <a href="{html.escape(a["source"])}">Source</a>' if a.get("source") else "")
+        # (no app chosen yet: no words, so the ⓘ is hidden, InfoMark.set_text)
         return ("No filter limits. Exports in Equalizer APO format, supported by most EQ apps."
-                if key == "other" else
-                "Choose your playback EQ app or device to match its band, gain, and Q limits and export format")
+                if key == "other" else "")
 
     def open_link(self, url):
         import net

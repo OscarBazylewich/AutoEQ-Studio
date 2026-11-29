@@ -744,9 +744,10 @@ class EqSettings:
             else:
                 items.append(f"<li>{text}</li>")
         self.why.setText("<ul style='margin-left:-20px'>" + "".join(items) + "</ul>" if items else
-                         ("Select a target and measurement to enable automatic settings." if on
-                          else "Automatic settings are off."))
+                         ("Select a target and measurement to enable automatic settings." if on else ""))
         self.why_head.setText(f"About these settings ({len(notes)})" if notes else "About these settings")
+        # (hidden while Automatic settings is off: it has nothing to tell then, and an empty row that opens would stay)
+        self.why_fold.setVisible(on)
         self.redraw_adjust()
         # (only the custom values whose boxes show now: one of another method, or AutoEQ TrebleStartFrom with Best
         # fit, was named with no box in sight to reset it. One with a box in no form (best_fit.high_shelf) is named

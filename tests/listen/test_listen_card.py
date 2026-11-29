@@ -82,6 +82,26 @@ def test_layout_of_the_card(card, check):
           (lis.note.text(), [w.objectName() or type(w).__name__ for w in in_row], first, tips))
 
 
+def test_gray_line_with_no_measurement(card, monkeypatch, check):
+    # (2026-11-28, the debate with Gemini: "Listen with your IEM or headphone." removed. With no measurement the line
+    # has only the sentence about a second version, or is hidden)
+    lis = card.lis
+    monkeypatch.setattr(card.page, "curves", None)
+    lis.render_versions()
+    two = (lis.note.text(), lis.note.isHidden())
+    one = lis.versions()[:1]
+    monkeypatch.setattr(lis, "versions", lambda: one)
+    lis.render_versions()
+    alone = (lis.note.text(), lis.note.isHidden())
+    monkeypatch.undo()
+    lis.render_versions()
+    back = (lis.note.text(), lis.note.isHidden())
+    check("listen: with no measurement the gray line has no “Listen with …” words: hidden with 2 versions, the "
+          "sentence about a second version alone with 1; with the measurement again its name",
+          two == ("", True) and alone == ("To compare versions, calculate an EQ or add EQs to compare.", False)
+          and back == (f"Listen with {card.page.curves['name']}.", False), (two, alone, back))
+
+
 def test_keys_1_and_2(card, check):
     page, lis = card.page, card.lis
     page.setFocus()

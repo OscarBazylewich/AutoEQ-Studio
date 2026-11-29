@@ -156,6 +156,25 @@ def test_chart_in_the_graphs_colours(eq_screen, monkeypatch, check):
           (light, dark, t_light["accent"], t_dark["accent"]))
 
 
+def test_empty_model_box_has_no_gray_line(eq_screen, monkeypatch, check):
+    # (2026-11-28, the debate with Gemini: the message line's "Enter a model name, e.g., “HD 600”" removed; the box
+    # has the focus)
+    from ui.compare_window import CompareWindow
+    page = eq_screen.page
+    real = page.svc.call
+
+    def call(path, body=None):
+        r = real(path, body)
+        return dict(r, query="") if path == "/api/compare/query" else r
+    monkeypatch.setattr(page.svc, "call", call)
+    cw = CompareWindow(page)
+    try:
+        got = (cw.q.text(), cw.status.text())
+    finally:
+        qt.close(cw)
+    check("which measurement: with an empty Model box the message line has no words", got == ("", ""), got)
+
+
 def test_one_main_action(eq_screen, monkeypatch, check):
     # (Compare, the first Use and every "Average N and use" had the accent: two to four at once. Windows 11 keeps it
     # for the one main action)

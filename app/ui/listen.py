@@ -184,7 +184,7 @@ class Listen(QGroupBox):
         # the keys 1-9 are in the version buttons' tooltips. The UI audit, 2026-11-08: a second line under the ears'
         # row read as the ABX test's. The text survey, 2026-11-24: "Start with a low volume." is in Help only, at
         # Volume)
-        self.note = QLabel("Listen with your IEM or headphone.")
+        self.note = QLabel()
         self.note.setWordWrap(True)
         theme.mark(self.note, role="muted")
         v.addWidget(self.note)
@@ -710,12 +710,11 @@ class Listen(QGroupBox):
                 b.show()  # (now, not after the event loop as Qt does it: a new control gets the focus only when
                 b.setFocus(Qt.OtherFocusReason)  # it shows, and until then the focus is on no control)
         self._fill_sides()
-        note = "Listen with your IEM or headphone."
-        if self.page.curves:
-            note = f"Listen with {self.page.curves['name']}."
+        note = f"Listen with {self.page.curves['name']}." if self.page.curves else ""
         if len(self.versions()) < 2:
             note += " To compare versions, calculate an EQ or add EQs to compare."
-        self.note.setText(note)
+        self.note.setText(note.strip())
+        self.note.setVisible(bool(note))
 
     def _fill_sides(self):
         for box, key in ((self.left, self.left_key), (self.right, self.right_key)):
