@@ -1043,12 +1043,15 @@ def test_step_list_inside_the_window(s, check):
             t.all_chk.setChecked(True)  # (Play all steps: the demo plays, so the list closes)
             seen[height]["closed by Play all steps"] = not t.step_list.isVisible()
             t.all_chk.setChecked(False)
+            tip = t.all_chk.toolTip()
         finally:
             t.end()
             qt.close(win)
     check("guide: the list of steps stays inside the window (above its button when the card is low), Play all steps "
           "and the speed in sight at its foot; ticking Play all steps closes the list",
           all(all(v.values()) for v in seen.values()), seen)
+    # (the debate's consensus, T13-1, 2026-11-28: the name says what it does)
+    check("guide: Play all steps has no tooltip", tip == "", tip)
 
 
 def test_pointer_words_off_what_is_lit(s, check):

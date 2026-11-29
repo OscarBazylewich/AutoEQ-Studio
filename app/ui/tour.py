@@ -1039,7 +1039,6 @@ class Tour(QWidget):
         opts = QHBoxLayout(self.play_opts)
         opts.setContentsMargins(8, 4, 8, 4)
         self.all_chk = QCheckBox("Play all steps")
-        self.all_chk.setToolTip("The Guide plays the demo of each step and then goes to the next step automatically")
         self.all_chk.setChecked(_kept["all"])
         self.all_chk.toggled.connect(self._set_play_all)
         opts.addWidget(self.all_chk)
