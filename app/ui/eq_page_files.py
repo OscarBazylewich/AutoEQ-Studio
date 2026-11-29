@@ -26,7 +26,6 @@ class EqFiles:
         for n in sorted(inputs["targets"], key=lambda n: natural_key(os.path.splitext(n)[0])):
             t.addItem(os.path.splitext(n)[0], n)
         t.setCurrentIndex(max(0, t.findData(inputs["active_target"])))
-        set_note(self.target_note, "" if inputs["targets"] else "No targets: click Find… or Add… to add a target")
         from eq import inputs as eq_inputs
         groups = {}
         for m in sorted(inputs["measurements"], key=lambda m: natural_key(m["name"])):
@@ -40,8 +39,8 @@ class EqFiles:
             if any(f["included"] for f in files):
                 current = current or dev
         mc.setCurrentIndex(max(0, mc.findData(current)))
-        if not groups:
-            set_note(self.measurement_note, "No measurements: click Find… or Add… to add a measurement")
+        if not groups:  # (the box's gray placeholder says what to do)
+            set_note(self.measurement_note, "")
         else:
             on = [f["name"] for f in groups.get(current, []) if f["included"]]
             rigs = {inputs.get("rigs", {}).get(n) for n in on} - {None, ""}

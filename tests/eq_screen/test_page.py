@@ -233,13 +233,53 @@ def test_long_names_and_empty_notes(eq_screen, check):
     finally:
         combo.setItemText(i, was)
         page.resize(size)
-    notes = {"target": (page.target_note.isVisibleTo(page), bool(page.target_note.text())),
-             "graph": (page.graph_note.isVisibleTo(page), bool(page.graph_note.text())),
+    notes = {"graph": (page.graph_note.isVisibleTo(page), bool(page.graph_note.text())),
              "measurement": (page.measurement_note.isVisibleTo(page), bool(page.measurement_note.text()))}
     check("look: a name too long for its drop-down (Measurement's here) ends in “…”, never cut off part-way; a note "
           "shows when it has words and takes no room when it has none",
           shown.endswith("…") and long.startswith(shown[:-1].rstrip()) and len(shown) < len(long)
           and all(on == has for on, has in notes.values()) and notes["measurement"] == (True, True), (shown, notes))
+
+
+def test_empty_target_and_measurement_say_it_in_their_boxes(eq_screen, check):
+    # (the owner, 2026-11-29: the empty Target and Measurement boxes show a gray placeholder, and the gray lines under
+    # them went. Qt widens a drop-down for its placeholder: at the smallest width the page then scrolled sideways)
+    page = eq_screen.page
+    kept, size = page.inputs, page.size()
+    area = _scroll_area(page)
+    boxes = (page.target_combo, page.measurement_combo)
+    try:
+        page.resize(WIDTHS[0], 900)
+        qt.pump(200)
+        before = [(b.width(), b.minimumSizeHint().width()) for b in boxes]
+        page.show_inputs({**kept, "targets": [], "measurements": [], "active_target": None})
+        qt.pump(200)
+        got = ([(b.shows_placeholder(), b.shown_text()) for b in boxes],
+               [(b.width(), b.minimumSizeHint().width()) for b in boxes],
+               area.horizontalScrollBar().maximum(), page.measurement_note.isVisibleTo(page))
+    finally:
+        page.show_inputs(kept)
+        page.resize(size)
+        qt.pump(50)
+    after = (page.measurement_note.isVisibleTo(page), page.measurement_note.text())
+    check("look: empty, Target and Measurement show their gray placeholders whole at the smallest width, keep their "
+          "width (their placeholder makes them no wider), the page has no sideways scroll, and no gray line is under them",
+          got == ([(True, "No targets: click Find… or Add…"), (True, "No measurements: click Find… or Add…")], before,
+                  0, False), (got, before))
+    check("look: with a measurement again, the line under Measurement shows its files",
+          after[0] and "selected" in after[1], after)
+    from PySide6.QtWidgets import QComboBox
+    from ui.eq_page_parts import NameCombo
+    widths = []
+    for words in ("", "No measurements: click Find… or Add… to add a measurement, words longer than its room"):
+        c = NameCombo(page)  # (as the page's: a minimum contents length of 20)
+        c.setMinimumContentsLength(20)
+        c.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        c.setPlaceholderText(words)
+        widths.append((c.sizeHint().width(), c.minimumSizeHint().width()))
+        c.deleteLater()
+    check("look: a placeholder longer than a list of names' room makes the list no wider (it ends in “…”)",
+          widths[0] == widths[1], widths)
 
 
 def test_long_choice_of_any_drop_down_ends_in_dots(eq_screen, check):

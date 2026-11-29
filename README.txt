@@ -120,8 +120,9 @@ MAKE AN EQ
 ----------
 One column, from the top to the bottom:
 - Target and Measurement (one card, a row for each): the files in the app, from A to Z. Numbers are in their
-  sequence ("IEM 2" before "IEM 10"). A measurement is a set: left and right, or more than one seating. Add… adds
-  files from this PC. Find… (or the / key) searches the app, this PC and the online databases:
+  sequence ("IEM 2" before "IEM 10"). An empty list says so in its box ("No targets: click Find… or Add…"). A
+  measurement is a set: left and right, or more than one seating. Add… adds files from this PC. Find… (or the / key)
+  searches the app, this PC and the online databases:
     - Preview shows a curve on the graph (dotted line). "Hide previews" removes the previews.
     - Use selects the curve. Undo, at the bottom of the window, gives you the previous curve again.
     - ⋯ (in the rows of the app) has the other commands: Show files, Move to Measurement and Delete….

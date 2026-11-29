@@ -353,7 +353,28 @@ class WrapRow(QLayout):
 
 class NameCombo(SearchCombo):
     """A drop-down of names (a target, a measurement, a run). A name too long for it ends in "…": every SearchCombo
-    does that now (2026-11-10), so this is only its name for those lists."""
+    does that now (2026-11-10). Its gray placeholder never makes it wider than its minimum contents length: Qt widens
+    a drop-down for its placeholder, and at the window's smallest width (841 px) the empty Target and Measurement
+    boxes made the page scroll sideways (2026-11-28). A placeholder too long for the room ends in "…" as a name."""
+
+    def _without_placeholder(self, s):
+        t = self.placeholderText()
+        if t:
+            from PySide6.QtWidgets import QComboBox
+            fm = self.fontMetrics()
+            # (Qt's own sum, QComboBoxPrivate::recomputeSizeHint: the contents are the wider of the placeholder and
+            # the minimum contents length, with the icon's room for this policy)
+            base = self.minimumContentsLength() * fm.horizontalAdvance("X") + (
+                self.iconSize().width() + 4
+                if self.sizeAdjustPolicy() == QComboBox.AdjustToMinimumContentsLengthWithIcon else 0)
+            s.setWidth(s.width() - max(0, fm.boundingRect(t).width() - base))
+        return s
+
+    def sizeHint(self):
+        return self._without_placeholder(super().sizeHint())
+
+    def minimumSizeHint(self):
+        return self._without_placeholder(super().minimumSizeHint())
 
 
 def file_base_name(device, target, layout_name, mode, n):
