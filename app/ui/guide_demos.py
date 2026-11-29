@@ -412,8 +412,8 @@ def show_on_graph(page, api, key, vals, label, keep):
 
 # ---------------------------------------------------------------- the target adjusted on the graph
 ADJ = [("tilt", "-0.5", lambda a: "Tilt −0.5 dB/oct: more bass and less treble (around 1 kHz)"),
-       ("bass_gain", "4", lambda a: f"Bass shelf +4 dB: more bass below approximately {_hz(a['bass_freq'])}"),
-       ("treble_gain", "-1.5", lambda a: f"Treble −1.5 dB: less treble above approximately {_hz(a['treble_freq'])}")]
+       ("bass_gain", "4", lambda a: f"Bass shelf +4 dB: more bass below about {_hz(a['bass_freq'])}"),
+       ("treble_gain", "-1.5", lambda a: f"Treble −1.5 dB: less treble above about {_hz(a['treble_freq'])}")]
 
 
 def _hz(v):

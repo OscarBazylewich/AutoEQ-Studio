@@ -93,7 +93,7 @@ def test_compare_texts_of_the_text_survey(eq_screen, history_eq, check):
           "on the shown EQ says “Already on the result card”, Show B on a History EQ puts it on the result card as "
           "History's Show, said in Compare's own line (“From History: …”)",
           found["tooltips"] == ["", ""] and found["names"] == ["Show A", "Show B"] and found["lines"] == []
-          and "Already on the result card" in found["said"].values()
+          and "Already in Your result" in found["said"].values()
           and any(v.startswith("From History: ") for v in found["said"].values())
           and found["History EQ on the card"], found)
 

@@ -286,7 +286,7 @@ def test_tick_boxes_named_by_their_words(qapp, check):
                                         ("Around (Hz)", [("site.norm_hz", "num")])])],
                       forms.Limits({}, []), lambda p: None, lambda p, v: None, lambda p: None, lambda s: None)
     try:
-        form.fields["export.apo"].box.setText("Equalizer APO / squiglink filters (.txt)")
+        form.fields["export.apo"].box.setText("Equalizer APO / squig.link filters (.txt)")
         form.fields["best_fit.low_shelf"].box.setText("Low shelf")
 
         def said(path):
@@ -296,7 +296,7 @@ def test_tick_boxes_named_by_their_words(qapp, check):
         # (2026-11-10: a tick box without a label was named by its setting's path, "export.apo")
         check("settings boxes: a screen reader says a tick box's own words (never the setting's path), and a box's "
               "label",
-              names == {"export.apo": "Equalizer APO / squiglink filters (.txt)",
+              names == {"export.apo": "Equalizer APO / squig.link filters (.txt)",
                         "best_fit.low_shelf": "Low shelf", "site.norm_hz": "Around (Hz)"}, names)
     finally:
         qt.close(form)

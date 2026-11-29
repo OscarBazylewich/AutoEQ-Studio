@@ -583,7 +583,7 @@ def _squig_config(site):
     scripts = re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', html)
     cfgs = [s for s in scripts if re.search(r"config[^/]*\.js", s)]
     if not cfgs:
-        raise ValueError("no squiglink graph found on that page")
+        raise ValueError("no squig.link graph found on that page")
     cfg_text = _strip_comments(_get(urllib.parse.urljoin(final, cfgs[0]))[0])
     if re.search(r"\bCONFIG\s*=\s*\{", cfg_text) and not re.search(r"\bDIR\s*=", cfg_text):
         return _modern_config(cfg_text, final)

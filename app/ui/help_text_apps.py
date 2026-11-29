@@ -87,7 +87,7 @@ LOAD_EQ_TERM = {
     "title": "Load the EQ in your EQ app",
     "body": ["Select the app as Your EQ app before you make the EQ. Then do the steps of the app below. “The saved "
              "file” is the file that Save filters writes to your Saved EQs folder (refer to Saved file formats). The "
-             "filter table is on the result card.",
+             "filter table is in Your result.",
              "An app for more than one platform is in the list of its first platform (the Your EQ app list shows "
              "the platforms after each name). To find an app quickly, type its name in Search Help…",
              *[part for platform, apps in LOAD_EQ

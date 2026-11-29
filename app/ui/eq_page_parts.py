@@ -9,7 +9,7 @@ from ui import own_items, theme
 from ui.search_combo import SearchCombo
 
 
-FORMAT_NAMES = {"apo": "Equalizer APO / squiglink (.txt)", "graphic": "GraphicEQ for Wavelet (.txt)",
+FORMAT_NAMES = {"apo": "Equalizer APO / squig.link (.txt)", "graphic": "GraphicEQ for Wavelet (.txt)",
                 "poweramp": "Poweramp (.json)", "uapp": "USB Audio Player PRO (.xml)", "soundsource": "SoundSource (.txt)",
                 "voicemeeter": "Voicemeeter (.xml)", "rockbox": "Rockbox (.cfg)", "convolution": "impulse response (.wav)",
                 "report": "a report (.html)"}  # (AutoEQ Local's export.js)

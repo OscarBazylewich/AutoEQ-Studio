@@ -606,10 +606,10 @@ def test_guide_shows_the_list(eq_screen, check):
     check("tracer's Guide: the steps of 3 · Save are “The graph shows” (it has the 4 types and Target of the graph), "
           "“Save” (the add button and Save .txt…) and “The end”; each control of each step is there",
           steps[-3:] == ["The graph shows", "Save", "The end"] and "Compensated graphs" not in steps and not probs
-          and lit == [True] and all(w in words for w in ("“A measurement”", "“A target line”", "The 2 types with a "
-                                                         "difference from a target", "Target of the graph"))
+          and lit == [True] and all(w in words for w in ("“A measurement”", "“A target line”", "a type “as the "
+                                                         "difference from a target”", "Target of the graph"))
           and save_lit == ["Add as measurement", "Save .txt…"]
-          and "The add button has the name of the selected type." in save_words, (steps[-3:], probs, lit, save_lit))
+          and "The add button has the name of the selected type" in save_words, (steps[-3:], probs, lit, save_lit))
     check("tracer's Guide: the demo of “The graph shows” shows a difference from a target with Target of the graph "
           "under the list, and after it the list, the add button and the gray line are as before (no work of the "
           "user)", done and ("difference", True) in during and before == after

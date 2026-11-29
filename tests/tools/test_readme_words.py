@@ -51,9 +51,9 @@ def test_readme_words_of_a_graph_from_a_website(check):
     # The instruction to show only the target is in step 1, before the picture; step 4 tells Add as target one time)
     check("readme: step 1 tells to show only the target for an entry of a target, and step 4 tells Add as target "
           "for an entry of a target or from Find a target, one time",
-          "4. Verify the curve against the picture, then click Add as measurement. For an entry of a target or an "
+          "4. Verify the curve against the image, then click Add as measurement. For an entry of a target or an "
           "entry from Find a target, the tracer tells you to click Add as target. If the tracer cannot trace the "
-          "picture, it shows the step that you must correct." in text and text.count("show only the target") == 1
+          "image, it shows the step that you must correct." in text and text.count("show only the target") == 1
           and text.count("click Add as target") == 1, text[:0])
     check("readme: each line of README.txt has 120 characters or fewer, with LF line ends",
           "\r" not in raw and all(len(line) <= 120 for line in raw.split("\n")),

@@ -7,8 +7,7 @@ with the steps to load an EQ in each EQ app (help_text_apps.py, words only too).
 # flake8: noqa
 from ui.help_text_apps import LOAD_EQ_TERM
 
-INTRO = ('This page gives all the names that the app uses, and help for frequent problems. Put the cursor on '
-         'a setting to see a short text about it. The full text is on this page.')
+INTRO = 'Every setting and term in AutoEQ Studio, and answers to common problems.'
 
 STEPS = ['Select a Target: the sound that you want (for example, a Harman or diffuse-field curve).',
          'Select a Measurement: your IEM or headphone, from the app, this PC or the online databases.',
@@ -16,58 +15,34 @@ STEPS = ['Select a Target: the sound that you want (for example, a Harman or dif
          'saves its file.',
          'Click Calculate. The app adjusts the automatic settings for your files. The line Settings to try shows '
          'the number of EQs that it tries (its tooltip shows the settings).',
-         'Examine the result on the graph. If necessary, edit the filters. Listen to the EQ. Click Save filters.']
+         'Check the result on the graph. If necessary, edit the filters. Listen to the EQ. Click Save filters.']
 
 TERMS = [{'title': 'Curves and sound',
           'terms': [{'id': 'frequency-response',
                      'title': 'Frequency response (FR)',
-                     'body': ['The loudness of each frequency that an IEM or headphone plays, from the deep bass '
-                              '(20 Hz) to the highest treble (20 kHz). The graph shows it as a curve: low '
-                              'frequencies on the left, high frequencies on the right, more loudness at the top.',
-                              'Two IEMs or headphones with the same measurement have the same tone. An EQ changes the '
-                              'frequency response. Thus, an EQ for a target makes the sound of the IEM or headphone '
-                              'nearer to the sound of that target.'],
-                     'see': ['target', 'measurement', 'db', 'hz']},
+                     'body': ['The graph shows each frequency response from 20 Hz to 20 kHz. Your EQ changes the '
+                              'measurement of your IEM or headphone to bring it closer to the target.'],
+                     'see': ['target', 'measurement', 'hz']},
                     {'id': 'target',
                      'title': 'Target',
-                     'body': ['The frequency response that you want for your IEM or headphone. It is a curve for a '
-                              'neutral or good sound (Harman, a diffuse-field curve, or the curve of a person who '
-                              'measures IEMs or headphones). The app adjusts the EQ to make your measurement agree '
-                              'with the target.',
-                              'A target is for one rig, because different rigs give different measurements of the '
-                              'same IEM or headphone. If your measurement comes from a different rig, the app tells '
-                              'you. It can change the target for that rig.'],
+                     'body': ['The curve that your EQ aims for. A target is for one rig. If your measurement comes '
+                              'from another rig, a line below the graph tells you, and Rig change adjusts the '
+                              'target for that rig.'],
                      'see': ['measurement', 'rig', 'rig-conversion', 'target-adjustments']},
                     {'id': 'measurement',
                      'title': 'Measurement',
-                     'body': ['A frequency response of your IEM or headphone, that you or a different person '
-                              'measured (the online databases have approximately 54,500). Usually, it has a file '
-                              'for each channel (L, R). Some measurements also have a file for each seating. The '
-                              'app uses the average of the selected files.',
-                              'Units of one model are different, and the position in the ear and the tips are '
-                              'also different. Thus, a measurement is a good guide to your IEM or headphone, but not '
-                              'an accurate copy.'],
+                     'body': ['The online databases have about 54,500 measurements. Most have a file for each '
+                              'channel (L, R), and some one for each seating. AutoEQ Studio uses the average of the '
+                              'selected files.'],
                      'see': ['seatings', 'unit-variation', 'rig', 'databases']},
-                    {'id': 'db',
-                     'title': 'dB (decibel)',
-                     'body': ['The unit of differences in loudness. +6 dB gives a clearly higher loudness. +1 dB '
-                              'is approximately the smallest change that most persons hear across a wide '
-                              'frequency range. +10 dB is approximately two times the loudness.',
-                              'On the graph, dB is the height of a curve. The gain of a filter and the error are '
-                              'also in dB.'],
-                     'see': ['error', 'preamp']},
                     {'id': 'hz',
-                     'title': 'Hz, kHz and octaves',
-                     'body': ['Hz (hertz) is the frequency: the number of vibrations in each second. 20 Hz is the '
-                              'deepest bass, 1000 Hz (1 kHz) is the middle, and 20 kHz is the highest frequency '
-                              'that persons hear.',
-                              'An octave is two times the frequency (100 to 200 Hz, 1 to 2 kHz). The ear hears in '
-                              'octaves. Thus, the frequency axis of the graph uses octaves: each octave has the '
-                              'same width.'],
+                     'title': 'Octaves',
+                     'body': ['Each octave (100 to 200 Hz, 1 to 2 kHz) has the same width on the graph. Normalization '
+                              'Hz~, the tilt of Adjust… and the width of a filter (Q) also count in octaves.'],
                      'see': ['frequency-response', 'q']},
                     {'id': 'level-matching',
                      'title': 'Normalization (same level)',
-                     'body': ['Each curve has a different volume. Thus, before the app compares curves, it '
+                     'body': ['Each curve has a different volume. So, before the app compares curves, it '
                               'changes their levels to make them the same. Only the height of a curve changes, '
                               'not its shape.',
                               ['Hz~: the same average across the 4 octaves around a frequency (listener800 uses '
@@ -90,7 +65,7 @@ TERMS = [{'title': 'Curves and sound',
                      'title': 'Smoothing',
                      'body': ['Smoothing removes the small peaks and notches of a curve, as a graph website does '
                               'before it shows the curve. The website methods use the same smoothing as the '
-                              'website. Thus, the results are the same. 0 = no smoothing.'],
+                              'website. So, the results are the same. 0 = no smoothing.'],
                      'see': ['website-autoeq']},
                     {'id': 'target-adjustments',
                      'title': 'Target adjustments (Custom DF)',
@@ -105,52 +80,39 @@ TERMS = [{'title': 'Curves and sound',
          {'title': 'EQ and filters',
           'terms': [{'id': 'eq',
                      'title': 'EQ: parametric and graphic',
-                     'body': ['An equalizer changes the loudness of each part of the sound. A parametric EQ has '
-                              'filters that you can put at all frequencies: each filter has a frequency, a gain and '
-                              'a Q. A graphic EQ has sliders at specified frequencies (for example, 10 bands from '
-                              '31 Hz to 16 kHz): you can change only their gains.',
-                              'Best fit makes the two types, in the limits of your EQ app.'],
+                     'body': ['Best fit makes both types, within the limits of your EQ app. For a graphic EQ, it '
+                              'sets only the gains of the sliders.'],
                      'see': ['peaking-filter', 'fixed-bands', 'eq-app']},
                     {'id': 'peaking-filter',
                      'title': 'Peaking filter (Peak, PK)',
-                     'body': ['A filter that increases or decreases the level around a frequency. 3 values set it: '
-                              'the frequency (where), the gain in dB (how much: + increases the level, − decreases it) and '
-                              'the Q (the width).',
-                              'Most EQ apps use the name “Peak”, “PK”, “Bell” or “Parametric”.'],
-                     'see': ['q', 'shelf', 'db']},
+                     'body': ['Most filters of AutoEQ Studio are peaking filters. EQ apps also call them “Peak”, '
+                              '“PK”, “Bell” or “Parametric”.'],
+                     'see': ['q', 'shelf']},
                     {'id': 'q',
                      'title': 'Q (filter width)',
-                     'body': ['The width of a filter. A low Q (0.5-1) gives a wide, smooth change across more than '
-                              'one octave. A high Q (5-10) gives a thin notch or peak. Q 1.41 is approximately one '
-                              'octave wide, and Q 4.3 is approximately 1/3 of an octave.',
-                              'Wide filters change the general tone, and small changes in the position of the '
-                              'IEM in your ear have almost no effect on them. Thin filters correct a sharp '
-                              'peak. But the position of the peak changes with the IEM position and the tips. '
-                              'Thus, a very thin filter can be at an incorrect frequency for your ears. The Q '
-                              'limits stop where a higher Q did not help in tests.'],
+                     'body': ['Q 1.41 is about one octave wide, and Q 4.3 about 1/3 octave. A sharp peak moves with '
+                              'the fit and the tips, so a very high Q can miss it in your ears. The Q limits stop '
+                              "where a higher Q didn't help in tests."],
                      'see': ['peaking-filter', 'shelf', 'unit-variation']},
                     {'id': 'shelf',
                      'title': 'Shelf filter (low shelf, high shelf)',
-                     'body': ['A filter that increases or decreases all frequencies below (low shelf) or above '
-                              '(high shelf) a corner frequency, with the shape of a step. A low shelf is the usual '
-                              'method to add or remove bass. A high shelf does the same for the treble.',
-                              'Its Q sets the slope of the step: 0.707 is the standard shelf. In Equalizer APO '
-                              'files, they are LSC and HSC.'],
+                     'body': ['Best fit can add a low shelf for the bass (Settings › Low shelf). Equalizer APO files '
+                              'write shelves as LSC and HSC; 0.707 is the usual Q.'],
                      'see': ['peaking-filter', 'q']},
                     {'id': 'preamp',
                      'title': 'Pre-amp and clipping',
                      'body': ['Digital audio cannot go above full scale. If an EQ increases the level of music that '
-                              'has a high volume, it causes clipping (distortion). Thus, an EQ with gains above 0 dB must '
+                              'has a high volume, it causes clipping (distortion). So, an EQ with gains above 0 dB must '
                               'first decrease the volume by its highest gain: this is the pre-amp, for example '
                               '−6.3 dB.',
                               'The app sets it from the highest point of the EQ. Most saved files include it. In '
                               'other apps, you must set it. The music has a lower volume: increase the volume of '
                               'your player. “Safe” rounding uses the lower value, to prevent clipping.'],
-                     'see': ['db', 'eq-app']},
+                     'see': ['eq-app']},
                     {'id': 'fixed-bands',
                      'title': 'Graphic EQ (layout)',
                      'body': ['For an EQ with sliders at specified frequencies. Best fit adjusts only their gains, in '
-                              'the range of the sliders and in their steps (1 dB, 0.5 dB…). Thus, the app '
+                              'the range of the sliders and in their steps (1 dB, 0.5 dB…). So, the app '
                               'calculates the error with the values that you set on the sliders.',
                               'Your EQ app sets this for graphic EQ apps. More settings › Best fit › Layout has '
                               'the usual 10, 15 and 31-band layouts, the Spotify layout, and Your bands. For '
@@ -168,8 +130,8 @@ TERMS = [{'title': 'Curves and sound',
                     {'id': 'sample-rate',
                      'title': 'Sample rate',
                      'body': ['The number of samples in each second of digital audio: 44100 (CD) or 48000 are '
-                              'usual. At the top of the treble, digital filters change a small quantity with it. '
-                              'Thus, the app uses the rate of the app or device that plays the EQ (48000 for the '
+                              'usual. At the top of the treble, digital filters change a little with it. '
+                              'So, the app uses the rate of the app or device that plays the EQ (48000 for the '
                               'website, the rate of your impulse response).'],
                      'see': ['impulse-response']}]},
          {'title': 'Rigs and measurements',
@@ -181,7 +143,7 @@ TERMS = [{'title': 'Curves and sound',
                               '2 kHz.',
                               ['711: a 711-type IEC 60318-4 coupler (or a copy of one), the most usual rig for '
                                'IEMs.',
-                               '5128: the 5128 head and torso of Brüel & Kjær, with an ear canal that is nearer to '
+                               '5128: the 5128 head and torso of Brüel & Kjær, with an ear canal that is closer to '
                                'the ear of a person. For IEMs and headphones.',
                                '43AG: the GRAS 43AG, for headphones (with a 711-type ear in it).',
                                'HMS: the HMS of Head Acoustics, a head for previous headphone and IEM data '
@@ -201,7 +163,7 @@ TERMS = [{'title': 'Curves and sound',
                                '“mixed”: its files come from different rigs.',
                                '“5128 ⇄”: that database has its rig change (put the cursor on the tag to see the '
                                'rig of its targets, and how much it helps).'],
-                              'Most persons who measure do not tell which rig they use. Thus, the app compares the '
+                              'Most people who measure do not tell which rig they use. So, the app compares the '
                               'curves of each database with sources that have a known rig. Put the cursor on a tag '
                               'to see how the app found its rig.'],
                      'see': ['rig', 'unit-conversion']},
@@ -217,9 +179,9 @@ TERMS = [{'title': 'Curves and sound',
                               ['1-3 kHz: 2.4 → 1.0 dB.',
                                '3-6 kHz: 3.2 → 1.5 dB.',
                                '6-10 kHz: 3.5 → 2.6 dB.'],
-                              'Above 10 kHz, much of the difference stays. Thus, you must adjust the treble while '
+                              'Above 10 kHz, much of the difference stays. So, you must adjust the treble while '
                               'you listen.',
-                              'The app does not change the target for pairs of rigs without sufficient data (for '
+                              'The app does not change the target for pairs of rigs without enough data (for '
                               'example, IEMs between a 5128 and an HMS). The message tells you this. Rig change '
                               '(below the Target row) disables it.'],
                      'see': ['rig', 'unit-conversion', 'treble-limit']},
@@ -227,8 +189,8 @@ TERMS = [{'title': 'Curves and sound',
                      'title': 'Rig change by a database',
                      'body': ['The equipment of a person can be different from the rig in the database (a copy of a '
                               '711 coupler, the IEM depth, the calibration). It can '
-                              'also be none of the 4 rigs. Thus, if a database and the sources on a rig have '
-                              'sufficient models that are the same, the app compares their curves. Then it '
+                              'also be none of the 4 rigs. So, if a database and the sources on a rig have '
+                              'enough models that are the same, the app compares their curves. Then it '
                               'calculates a rig change for that database. The app keeps it only if it is always '
                               'better than the rig average on models that it did not use (92 kept, for 64 databases).',
                               'If your measurement comes from such a database, the message below the graph gives '
@@ -239,18 +201,18 @@ TERMS = [{'title': 'Curves and sound',
                      'body': ['Many measurements have more than one file: the left and right channels (L, R). Some '
                               'measurements also have more than one seating (the person removed the IEM and '
                               'put it in the ear again). The app uses the average of the selected files, as '
-                              'squiglink does. The average is a more stable curve than each file.',
-                              'Where the seatings do not agree (frequently above 10 kHz), the measurement is not '
+                              'squig.link does. The average is a more stable curve than each file.',
+                              'Where the seatings do not agree (often above 10 kHz), the measurement is not '
                               'accurate. The automatic settings do not calculate the error there.'],
                      'see': ['measurement', 'scored-range', 'treble-limit']},
                     {'id': 'unit-variation',
                      'title': 'Differences between units',
-                     'body': ['In the tests of the app, two units of one model from different persons are different '
-                              'by approximately 1 dB after the EQ. In the treble, the difference is larger. '
+                     'body': ['In the tests of the app, two units of one model from different people are different '
+                              'by about 1 dB after the EQ. In the treble, the difference is larger. '
                               'Your unit, ears and tips are different again.',
-                              'Thus, if an EQ goes nearer to one measurement than you can hear, it only follows that '
+                              'So, if an EQ goes closer to one measurement than you can hear, it only follows that '
                               'one measurement. The app selects the result with the minimum number of filters for the '
-                              'same sound as the target. Its limits stop where nearer EQs did not help other '
+                              'same sound as the target. Its limits stop where closer EQs did not help other '
                               'units.'],
                      'see': ['simplest', 'error', 'measurement']},
                     {'id': 'seal',
@@ -259,16 +221,16 @@ TERMS = [{'title': 'Curves and sound',
                               'much less bass than other measurements of the same model, it is very possible that it had no '
                               'seal. An EQ for that measurement gives too much bass.',
                               '“Other measurements of this model…” gives a value for this (Bass). In Listen, you '
-                              'can examine it with your ears.'],
+                              'can check it with your ears.'],
                      'see': ['compare-measurements', 'measurement']},
                     {'id': 'treble-limit',
-                     'title': 'The treble above approximately 10 kHz',
-                     'body': ['Above approximately 10 kHz, the measured response of an IEM changes much with its '
-                              'depth in the ear, the tips and the ear canal. Thus, a measurement there does not '
+                     'title': 'The treble above about 10 kHz',
+                     'body': ['Above about 10 kHz, the measured response of an IEM changes much with its '
+                              'depth in the ear, the tips and the ear canal. So, a measurement there does not '
                               'tell much about the sound that you hear. An EQ that agrees accurately with it can '
                               'make the sound worse.',
-                              'Thus, the automatic settings calculate the error only to the frequency where the '
-                              'seatings of the measurement agree (frequently approximately 10 kHz). Filters can go '
+                              'So, the automatic settings calculate the error only to the frequency where the '
+                              'seatings of the measurement agree (often about 10 kHz). Filters can go '
                               'higher, but the app does not calculate the error there. Adjust the treble while '
                               'you listen.'],
                      'see': ['scored-range', 'seatings', 'rig-conversion']},
@@ -278,14 +240,14 @@ TERMS = [{'title': 'Curves and sound',
                               'same as the target), not its frequency response. When you trace such a graph, select '
                               '“A measurement as the difference from a target” in “The graph shows”. Then select '
                               'that target in “Target of the graph”. When you save the curve, the app adds the '
-                              'target again. Thus, the file has the frequency response of the IEM or headphone.'],
+                              'target again. So, the file has the frequency response of the IEM or headphone.'],
                      'see': ['tracer']},
                     {'id': 'tracer',
                      'title': 'Trace a graph image',
-                     'body': ['It changes a picture of a frequency response graph into curve files. It reads the '
+                     'body': ['It changes an image of a frequency response graph into curve files. It reads the '
                               'axes, follows a curve by its color, and saves it as a measurement or a target. '
                               'Trace a graph image… (near the title of the graph) opens it. Drag, paste or open a '
-                              'picture there. Its window also has a Guide. Find… also opens it for an entry that the '
+                              'image there. Its window also has a Guide. Find… also opens it for an entry that the '
                               'app cannot download.'],
                      'see': ['compensated', 'measurement']}]},
          {'title': 'Best fit and the error',
@@ -294,7 +256,7 @@ TERMS = [{'title': 'Curves and sound',
                      'body': ['The average distance between the measurement with the EQ and the target, across the '
                               'fit range: the root mean square of the difference, in dB. 0 dB = the same curve as '
                               'the target.',
-                              'Below approximately 0.5 dB, the EQ is very near to the target. You cannot hear a '
+                              'Below about 0.5 dB, the EQ is very near to the target. You cannot hear a '
                               'difference of 0.05 dB or less. Compare errors only between results with the same '
                               'fit range.'],
                      'see': ['scored-range', 'simplest', 'unit-variation']},
@@ -311,14 +273,14 @@ TERMS = [{'title': 'Curves and sound',
                               'your EQ app. It adds the filters one at a time. Each new filter goes where the EQ is '
                               'farthest from the target. Then the app adjusts all the filters again. It selects the '
                               'result with the minimum number of filters for the same sound as the target. Usually, '
-                              'the result is nearer to the target, or has a smaller number of filters, than the '
+                              'the result is closer to the target, or has a smaller number of filters, than the '
                               'AutoEQ of the website.',
                               'Use it for all EQ apps. Save or copy its filters.'],
                      'see': ['website-autoeq', 'simplest', 'layout']},
                     {'id': 'website-autoeq',
-                     'title': 'Website AutoEQ (squiglink)',
-                     'body': ['The AutoEQ button on squiglink graph websites (squig.link, listener800). The app uses '
-                              'the code of the website. Thus, “Website AutoEQ: one set” gives the same filters as '
+                     'title': 'Website AutoEQ (squig.link)',
+                     'body': ['The AutoEQ button of graph websites such as squig.link and listener800. The app uses '
+                              'the code of the website. So, “Website AutoEQ: one set” gives the same filters as '
                               'the website for the same settings.',
                               '“Website AutoEQ: find the best settings” uses it with many sets of values, and tells '
                               'you the values to type in the website.',
@@ -339,7 +301,7 @@ TERMS = [{'title': 'Curves and sound',
                               'for the same sound as the target. If 2 results have the same number of filters, it '
                               'selects the lower maximum Q, then the lower maximum gain. The same sound is a '
                               'difference of 0.25 dB or less at all frequencies, as the ear hears it. The app makes the difference smooth as the ear does, and it ignores the general '
-                              'level. 0.25 dB is approximately the smallest wide change that persons heard in pink '
+                              'level. 0.25 dB is about the smallest wide change that people heard in pink '
                               'noise, the sound that shows differences best. A small number of wide filters is '
                               'easier to enter, and the position of the IEM or headphone has less effect on it.',
                               'The limits of your EQ app, or a measurement that filters cannot follow, can keep all '
@@ -358,8 +320,8 @@ TERMS = [{'title': 'Curves and sound',
                                'EQ more sensitive. The app tries each value in the list.',
                                'Gain penalty: it helps to prevent large gains that are not necessary.',
                                'Treble limit: it keeps the average effect of the EQ above the fit range near 0 '
-                               'dB. Thus, filters do not go there without control.'],
-                              'Each one makes the error a small quantity larger when Best fit makes such filters. '
+                               'dB. So, filters do not go there without control.'],
+                              'Each one makes the error a little larger when Best fit makes such filters. '
                               'The app sets the gain penalty and the treble limit for you (the tests did not find better '
                               'values).'],
                      'see': ['best-fit']},
@@ -387,8 +349,8 @@ TERMS = [{'title': 'Curves and sound',
                               'Until 1.0.8, there were 3 sets of settings (“Quick”, “Standard”, “Thorough”). After '
                               'Best fit started to add filters one at a time, the 3 sets used only seconds. One set '
                               'with all their settings found the minimum number of filters for all IEMs and '
-                              'headphones in the tests. For most, it uses some seconds. For a headphone that the EQ '
-                              'cannot make the same as the target, it uses a maximum of approximately 1.5 minutes.'],
+                              'headphones in the tests. For most, it uses a few seconds. For a headphone that the EQ '
+                              'cannot make the same as the target, it uses a maximum of about 1.5 minutes.'],
                      'see': ['automatic-settings', 'best-fit']},
                     {'id': 'layout',
                      'title': 'Layout',
@@ -406,7 +368,7 @@ TERMS = [{'title': 'Curves and sound',
                               'the value to the nearest limit.',
                               'Each limit comes from the app or website that uses the value (for example, Q 5 on the '
                               'website), or from measurements. For example, the maximum gain of Best fit (+35 dB) '
-                              'and its maximum Q (27) are sufficient for 99.9% of 3,000 measurements.'],
+                              'and its maximum Q (27) are enough for 99.9% of 3,000 measurements.'],
                      'see': []},
                     {'id': 'own-filters',
                      'title': 'Start from your filters',
@@ -420,9 +382,9 @@ TERMS = [{'title': 'Curves and sound',
                      'see': ['retry', 'best-fit']},
                     {'id': 'retry',
                      'title': 'Calculate from these filters',
-                     'body': ['On the result card, after you edit the filters: Best fit starts again from the '
+                     'body': ['In Your result, after you edit the filters: Best fit starts again from the '
                               'filters that you see, for this time only. “Adjust them” moves each filter a small '
-                              'distance, to be nearer to the target. “Keep them and add filters” keeps your '
+                              'distance, to be closer to the target. “Keep them and add filters” keeps your '
                               'filters as they are and adds filters.'],
                      'see': ['own-filters']},
                     {'id': 'by-hand',
@@ -437,7 +399,7 @@ TERMS = [{'title': 'Curves and sound',
                               'same sound.',
                               'It keeps peaking filters and shelves (all EQ apps can use them). It does not use other '
                               'filter types (high-pass and low-pass, notch…), a graphic EQ or a convolution, and it '
-                              'tells you. The app calculates the pre-amp for you. Thus, the EQ does not cause '
+                              'tells you. The app calculates the pre-amp for you. So, the EQ does not cause '
                               'clipping.'],
                      'see': ['peaking-filter', 'shelf', 'preamp']}]},
          {'title': 'Apps, files and Listen',
@@ -454,8 +416,8 @@ TERMS = [{'title': 'Curves and sound',
                      'see': ['load-eq', 'file-formats', 'layout', 'preamp']},
                     {'id': 'file-formats',
                      'title': 'Saved file formats',
-                     'body': [['Equalizer APO / squiglink (.txt): Equalizer APO, Peace, EasyEffects, the Import of '
-                               'squiglink.',
+                     'body': [['Equalizer APO / squig.link (.txt): Equalizer APO, Peace, EasyEffects, the Import of '
+                               'squig.link.',
                                'GraphicEQ (.txt): Wavelet, RootlessJamesDSP.',
                                'Poweramp (.json), USB Audio Player PRO (.xml): Android.',
                                'SoundSource (.txt): macOS. Voicemeeter (.xml): Windows. Rockbox (.cfg): music '
@@ -471,13 +433,13 @@ TERMS = [{'title': 'Curves and sound',
                      'body': ['The search list finds curves in 3 sources:',
                               ['The files in the app.',
                                'Curve files on this PC (in Downloads, Documents, Desktop and Music).',
-                               'Approximately 150 online databases (the list of squig.link, the AutoEq repository, '
+                               'About 150 online databases (the list of squig.link, the AutoEq repository, '
                                'listener800).'],
                               'The app downloads an online curve when you use it or show a preview of it. Some '
                               'databases do not let the app download their files. For their entries (measurements '
-                              'and targets), the app opens the website and waits for a picture of the graph (a '
-                              'screenshot). The tracer then makes the curve from the picture. If a website does not '
-                              'let the app download an entry, the app also uses pictures for the other entries of '
+                              'and targets), the app opens the website and waits for an image of the graph (a '
+                              'screenshot). The tracer then makes the curve from the image. If a website does not '
+                              'let the app download an entry, the app also uses images for the other entries of '
                               'that database. After 7 days, the app tries to download again.',
                               'In Find… › Sources…, you can enable or disable databases, add a page of the '
                               'squig.link type, and set the folders to search on this PC. Offline, the app uses '
@@ -514,13 +476,13 @@ TERMS = [{'title': 'Curves and sound',
                      'see': ['match-loudness', 'history']},
                     {'id': 'match-loudness',
                      'title': 'Same level (Listen)',
-                     'body': ['Listen plays all versions with the same loudness. Usually, persons think that a '
-                              'version with more loudness is better. Thus, without the same level, persons '
-                              'frequently select the version with more gain, for an incorrect cause.'],
+                     'body': ['Listen plays all versions with the same loudness. Usually, people think that a '
+                              'version with more loudness is better. So, without the same level, people '
+                              'often select the version with more gain, for the wrong reason.'],
                      'see': ['blind-test', 'eqs-to-compare']},
                     {'id': 'blind-test',
                      'title': 'Hide the names',
-                     'body': ['It hides the names of the versions (A, B…) until you click Show the names. Thus, the '
+                     'body': ['It hides the names of the versions (A, B…) until you click Show the names. So, the '
                               'name of a version does not change the sound that you hear. Select a version with the buttons '
                               'or keys 1-9.'],
                      'see': ['match-loudness', 'abx']},
@@ -528,42 +490,42 @@ TERMS = [{'title': 'Curves and sound',
                      'title': 'ABX test',
                      'body': ['A test that shows if you can hear a difference. In each trial of two versions, A and B, '
                               'X is one of them, selected at random, and you tell which one it is. If you '
-                              'select at random, you are correct approximately 50% of the time. Thus, the number of '
-                              'correct selections does not tell much: it is important to know how frequently random selections '
+                              'select at random, you are correct about 50% of the time. So, the number of '
+                              'correct selections does not tell much: it is important to know how often random selections '
                               'give the same result. 12 of 16 occurs at '
-                              'random approximately 4 % of the time, and 9 of 16 approximately 40 %. Less than 5 % '
+                              'random about 4 % of the time, and 9 of 16 about 40 %. Less than 5 % '
                               'is the usual limit for “you hear a difference”.',
                               'The same level is most important here: it is easy to identify a version with a small '
-                              'quantity more loudness, only for that cause. Thus, Listen keeps the same loudness '
+                              'quantity more loudness, only for that cause. So, Listen keeps the same loudness '
                               'while a test is in progress.'],
                      'see': ['blind-test', 'match-loudness']}]}]
 
 QUESTIONS = [{'id': 'q-which-method',
               'q': 'Which EQ method is best for you?',
               'body': ['First, select Your EQ app: it selects the method. For the website (squig.link, listener800), '
-                       'the Website methods give the same result as its AutoEQ. Thus, you only type its settings. '
-                       'For all other apps, use Best fit. Usually, it is nearer to the target or has a smaller '
+                       'the Website methods give the same result as its AutoEQ. So, you only type its settings. '
+                       'For all other apps, use Best fit. Usually, it is closer to the target or has a smaller '
                        'number of filters. Save or copy its file.'],
               'see': ['best-fit', 'website-autoeq', 'eq-app']},
              {'id': 'q-error',
               'q': 'The error value: is it good?',
               'body': ['It is the average difference between the curve with the EQ and the target, across the error '
-                       'range. Below approximately 0.5 dB, the EQ is very near to the target. You cannot hear '
-                       'differences of 0.05 dB or less. Two units of one model are different by approximately '
-                       '1 dB. Thus, an error that is 0.1 dB smaller only follows the measurement, not your '
+                       'range. Below about 0.5 dB, the EQ is very near to the target. You cannot hear '
+                       'differences of 0.05 dB or less. Two units of one model are different by about '
+                       '1 dB. So, an error that is 0.1 dB smaller only follows the measurement, not your '
                        'IEM or headphone.'],
               'see': ['error', 'unit-variation']},
              {'id': 'q-treble',
               'q': 'The treble does not agree with the target, and the error stops at 10 kHz.',
-              'body': ['Above approximately 10 kHz, the response of an IEM changes with its depth in the ear, the '
-                       'tips and your ear. Thus, a measurement there is not accurate, and an EQ that follows it '
+              'body': ['Above about 10 kHz, the response of an IEM changes with its depth in the ear, the '
+                       'tips and your ear. So, a measurement there is not accurate, and an EQ that follows it '
                        'accurately can give a worse sound. The automatic settings calculate the error only to the '
                        'frequency where the seatings of the measurement agree. Adjust the treble with Listen.'],
               'see': ['treble-limit', 'scored-range']},
              {'id': 'q-preamp',
               'q': 'The pre-amp is less than 0 dB. Does the volume decrease?',
               'body': ['Gains above 0 dB must have headroom, or music with a high volume causes clipping. The '
-                       'pre-amp decreases the volume by the highest gain of the EQ. Thus, the volume is lower. '
+                       'pre-amp decreases the volume by the highest gain of the EQ. So, the volume is lower. '
                        'Increase the volume of your player to correct it. Set the pre-amp in your EQ app with the '
                        'filters. Most saved files include it.'],
               'see': ['preamp']},
@@ -572,7 +534,7 @@ QUESTIONS = [{'id': 'q-which-method',
               'body': ['Let the app select. It adds filters one at a time. It keeps the minimum number of '
                        'filters for the same sound as the target (usually 8 to 19 in tests). If your EQ app has a '
                        'smaller number of bands, select it as Your EQ app: the EQ stays in its limit. “Number of '
-                       'filters” on the result card shows the best result for each number, with one click.'],
+                       'filters” in Your result shows the best result for each number, with one click.'],
               'see': ['simplest', 'eq-app']},
              {'id': 'q-rigs',
               'q': 'Your measurement and target come from different rigs.',
@@ -589,7 +551,7 @@ QUESTIONS = [{'id': 'q-which-method',
               'see': ['compare-measurements', 'seal']},
              {'id': 'q-website',
               'q': 'Your result is different from the AutoEQ of squig.link.',
-              'body': ['Best fit is a different method: usually, it finds an EQ that is nearer to the target or has '
+              'body': ['Best fit is a different method: usually, it finds an EQ that is closer to the target or has '
                        'a smaller number of filters. The Website methods give the same result as the website in '
                        'these conditions:',
                        ['Which website to copy (More settings › Website) is “The database of the measurement”, or '
@@ -600,14 +562,14 @@ QUESTIONS = [{'id': 'q-which-method',
               'q': 'The EQ on the graph is correct, but the sound is not correct.',
               'body': ['You hear your unit, ears and tips, with the EQ. The measurement was of a different unit, on '
                        'a rig. To correct the sound:',
-                       ['Examine the seal and the tips first (less bass is the usual sign).',
+                       ['Check the seal and the tips first (less bass is the usual sign).',
                         'Use a different measurement of the model.',
                         'Compare the versions in Listen, with Same level on.',
                         'Adjust the filters while you listen. You can edit the table and the sliders.']],
               'see': ['unit-variation', 'seal', 'match-loudness']},
              {'id': 'q-yours',
               'q': 'A setting shows “custom”.',
-              'body': ['You changed it. Thus, the automatic settings do not change it. “custom ↺” makes it '
+              'body': ['You changed it. So, the automatic settings do not change it. “custom ↺” makes it '
                        'automatic again.'],
               'see': ['automatic-settings']},
              {'id': 'q-auto-why',
@@ -615,19 +577,19 @@ QUESTIONS = [{'id': 'q-which-method',
               'body': ['Each value in “About these settings” comes from your measurement and target, and from tests '
                        'on measurements of IEMs and headphones:',
                        ['Fit range: to the frequency where the files of your measurement (seatings, channels) '
-                        'agree, frequently approximately 10 kHz. Above it, a measurement changes with the position '
-                        'and the depth of the IEM in the ear. Thus, an EQ that follows it there does not help.',
+                        'agree, often about 10 kHz. Above it, a measurement changes with the position '
+                        'and the depth of the IEM in the ear. So, an EQ that follows it there does not help.',
                         'Filter counts: to the number where the result does not become better (32 filters for '
                         'Best fit, 20 rows for the website). It keeps the minimum number of filters for the '
                         'same sound as the target (0.25 dB or less, as the ear hears it). The previous method was '
                         'the minimum number of filters in 0.1 dB of the best average error. On 15 IEMs and '
                         'headphones, it was different from the nearest result by a maximum of 0.87 dB at some '
                         'frequencies.',
-                        'Maximum and minimum gain: sufficient for the target, with a small quantity more.',
+                        'Maximum and minimum gain: enough for the target, with a little more.',
                         'Maximum Q: from the thinnest peak or notch, and also Q 3 to 5. With many filters, these '
-                        'were nearer to the target in tests, also on other units. Q 8-16 was worse.',
+                        'were closer to the target in tests, also on other units. Q 8-16 was worse.',
                         'Low shelf: on if all the bass is 3 dB or more from the target. (No high shelf: in tests, it '
-                        'made the result better and worse approximately the same number of times.)',
+                        'made the result better and worse about the same number of times.)',
                         'Penalties for opposite filters: 0.003 and 0.01, each limit with each penalty. In tests, the '
                         'lower penalty found the minimum number of filters for most IEMs and headphones. The higher '
                         'penalty found it for some (the HD600: 15 filters, not 19).']],
@@ -643,14 +605,14 @@ QUESTIONS = [{'id': 'q-which-method',
               'q': 'How do you put the EQ into your app?',
               'body': ['Select it as Your EQ app. '
                        'Save filters '
-                       'writes its file to your Saved EQs folder (“Open the Saved EQs folder” on the result card). '
+                       'writes its file to your Saved EQs folder (“Open the Saved EQs folder” in Your result). '
                        'For apps without a file, type the filters from the table (or the report) into the app.',
                        'The steps for each app are in “Load the EQ in your EQ app” (the first link below).'],
               'see': ['load-eq', 'eq-app', 'file-formats']},
              {'id': 'q-graph',
-              'q': 'You have only a picture of a graph. Can you use it?',
+              'q': 'You have only an image of a graph. Can you use it?',
               'body': ['Yes. Click Trace a graph image… (near the title of the graph). Drag, paste or open the '
-                       'picture there. It reads the axes, follows the curve and saves it as a measurement or a '
+                       'image there. It reads the axes, follows the curve and saves it as a measurement or a '
                        'target.'],
               'see': ['tracer']},
              {'id': 'q-listen',
@@ -662,7 +624,7 @@ QUESTIONS = [{'id': 'q-which-method',
              {'id': 'q-applies',
               'q': 'You enabled an EQ, but you cannot hear it. Does Equalizer APO use it?',
               'body': ['Go to Devices › the device. The line below its EQ tells you if APO uses it (Check again '
-                       'examines it at this time). The usual causes are:',
+                       'checks it now). The usual causes are:',
                        ["APO is not installed on that device (use APO's Configurator, then restart).",
                         'config.txt has no line for AutoEQ Studio (Add AutoEQ Studio to APO… at the top of '
                         'Devices).',

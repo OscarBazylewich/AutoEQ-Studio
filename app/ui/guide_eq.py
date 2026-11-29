@@ -1,6 +1,6 @@
 """Make an EQ's Guide (AutoEQ Local's guide.js STEPS, told for AutoEQ Studio's window; ui/tour.py shows it):
 eq_steps(page), every step in order (The parts of AutoEQ Studio, 1 · Select, 2 · Settings, 3 · Calculate and
-examine, More) with its words, the controls it lights and its demo, and start_eq(page), the tour that shows them.
+check, More) with its words, the controls it lights and its demo, and start_eq(page), the tour that shows them.
 The demos' helpers are in guide_demos.py. Keep the steps in their order: the checks find steps by their titles.
 """
 from PySide6.QtCore import QEvent, Qt
@@ -492,7 +492,7 @@ def eq_steps(page):
         yield from api.click(page.hand_add)
         undo = stage_manual(page)
         if undo is None:
-            yield from api.note("A manual EQ on the result card: you add filters, then you save it or use it on a "
+            yield from api.note("A manual EQ in Your result: you add filters, then you save it or use it on a "
                                 "device. (Demo: your work does not change.)", page.hand_add, 1700)
             return
         api.undo(undo)
@@ -504,11 +504,11 @@ def eq_steps(page):
         # its height without the card, and Make the EQ with Pasted filters was 64 px shorter for a moment)
         for _ in range(6):
             QApplication.sendPostedEvents(None, QEvent.LayoutRequest)
-        yield from api.at(page.editor.table, 0.5, 0.75, 1500, say="The new filter (1 kHz, 0 dB) is in the table of the "
-                                                                  "result card")
-        yield from api.at(page.res_title, 0.1, 0.5, 1500, say="A manual EQ on the result card: you add filters, then "
+        yield from api.at(page.editor.table, 0.5, 0.75, 1500, say="The new filter (1 kHz, 0 dB) is in the table of "
+                                                                  "Your result")
+        yield from api.at(page.res_title, 0.1, 0.5, 1500, say="A manual EQ in Your result: you add filters, then "
                                                               "you save it or use it on a device")
-        yield from api.at(page.hand_close, 0.5, 0.5, 1500, say="Close: the result card shows the previous EQ again")
+        yield from api.at(page.hand_close, 0.5, 0.5, 1500, say="Close: Your result shows the previous EQ again")
         yield from api.note("(Demo: your work does not change.)", page.hand_close, 1200)
 
     def listen_demo(api):
@@ -572,7 +572,7 @@ def eq_steps(page):
         L.abx_begin()
         api.spot_on(L.abx_box)
         yield 900
-        api.say("In each trial, X is A or B, randomly. Listen to A, B and X as frequently as necessary")
+        api.say("In each trial, X is A or B, randomly. Listen to A, B and X as often as necessary")
         yield from api.click(L.abx_hear["A"])
         L.abx_listen("A")
         yield 300
@@ -583,7 +583,7 @@ def eq_steps(page):
         yield from api.click(L.abx_says["A"])
         L.abx_answer("A")
         yield 600
-        yield from api.note("At the end: your result, and how frequently random selections get the same result. "
+        yield from api.note("At the end: your result, and how often random selections get the same result. "
                             "(Demo: the app keeps no result.)", L.abx_box, 1600)
 
     def preset_demo(api):
@@ -637,9 +637,9 @@ def eq_steps(page):
         {"chapter": "The parts of AutoEQ Studio", "title": "How to make an EQ",
          # (Rig change's row between them: lit with them, as one)
          "target": lambda: [page.target_box, page.rig_row, page.measurement_box],
-         "text": "From top to bottom: the target and your IEM or headphone, the graph, the EQ, and the result to save. "
-                 "Each step has a short demo. The demo does not change your work. The list of steps (at the top of "
-                 "this box) has Play all steps and the speed of the demos.",
+         "text": "Top to bottom: the target, your IEM or headphone, the graph, the EQ and the result to save. "
+                 "Each step has a short demo that doesn't change your work. The list of steps (top of this "
+                 "box) has Play all steps and the speed of the demos.",
          "demo": [{"spot": lambda: page.target_combo},
                   {"at": lambda: page.target_combo, "say": "Select the target: the sound that you want"},
                   {"spot": lambda: page.measurement_combo},
@@ -648,51 +648,45 @@ def eq_steps(page):
                   {"at": lambda: page.sa, "say": "The settings that the app tries. The app adjusts them for you"},
                   {"spot": lambda: page.run_btn}, {"click": lambda: page.run_btn, "say": "Calculate"},
                   {"spot": lambda: page.plot},
-                  {"at": lambda: page.plot, "y": 0.4, "say": "Examine the result on the graph. Then save it"}]},
+                  {"at": lambda: page.plot, "y": 0.4, "say": "Check the result on the graph. Then save it"}]},
         {"chapter": "1 · Select", "title": "Select a target", "target": lambda: page.target_box,
-         "text": "The target is the sound that you want (for example, Harman, or a diffuse-field curve). Find… searches "
-                 "the app, this PC and the online databases for a part of a name. The list adjacent to it has the targets "
-                 "of the app. Add… adds a file. Some databases do not let the app download their targets. For their "
-                 "targets, Use opens the website, and the tracer makes the target from a picture of the graph.",
+         "text": "The target is the sound that you want (e.g., Harman or a diffuse-field curve). Click Find… "
+                 "to search the app, this PC and the online databases, or Add… to add a file. For a database "
+                 "that blocks downloads, Use opens its website, and the tracer makes the target from its graph.",
          "demo": [{"click": lambda: button(page.target_box, "Find…"), "say": "Click Find… on the Target row",
                    "then": find_target_demo}]},
         {"chapter": "1 · Select", "title": "Adjust the target (optional)", "target": lambda: st.adjust_btn,
-         "text": "Adjust… (on the Target row) opens a window. It gives the target a tilt (Half-tilt: only above a "
-                 "frequency). It also increases or decreases the bass, ear gain, treble and air. Each row has a value (− "
-                 "and +), a frequency (Hz) and a width (Q), and the graph of the window shows the target. If the target "
-                 "is satisfactory, keep the values at 0. Save as a target… keeps the adjusted target.",
+         "text": "Adjust… on the Target row opens a window with a tilt, bass, half-tilt, ear gain, treble and "
+                 "air. Each row has a value, a frequency (Hz) and a width (Q), and its graph shows the target. "
+                 "Save as a target… keeps the adjusted target.",
          "demo": lambda: adjust_demo(page)},
         {"chapter": "1 · Select", "title": "Select your IEM or headphone", "target": lambda: page.measurement_box,
-         "text": "Find… searches by the name of the manufacturer or of the model. When you click Use, the app "
-                 "downloads an online measurement and uses the average of its files (left, right, seatings). Add… adds "
-                 "your files from this PC (L and R, or more than one seating). Some databases do not let the app "
-                 "download their files. For their entries, Use opens the website, and the tracer makes the "
-                 "measurement from a picture of the graph.",
+         "text": "Click Find… and search by brand or model: Use downloads a measurement and averages its files "
+                 "(L, R, seatings). Add… adds your files from this PC. For a database that blocks downloads, "
+                 "Use opens its website, and the tracer makes the measurement from its graph.",
          "demo": [{"click": lambda: button(page.measurement_box, "Find…"),
                    "say": "Click Find… on the Measurement row (or press /)", "then": find_meas_demo}]},
         {"chapter": "1 · Select", "title": "Many results?", "target": lambda: page.measurement_box,
-         "text": "The rig tag of each result shows the rig of the measurement. A ⇄ after it: a rig change by its "
-                 "database. The lists above the results show only one rig, type or source (“Same rig as your target” "
-                 "first). Their items are from A to Z, with a search box that finds a source from a part of its name. "
-                 "Sources… sets where Find… looks: the folders of this PC (Add a folder…) and the online databases.",
+         "text": "The tag of each result shows the rig of the measurement; ⇄ means a rig change by its "
+                 "database. The lists above the results show one rig, type or source, each with a search box. "
+                 "Sources… sets where Find… looks: folders on this PC (Add a folder…) and the online databases.",
          "demo": [{"click": lambda: button(page.measurement_box, "Find…"), "say": "Search again",
                    "then": many_results_demo}]},
         {"chapter": "1 · Select", "title": "More than one measurement of the same model?",
          "target": lambda: button(page, "Other measurements of this model…"),
-         "text": "This window sorts all measurements of your model for your target: first the rig, then how much they "
-                 "agree, the bass seal and the seatings. It can also use the average of some measurements on one rig.",
+         "text": "This window sorts all measurements of your model for your target: by rig, agreement, bass "
+                 "seal and seatings. It can also average some measurements from one rig.",
          "demo": [{"click": lambda: button(page, "Other measurements of this model…"),
                    "say": "Click “Other measurements of this model…”", "then": compare_window_demo}]},
         {"chapter": "1 · Select", "title": "Measured on a different rig?",
          "target": lambda: page.graph_note if getattr(page, "rig_note", "") else page.measurement_note,
-         "text": lambda: ("The line below the graph tells you: " + page.rig_note.rstrip(".") + ". The app then "
-                          "changes the target for the rig of your measurement (Rig change, below the Target row). The "
-                          "band around the target shows how large the error can be after this change."
+         "text": lambda: ("The line below the graph tells you: " + page.rig_note.rstrip(".") + ". Rig change "
+                          "(below the Target row) then changes the target for the rig of your measurement. The band "
+                          "around the target shows how large the error can be after this change."
                           if getattr(page, "rig_note", "") else
-                          "The line below Measurement shows the rig of the measurement of your IEM (B&K 5128, 711 "
-                          "coupler…). A target is for one rig. If the rigs are different, the line below the graph "
-                          "tells you. The app then changes the target for the rig of your measurement (Rig change, "
-                          "below the Target row)."),
+                          "The line below Measurement shows its rig (B&K 5128, 711 coupler…). If the target is "
+                          "for another rig, the line below the graph tells you. Rig change (below the Target "
+                          "row) then changes the target for the rig of your measurement."),
          "demo": lambda: ([{"at": lambda: page.graph_note, "x": 0.3, "hold": 1300,
                             "say": "The line: the rig of each curve"},
                            {"run": rig_demo, "say": "Without and with the rig change"}]
@@ -701,23 +695,20 @@ def eq_steps(page):
                             "say": "The rig of the measurement"}])
          + [{"at": lambda: st.rig_box, "x": 0.1, "say": "Rig change: on or off, below the Target row"}]},
         {"chapter": "2 · Settings", "title": "Automatically or manually", "target": lambda: list(page.way_btns.values()),
-         "text": "Make the EQ has two tabs, below Your EQ app. Automatically: AutoEQ adjusts the filters to the target "
-                 "for your EQ app (select the method, then click Calculate). Manually: you set the filters, from an "
-                 "empty EQ or from an EQ that you have. The card shows the steps of that tab, and opens on the tab that "
-                 "you selected last. Settings and More settings are for the two tabs.",
+         "text": "Make the EQ has two tabs below Your EQ app: Automatically calculates the filters, Manually "
+                 "lets you set them. The card shows the steps of the tab and opens on the tab you used last. "
+                 "Settings and More settings are for both tabs.",
          "demo": [{"run": way_demo, "say": "Each tab shows its steps"}]},
         {"chapter": "2 · Settings", "title": "Your EQ app", "target": lambda: [page.app_combo, page.app_note],
-         "text": "Select the app or device that will use the EQ (Windows, Mac, Linux, Android, iPhone, a DAC or "
-                 "squig.link). It is above the tabs, because it is for the two tabs. The EQ stays in its limits (bands, "
-                 "gain, Q, the sliders of a graphic EQ). Save filters saves the file that the app or device imports (only its "
-                 "file type stays ticked in More settings › Saved files). The "
-                 "ⓘ after its label shows the limits.",
+         "text": "Select the app or device that will play the EQ (Windows, Mac, Android, a DAC or squig.link). "
+                 "The EQ stays in its limits, and Save filters saves its file type. The ⓘ after the label "
+                 "shows the limits.",
          "demo": [{"click": lambda: page.app_combo, "say": "Click Your EQ app", "then": app_demo}]},
         {"chapter": "2 · Settings", "title": "Select an EQ method", "target": lambda: [page.mode_combo, page.mode_hint],
          "before": auto_on, "after": auto_off,
-         "text": "Select a method for where you use the EQ. Best fit (the initial method) for EQ apps and devices: the "
-                 "nearest EQ to the target. The website methods give the values that you type in the AutoEQ of the "
-                 "graph website of your measurement.",
+         "text": "Select a method for where you use the EQ. Best fit (the default) makes the closest EQ for EQ "
+                 "apps and devices. The website methods give the values to type in the AutoEQ of your "
+                 "measurement's graph website.",
          "demo": [{"click": lambda: page.mode_combo, "say": "Click the method", "then": mode_demo}]},
         # (About these settings is hidden while Automatic settings is off: then the step lights the rest, "alt")
         {"chapter": "2 · Settings", "title": "Automatic settings",
@@ -725,16 +716,14 @@ def eq_steps(page):
          else None,
          "alt": lambda: [st.fold.btn, st.fold.summary, st.auto_on], "before": about_open,
          "after": lambda: (about_close(), settings_close()),
-         "text": "Settings (a row in Make the EQ, above Calculate) has the settings that you can change. They are the "
-                 "automatic settings (adjusted for your files), the filters, and Error and selection. About these "
-                 "settings (a row that opens) tells you how the app adjusts each value. The app sets the other "
-                 "settings for you (More settings, below it). In a number box, ↑ ↓ or the mouse wheel change the "
-                 "value by one step.",
-         "alt_text": "Settings (a row in Make the EQ, above Calculate) has the settings that you can change. They are "
-                     "the automatic settings (adjusted for your files), the filters, and Error and selection. With "
-                     "Automatic settings on, About these settings (a row that opens) tells you how the app adjusts "
-                     "each value. The app sets the other settings for you (More settings, below it). In a number box, "
-                     "↑ ↓ or the mouse wheel change the value by one step.",
+         "text": "Settings (above Calculate) has the settings that you can change: the automatic settings, the "
+                 "filters, and Error and selection. About these settings tells you how each value was set; "
+                 "More settings has the rest. In a number box, ↑ ↓ or the mouse wheel change the value by one "
+                 "step.",
+         "alt_text": "Settings (above Calculate) has the settings that you can change: the automatic settings, "
+                     "the filters, and Error and selection. With Automatic settings on, About these settings "
+                     "tells how each value was set; More settings has the rest. In a number box, ↑ ↓ or the "
+                     "mouse wheel change the value by one step.",
          "demo": [{"at": lambda: st.fold.btn, "x": 0.1, "say": "Settings: the settings that you can change"},
                   {"at": lambda: st.auto_on, "x": 0.1,
                    "say": "They change with the measurement and the target that you selected"},
@@ -749,16 +738,15 @@ def eq_steps(page):
                        "say": "A number box: ↑ ↓ or the mouse wheel, one step"}]},
         {"chapter": "2 · Settings", "title": "The settings that the app tries", "target": lambda: [page.sa],
          "before": auto_on, "after": auto_off,
-         "text": "Best fit adds filters one at a time, with each maximum gain and maximum Q for your curves. It stops "
-                 "when the EQ has the same sound as the target. This line shows the number of EQs that the app tries, "
-                 "and how long the app calculates on this PC: seconds for most IEMs. Its tooltip and Help give the "
-                 "settings that the app tries.",
+         "text": "Best fit adds filters one at a time until the EQ has the same sound as the target. This line "
+                 "shows how many EQs it tries and the time on this PC: seconds for most IEMs. Its tooltip "
+                 "gives the settings that it tries.",
          "demo": [{"at": lambda: page.estimate, "x": 0.2, "say": "The number of EQs, and how long the app calculates"},
                   {"at": lambda: page.estimate, "x": 0.6, "say": "Its tooltip gives the settings that the app tries"}]},
         {"chapter": "2 · Settings", "title": "Custom values", "target": lambda: [st.form],
          "before": settings_open, "after": settings_close,
-         "text": "If you change a setting, it shows “custom”, and new files do not change it. Click “custom ↺” "
-                 "to make it automatic again, or disable Automatic settings.",
+         "text": "If you change a setting, it shows “custom”, and new files don't change it. Click “custom ↺” "
+                 "to make it automatic again, or turn off Automatic settings.",
          "demo": [{"run": your_value_demo, "say": "Type your value. Press Enter"},
                   {"at": lambda: st.auto_on, "x": 0.1, "say": "Or disable Automatic settings"}]},
         {"chapter": "2 · Settings", "title": "Start from your filters",
@@ -766,8 +754,8 @@ def eq_steps(page):
          "alt": lambda: page.mode_combo, "before": auto_settings_open, "after": auto_settings_close,
          "text": "More settings › Best fit: Best fit can start from an EQ that you have. Type its filters, edit them as "
                  "a table, or load its file. It adds filters to your filters, and it can also adjust them.",
-         "alt_text": "If the method is Best fit (and your EQ app has parametric filters), More settings › Best fit › "
-                     "“Start from your filters” uses an EQ that you have. Best fit adds filters to it.",
+         "alt_text": "It needs Best fit and an EQ app with parametric filters. “Start from your filters” (More "
+                     "settings › Best fit) then uses an EQ that you have. Best fit adds filters to it.",
          "demo": [{"type": lambda: st.adv_form.fields["best_fit.start_filters"].box,
                    "text": "Filter 1: ON PK Fc 1000 Hz Gain 3 dB Q 1", "keep": True, "hold": 300,
                    "say": "Type them as Equalizer APO lines…"},
@@ -775,60 +763,54 @@ def eq_steps(page):
                   {"at": lambda: button(st.adv, "Load an EQ file…"), "say": "Or load an EQ file. If you do not select "
                    "“Keep them as they are”, Best fit also adjusts them"}],
          "alt_demo": [{"at": lambda: page.mode_combo, "say": "Select Best fit as the method to start from your filters"}]},
-        {"chapter": "3 · Calculate and examine", "title": "Calculate",
+        {"chapter": "3 · Calculate and check", "title": "Calculate",
          "target": lambda: [page.run_btn, page.queue_btn, page.estimate],
          "before": auto_on, "after": auto_off,
-         "text": "Calculate finds the filters. If the app calculates for a long time, it shows how much is completed, "
-                 "and you can cancel it. Queue… makes EQs for more than one IEM or target, one after the other (the app "
-                 "keeps each EQ in History, and saves it when a file type is set in More settings › Saved files).",
+         "text": "Calculate finds the filters; a long run shows its progress and can be canceled. Queue… makes "
+                 "EQs for several IEMs or targets, one after the other. It keeps each in History, and saves it "
+                 "if More settings › Saved files has a file type.",
          "demo": [{"click": lambda: page.run_btn, "say": "Click Calculate", "then": run_demo},
                   {"at": lambda: page.queue_btn, "say": "Queue…: more than one IEM or target, one after the other"}]},
-        {"chapter": "3 · Calculate and examine", "title": "Or make it manually",
+        {"chapter": "3 · Calculate and check", "title": "Or make it manually",
          # (Add filter only while it shows: with An empty EQ in Start from)
          "target": lambda: [page.way_btns["hand"], page.hand_source, page.hand_start]
          + ([page.hand_add] if page.hand_add.isVisible() else []),
          "before": hand_on, "after": hand_off,
-         "text": "With Manually (the tab adjacent to Automatically), you make an EQ, and it shows as a result. Start from "
-                 "has an empty EQ, a copy of the selected EQ, an EQ file, pasted filters and profiles. An empty EQ: "
-                 "Add filter starts it with its first filter. An EQ file (Equalizer APO, AutoEq, Room EQ Wizard or "
-                 "Peace): click Import an EQ file… and select it. Pasted filters: paste them in the Filters box, then "
-                 "click Start. Then you add and change the filters, and Save filters, Use on device and Listen operate "
-                 "as for a calculated EQ. A measurement and a target are optional. Close shows the previous EQ again. "
-                 "On Manually, Settings and More settings show Best fit's settings: Calculate from these filters uses "
-                 "them.",
+         "text": "Click Manually, next to Automatically, and choose in Start from what your EQ starts from. "
+                 "Add filter starts an empty EQ, Import an EQ file… reads a file, and Start begins the other "
+                 "items. The EQ shows as a result, and Close shows the previous EQ again.",
          "demo": [{"click": lambda: page.way_btns["hand"], "say": "Click Manually", "then": manual_demo}]},
-        {"chapter": "3 · Calculate and examine", "title": "Examine it on the graph", "target": lambda: page.plot,
+        {"chapter": "3 · Calculate and check", "title": "Check it on the graph", "target": lambda: page.plot,
          "ready": has_curves,
-         "text": "Orange: your IEM. Dashed: the target. Blue: with the EQ. Below it, pink: the EQ (above 0: more gain, "
-                 "below 0: less gain). Move the mouse on the graph to see the value of each curve. The app does not "
-                 "calculate the error at the two ends of the graph (in a different color).",
+         "text": "Orange is your IEM, dashed the target, blue with the EQ, and pink below it the EQ itself. "
+                 "Move the mouse on the graph to see the value of each curve. The two ends of the graph (in "
+                 "another color) are outside the fit range.",
          "demo": lambda: [{"run": graph_demo, "say": "With the EQ, your IEM changes to the blue curve, near the target"},
                           {"at": lambda: page.plot, "x": 0.3, "y": 0.35, "then": plot_value(page, 0.3, 0.35),
                            "say": "Move the mouse on the graph: its values show above it"},
                           {"at": lambda: page.plot, "x": 0.72, "y": 0.4, "then": plot_value(page, 0.72, 0.4),
                            "say": "The dB of each curve at that frequency"}] if page.curves else []},
-        {"chapter": "3 · Calculate and examine", "title": "Graph views", "ready": has_curves,
+        {"chapter": "3 · Calculate and check", "title": "Graph views", "ready": has_curves,
          "target": lambda: [page.view_combo, page.yrange_combo] + ([page.channels_chk] if page.channels_chk.isVisible() else []),
          "avoid": lambda: [page.plot],
-         "text": "View › “Difference from target” shows only the difference that the EQ must correct (0 dB = on the "
-                 "target). Y range zooms in. Channels also shows the curve of each file. The line below them gives the "
-                 "name of each curve, in its color.",
+         "text": "View › “Difference from target” shows only what the EQ must correct (0 dB = on the target). "
+                 "Y range zooms in, and Channels shows the curve of each file. The line below names each curve "
+                 "in its color.",
          "demo": lambda: [{"click": lambda: page.view_combo, "say": "Difference from target: the difference to correct",
                            "then": lambda api: views_demo(api, view="rel")},
                           {"click": lambda: page.yrange_combo, "say": "Y range: zoom in (for example, 30 dB)",
                            "then": lambda api: views_demo(api, y="30")}]
          + ([{"click": lambda: page.channels_chk, "x": 0.1, "say": "Channels: the curve of each file and their average",
               "then": lambda: page.demo_graph(channels=True)}] if page.channels_chk.isVisible() else [])},
-        {"chapter": "3 · Calculate and examine", "title": "Your result",
+        {"chapter": "3 · Calculate and check", "title": "Your result",
          "target": lambda: [page.res_title, page.res_sub] + list(page.chips.values()) + [page.count_combo, page.cmp_btn]
          + ([page.pick_lab] if page.pick_lab.isVisible() else []),
          "before": result_before, "after": result_after, "ready": has_curves,
-         "text": lambda: "After you calculate, the result shows below the settings: the error, the pre-amp for your EQ "
-                         "app, and the filters. The line below the numbers tells if the sound is the same as the "
-                         f"target. The limit is {page.S['scoring'].get('ear_db', 0.25):g} dB at all frequencies, as "
-                         "the ear hears it. If the limits of your EQ app prevent this, the line shows how large the "
-                         "difference is, and where. “Number of filters” shows the best result for each number of "
-                         "filters, and Compare… shows two EQs at the same time." + example(),
+         "text": lambda: "After you calculate, Your result shows the error, the pre-amp for your EQ app and "
+                         "the filters. The line below tells if it sounds like the target (within "
+                         f"{page.S['scoring'].get('ear_db', 0.25):g} dB, as the ear hears it). “Number of "
+                         "filters” shows the best result for each count, and Compare… shows two EQs side by "
+                         "side." + example(),
          "demo": lambda: [{"at": lambda: page.chips["error"], "say": "The difference from the target, in the fit range"},
                           *([{"at": lambda: page.pick_lab, "x": 0.2,
                               "say": "If the sound is the same as the target, as the ear hears it"}]
@@ -836,97 +818,81 @@ def eq_steps(page):
                           {"at": lambda: page.chips["preamp"], "say": "Set this pre-amp in your EQ app"},
                           {"run": result_demo, "say": "The best result for each number of filters"},
                           {"at": lambda: page.cmp_btn, "say": "Compare…: two EQs at the same time"}]},
-        {"chapter": "3 · Calculate and examine", "title": "Edit the filters",
+        {"chapter": "3 · Calculate and check", "title": "Edit the filters",
          "target": lambda: [page.editor, page.live_check, page.retry_btn],
          "before": result_before, "after": result_after, "ready": has_curves,
-         "text": lambda: "Change a filter in the table or with the sliders: the numbers and the graph change with it. "
-                         "✕ removes a filter, with Undo in the message. If you cannot see the graph, a copy of it "
-                         "shows on the page while you edit (“Show the graph while you edit” disables it, and so does "
-                         "the copy's ✕, with Undo in the message). Undo all (enabled after you edit) shows the "
-                         "calculated filters again. Calculate from these filters starts Best fit again from your "
-                         "filters." + example(),
+         "text": lambda: "Change a filter in the table or with the sliders: the numbers and the graph follow. "
+                         "“Show the graph while you edit” shows a copy of the graph when it is out of sight. Undo all "
+                         "shows the calculated filters again, and Calculate from these filters starts Best "
+                         "fit from yours." + example(),
          "demo": [{"run": edit_demo, "say": "Change a value: the numbers and the graph change with it"},
                   {"at": lambda: page.editor.table.cellWidget(0, 6) or page.editor,
                    "say": "✕ removes a filter, with Undo in the message"},
                   {"at": lambda: page.retry_btn, "say": "Calculate from these filters: Best fit again, from your filters"}]},
-        {"chapter": "3 · Calculate and examine", "title": "Edit on the EQ graph", "target": lambda: page.eqplot,
+        {"chapter": "3 · Calculate and check", "title": "Edit on the EQ graph", "target": lambda: page.eqplot,
          "before": result_before, "after": result_after, "ready": has_curves,
-         "text": lambda: "Each filter has a handle on the EQ graph, below the graph, with the number from the table. "
-                         "Drag it left or right for its frequency, and up or down for its gain. The mouse wheel on a "
-                         "handle changes its Q, and a right-click shows its type and Remove (On in the table disables "
-                         "a filter). Double-click where there is no handle to add a filter. If you use the EQ "
-                         "on a device for 5 minutes, the device also plays each change."
-                         + example(),
+         "text": lambda: "Each filter has a numbered handle on the EQ graph, below the graph: drag it for frequency "
+                         "and gain. The mouse wheel on a handle changes its Q, and a right-click gives its type "
+                         "and Remove. Double-click an empty spot to add a filter; On in the table disables a "
+                         "filter." + example(),
          "demo": lambda: drag_actions()},
-        {"chapter": "3 · Calculate and examine", "title": "Save it, or use it on a device",
+        {"chapter": "3 · Calculate and check", "title": "Save it, or use it on a device",
          "target": lambda: [page.name_edit, page.formats_line, button(page.result_box, "Save filters"), page.use_btn],
          "before": result_before, "after": result_after, "ready": has_curves,
-         "text": lambda: "Two rows of buttons, below File name. The files: Save filters saves the file for your EQ app "
-                         "with the File name. Copy copies the filters to the clipboard, and Open the Saved EQs folder "
-                         "opens that folder. Then: "
-                         "Use on device makes the EQ a new profile of a device and enables it. It can also update a "
-                         "profile that you have (the profile keeps its devices), or use the EQ on a device for 5 "
-                         "minutes. Keep to compare adds it to your EQs to compare, and Report makes an HTML page."
-                         + example(),
+         "text": lambda: "Save filters saves the file for your EQ app with the File name. Copy copies the filters to "
+                         "the clipboard, and Open the Saved EQs folder opens that folder. Use on device makes it "
+                         "a profile of a device, or plays it there for 5 minutes." + example(),
          "demo": [{"run": save_demo, "say": "Give it a name, save it, or use it on a device"}]},
-        {"chapter": "3 · Calculate and examine", "title": "Listen", "target": lambda: page.listen,
+        {"chapter": "3 · Calculate and check", "title": "Listen", "target": lambda: page.listen,
          "ready": lambda: page.listen.isVisible(),
-         "text": "Play music, noise, a sweep, a tone or your audio file through the EQ on your IEM or headphone. Change "
-                 "between versions. Start with a low volume.",
+         "text": "Play music, noise, a sweep, a tone or your audio file through the EQ on your IEM or "
+                 "headphone. Switch between versions. Start with a low volume.",
          "demo": [{"run": listen_demo, "say": "Select a sound, play it, and change the version"}]},
-        {"chapter": "3 · Calculate and examine", "title": "Your EQs to compare", "target": lambda: page.listen.pins_box,
+        {"chapter": "3 · Calculate and check", "title": "Your EQs to compare", "target": lambda: page.listen.pins_box,
          "ready": lambda: page.listen.isVisible(),
-         "text": "Keep the EQs that you want to compare: from the result card (Keep to compare), History, an EQ file "
-                 "or pasted filters. Each IEM or headphone has its list, and the app keeps it when you close the app. "
-                 "If you select Graph, the graph also shows the EQ.",
-         "demo": [{"at": lambda: button(page.listen, "The selected EQ"), "say": "The EQ on the result card"},
+         "text": "Add EQs to compare from Your result (Keep to compare), History, an EQ file or pasted "
+                 "filters. Each IEM or headphone has its own list, kept when you close the app. With Graph "
+                 "selected, the graph also shows them.",
+         "demo": [{"at": lambda: button(page.listen, "The selected EQ"), "say": "The EQ in Your result"},
                   {"at": lambda: button(page.listen, "From an EQ file…"),
                    "say": "An EQ file (Equalizer APO, Room EQ Wizard, Peace…)"},
                   {"at": lambda: button(page.listen, "Paste filters…"), "say": "Or filters that you paste"}]},
-        {"chapter": "3 · Calculate and examine", "title": "Compare by ear", "target": lambda: page.listen,
+        {"chapter": "3 · Calculate and check", "title": "Compare by ear", "target": lambda: page.listen,
          "ready": lambda: page.listen.isVisible(),
-         "text": "Same level: you compare the sound, not the volume. Hide the names hides the names of the versions. "
-                 "Different in each ear puts one version in each ear. An ABX test shows if you can hear a difference "
-                 "between two EQs. In each trial, X is A or B, randomly, and you select one. At the end, it shows your "
-                 "result, and how frequently random selections get the same result.",
+         "text": "Same level compares the sound, not the volume; Hide the names hides which version is which. "
+                 "Different in each ear puts one version in each ear. An ABX test shows if you can hear a "
+                 "difference, and how often guessing gets the same score.",
          "demo": [{"run": compare_ear_demo, "say": "Hide the names, or a version in each ear"},
                   {"run": abx_demo, "say": "An ABX test: can you hear a difference?"}]},
         {"chapter": "More", "title": "Presets", "target": lambda: win.presets_btn, "top bar": True,
-         "text": "A preset keeps all settings with a name, for example a preset for the website and a preset for "
-                 "Equalizer APO. "
-                 "You can load it again when necessary. It keeps settings, not your files.",
+         "text": "A preset keeps all settings under a name, e.g., one for the website and one for Equalizer "
+                 "APO. Load it again when you need it; it keeps settings, not your files.",
          "demo": [{"run": preset_demo, "say": "Save the settings as a preset, and load it again"}]},
         {"chapter": "More", "title": "History", "target": lambda: page.hist_btn,
-         "text": "Your previous EQs. The app keeps them after you close it: saved or copied EQs (or all "
-                 "results: History keeps, at the top of History). Show opens an EQ again with its files. Its ⋯ menu has Copy, Keep "
-                 "to compare (it adds the EQ to your EQs to compare) and Remove from History.",
+         "text": "History has your previous EQs, also after you close the app; History keeps (at the top) sets "
+                 "which ones. Show opens an EQ again with its files. Its ⋯ menu has Copy, Keep to compare and "
+                 "Remove from History.",
          "demo": lambda: [{"click": lambda: page.hist_btn, "say": "History: your previous EQs", "then": history_demo}]
          + ([{"at": lambda: page.eqd_show, "say": "Below Measurement: a message if History has an EQ for it. "
                                                   "Show in History… opens these EQs"}]
             if page.eqd_show.isVisible() else [])},
-        {"chapter": "More", "title": "Do you have only a picture of a graph?", "target": lambda: page.trace_btn,
-         "text": "Trace a graph image… changes the picture of a graph into a measurement or a target. It also has a "
-                 "Guide. You can also paste or drag a picture on the window.",
-         "demo": [{"at": lambda: page.trace_btn, "say": "A picture of a graph becomes a curve"}]},
+        {"chapter": "More", "title": "Do you have only an image of a graph?", "target": lambda: page.trace_btn,
+         "text": "Trace a graph image… turns an image of a graph into a measurement or a target. It has its "
+                 "own Guide, and you can also paste or drag an image on the window.",
+         "demo": [{"at": lambda: page.trace_btn, "say": "An image of a graph becomes a curve"}]},
         {"chapter": "More", "title": "Your devices", "target": lambda: win.nav["devices"], "top bar": True,
-         "text": "Devices gives each playback device its EQ through Equalizer APO, and Profiles shows the EQs. The EQ "
-                 "changes automatically when the device becomes active, and a line shows if Equalizer APO uses the EQ. "
-                 "Use on device puts a result there with one click. Two hotkeys operate in all programs (Settings). One "
-                 "changes the EQ of the active device to the next EQ. The other disables its EQ and enables it again, "
-                 "at the same level, to compare.",
+         "text": "Devices gives each playback device its EQ through Equalizer APO, and Profiles shows the EQs. "
+                 "The EQ changes when a device becomes active, and Use on device puts a result there with one "
+                 "click. Two hotkeys work in all apps: “Next EQ of the active device” and “EQ off and on, to "
+                 "compare”.",
          "demo": [{"at": lambda: win.nav["devices"], "say": "The EQ of each device"},
                   {"at": lambda: win.nav["profiles"], "say": "Your EQs, as profiles"},
                   {"at": lambda: win.nav["settings"], "say": "The hotkeys: the next EQ, and EQ off and on to compare"}]},
         {"chapter": "More", "title": "Settings", "target": lambda: st.adv.btn, "before": website_open, "after": tab_back,
-         "text": "More settings (below Settings, in Make the EQ) has the settings that the app sets for you, with a tab "
-                 "for each part. The Best fit tab has its layout, limits, penalties and your filters. The Website best "
-                 "settings tab has its lists (with that method only). Gain ranges has a row of two boxes for each "
-                 "range, with Add a range below the rows. CPU cores is last in the tab of Best fit or Website best "
-                 "settings. The other tabs are Website, Saved files and History. On Website, Which website to copy is “The database of the measurement” at first: the Website "
-                 "methods use the values of your measurement's website, and a gray line says where they come from. "
-                 "A website with no gain or Q boxes fixes those values, so their boxes are off. A list of more than 15 "
-                 "items, for example Layout or Which website to copy, opens with a search box. The Settings screen "
-                 "(top bar) has the location of your files, backups, Offline and Start with Windows.",
+         "text": "More settings (below Settings) has tabs: Best fit, Website best settings, Website, Saved "
+                 "files and History. On Website, Which website to copy starts at “The database of the "
+                 "measurement”; a gray line names the source. The Settings screen (top bar) has your files' "
+                 "location, backups, Offline and Start with Windows.",
          # (More settings open on its Website tab for the step; with Best fit or Website AutoEQ: find the best
          # settings, the demo shows the method's tab first (Gain ranges' rows, CPU cores), then Website again)
          "demo": lambda: [{"at": lambda: st.adv.btn, "x": 0.1, "say": "More settings: the settings that the app sets for you",
@@ -941,11 +907,10 @@ def eq_steps(page):
          + ([{"at": lambda: st.site_note, "x": 0.2, "say": "Where the values come from"}] if st.site_note.text() else [])
          + ([{"at": lambda: win.nav["settings"], "say": "The settings of the app"}] if hasattr(win, "nav") else [])},
         {"chapter": "More", "title": "Help, and the end of the Guide", "target": lambda: win.help_btn, "top bar": True,
-         "text": "Help gives information about the words of the app (Q, shelf, rig, pre-amp…) and the solutions to "
-                 "frequent problems. Move the "
-                 "mouse to a setting to see its function. You can open the Guide again to see a step.",
-         "demo": [{"at": lambda: win.help_btn, "say": "Help: information about the app, and the frequent problems"},
-                  {"at": lambda: page.sa, "say": "Move the mouse to a setting to see its function"}],
+         "text": "Help has every setting and term, and answers to common problems. Some settings also show a "
+                 "short line when you point at them. You can open the Guide again to see a step.",
+         "demo": [{"at": lambda: win.help_btn, "say": "Help: every setting and term, and common problems"},
+                  {"at": lambda: page.sa, "say": "Some settings show a short line when you point at them"}],
          "buttons": [("Open Help", lambda: win.open_help())] if hasattr(win, "open_help") else []},
     ]
     # (the steps about the app window's top bar: only when the screen is in it, not on its own as in the checks)

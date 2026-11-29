@@ -139,7 +139,7 @@ def check_run(mode, cfg, curves):
     if room is not None and n_mine > room:  # (more than the device holds whatever is added)
         raise ValueError(f"You have {n_mine} filter{'' if n_mine == 1 else 's'}, but {layouts.name(bf['layout'])} allows at "
                          f"most {room}. Remove extra filters in “Start from your filters” (More settings › Best fit) "
-                         f"or on the result card.")
+                         f"or in Your result.")
 
 
 # The last few site sweeps' results, by their inputs and settings: the site's AutoEQ gives the same result for the

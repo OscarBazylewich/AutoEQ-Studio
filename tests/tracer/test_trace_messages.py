@@ -107,5 +107,5 @@ def test_your_value_ends_with_a_new_picture_as_help_says(check):
     with open(guide_file, encoding="utf-8") as fh:
         guide = fh.read()
     check("tracer: a value you set stops being yours with a new picture, and Help and the Guide say so",
-          yours and not t.is_your_value("tol") and "until you click ↺ or open a new picture" in body
-          and "next picture" not in body and "until you click ↺ or open a new picture" in guide, body)
+          yours and not t.is_your_value("tol") and "until you click ↺ or open a new image" in body
+          and "next image" not in body and "until you click ↺ or open a new image" in guide, body)

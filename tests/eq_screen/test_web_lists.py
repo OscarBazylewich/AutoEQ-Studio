@@ -185,7 +185,7 @@ def test_words_of_a_website_entry(check):
               "target line. If the line stops before an end of the frequency axis, 3 Save shows its first and last "
               "frequency.",
               # (2026-11-16: one add button, whose name follows the type in "The graph shows")
-              "For an entry of a target or from Find a target, the tracer selects “A target line”. Thus, the add "
+              "For an entry of a target or from Find a target, the tracer selects “A target line”. So, the add "
               "button is Add as target. The text on 3 Save tells you to click it. If the app cannot trace only the "
               "target line, remove the measurement curve from the graph of the website, then capture the graph again.")
     check("website words: Help tells to show only the target for an entry of a target",

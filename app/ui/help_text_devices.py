@@ -60,13 +60,13 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                {'key': '#hotkey',
                                 'title': 'Next EQ of the active device (Settings)',
                                 'body': ['This hotkey operates in all apps. It changes the EQ of the active device to '
-                                         'each of its profiles in sequence, then to Off. The initial hotkey is '
+                                         'each of its profiles in sequence, then to Off. The default hotkey is '
                                          'Ctrl+Alt+E. You can click the box and press different keys. The ✕ in the box '
                                          'removes the hotkey. Windows does not accept keys that a different app '
                                          'uses.']},
                                {'key': '#onoff-hotkey',
                                 'title': 'EQ off and on, to compare (Settings)',
-                                'body': ['This hotkey operates in all apps (the initial hotkey is Ctrl+Alt+Space). It '
+                                'body': ['This hotkey operates in all apps (the default hotkey is Ctrl+Alt+Space). It '
                                          'disables the EQ of the active device, to compare the sound with no EQ. Then it '
                                          'enables the EQ again. AutoEQ Studio does not save this condition. If you '
                                          'select an EQ for the device, or start AutoEQ Studio again, the EQ is on '
@@ -77,8 +77,8 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'This bar is the same as the bar of Use for 5 minutes on.']},
                                {'key': '#onoff-matched',
                                 'title': 'Match loudness when EQ is off (the on/off hotkey)',
-                                'body': ['On (the initial setting): “off” is no EQ, at a lower volume. It has the same '
-                                         'loudness as the EQ (pink noise as the ear hears it, as in Listen). Thus, you '
+                                'body': ['On (the default setting): “off” is no EQ, at a lower volume. It has the same '
+                                         'loudness as the EQ (pink noise as the ear hears it, as in Listen). So, you '
                                          'compare the sound, not the volume: a sound with more loudness is almost '
                                          'always better to the ear. The notification shows the difference. If an EQ with '
                                          'no pre-amp has more loudness than no EQ, the same level is not possible '

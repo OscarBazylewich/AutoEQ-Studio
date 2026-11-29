@@ -281,7 +281,7 @@ def test_guide_puts_the_tab_back(eq_screen, check):
     tw.show_tab(2)
     t = guide.start_trace(tw)
     t.all_chk.setChecked(False)
-    t.go_to_step(next(n for n, st in enumerate(t.steps) if st["title"] == "Examine the axes"))
+    t.go_to_step(next(n for n, st in enumerate(t.steps) if st["title"] == "Check the axes"))
     during_sample = tw.pages.currentIndex()
     t.end()
     sample_yours = tw.pages.currentIndex()

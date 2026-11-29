@@ -37,7 +37,7 @@ HAND_SOURCES = (("empty", "An empty EQ", "Double-click the graph or click Add fi
 PASTE_FIRST = "Paste filters in the Filters box first"
 # (the card's Add filter while a calculated EQ with edits is shown: a new manual EQ there would lose the edits, which
 # are kept only in the filters shown, so nothing starts and this bubble at Add filter says why)
-EDITS_SHOWN = "Can't start an empty EQ: the EQ shown has edits. Use Add filter on the result card, or Undo all first."
+EDITS_SHOWN = "Can't start an empty EQ: the EQ shown has edits. Use Add filter in Your result, or Undo all first."
 # (Start from with no profile: the bubble at Start and the ⓘ say these words)
 NO_PROFILES = "No device profiles yet. Add one in Devices first, then select it here."
 # (Calculate with no curves: no files, or files that gave no curves, whose cause is in the line below the EQ graph)
@@ -435,7 +435,7 @@ class EqResult:
         if site:
             # (the same line after an edit of the filters: the title's "edited" tells that they changed)
             self.site_text.setText(
-                "Enter in squiglink AutoEQ: Filter rows <b>{rows}</b> · Frequency Range <b>{freq_low}</b> to "
+                "Enter in squig.link AutoEQ: Filter rows <b>{rows}</b> · Frequency Range <b>{freq_low}</b> to "
                 "<b>{freq_high}</b> · Gain Range <b>{gain_min}</b> to <b>{gain_max}</b> · Q Range <b>{q_min}</b> to "
                 "<b>{q_max}</b> → Pre-amp <b>{pre:.1f} dB</b>".format(
                     pre=float(r.get("preamp") or 0), **{k: r.get(k, "–") for k in ("rows", "freq_low", "freq_high",

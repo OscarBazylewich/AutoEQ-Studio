@@ -34,12 +34,12 @@ It is a Windows desktop app (Python and Qt), not a website. It also operates wit
   Wavelet, Poweramp, USB Audio Player PRO, Qudelix, FiiO, miniDSP, EasyEffects and other apps. The app also makes an
   HTML report.
 - **Listen:** you hear the EQ through your headphones, at the same level. You can hide the names, or do an ABX test.
-  In each trial, X is A or B at random. At the end, the app shows your result, and how frequently random selections get the same result or a better
+  In each trial, X is A or B at random. At the end, the app shows your result, and how often random selections get the same result or a better
   result.
-- **Graph tracer:** this tool changes a picture of a frequency response graph (for example, a data sheet or a
+- **Graph tracer:** this tool changes an image of a frequency response graph (for example, a data sheet or a
   screenshot from a website) into a measurement or a target. It reads the axes with the text reader of Windows. Some
   databases do not let other programs download their files. For their entries (measurements and targets), the app
-  opens the website in your browser. Then it automatically traces a picture of the graph that you copy.
+  opens the website in your browser. Then it automatically traces an image of the graph that you copy.
 - **Devices and the tray:** profiles for each device, a tray icon, a hotkey, notifications, and a test that shows if
   Equalizer APO uses the EQ. The on/off hotkey disables the EQ of the active device and enables it again, to compare.
   “Off” has the same loudness as the EQ: only the sound is different. You can also update a profile with a new EQ.
@@ -71,7 +71,7 @@ It is a Windows desktop app (Python and Qt), not a website. It also operates wit
 
 The installer installs the app for your Windows account only (an administrator password is not necessary). The app
 contains its Python. Other items are not necessary. The installer does not have a digital signature.
-Thus, Windows can show "Windows protected your PC". If Windows shows this message, click **More info**. Then
+So, Windows can show "Windows protected your PC". If Windows shows this message, click **More info**. Then
 click **Run anyway**.
 
 To update the app, start the Setup file of a newer version. The installer keeps your files and settings.
@@ -80,7 +80,7 @@ To update the app, start the Setup file of a newer version. The installer keeps 
 
 1. Download this repository (**Code** > **Download ZIP**). Unzip the file. You can also clone the repository.
 2. Double-click `AutoEQ Studio.bat`. At the first start, the app installs its Python packages (Qt, numpy, scipy
-   and other packages, approximately 150 MB) in a `.venv` folder. After that, the app opens quickly.
+   and other packages, about 150 MB) in a `.venv` folder. After that, the app opens quickly.
 3. On Make an EQ, click **Guide** (at the top right) to start the Guide. **Help** has data about all settings.
 
 To use the EQ for each device, install Equalizer APO on your devices. Then click **Add AutoEQ Studio to APO…** in

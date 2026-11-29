@@ -40,7 +40,7 @@ from ui.forms import Field, Fold, Form, Limits, fmt_list, help_of
 
 ADJUST_GAINS = ("tilt", "bass_gain", "halftilt_gain", "ear_gain", "treble_gain", "air_gain")  # (eq.service's)
 CURVE_KEYS = ("target_adjust.","site.", "scoring.band_hz", "files.", "rig_convert.")  # (settings.js)
-FORMATS = [("apo", "Equalizer APO / squiglink filters (.txt)"), ("graphic", "GraphicEQ for Wavelet (.txt)"),
+FORMATS = [("apo", "Equalizer APO / squig.link filters (.txt)"), ("graphic", "GraphicEQ for Wavelet (.txt)"),
            ("poweramp", "Poweramp / Poweramp Equalizer preset (.json)"),
            ("uapp", "USB Audio Player PRO parametric EQ preset (.xml)"),
            ("soundsource", "SoundSource headphone EQ, macOS (.txt)"), ("voicemeeter", "Voicemeeter bus EQ, Windows (.xml)"),
@@ -292,7 +292,7 @@ class EqSettings:
              + [("", [("export." + k, "check")], None, {"ends_row": k == FORMATS[-1][0]}) for k, name in FORMATS] + [
                 ("Impulse response sample rate", [("export.convolution_rate", "choice", _opts(C["export.convolution_rate"]))],
                  lambda: S()["export"]["convolution"]),
-                ("Pre-amp rounding", [("export.preamp_rounding", "choice", [("safe", "Safe (lower value)"), ("site", "Same as squiglink")])]),
+                ("Pre-amp rounding", [("export.preamp_rounding", "choice", [("safe", "Safe (lower value)"), ("site", "Same as squig.link")])]),
                 ("More headroom (dB)", [("export.extra_headroom", "num")]),
                 ("Q decimals in saved files", [("export.q_decimals", "num")])]),
             # (History's two settings, History keeps and its tick box, are at the top of the History window: the

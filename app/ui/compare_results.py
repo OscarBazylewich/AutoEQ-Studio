@@ -322,7 +322,7 @@ class CompareResults(QDialog):
         target adjustments and curve settings too, when the app still has them), said in this window's line."""
         o = self.chosen()[i]
         if o["label"].startswith("Shown: "):
-            self.footer.say("Already on the result card")
+            self.footer.say("Already in Your result")
             return
         if o["run"] is None:
             self.page.show_history_entry(o["entry"], say=self.footer.say)
@@ -332,4 +332,4 @@ class CompareResults(QDialog):
             self.page.run_result = o["run"]
             self.page.name_edit.clear()
         self.page.show_result(o["rid"])
-        self.footer.say(f"Shown on the result card: {o['label']}")
+        self.footer.say(f"Shown in Your result: {o['label']}")

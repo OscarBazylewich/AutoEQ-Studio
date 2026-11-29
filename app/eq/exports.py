@@ -115,12 +115,12 @@ def parse_filters(text, fs=eqtext.FS):
                 raise ValueError(f"Your filters, line {i}: “{(word[1] if word else value).upper()}” filters aren't "
                                  f"supported (only peaking, low-shelf, and high-shelf)")
             if kind == "bad":
-                raise ValueError(f"Your filters, line {i}: couldn't parse “{s[:60]}” ({value}). {_FORMATS_HINT}")
+                raise ValueError(f"Your filters, line {i}: couldn't read “{s[:60]}” ({value}). {_FORMATS_HINT}")
             out.append({k: value[k] for k in ("type", "freq", "gain", "q")})
             continue
         f = eqtext.plain_line(s)
         if f is None:
-            raise ValueError(f"Your filters, line {i}: couldn't parse “{s[:60]}”. {_FORMATS_HINT}")
+            raise ValueError(f"Your filters, line {i}: couldn't read “{s[:60]}”. {_FORMATS_HINT}")
         out.append(f)
     try:
         return clean_filters(out)
@@ -587,7 +587,7 @@ def write_report(curves, band, device, target_name, n_files, cards, grids=(), ou
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, report_name(device, target_name, name))
     report.write(path, title=f"{device} → {target_name}",
-                 subtitle=f"{n_files} measurement file{'s' if n_files > 1 else ''} (squiglink average) · "
+                 subtitle=f"{n_files} measurement file{'s' if n_files > 1 else ''} (squig.link average) · "
                           f"RMS errors across {band[0]}–{band[1]} Hz · without EQ: {no_eq:.2f} dB",
                  curves=curves, band=band, cards=cards, grids=grids)
     return path

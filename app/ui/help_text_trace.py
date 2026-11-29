@@ -27,12 +27,12 @@ SETTINGS_TRACE = [{'title': 'Trace a graph image',
                               'body': ["The app adjusts the tracer's settings for the image: color tolerance, points per "
                                        'octave, the range to save and dashed lines. If you change a setting, it '
                                        'shows “custom”. The app keeps your value until you click ↺ or open a new '
-                                       'picture.',
+                                       'image.',
                                        'The app always works carefully. It makes the labels larger before it reads them, '
                                        'and tries again if necessary. It puts the traced line between pixels. If a traced '
                                        'line stops before the end of the curve, it tries again as a dashed line and with '
                                        'more color tolerance. (Before version 1.0.13, a slider set the speed and the '
-                                       'precision. With each setting, the time was approximately 1 s, and the fast '
+                                       'precision. With each setting, the time was about 1 s, and the fast '
                                        'setting did not find dashed lines.)']},
                              {'key': '#tr-d1',
                               'title': 'Top red line (dB)',
@@ -44,7 +44,7 @@ SETTINGS_TRACE = [{'title': 'Trace a graph image',
                              {'key': '#tr-f1',
                               'title': 'Left blue line (Hz)',
                               'body': ['The frequency of the grid line at the left blue line. If the app reads it from '
-                                       'the image, the app writes it here. Examine it.']},
+                                       'the image, the app writes it here. Check it.']},
                              {'key': '#tr-f2',
                               'title': 'Right blue line (Hz)',
                               'body': ['The frequency of the grid line at the right blue line.']},
@@ -62,7 +62,7 @@ SETTINGS_TRACE = [{'title': 'Trace a graph image',
                                        'the traced line goes to a different line, decrease it.']},
                              {'key': '#tr-ppo',
                               'title': 'Points per octave',
-                              'body': ['The number of points per octave that the app saves. squiglink uses 48. '
+                              'body': ['The number of points per octave that the app saves. squig.link uses 48. '
                                        'More points only make the file larger.']},
                              {'key': '#tr-fmin',
                               'title': 'Save from … to (Hz)',
@@ -72,29 +72,29 @@ SETTINGS_TRACE = [{'title': 'Trace a graph image',
                               'title': 'Name',
                               'body': ["The saved file's name. If there is more than one curve, the app adds the label of "
                                        'each curve to its file name (for example, L and R).',
-                                       'For a picture from a website, the file has the name of the entry. With more '
+                                       'For an image from a website, the file has the name of the entry. With more '
                                        'than one measurement curve, each file also has the name of its curve.']},
                              {'key': '#tr-dashed',
                               'title': 'Dashed or dotted line',
                               'body': ['For dashed or dotted curves: the traced line continues across the spaces.']},
                              {'key': '#tr-shows',
                               'title': 'The graph shows',
-                              'body': ['The type of the graph in the picture. The name of the add button and the gray '
+                              'body': ['The type of the graph in the image. The name of the add button and the gray '
                                        'text below it change with your selection.',
-                                       ['A measurement: the picture shows the frequency response of an IEM or '
+                                       ['A measurement: the image shows the frequency response of an IEM or '
                                         'headphone. Add as measurement saves the curve and does not change it.',
-                                        'A measurement as the difference from a target: the picture shows the '
+                                        'A measurement as the difference from a target: the image shows the '
                                         'difference of an IEM or headphone from a target (a compensated graph). '
                                         'Select that target in “Target of the graph”. Add as measurement adds the '
                                         'target to the curve and saves the result.',
-                                        'A target line: the picture shows a target. Add as target saves the selected '
+                                        'A target line: the image shows a target. Add as target saves the selected '
                                         'curve as a target and does not change it.',
-                                        'A target line as the difference from a target: the picture shows the '
+                                        'A target line as the difference from a target: the image shows the '
                                         'difference of a target from a different target (a compensated graph). Select '
                                         'the different target in “Target of the graph”. Add as target adds it to the '
                                         'selected curve and saves the result as a target.'],
-                                       'For a picture from a website, the app makes the selection. For an entry of a '
-                                       'target or from Find a target, it selects “A target line”. For a picture with '
+                                       'For an image from a website, the app makes the selection. For an entry of a '
+                                       'target or from Find a target, it selects “A target line”. For an image with '
                                        'only a target line, it also selects “A target line”. For other entries, it '
                                        'selects “A measurement”. You can change the selection.']},
                              {'key': '#tr-comp',
@@ -107,11 +107,11 @@ SETTINGS_TRACE = [{'title': 'Trace a graph image',
                               'title': 'Add the target line as target…',
                               'body': ["Save the graph's target line as a new target. You give its name first. It "
                                        'shows only when the app found a target line next to a measurement in a '
-                                       'picture from a website.',
-                                       'If the picture has only a target line, the app traces that line as the curve '
-                                       'and selects “A target line” in “The graph shows”. Thus, the add button is Add '
+                                       'image from a website.',
+                                       'If the image has only a target line, the app traces that line as the curve '
+                                       'and selects “A target line” in “The graph shows”. So, the add button is Add '
                                        'as target. If you select “A measurement”, Add as measurement also adds the '
-                                       'line. If the picture has more than one target line, show only one target on '
+                                       'line. If the image has more than one target line, show only one target on '
                                        'the graph of the website, then capture the graph again.',
                                        'Add as measurement does not add the target line. If you change the target line '
                                        '(for example, you erase a part of it or rename it), it becomes a measurement '

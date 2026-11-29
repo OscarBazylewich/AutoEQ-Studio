@@ -1,6 +1,6 @@
 """Trace a graph image's Guide (AutoEQ Local's tracer TOUR, told for AutoEQ Studio's window; ui/tour.py shows it):
-trace_steps(tw), every step in order, and start_trace(tw), the tour, on the sample graph when no picture is
-open. The chapters: The parts of this window, Picture, then one for each of the window's tabs (1 · Axes, 2 · Trace,
+trace_steps(tw), every step in order, and start_trace(tw), the tour, on the sample graph when no image is
+open. The chapters: The parts of this window, Image, then one for each of the window's tabs (1 · Axes, 2 · Trace,
 3 · Save); a step in a tab's chapter shows its tab first ("before"); the tab that you had comes back when the Guide
 closes. The steps of 2 · Trace go in the card's order: Trace automatically first, Trace manually and Correct the
 curve last.
@@ -9,7 +9,7 @@ from ui import tour
 
 # (the demo of the step Trace manually: what each tool does, in the words of the step's text, and its key)
 TOOL_DEMO = {"trace": "Click a curve to follow it (T)", "draw": "Drag along the curve to draw it manually (D)",
-             "erase": "Drag a box around an incorrect part (E)", "pan": "Drag the picture (H)"}
+             "erase": "Drag a box around an incorrect part (E)", "pan": "Drag the image (H)"}
 
 
 # ---------------------------------------------------------------- the tracer's own Guide
@@ -48,46 +48,41 @@ def trace_steps(tw):
     sample = " This sample graph closes at the end of the Guide." if getattr(tw, "sample_open", False) else ""
     steps = [
         {"chapter": "The parts of this window", "title": "How to trace a graph", "target": lambda: tw.stage,
-         "text": "You trace a graph in 4 steps: you open a picture, examine the axes that the app found, trace the "
-                 "curve, and save it. Trace automatically traces the curve, and you save it as a measurement or a "
-                 "target. The tabs 1 Axes, 2 Trace and 3 Save show one step at a time. The app shows its messages "
-                 "below the settings, at the bottom right, and what to do first at the button that you clicked. The "
-                 "list of steps (at the top of this box) has Play all steps and the speed of the demos." + sample},
-        {"chapter": "Picture", "title": "The picture", "target": lambda: tw.stage,
-         "text": "Click Open image…, drag a picture of a graph here, or paste it (Ctrl+V). Its name shows at the top, "
-                 "and Remove image removes an incorrect picture. Zoom in and out with the mouse wheel. Move the "
-                 "picture with the right mouse button (or Space). F shows all the picture. The box at the top left "
-                 "shows the frequency and dB at the mouse.",
-         "demo": [{"at": lambda: tw.stage, "x": 0.5, "y": 0.5, "say": "Drag, paste or open a picture here"},
+         "text": "In 4 steps, open an image, check the axes that the app found, trace the curve and save it. Trace "
+                 "automatically traces the curve, and you save it as a measurement or a target. The tabs 1 "
+                 "Axes, 2 Trace and 3 Save show one step at a time." + sample},
+        {"chapter": "Image", "title": "The image", "target": lambda: tw.stage,
+         "text": "Click Open image…, drag an image of a graph here, or paste it (Ctrl+V); Remove image removes "
+                 "it. The mouse wheel zooms, the right mouse button (or Space) moves the image, and F shows "
+                 "all of it. The box at the top left shows the frequency and dB at the mouse.",
+         "demo": [{"at": lambda: tw.stage, "x": 0.5, "y": 0.5, "say": "Drag, paste or open an image here"},
                   {"drag": lambda: tw.stage, "from": (0.35, 0.6), "to": (0.55, 0.45),
-                   "say": "The right mouse button (or Space) moves the picture. The mouse wheel zooms in and out."}]},
-        {"chapter": "Picture", "title": "Automatic settings", "target": lambda: tw.auto_on.parentWidget(),
-         "text": "The app adjusts these settings for the picture: color tolerance, points per octave, the range to "
-                 "save and dashed lines. It makes the labels larger before it reads them, and puts the traced line "
-                 "between pixels. If a traced line stops before the end of the curve, the app tries again. If "
-                 "you change a setting, it shows “custom” until you click ↺ or open a new picture."},
-        {"chapter": "1 · Axes", "title": "Examine the axes", "target": lambda: tw.boxes["d1"].parentWidget(),
+                   "say": "The right mouse button (or Space) moves the image. The mouse wheel zooms in and out."}]},
+        {"chapter": "Image", "title": "Automatic settings", "target": lambda: tw.auto_on.parentWidget(),
+         "text": "These settings adjust to the image: color tolerance, points per octave, the range to save "
+                 "and dashed lines. If a traced line stops before the end of the curve, it is traced again. A "
+                 "setting that you change shows “custom” until you click ↺ or open a new image."},
+        {"chapter": "1 · Axes", "title": "Check the axes", "target": lambda: tw.boxes["d1"].parentWidget(),
          "before": tab(0),
-         "text": "The red lines show two dB grid lines, and the blue lines show two frequency grid lines. The app puts "
-                 "them on grid lines and reads their labels (the green boxes show the labels that it used). If a line "
-                 "is not correct, drag it to a different grid line. Then type its value: Red lines (dB) has the top "
-                 "and bottom values, and Blue lines (Hz) has the left and right values.",
+         "text": "The red lines mark two dB grid lines, and the blue lines two frequency grid lines. If one is "
+                 "wrong, drag it to another grid line and enter its value below. The green boxes show the "
+                 "labels that the app read.",
          "demo": [{"at": lambda: tw.boxes["d1"], "say": "The top red line's dB"},
                   {"at": lambda: tw.boxes["d2"], "say": "The bottom red line's dB"},
                   {"at": lambda: tw.boxes["f1"], "say": "The left blue line's Hz"},
                   {"at": lambda: tw.boxes["f2"], "say": "The right blue line's Hz"}]},
         {"chapter": "1 · Axes", "title": "Align with grid lines and follow them", "target": lambda: [tw.snap, tw.every],
          "before": tab(0),
-         "text": "Align with grid lines keeps the lines that you drag on grid lines. Follow all grid lines uses all the "
-                 "grid lines between them, for irregular axes. Keep the two selected."},
+         "text": "Align with grid lines keeps the lines that you drag on grid lines. Follow all grid lines "
+                 "uses all the grid lines between them, for uneven axes. Keep both selected."},
         {"chapter": "1 · Axes", "title": "Read labels / Find axes again", "target": lambda: [tw.ocr_btn, tw.detect_btn],
          "before": tab(0),
          "text": "These buttons read the labels or find the grid lines again, for example to undo your manual changes."},
         {"chapter": "2 · Trace", "title": "Trace automatically", "target": lambda: [tw.auto_btn, tw.tol, tw.swatch_lab, tw.swatch],
          "before": trace_tab_traced,
-         "text": "This button finds a curve and follows it. Click it again for the next curve (for example, the other "
-                 "channel). If a traced line stops before the end of the curve, the app tries again as a dashed "
-                 "line, or with more tolerance. Traced color shows the color that it follows.",
+         "text": "This button finds a curve and follows it; click it again for the next curve (e.g., the other "
+                 "channel). If a traced line stops early, it tries again as a dashed line or with more "
+                 "tolerance. Traced color shows the color that it follows.",
          "demo": [{"click": lambda: tw.auto_btn, "say": "It finds and follows a curve"},
                   {"at": lambda: tw.swatch, "say": "The color that it traced"}]},
         {"chapter": "2 · Trace", "title": "Dashed or dotted lines", "target": lambda: tw.dashed, "before": tab(1),
@@ -95,15 +90,16 @@ def trace_steps(tw):
                  "spaces, the automatic settings select this tick box."},
         {"chapter": "2 · Trace", "title": "More than one curve", "target": lambda: [tw.curves_box, tw.add_btn],
          "before": trace_tab_traced,
-         "text": "Each traced curve has its name (L, R…). Its colored dot selects it, and ✕ removes it. The tools "
-                 "change the selected curve. Add a curve starts a new curve. If you save the curves together, they "
+         "text": "Each traced curve has its name (L, R…): its colored dot selects it, and ✕ removes it. The "
+                 "tools change the selected curve, and Add a curve starts a new one. Curves saved together "
                  "become one device.",
          "demo": [{"at": lambda: tw.curves_box, "say": "Each traced curve and its name"},
                   {"at": lambda: tw.add_btn, "say": "Start a new curve (the other channel)"}]},
         {"chapter": "2 · Trace", "title": "Trace manually", "target": lambda: list(tw.tool_btns.values()),
          "before": tab(1),
-         "text": "Click curve: click a curve to follow it. Draw: drag along the curve to draw it manually. "
-                 "Erase: drag a box around an incorrect part. Move: drag the picture. The keys are T, D, E and H.",
+         "text": "Click curve follows a curve that you click, and Draw draws one along your drag. Erase "
+                 "removes the part in a box that you drag, and Move drags the image. The keys are T, D, E and "
+                 "H.",
          # (not the tools' tooltips: Click curve, Draw and Erase have none since the text survey, 2026-11-24)
          "demo": lambda: [{"at": (lambda b=b: b), "say": TOOL_DEMO[k]} for k, b in tw.tool_btns.items()]},
         {"chapter": "2 · Trace", "title": "Correct the curve", "target": lambda: list(tw.edit_btns.values()),
@@ -113,20 +109,19 @@ def trace_steps(tw):
          "demo": lambda: [{"at": (lambda b=b: b), "say": b.toolTip()} for b in tw.edit_btns.values()]},
         {"chapter": "3 · Save", "title": "The graph shows",
          "target": lambda: [tw.shows] + ([tw.comp] if tw.comp.isVisible() else []), "before": tab(2),
-         "text": "Select the type of the graph here. “A measurement”: the app saves the curve and does not change "
-                 "it. “A target line”: the app saves the curve as a target. The 2 types with a difference from a "
-                 "target are for a compensated graph (for example, “compensated to DF”). Then select that target "
-                 "(it must be in the app) in Target of the graph, and the app adds it to the curve. For a picture "
-                 "from a website, the app makes the selection, and you can change it.",
+         "text": "Select the graph's type: “A measurement” saves the curve as it is, “A target line” as a "
+                 "target. A compensated graph needs a type “as the difference from a target” and a Target "
+                 "of the graph. For an image from a website, the type is selected for you, and you can change "
+                 "it.",
          # (the card keeps off the row that the demo shows under the list, and the add button)
          "avoid": lambda: [tw.comp_lab, tw.comp, tw.save_btn],
          "demo": [{"click": lambda: tw.shows, "say": "Click The graph shows", "then": shows_demo}]},
         {"chapter": "3 · Save", "title": "Save", "target": lambda: [tw.save_btn, tw.download_btn],
          "before": tab(2),
-         "text": "The add button has the name of the selected type. Add as measurement adds the curves to the app "
-                 "and uses them. Add as target adds the selected curve as a target. The gray text below the buttons "
-                 "tells how the app saves the curve. Save .txt… makes a file for other apps. Add the target line as "
-                 "target… adds the target line that the app found next to a measurement in a picture from a website.",
+         "text": "The add button has the name of the selected type: Add as measurement or Add as target. The "
+                 "gray text below tells how the curve is saved, and Save .txt… makes a file for other apps. "
+                 "Add the target line as target… saves the target line found next to a measurement from a "
+                 "website.",
          # (the card keeps off what the words name under the row: the gray text, the button of the target line and
          # the note. It covered them with a picture from a website, 2026-11-11)
          "avoid": lambda: [tw.save_what, tw.save_note, tw.save_line],
@@ -136,8 +131,8 @@ def trace_steps(tw):
                   {"at": lambda: tw.save_what, "say": "How the app saves the curve"},
                   {"at": lambda: tw.download_btn, "say": "A .txt file for other apps"}]},
         {"chapter": "3 · Save", "title": "The end", "target": lambda: tw.guide_btn,
-         "text": "Make sure that the picture includes the labels. Larger pictures give better results. Before you "
-                 "save, examine the green boxes and the lines."},
+         "text": "Make sure that the image includes the labels. Larger images give better results. Before you "
+                 "save, check the green boxes and the lines."},
     ]
     return steps
 

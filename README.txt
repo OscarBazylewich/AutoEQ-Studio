@@ -42,7 +42,7 @@ To move all your data from a copy that you started from its folder:
 Update: start a newer Setup. It closes AutoEQ Studio first (or tells you to close it), and keeps your files and
 settings.
 Uninstall (Installed apps > AutoEQ Studio > Uninstall): it removes AutoEQ Studio from Equalizer APO and from Start
-with Windows. Each device gets the initial settings of APO. Then you select if it also deletes your settings, History
+with Windows. Each device gets the default settings of APO. Then you select if it also deletes your settings, History
 and downloaded curves. Documents\AutoEQ Studio always stays.
 Only one AutoEQ Studio can operate at a time. Before you start the installed copy, stop the copy from its folder:
   1. In the Settings of that copy, clear the Start with Windows tick box.
@@ -66,12 +66,12 @@ an update or a new copy can delete your files.
 A previous version of AutoEQ Studio kept them in its folder (inputs\target, inputs\measurement, output\, presets\).
 The first time that Make an EQ opens, it can move them: Move them, Select a different folder…, or Not at this time.
 After Not at this time, the message shows again the next time. Backups from before and after this change use the
-same names. Thus, each version can load them.
+same names. So, each version can load them.
 
 START IT FROM ITS FOLDER
 ------------------------
 Double-click "AutoEQ Studio.bat". The first time, it installs its Python packages (Qt, numpy, scipy and others,
-approximately 150 MB). It must have 64-bit Python 3.10 or a newer version. Then it opens its window and puts an icon
+about 150 MB). It must have 64-bit Python 3.10 or a newer version. Then it opens its window and puts an icon
 near the clock (the tray). If you cannot see the icon, click the ^ arrow near the clock.
 When you close the window, the app continues in the tray. Exit AutoEQ Studio is in the right-click menu of the icon.
 If you start the app again while it operates, it only shows its window.
@@ -79,20 +79,14 @@ If you start the app again while it operates, it only shows its window.
 The top bar is also the title bar of the window. It has the screens (Make an EQ, Devices, Profiles, Settings). On the
 right side, it has Presets and Guide (on Make an EQ), Help, Online, and the buttons Minimize, Maximize and
 Close. If the window has a small width, the screens, Presets and Guide show only their symbols (their names are in
-their tooltips). The window is light or dark, the same as Windows (Settings > Personalization > Colors), and it
-changes when Windows changes. With a Windows contrast theme (Settings > Accessibility > Contrast
-themes), the window uses the colors of that theme.
-The window looks almost the same as the apps of Windows 11. The primary buttons, the tick boxes and the selected
-items have your Windows accent color (on the same Colors page). On Windows 11, the background of the window is Mica,
-with a color from your desktop picture. The background has no color when a different window is active, or when
-Transparency effects are off.
+their tooltips).
 You can go to each control with Tab (in the top bar, go to the screens with the arrow keys). In the tracer, Tab goes
 only to the text boxes, the lists, the slider, and the buttons Open image…, Remove image and Guide. You operate the
 other controls of the tracer with the mouse, and some of its buttons also have keys (refer to TRACE A GRAPH). While you
 use the keyboard, a line around a control shows that the keys operate this control. After you click with the mouse, the
 line does not show. Each control has a name for a screen reader.
 
-Guide: the 31 steps to make an EQ on Make an EQ (select, the settings, calculate, examine, save, listen and more),
+Guide: the 31 steps to make an EQ on Make an EQ (select, the settings, calculate, check, save, listen and more),
 as in AutoEQ Local. Each step highlights a part of the screen, tells you about it and shows it in a short demo. In a
 demo, a pointer opens Find…, types a name, selects a row and shows it on the graph. It also opens a list and selects
 an item. Or it types the target adjustments while the target changes on the graph (the graph stays at the top while
@@ -110,8 +104,7 @@ of Windows are off, a demo shows markers with numbers. The tracer has its Guide 
 Presets (top bar, on Make an EQ): a preset keeps all settings with a name, and you load them again in one step. It
 does not keep your files: the target and the measurement do not change. The menu also has Delete a preset and Reset
 all settings… (Undo gives you your settings again). The presets are in the Presets folder.
-Help: the names that the app uses (Q, shelf, rig, pre-amp…), the frequent problems and all settings, with a search
-box.
+Help: every setting and term (Q, shelf, rig, pre-amp…), and answers to common problems, with a search box.
 
 
 ONLINE AND OFFLINE
@@ -177,11 +170,11 @@ One column, from the top to the bottom:
   device's profile. An EQ file can be from Equalizer APO, AutoEq, squig.link, Room EQ Wizard ("Export filter settings
   as text") or Peace (a preset). An empty EQ: click Start, or Add filter (beside Start) for its first filter. An EQ
   file: click Import an EQ file… and select the file. Pasted filters: paste the lines in the Filters box (below Start
-  from), then click Start. The other items: click Start. The manual EQ is on the result card, the same as a
-  calculated EQ. Thus, all the parts of the result card operate for it.
+  from), then click Start. The other items: click Start. The manual EQ is in Your result, the same as a
+  calculated EQ. So, all the parts of Your result work for it.
   A measurement and a target are optional (if you select them, the graph shows your IEM with the EQ, and its error).
   The app reads files as Equalizer APO plays them (a shelf at its corner frequency moves to its center frequency, a
-  slope becomes its Q). An EQ here has peaking filters and shelf filters. Thus, the app removes other filter types, a
+  slope becomes its Q). An EQ here has peaking filters and shelf filters. So, the app removes other filter types, a
   graphic EQ or a convolution, and it tells you.
   If the EQ started from a profile, Use on device › Update puts it into that profile again. "Edit in Make an EQ" in
   Profiles does the same. Use on device can also put a result into a profile that you have (Update a profile).
@@ -227,7 +220,7 @@ One column, from the top to the bottom:
     Keep to compare    adds it to the EQs to compare of this IEM (on the graph as a dashed line, and in Listen)
     Report             an HTML page with the graph and the filters (Save filters also writes it, if you select it
                        in More settings)
-  The result of a Website method also shows the values to type in the AutoEQ part of squiglink ("Use these
+  The result of a Website method also shows the values to type in the AutoEQ part of squig.link ("Use these
   settings" copies them).
   The EQ graph (below the graph) also edits the filters. Each filter has a handle there, with its number from the
   table, on its curve at its frequency:
@@ -242,7 +235,7 @@ One column, from the top to the bottom:
   makes it, and it starts again at the end). It can also play pink noise, white noise, a sweep, a tone (the graph
   shows its frequency) or your audio file. You hear it through the version that you select: EQ off, the selected EQ
   (edited) or one of your EQs to compare. Keys 1-9 change the version.
-  Same level gives them all the same loudness. Thus, you compare the EQ, not the volume. Hide the names hides the
+  Same level gives them all the same loudness. So, you compare the EQ, not the volume. Hide the names hides the
   name of each version until you click Show the names. "Different in each ear" puts one version in each
   ear. Also click Interchange, because your left ear and your right ear are not the same.
   If the active device has its EQ on (Devices), you also hear that EQ: Listen tells you, with "Disable it".
@@ -250,7 +243,7 @@ One column, from the top to the bottom:
   of trials. Then click Start ABX. In each trial, X is A or B, at random. Click "Listen to A", "Listen to B" and
   "Listen to X" as many times as necessary. Then click "X is A" or "X is B".
   The app does not show if you are correct until the end. Then it shows the number of correct trials. It also shows
-  how frequently random selections get that number or more. Below 5 %, you can hear the difference. Above 5 %, it
+  how often random selections get that number or more. Below 5 %, you can hear the difference. Above 5 %, it
   can be random.
   While the test operates, Listen uses Same level and Same in both ears. It hides the version buttons and
   keys 1-9, because with them, you can know X. "Stop the test" shows your results until that time. If you change A
@@ -260,12 +253,12 @@ One column, from the top to the bottom:
 
 TRACE A GRAPH (Trace a graph image…, near the title of the graph)
 -----------------------------------------------------------------
-If the measurement of an IEM or headphone is only a picture, use the tracer. The picture can be a data sheet, or a
-screenshot from a website. Open, drag or paste (Ctrl+V) the picture, and it becomes a measurement or a target. If you
-paste or drag a picture on Make an EQ, the tracer also opens with it. The tabs 1 Axes, 2 Trace and 3 Save show one
+If the measurement of an IEM or headphone is only an image, use the tracer. The image can be a data sheet, or a
+screenshot from a website. Open, drag or paste (Ctrl+V) the image, and it becomes a measurement or a target. If you
+paste or drag an image on Make an EQ, the tracer also opens with it. The tabs 1 Axes, 2 Trace and 3 Save show one
 step at a time.
 1. Axes: the app finds the grid lines and reads the numbers on the axes with the text reader of Windows. The two red
-   lines (dB) and the two blue lines (Hz) are on grid lines, with their values. Examine them on the picture. If a
+   lines (dB) and the two blue lines (Hz) are on grid lines, with their values. Check them on the image. If a
    value is not correct, drag the line to a different grid line or type the value.
 2. Trace: Trace automatically finds a curve (click it again for the next curve: left, right …), or click a curve to
    trace it. Draw (manually), Erase (a box), Smooth, Undo and Redo correct small areas. The tracer
@@ -274,25 +267,25 @@ step at a time.
    them as the difference from a target ("compensated"). For a difference from a target, also select that target in
    "Target of the graph". The tracer then adds the target to the curves. The add button is Add as measurement (the
    curves become the measurement that you use) or Add as target. Save .txt… makes a file for other apps.
-The automatic settings adjust the color tolerance, the points per octave and the range to save for the picture.
-The tracer always reads the labels and follows the curves as accurately as possible (approximately 1 s). A value
+The automatic settings adjust the color tolerance, the points per octave and the range to save for the image.
+The tracer always reads the labels and follows the curves as accurately as possible (about 1 s). A value
 that you change shows "custom" (↺ makes it automatic again).
 Keys: T D E H the tools, A Trace automatically, S Smooth, F Show all, + and - zoom, Delete clears the curve,
-Ctrl+Z undo. The mouse wheel zooms, and the right button (or Space) moves the picture. On a touch screen, two fingers
-zoom and move the picture. With one finger, a tap traces and a finger that moves drags.
+Ctrl+Z undo. The mouse wheel zooms, and the right button (or Space) moves the image. On a touch screen, two fingers
+zoom and move the image. With one finger, a tap traces and a finger that moves drags.
 A graph from a website: some databases do not let other programs download their files. Find… shows "trace from
 website ↗" for their entries (measurements and targets). For such an entry, Use opens the website in your browser,
 and the app waits for a screenshot of the graph. If a website does not let the app download an entry, the app also
-uses pictures for the other entries of that database. After 7 days, the app tries to download again.
+uses images for the other entries of that database. After 7 days, the app tries to download again.
 Site target adjustments (like tilt or bass) are captured in the screenshot.
   1. Maximize your browser for better accuracy, and close any popups over the graph. If this entry isn't shown,
      select it from the site's list. For an entry of a target, show only the target on the graph of the website.
   2. Press Win+Shift+S and drag over the graph. Or click Screenshot on the site to save it to Downloads.
-  3. The tracer traces the picture automatically and shows the curve on the picture, on 3 Save. If a curve goes
+  3. The tracer traces the image automatically and shows the curve on the image, on 3 Save. If a curve goes
      above or below the grid near an end of the frequency axis, the measurement does not include that part. The text
      on 3 Save gives the frequencies.
-  4. Verify the curve against the picture, then click Add as measurement. For an entry of a target or an entry from
-     Find a target, the tracer tells you to click Add as target. If the tracer cannot trace the picture, it shows the
+  4. Verify the curve against the image, then click Add as measurement. For an entry of a target or an entry from
+     Find a target, the tracer tells you to click Add as target. If the tracer cannot trace the image, it shows the
      step that you must correct.
 If Windows has no text reader for your language, you type the values (Settings > Time & language > Language: add
 English with its "optical character recognition").
@@ -306,7 +299,7 @@ At its first start, AutoEQ Studio copies these items from EQ Switcher:
   - The hotkey and the notification setting.
 Then:
 1. Click "Add AutoEQ Studio to APO…" (the bar at the top). This disables the EQ Switcher line in APO's config.txt
-   and adds the AutoEQ Studio line. Thus, only one app changes the EQs. Add to APO can also disable "Start with
+   and adds the AutoEQ Studio line. So, only one app changes the EQs. Add to APO can also disable "Start with
    Windows" in EQ Switcher, and close EQ Switcher if it is open. The two tick boxes are selected at first.
 2. If you want AutoEQ Studio to start when Windows starts, enable Start with Windows in its Settings.
 Add to APO cannot close some previous versions of EQ Switcher, and it tells you this. Close EQ Switcher from its tray
@@ -325,7 +318,7 @@ ADD AUTOEQ STUDIO TO APO (one time)
    (config.txt.autoeq-studio-backup). Then it adds one line to APO's config.txt, which gives each device the EQ that
    you selected for it.
    - The enabled lines in config.txt operate for all devices, together with the EQ of each device. An example is an
-     "Include:" of an EQ file that you change manually. Thus, Add to APO can disable them (# at the start: it does
+     "Include:" of an EQ file that you change manually. So, Add to APO can disable them (# at the start: it does
      not delete lines).
    - It can add the EQ files that config.txt uses as profiles (not the files that you have as profiles). The EQ file
      that is on becomes the EQ of the active device.
@@ -341,7 +334,7 @@ A profile is a copy of an EQ file in the Equalizer APO format. The EQ file can b
   - A file exported from squig.link.
   - A file that you saved in the Editor of APO.
 Use on device does this in one step, from the result of Make an EQ. The profiles are in APO's config folder ("AutoEQ
-Studio\profiles"). Thus, if you change the file that you imported, the profile does not change: import it again.
+Studio\profiles"). So, if you change the file that you imported, the profile does not change: import it again.
 The buttons of Profiles are above its table. Import EQ files… and Open the profiles folder are first. A line and the
 buttons for one profile follow them. These buttons are enabled when you select a profile.
 "Edit in Make an EQ" opens the selected profile there as a manual EQ. When you change its filters, Use on device ›
@@ -365,7 +358,7 @@ shows the cause: AutoEQ Studio gets this information from Equalizer APO. Check a
 A device can have more than one profile (for example, a USB-C dongle that you use with different IEMs). Select one
 from the menu of the tray icon or with the hotkey.
 
-AutoEQ Studio keeps each device in its list after the first time, until you remove it. Thus, a device can have its
+AutoEQ Studio keeps each device in its list after the first time, until you remove it. So, a device can have its
 EQ before you connect it. Windows shows Bluetooth earbuds as two devices (music, and "Hands-Free" for the
 microphone). AutoEQ Studio uses them as one device, and its EQ is on for the two.
 
@@ -387,7 +380,7 @@ On/off hotkey (Settings, Ctrl+Alt+Space at first): it disables the EQ of the act
 the EQ with no EQ, on all sound. When you press the hotkey again, it enables the EQ again (the menu of the tray icon
 also has it: "EQ off, to compare").
 With "Match loudness when EQ is off" (on at first), "off" has the same loudness as the EQ, with a lower volume. The
-app measures the loudness as Listen does: pink noise, as the ear hears it. Thus, the EQ is not better only because it
+app measures the loudness as Listen does: pink noise, as the ear hears it. So, the EQ is not better only because it
 has more loudness. The notification shows the difference in dB.
 The app does not save this condition: if you select an EQ for the device, or start AutoEQ Studio again, the EQ is
 on again. When the EQ is off, a bar at the top of the window shows it, with "Enable it again". This bar is the same
@@ -397,9 +390,9 @@ Start with Windows (Settings): the app starts in the tray when Windows starts. S
 as "AutoEQ Studio" (a copy of pythonw.exe of Python with that name, in the .venv\Scripts folder). An item with the
 name "pythonw" there is from EQ Switcher, and Add to APO can disable it.
 
-In the tray, the app uses a small quantity of memory: it does not load Make an EQ there. After you use Make an EQ one
+In the tray, the app uses a little of memory: it does not load Make an EQ there. After you use Make an EQ one
 time, the window prepares it when the window opens. It does this when you do not use the keyboard or the mouse for
-a short time. Thus, its tab opens quickly.
+a short time. So, its tab opens quickly.
 The window then uses some hundreds of MB more. When you close the window to the tray, it releases that memory to
 Windows after 30 s. Then Task Manager shows some MB.
 
@@ -422,8 +415,8 @@ or headphone jack are one device. Give that device a profile for each IEM. Then 
 the hotkey.
 
 
-EXAMINE EQUALIZER APO
----------------------
+CHECK EQUALIZER APO
+-------------------
 Devices › a device: the line below its EQ shows if APO uses the EQ of that device ("Check again" checks it
 again). It shows if APO reads the AutoEQ Studio file, finds the device and loads its EQ. It also shows the other
 items that config.txt loads for all devices. It does not change your settings.
@@ -439,7 +432,7 @@ FILES
 -----
 AutoEQ Studio.bat   starts the app
 Make share zip.bat  for you: a zip of the program to send to persons who test the app (they install Python)
-Make ready-to-run zip.bat  the same, with its Python in it (approximately 120 MB): they unzip it and double-click
+Make ready-to-run zip.bat  the same, with its Python in it (about 120 MB): they unzip it and double-click
 Make zip for friends.bat   for you: "AutoEQ Studio <version>.zip" in releases\, to send: the installer and READ ME
                            FIRST.txt (how to install it). It makes the installer first, as Make installer.bat does
 Make installer.bat  for you: "AutoEQ Studio Setup <version>.exe" in releases\ (refer to INSTALL IT). It must have Inno
@@ -463,3 +456,14 @@ In APO's config folder (usually C:\Program Files\EqualizerAPO\config):
                                change)
   AutoEQ Studio\profiles\      your profiles
   config.txt                   AutoEQ Studio adds one line: Include: AutoEQ Studio\switcher.txt
+
+
+THE LOOK OF THE WINDOW
+----------------------
+The window is light or dark, the same as Windows (Settings > Personalization > Colors), and it changes when
+Windows changes. With a Windows contrast theme (Settings > Accessibility > Contrast themes), the window uses the
+colors of that theme.
+The window looks almost the same as the apps of Windows 11. The primary buttons, the tick boxes and the selected
+items have your Windows accent color (on the same Colors page). On Windows 11, the background of the window is Mica,
+with a color from your desktop picture. The background has no color when another window is active, or when
+Transparency effects are off.
