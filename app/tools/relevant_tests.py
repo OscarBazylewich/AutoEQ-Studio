@@ -38,7 +38,9 @@ For other tools: main(argv), Project(root).choose(paths, deleted) and changed_fi
 """
 import argparse
 import ast
+import contextlib
 import dataclasses
+import gc
 import os
 import re
 import subprocess
@@ -106,16 +108,68 @@ def _parse(path):
         return None
 
 
-def _import_nodes(tree):
-    """(import statement, inside a function?) for every import in the tree."""
+@contextlib.contextmanager
+def _collector_paused():
+    """Python's garbage collector off for the block, then as it was: the syntax trees of the project are millions
+    of small objects with nothing to collect, and its passes over them took about a third of the reading time
+    (measured 2026-11-29: 2.1 to 3.0 s with it, 1.6 s without)."""
+    was = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if was:
+            gc.enable()
+
+
+def _per_tree(find):
+    """find(tree) as a list, worked out once for each tree: choosing asks for the same tree's imports for every
+    test that reaches it, and a walk of every tree each time made the choice slow as the project grew."""
+    kept = {}
+
+    def once(tree):
+        got = kept.get(id(tree))
+        if got is None or got[0] is not tree:  # (the tree is kept with its list: an id is used again later)
+            got = kept[id(tree)] = (tree, list(find(tree)))
+        return got[1]
+    return once
+
+
+@_per_tree
+def _scan(tree):
+    """One walk of a tree: [its imports as (import statement, inside a function?), its strings that could be code
+    (they hold "import": plain ones, and f-strings with each {...} as a name), the tools it imports through
+    helpers.paths.import_tool("name")]."""
+    imports, strings, tools = [], [], []
     todo = [(tree, False)]
     while todo:
         node, lazy = todo.pop()
         for child in ast.iter_child_nodes(node):
             if isinstance(child, (ast.Import, ast.ImportFrom)):
-                yield child, lazy
-            else:
-                todo.append((child, lazy or isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda))))
+                imports.append((child, lazy))
+                continue
+            if isinstance(child, ast.Constant):
+                if isinstance(child.value, str) and "import" in child.value:
+                    strings.append(child.value)
+                continue  # (a constant has no parts)
+            if isinstance(child, ast.JoinedStr):
+                text = "".join(v.value if isinstance(v, ast.Constant) and isinstance(v.value, str) else "_"
+                               for v in child.values)
+                if "import" in text:
+                    strings.append(text)
+            elif isinstance(child, ast.Call) and child.args and isinstance(child.args[0], ast.Constant) \
+                    and isinstance(child.args[0].value, str):
+                func = child.func
+                name = func.attr if isinstance(func, ast.Attribute) else func.id if isinstance(func, ast.Name) else ""
+                if name == "import_tool":
+                    tools.append(child.args[0].value)
+            todo.append((child, lazy or isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda))))
+    return imports, strings, tools
+
+
+def _import_nodes(tree):
+    """(import statement, inside a function?) for every import in the tree."""
+    return _scan(tree)[0]
 
 
 def _named(node, current="", is_package=False):
@@ -137,20 +191,11 @@ def _named(node, current="", is_package=False):
 
 
 def _strings(tree):
-    """Every string in the tree that could be code (it holds "import"): plain ones, and f-strings with each {...} as
-    a name."""
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Constant) and isinstance(node.value, str):
-            text = node.value
-        elif isinstance(node, ast.JoinedStr):
-            text = "".join(v.value if isinstance(v, ast.Constant) and isinstance(v.value, str) else "_"
-                           for v in node.values)
-        else:
-            continue
-        if "import" in text:
-            yield text
+    """Every string in the tree that could be code (it holds "import")."""
+    return _scan(tree)[1]
 
 
+@_per_tree
 def _code_imports(tree):
     """The import statements inside the code strings of a tree (e.g. a `python -c` string run in another
     process)."""
@@ -166,13 +211,7 @@ def _code_imports(tree):
 
 def _tool_calls(tree):
     """The tools a test imports through helpers.paths.import_tool("name")."""
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant) \
-                and isinstance(node.args[0].value, str):
-            func = node.func
-            name = func.attr if isinstance(func, ast.Attribute) else func.id if isinstance(func, ast.Name) else ""
-            if name == "import_tool":
-                yield node.args[0].value
+    return _scan(tree)[2]
 
 
 def _declared(tree, name):
@@ -281,11 +320,12 @@ class Project:
         self.warnings = []
         self.modules = {}    # module name -> (load-time imports, lazy imports)
         self.paths = {}      # a module's file, from the project's folder, lower case -> module name
-        self._read_app()
         self.helpers = {}    # helper module name -> _Source
         self.conftests = {}  # folder (tests, tests/eq, ...) -> _Source
         self.tests = {}      # test file -> _Source
-        self._read_tests()
+        with _collector_paused():
+            self._read_app()
+            self._read_tests()
         self._closures = {}
         self._helper_memo = {}
         self._reach = {}
@@ -518,6 +558,10 @@ class Project:
     def choose(self, changed, deleted=()) -> Choice:
         """The tests these changed files need (paths from the project's folder, forward slashes; deleted: those of
         them that are gone)."""
+        with _collector_paused():
+            return self._choose(changed, deleted)
+
+    def _choose(self, changed, deleted) -> Choice:
         deleted = {d.lower() for d in deleted}
         all_tests = sorted(self.tests)
         choice = Choice(list(changed), len(all_tests), all_tests=all_tests)
