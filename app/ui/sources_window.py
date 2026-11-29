@@ -144,7 +144,6 @@ class Sources(QDialog):
         hd.setSectionResizeMode(2, QHeaderView.ResizeToContents)
         hd.setSectionResizeMode(3, QHeaderView.ResizeToContents)
         self.tree.itemChanged.connect(self.item_changed)
-        self.tree.itemClicked.connect(self.item_clicked)
         help_window.tag(self.tree, "databases")
         v.addWidget(self.tree, 1)
         v = page_of()
@@ -335,6 +334,7 @@ class Sources(QDialog):
         self.tree.blockSignals(True)
         self.tree.clear()
         total_on, shown = 0, 0
+        after = self.tree  # (the rows' buttons right after the list in the Tab sequence, not after Close)
         for g, title in groups:
             members = [r for r in rows if (r["group"] if r["group"] in keys else "added") == g]
             if not members:
@@ -361,13 +361,22 @@ class Sources(QDialog):
                 if d["on"] and not s and self.st.get("loading"):
                     count = "loading…"
                 # (one you added has its website too, its ✕ after it: Gemini's UI review, finding 17)
-                it = QTreeWidgetItem([d["name"], count, "↗ website", ""])
+                it = QTreeWidgetItem([d["name"], count, "", ""])
                 it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
                 it.setCheckState(0, Qt.Checked if d["on"] else Qt.Unchecked)
                 it.setData(0, Qt.UserRole, ("site", d))
                 if s and s.get("error"):
                     it.setToolTip(1, s["error"])
                 top.addChild(it)
+                # (the row's website as a quiet button, as every row's command: it was plain text that a click in its
+                # column opened, the debate's T46, 2026-11-28)
+                site = QPushButton("↗ website")
+                theme.mark(site, quiet=True)
+                site.setAutoDefault(False)
+                site.clicked.connect(lambda _=False, d=d: self.open_site(d))
+                self.tree.setItemWidget(it, 2, site)
+                QWidget.setTabOrder(after, site)
+                after = site
                 if d["extra"]:  # (one you added: its row's ✕, as every list's, UI-RULES 18; it was the word Remove)
                     x = QPushButton("✕")
                     theme.mark(x, quiet=True)
@@ -376,6 +385,8 @@ class Sources(QDialog):
                     x.setAutoDefault(False)
                     x.clicked.connect(lambda _=False, d=d: self.remove_added(d))
                     self.tree.setItemWidget(it, 3, x)
+                    QWidget.setTabOrder(after, x)
+                    after = x
             n_on = sum(d["on"] for d in vis)
             top.setCheckState(0, Qt.Checked if n_on == len(vis) else Qt.Unchecked if not n_on else Qt.PartiallyChecked)
             top.setExpanded(True)
@@ -407,10 +418,8 @@ class Sources(QDialog):
         # meanwhile drops it instead of reaching for its deleted tree)
         QTimer.singleShot(0, self, self.render)
 
-    def item_clicked(self, it, col):
-        kind, d = it.data(0, Qt.UserRole)
-        if kind != "site" or col != 2:
-            return
+    def open_site(self, d):
+        """A database's ↗ website: its page in the browser (offline: said, nothing opens)."""
         if net.offline():  # (said in this window's line, as every "Offline: …", UI-RULES 7)
             self.footer.say("Offline: switch to Online to open websites")
         else:
