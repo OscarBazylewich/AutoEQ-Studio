@@ -432,11 +432,7 @@ To do this manually for a device with the id {d3bfcd09-…}, use this command li
 FILES
 -----
 AutoEQ Studio.bat   starts the app
-Make share zip.bat  for you: a zip of the program to send to persons who test the app (they install Python)
-Make ready-to-run zip.bat  the same, with its Python in it (about 120 MB): they unzip it and double-click
-Make zip for friends.bat   for you: "AutoEQ Studio <version>.zip" in releases\, to send: the installer and READ ME
-                           FIRST.txt (how to install it). It makes the installer first, as Make installer.bat does
-Make installer.bat  for you: "AutoEQ Studio Setup <version>.exe" in releases\ (refer to INSTALL IT). It must have Inno
+Make installer.bat  makes "AutoEQ Studio Setup <version>.exe" in releases\ (refer to INSTALL IT). It must have Inno
                     Setup 6: winget install JRSoftware.InnoSetup --scope user. The version is VERSION in app\paths.py
 app\                the program (Python and Qt)
 downloads\          curves from the online databases. app\tools\download_all.py downloads all of them, to use offline
