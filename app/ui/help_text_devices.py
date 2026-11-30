@@ -19,18 +19,18 @@ HELP_DEVICES = {'#dev-check': ['', 'q-applies'],
 SETTINGS_DEVICES = [{'title': 'Devices',
                      'items': [{'key': '#dev-check',
                                 'title': 'Does Equalizer APO use the EQ? (Check again)',
-                                'body': ['The line below the EQ of a device shows if Equalizer APO uses the EQ: ✓ '
-                                         "when it does, the warning bar with the cause when it doesn't. AutoEQ Studio "
-                                         'gets this information automatically from the Benchmark tool of Equalizer '
-                                         'APO. This tool only reads, and it does not change a file. '
-                                         'AutoEQ Studio gets the information again each time the EQ, config.txt or the '
-                                         'device changes. On a device without Equalizer APO, the warning bar at the '
-                                         'top of its card says so, and the line shows the other results, with no ✓.',
+                                'body': ['The line below the EQ of a device shows if Equalizer APO uses the EQ. It '
+                                         "shows ✓ when it does. When it doesn't, the warning bar shows the cause. "
+                                         'AutoEQ Studio gets this information automatically from the Benchmark tool of '
+                                         'Equalizer APO. This tool only reads, and it does not change a file. AutoEQ '
+                                         'Studio gets the information again each time the EQ, config.txt or the device '
+                                         'changes. On a device without Equalizer APO, the warning bar at the top of '
+                                         'its card says so. The line shows the other results, with no ✓.',
                                          'Check again gets the information and shows all of it in a bubble at the '
-                                         'button (a click elsewhere, ✕ or Esc closes it). It shows if APO reads '
-                                         'the file of AutoEQ Studio and finds the part for this device. It shows if APO '
-                                         'loads the EQ that you selected for this device, and the lines that config.txt '
-                                         'also loads for all devices.']},
+                                         'button. A click elsewhere, ✕ or Esc closes it. It shows if APO reads the '
+                                         'file of AutoEQ Studio and finds the part for this device. It shows if APO '
+                                         'loads the EQ that you selected for this device. It also shows the other '
+                                         'lines that config.txt loads for all devices.']},
                                {'key': '#files-folder',
                                 'title': 'Your files (Settings)',
                                 'body': ['Your targets and measurements (Make an EQ uses them), saved EQs and reports, '
@@ -50,13 +50,14 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'them (Move them).']},
                                {'key': '#backup',
                                 'title': 'Backup (Settings)',
-                                'body': ['Save a backup… writes all your data in one .zip file: devices, profiles, EQ '
-                                         'files, settings, History, EQs to compare, targets, measurements, presets and '
-                                         'saved EQs. It does not save the curves from the online databases: AutoEQ '
-                                         'Studio downloads them again when it uses them. Load a backup… loads the data '
-                                         'on this PC or on a different PC. First, it saves a backup of the data that you '
-                                         'have at this time (data\\backups). It replaces the files that have the same '
-                                         'names, and it does not delete other files. Then AutoEQ Studio starts again.']},
+                                'body': ['Save a backup… writes all your data in one .zip file. It has your devices, '
+                                         'profiles, EQ files, settings, History, EQs to compare, targets, '
+                                         'measurements, presets and saved EQs. It does not save the curves from the '
+                                         'online databases: AutoEQ Studio downloads them again when it uses them. Load '
+                                         'a backup… loads the data on this PC or on a different PC. First, it saves a '
+                                         'backup of the data that you have at this time (data\\backups). It replaces '
+                                         'the files that have the same names, and it does not delete other files. Then '
+                                         'AutoEQ Studio starts again.']},
                                {'key': '#hotkey',
                                 'title': 'Next EQ of the active device (Settings)',
                                 'body': ['This hotkey operates in all apps. It changes the EQ of the active device to '
@@ -73,16 +74,16 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'again. If the device has no EQ on, the hotkey enables the last EQ of the '
                                          'device.',
                                          'The tray icon menu also has this item (EQ off, to compare). When the EQ of a '
-                                         'device is off, a bar at the top of the window shows it, with Enable it again. '
-                                         'This bar is the same as the bar of Use for 5 minutes on.']},
+                                         'device is off, a bar at the top of the window shows it. The bar has Enable '
+                                         'it again. This bar is the same as the bar of Use for 5 minutes on.']},
                                {'key': '#onoff-matched',
                                 'title': 'Match loudness when EQ is off (the on/off hotkey)',
                                 'body': ['On (the default setting): “off” is no EQ, at a lower volume. It has the same '
                                          'loudness as the EQ (pink noise as the ear hears it, as in Listen). So, you '
-                                         'compare the sound, not the volume: a sound with more loudness is almost '
-                                         'always better to the ear. The notification shows the difference. If an EQ with '
-                                         'no pre-amp has more loudness than no EQ, the same level is not possible '
-                                         'without clipping, and the notification shows this. Off: “off” is no '
+                                         'compare the sound, not the volume. A sound with more loudness is almost '
+                                         'always better to the ear. The notification shows the difference. An EQ with '
+                                         'no pre-amp can have more loudness than no EQ. Then the same level is not '
+                                         'possible without clipping, and the notification shows this. Off: “off” is no '
                                          'EQ, with no other change.']},
                                {'key': '#prof-edit',
                                 'title': 'Edit in Make an EQ (Profiles)',
@@ -90,11 +91,11 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'can change its filters in the table, in the sliders or on the graph, and '
                                          'listen to it. Then Use on device › Update “its name” saves it in the profile. '
                                          'The profile keeps its name and its devices. A device that has this profile on '
-                                         'uses the change immediately, but some conditions can prevent this (refer to '
+                                         'uses the change immediately. But some conditions can prevent this (refer to '
                                          '“Update a profile (Use on device)”). The message has Undo.',
-                                         'Make an EQ cannot edit some profiles (a graphic EQ, or other filter types): '
-                                         'for these, you can use the EQ as a new profile. Use on device can also put a '
-                                         'result into a profile that you have (Update a profile): the profile keeps '
+                                         'Make an EQ cannot edit some profiles (a graphic EQ, or other filter types). '
+                                         'For these, you can use the EQ as a new profile. Use on device can also put a '
+                                         'result into a profile that you have (Update a profile). The profile keeps '
                                          'its name and its devices.']},
                                {'key': '#dev-rename',
                                 'title': 'Rename… (a device)',
@@ -104,11 +105,11 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                {'key': '#dev-remove',
                                 'title': 'Remove (a device)',
                                 'body': ['Remove removes the selected device from Devices. You can remove a device '
-                                         'only when it is not connected. This is a device that is not in the Windows '
-                                         'list, or a device that the Windows list shows as not connected.',
+                                         'only when it is not connected. This is a device that the Windows list does '
+                                         'not have, or shows as not connected.',
                                          'After an update of Equalizer APO or of Windows, the Windows list can show a '
-                                         'device again, with a different name. Then Devices shows the device two '
-                                         'times, and you can remove the one that is not connected.',
+                                         'device again. It can have a different name. Then Devices shows the device '
+                                         'two times, and you can remove the one that is not connected.',
                                          'The profiles of the device stay in Profiles and on the other devices. If the '
                                          'device is in the Windows list, AutoEQ Studio does not show it until you '
                                          'connect it again. Then it shows as a new device, with no profiles and with '
@@ -129,19 +130,19 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'all of the name.']},
                                {'key': '#use-try',
                                 'title': 'Use for 5 minutes on (Use on device)',
-                                'body': ['With this menu item, the device uses the EQ in all apps for 5 minutes, and '
+                                'body': ['With this menu item, the device uses the EQ in all apps for 5 minutes. '
                                          'AutoEQ Studio does not make a profile of it. A bar at the top (and the tray '
                                          'icon menu) shows the remaining time. The bar has Keep it (the EQ becomes a '
                                          'profile, and it is on) and Don\'t keep it. After the 5 minutes, or if AutoEQ '
                                          'Studio stops, the device has its EQ again.']},
                                {'key': '#use-update',
                                 'title': 'Update a profile (Use on device)',
-                                'body': ['In the menu of Use on device, each row Update “name” puts the EQ of the '
-                                         'result into a profile that you have. The row shows the first device that has '
-                                         'the profile on, and the number of other devices. Its tooltip shows all of '
-                                         'them. The message after the update shows each group of devices with a '
-                                         'maximum of 3 names, and the number of other devices. Update a profile shows '
-                                         'all your profiles.',
+                                'body': ['In the menu of Use on device, each row Update “name” is for a profile that '
+                                         'you have. It puts the EQ of the result into that profile. The row shows the '
+                                         'first device that has the profile on, and the number of other devices. Its '
+                                         'tooltip shows all of them. The message after the update shows each group of '
+                                         'devices with a maximum of 3 names, and the number of other devices. Update a '
+                                         'profile shows all your profiles.',
                                          'The profile keeps its name, its file name, and its devices. A device that '
                                          'has the profile only in its list does not change. The conditions that follow '
                                          'tell when a device that has the profile on uses the new EQ:',
@@ -158,13 +159,13 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                           'A device on which Equalizer APO is not installed does not use the EQ (refer '
                                           'to Devices).',
                                           'In all other conditions, a connected device uses the new EQ immediately.'],
-                                         'After you update a profile from a different result, the From column of '
+                                         'You can update a profile from a different result. Then the From column of '
                                          'Profiles shows the file name of that result.',
                                          'When you click the row, the app updates the profile immediately. The message '
                                          'has Undo for 20 seconds (Ctrl+Z does the same). After Undo, the profile has '
                                          'its previous EQ again. Undo is not possible after you delete the profile, or '
                                          'after its file changes again.',
-                                         'If the result came from a profile (Edit in Make an EQ), Update “its name” is '
-                                         'the first row of the menu. If the file of that profile has items that Make an '
-                                         'EQ cannot show (a graphic EQ, or other filter types), the row is off. For '
-                                         'that profile, you can use the EQ as a new profile.']}]}]
+                                         'The result can come from a profile (Edit in Make an EQ). Then Update “its '
+                                         'name” is the first row of the menu. Make an EQ cannot show some items, such '
+                                         'as a graphic EQ or other filter types. If the file of that profile has them, '
+                                         'the row is off. For that profile, you can use the EQ as a new profile.']}]}]

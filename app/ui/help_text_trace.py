@@ -24,16 +24,16 @@ HELP_TRACE = {'#tr-auto-on': ['', 'automatic-settings'],
 SETTINGS_TRACE = [{'title': 'Trace a graph image',
                    'items': [{'key': '#tr-auto-on',
                               'title': 'Automatic settings (tracer)',
-                              'body': ["The app adjusts the tracer's settings for the image: color tolerance, points per "
-                                       'octave, the range to save and dashed lines. If you change a setting, it '
-                                       'shows “custom”. The app keeps your value until you click ↺ or open a new '
-                                       'image.',
+                              'body': ["The app adjusts the tracer's settings for the image. These are color "
+                                       'tolerance, points per octave, the range to save and dashed lines. If you '
+                                       'change a setting, it shows “custom”. The app keeps your value until you click '
+                                       '↺ or open a new image.',
                                        'The app always works carefully. It makes the labels larger before it reads them, '
-                                       'and tries again if necessary. It puts the traced line between pixels. If a traced '
-                                       'line stops before the end of the curve, it tries again as a dashed line and with '
-                                       'more color tolerance. (Before version 1.0.13, a slider set the speed and the '
-                                       'precision. With each setting, the time was about 1 s, and the fast '
-                                       'setting did not find dashed lines.)']},
+                                       'and tries again if necessary. It puts the traced line between pixels. A traced '
+                                       'line can stop before the end of the curve. Then it tries again as a dashed '
+                                       'line and with more color tolerance. (Before version 1.0.13, a slider set the '
+                                       'speed and the precision. With each setting, the time was about 1 s, and the '
+                                       'fast setting did not find dashed lines.)']},
                              {'key': '#tr-d1',
                               'title': 'Top red line (dB)',
                               'body': ['The dB label of the grid line at the top red line. You can use two grid lines '
@@ -71,7 +71,7 @@ SETTINGS_TRACE = [{'title': 'Trace a graph image',
                              {'key': '#tr-name',
                               'title': 'Name',
                               'body': ["The saved file's name. If there is more than one curve, the app adds the label of "
-                                       'each curve to its file name (for example, L and R).',
+                                       'each curve to its file name. The labels can be L and R, for example.',
                                        'For an image from a website, the file has the name of the entry. With more '
                                        'than one measurement curve, each file also has the name of its curve.']},
                              {'key': '#tr-dashed',
@@ -99,22 +99,22 @@ SETTINGS_TRACE = [{'title': 'Trace a graph image',
                                        'selects “A measurement”. You can change the selection.']},
                              {'key': '#tr-comp',
                               'title': 'Target of the graph',
-                              'body': ['This list shows only for “A measurement as the difference from a target” and “A '
-                                       'target line as the difference from a target”. Select the target that the '
-                                       'graph shows the difference from. The app adds the target to the curve when '
-                                       'you save it. The target must be in the app.']},
+                              'body': ['This list shows only for two choices. One is “A measurement as the difference '
+                                       'from a target”. The other is “A target line as the difference from a target”. '
+                                       'Select the target that the graph shows the difference from. The app adds the '
+                                       'target to the curve when you save it. The target must be in the app.']},
                              {'key': '#tr-target-line',
                               'title': 'Add the target line as target…',
                               'body': ["Save the graph's target line as a new target. You give its name first. It "
                                        'shows only when the app found a target line next to a measurement in a '
-                                       'image from a website.',
-                                       'If the image has only a target line, the app traces that line as the curve '
-                                       'and selects “A target line” in “The graph shows”. So, the add button is Add '
+                                       'website image.',
+                                       'If the image has only a target line, the app traces that line as the curve. It '
+                                       'also selects “A target line” in “The graph shows”. So, the add button is Add '
                                        'as target. If you select “A measurement”, Add as measurement also adds the '
                                        'line. If the image has more than one target line, show only one target on '
                                        'the graph of the website, then capture the graph again.',
-                                       'Add as measurement does not add the target line. If you change the target line '
-                                       '(for example, you erase a part of it or rename it), it becomes a measurement '
-                                       'curve. To add it as a target, select it. Select “A target line” in “The graph '
-                                       'shows”. Then click Add as target. To remove it from the measurement, click its '
-                                       '✕ (Remove curve) on 2 Trace.']}]}]
+                                       'Add as measurement does not add the target line. If you change the target '
+                                       'line, it becomes a measurement curve. For example, you erase a part of it or '
+                                       'rename it. To add it as a target, select it. Select “A target line” in “The '
+                                       'graph shows”. Then click Add as target. To remove it from the measurement, '
+                                       'click its ✕ (Remove curve) on 2 Trace.']}]}]

@@ -150,15 +150,14 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': 'rig_convert.enabled',
                            'title': "Change the target for the measurement's rig",
                            'body': ['Rig change, below the Target row. Your measurement and target come from different '
-                                    'rigs, and different rigs measure '
-                                    'the same IEM or headphone differently (usually above 2 kHz). On: the app changes '
-                                    'the target for the rig of the measurement. So, the EQ corrects the IEM or '
-                                    'headphone, not the difference between the rigs. Off: the app uses the target as '
-                                    'it is.']},
+                                    'rigs. Different rigs measure the same IEM or headphone differently (usually above '
+                                    '2 kHz). On: the app changes the target for the rig of the measurement. So, the EQ '
+                                    'corrects the IEM or headphone, not the difference between the rigs. Off: the app '
+                                    'uses the target as it is.']},
                           {'key': 'slot:measurement',
                            'title': 'Measurement',
                            'body': ['The frequency response of your IEM or headphone, from the app, this PC or the '
-                                    'online databases (press / to search). The app uses the average of its selected '
+                                    'online databases. Press / to search. The app uses the average of its selected '
                                     'files (left, right, seatings). “Other measurements of this model” sorts the '
                                     'measurements of one model.']},
                           {'key': '#make-way',
@@ -168,19 +167,18 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'Calculate (or Queue… for many EQs). Manually: you set the filters. You select the '
                                     'start (Start from) and click Start (Import an EQ file… for an EQ file). Then you '
                                     'change the filters on the EQ graph or in the table.',
-                                    'Your EQ app, above the tabs, is for the two tabs: the EQ stays in its limits, and '
+                                    'Your EQ app, above the tabs, is for the two tabs. The EQ stays in its limits, and '
                                     'Save filters writes its file. The card opens on the tab that you selected last. A '
                                     'manual EQ from Profiles shows Manually, and Calculate shows Automatically.']},
                           {'key': 'eq_app',
                            'title': 'Your EQ app',
-                           'body': ['The app or device that will use the EQ. The EQ stays in its limits (the number of '
-                                    'bands, the gain, Q and frequency ranges, the sliders of a graphic EQ). Save '
-                                    'filters writes the file that the app imports: only its file type stays ticked in '
-                                    'More settings › Saved files, and a message names the ones unticked. The ⓘ after '
-                                    'the label Your EQ app '
-                                    'tells its limits, with a link to their source. Not in the '
-                                    'list, or '
-                                    'not sure: no limits, and an Equalizer APO file, which many apps can read.']},
+                           'body': ['The app or device that will use the EQ. The EQ stays in its limits. These are the '
+                                    'number of bands, the gain, Q and frequency ranges, and the sliders of a graphic '
+                                    'EQ. Save filters writes the file that the app imports. Only its file type stays '
+                                    'ticked in More settings › Saved files. A message names the ones unticked. The ⓘ '
+                                    'after the label Your EQ app tells its limits, with a link to their source. Not in '
+                                    'the list, or not sure: no limits, and an Equalizer APO file, which many apps can '
+                                    'read.']},
                           {'key': 'slot:method',
                            'title': 'EQ method',
                            'body': ['How the app finds the filters. Best fit (for all EQ apps) adjusts them directly '
@@ -191,8 +189,8 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['The settings that Calculate tries, and the time that is necessary on this PC. '
                                     'Best fit adds filters one at a time, until the EQ has the same sound as the '
                                     'target. It does this for each maximum gain and Q limit that agrees with your '
-                                    'curves, with two penalties for opposite filters. For most IEMs, this is some '
-                                    'seconds. If no EQ can have the same sound as the target, it is up to '
+                                    'curves. Each is tried with two penalties for opposite filters. For most IEMs, '
+                                    'this is some seconds. If no EQ can have the same sound as the target, it is up to '
                                     'about 90 seconds.']},
                           {'key': '#auto-on',
                            'title': 'Automatic settings',
@@ -292,16 +290,16 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': 'best_fit.q_max',
                            'title': 'Q “to” values',
                            'body': ['The highest permitted Q. The app tries each value in the list, for example 3, 5. '
-                                    'A high Q can correct a sharp peak. But if the position of your IEM in your '
-                                    'ear is different from the measurement, the filter can be at an incorrect '
+                                    'A high Q can correct a sharp peak. But the position of your IEM in your ear can '
+                                    'be different from the measurement. Then the filter can be at the wrong '
                                     'frequency.']},
                           {'key': 'best_fit.low_shelf_freq',
                            'title': 'Low shelf (Hz)',
                            'body': ['The range in which Best fit can move the corner of the low shelf (from … to).']},
                           {'key': 'best_fit.fight_penalty',
                            'title': 'Penalties for opposite filters',
-                           'body': ['The penalty makes the error larger for a result with opposite filters (a '
-                                    'filter with + gain on a filter with − gain). These filters make the EQ more '
+                           'body': ['The penalty makes the error larger for a result with opposite filters. That is a '
+                                    'filter with + gain on a filter with − gain. These filters make the EQ more '
                                     'sensitive, not more accurate. 0 = off. The app tries each value in the list with '
                                     'each maximum gain and Q limit (automatic: 0.003 and 0.01). For most IEMs, but not all, a smaller penalty '
                                     'gave a smaller number of filters.']},
@@ -315,8 +313,8 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['How many CPU threads the app uses when it calculates. 0 = all but 1, '
                                     'and not more than the free memory can hold. If the PC becomes slow while the app '
                                     'calculates, use a lower value.',
-                                    'Last in More settings › Best fit, or › Website best settings with that method: '
-                                    'only these two methods use more than one core.']}]},
+                                    'Last in More settings › Best fit, or › Website best settings with that method. '
+                                    'Only these two methods use more than one core.']}]},
                {'title': 'More settings › Layout and the bands of a graphic EQ',
                 'items': [{'key': 'best_fit.layout',
                            'title': 'Layout',
@@ -330,9 +328,9 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'sliders. For example: 31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000.']},
                           {'key': 'best_fit.bands.q',
                            'title': 'Q of each band',
-                           'body': ['How wide each band is (Q): 1.41 for sliders 1 octave apart (10 bands), 2.15 for '
-                                    '2/3 octave (15), 4.32 for 1/3 octave (31). If your app gives a Q for its bands, '
-                                    'use that value.']},
+                           'body': ['How wide each band is (Q). It is 1.41 for sliders 1 octave apart (10 bands) and '
+                                    '2.15 for 2/3 octave (15). For 1/3 octave (31), it is 4.32. If your app gives a Q '
+                                    'for its bands, use that value.']},
                           {'key': 'best_fit.bands.gain_min',
                            'title': 'Sliders from (dB)',
                            'body': ['The lowest value of the sliders, in dB (for example, −12).']},
@@ -354,7 +352,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['The result that the app selects. Fewest filters for the same sound: '
                                     'the automatic settings use this selection. It selects the minimum '
                                     'number of filters with a difference less than “Same sound below” at all '
-                                    'frequencies. The app calculates the difference as the ear hears it: it makes it '
+                                    'frequencies. The app calculates the difference as the ear hears it. It makes it '
                                     'smooth for the ear and ignores the total level.',
                                     'The limits of your EQ app, or a measurement that filters cannot follow, can '
                                     'prevent this. Then the app selects the minimum number of filters for the same '
@@ -382,14 +380,14 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'title': 'Gain from … to (dB)',
                            'body': ['“Gain Range” on the website (from … to): the lowest and the highest gain of each '
                                     'filter, in dB.',
-                                    'A website with no gain boxes always uses its own range: the boxes are off and '
-                                    'show it (Which website to copy).']},
+                                    'A website with no gain boxes always uses its own range (Which website to copy). '
+                                    'The boxes are off and show it.']},
                           {'key': 'site_single.q_min',
                            'title': 'Q from … to',
-                           'body': ['“Q Range” on the website (from … to): the lowest Q (the widest filter) and the '
-                                    'highest Q of its filters. The website stops at Q 5.',
-                                    'A website with no Q boxes always uses its own range: the boxes are off and show '
-                                    'it (Which website to copy).']}]},
+                           'body': ['“Q Range” on the website (from … to). These are the lowest Q (the widest filter) '
+                                    'and the highest Q of its filters. The website stops at Q 5.',
+                                    'A website with no Q boxes always uses its own range (Which website to copy). The '
+                                    'boxes are off and show it.']}]},
                {'title': 'Website AutoEQ: find the best settings',
                 'items': [{'key': 'site_sweep.filter_rows',
                            'title': 'Filter rows to try',
@@ -406,10 +404,10 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'accurate.']},
                           {'key': 'site_sweep.gain_ranges',
                            'title': 'Gain ranges',
-                           'body': ['The gain ranges to try. Each row is one range: the lowest gain in the first box and '
-                                    'the highest in the second, in whole dB. Add a range adds a row, and ✕ removes '
-                                    'one. Each is a “Gain Range” to type on the website.',
-                                    'A website with no gain boxes always uses its own range: the app tries only that '
+                           'body': ['The gain ranges to try. Each row is one range. The lowest gain is in the first '
+                                    'box and the highest in the second, in whole dB. Add a range adds a row, and ✕ '
+                                    'removes one. Each is a “Gain Range” to type on the website.',
+                                    'A website with no gain boxes always uses its own range. The app tries only that '
                                     'one, and the rows are off.']},
                           {'key': 'site_sweep.q_min',
                            'title': 'Q from',
@@ -419,7 +417,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'title': 'Q “to” values',
                            'body': ['The ends of the “Q Range” to try, as a list (the highest permitted Q). The '
                                     'website stops at Q 5.',
-                                    'A website with no Q boxes always uses its own range: the app tries only that '
+                                    'A website with no Q boxes always uses its own range. The app tries only that '
                                     'one, and Q from and this box are off.']}]},
                {'title': 'The result',
                 'items': [{'key': 'res.error',
@@ -438,9 +436,9 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': 'fcounts',
                            'title': 'Number of filters',
                            'body': ['The best result for each number of filters. With one click, you get a smaller '
-                                    'number of filters (easier to enter) or a closer result. For a graphic EQ app '
-                                    'with more than one band count (FxSound), the list has the best result for each '
-                                    'band count.']},
+                                    'number of filters (easier to enter) or a closer result. Some graphic EQ apps have '
+                                    'more than one band count (FxSound). For these, the list has the best result for '
+                                    'each band count.']},
                           {'key': 'f_retry',
                            'title': 'Calculate from these filters',
                            'body': ['Calculates again with Best fit, from the filters in Your result, for this '
@@ -452,41 +450,42 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['This tick box is adjacent to the tools of the filters (on at the start). If you '
                                     'cannot see the graph, the page shows a copy of it while you change the '
                                     'filters. This occurs with the table, the sliders, Add filter, Sort or Undo all.',
-                                    'The copy shows the target, your IEM and, in blue, your IEM with the EQ, with the '
-                                    'error and the pre-amp. It is not on the control that you change. It is at the top '
-                                    'of the window, or at the bottom if the control is at the top. It follows each '
-                                    'change. It closes when you scroll to the graph or to a part with no filters. Its '
-                                    '✕ (with Undo in the message) or this tick box disables it.',
+                                    'The copy shows the target, your IEM and, in blue, your IEM with the EQ. It also '
+                                    'shows the error and the pre-amp. It is not on the control that you change. It is '
+                                    'at the top of the window, or at the bottom if the control is at the top. It '
+                                    'follows each change. It closes when you scroll to the graph or to a part with no '
+                                    'filters. Its ✕ (with Undo in the message) or this tick box disables it.',
                                     'While the app calculates, the copy does not show if it is on Cancel.']},
                           {'key': '#eq-graph',
                            'title': 'The EQ graph: edit on the curve',
                            'body': ['Below the graph: the EQ in Your result, with a handle for each filter. Each '
                                     'handle has the number of its filter in the table. It is on the curve of its '
-                                    'filter, at its frequency (for a shelf, at the center of the shelf).',
+                                    'filter, at its frequency. For a shelf, it is at the center of the shelf.',
                                     'Drag a handle horizontally to change its frequency. Drag it vertically to change '
                                     'its gain. Turn the mouse wheel on a handle to change its Q (up: a higher Q). '
-                                    'Right-click a handle for Peak, Low shelf, High shelf and Remove (the On tick box of the '
-                                    'table turns a filter off). Remove, as ✕ in the table, says so with Undo, which puts '
-                                    'the filter back. Double-click where there is no handle to add a filter. With '
-                                    'no EQ, a manual EQ starts with it (the EQ graph tells you this).',
+                                    'Right-click a handle for Peak, Low shelf, High shelf and Remove. The On tick box '
+                                    'of the table turns a filter off. Remove, as ✕ in the table, says so with Undo, '
+                                    'which puts the filter back. Double-click where there is no handle to add a '
+                                    'filter. With no EQ, a manual EQ starts with it (the EQ graph tells you this).',
                                     'While you drag, the curves, the values, the table and the sound of Listen change. '
-                                    'The scale does not change until you release the handle. An EQ that you use on a '
-                                    'device (Use on device › Use for 5 minutes on) changes there too, in all apps. The '
-                                    'table and the sliders do the same with the keyboard.']},
+                                    'The scale does not change until you release the handle. You can use an EQ on a '
+                                    'device (Use on device › Use for 5 minutes on). Then it changes there too, in all '
+                                    'apps. The table and the sliders do the same with the keyboard.']},
                           {'key': '#by-hand',
                            'title': 'Manually',
                            'body': ['The Manually tab of Make the EQ: an EQ that you make. Your result shows it as '
                                     'a result. So, Save filters, Copy, Use on device, Listen and the other controls '
                                     'operate as for all results.',
                                     'You start from an empty EQ, a copy of the selected EQ, or an EQ that you have. '
-                                    "This can be an EQ file (Equalizer APO, AutoEq, squig.link, Room EQ Wizard's "
-                                    "export, a Peace preset), pasted filters or a device's profile.",
+                                    "This can be an EQ file, pasted filters or a device's profile. An EQ file can be "
+                                    "Equalizer APO, AutoEq, squig.link, Room EQ Wizard's export or a Peace preset.",
                                     'An empty EQ: click Start, or Add filter for its first filter. An EQ file: click '
                                     'Import an EQ file… and select the file. Pasted filters: paste the lines in the '
                                     'Filters box of the card, then click Start. Other items: click Start.',
-                                    'The app reads the files as Equalizer APO uses them. If a file has an item that an '
-                                    'EQ here cannot have (other filter types, a graphic EQ…), the app tells you.',
-                                    'A measurement and a target are optional: with them, the graph shows your IEM with '
+                                    'The app reads the files as Equalizer APO uses them. A file can have an item that '
+                                    'an EQ here cannot have (other filter types, a graphic EQ…). Then the app tells '
+                                    'you.',
+                                    'A measurement and a target are optional. With them, the graph shows your IEM with '
                                     'the EQ, and the error. If the EQ started from a profile, Use on device › Update '
                                     'saves it into that profile. Close, in Your result, shows the result before '
                                     'it.',
@@ -505,17 +504,17 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'title': 'Add filter (Manually)',
                            'body': ['Beside Start on the Manually tab, with An empty EQ in Start from. It adds a '
                                     'filter (1 kHz, 0 dB, Q 1) to the manual EQ in Your result. With no manual EQ '
-                                    'there, it starts an empty one first; a calculated EQ shown stays in EQs that you '
+                                    'there, it starts an empty one first. A calculated EQ shown stays in EQs that you '
                                     'made.',
                                     "If the calculated EQ shown has edits, it starts nothing, so the edits aren't "
-                                    'lost: use Add filter in Your result, or Undo all first. Add filter in '
+                                    'lost. Use Add filter in Your result, or Undo all first. Add filter in '
                                     'Your result adds a filter to the EQ shown.']},
                           {'key': '#hand-paste',
                            'title': 'Name and Filters (Pasted filters)',
                            'body': ['Under Start from on the Manually tab, with Pasted filters. Paste the lines in '
-                                    'Filters: Equalizer APO lines, Room EQ Wizard filters, or one filter on each line '
-                                    'as frequency, gain and Q. Name is the name of the EQ (empty: “Pasted EQ”). Then '
-                                    'click Start.',
+                                    'Filters. They can be Equalizer APO lines or Room EQ Wizard filters. Or they can '
+                                    'have one filter on each line as frequency, gain and Q. Name is the name of the EQ '
+                                    '(empty: “Pasted EQ”). Then click Start.',
                                     'With an empty Filters box, Start says to paste first. If the text has no '
                                     'filters, a message tells the formats, and the text stays in the box. When the '
                                     'EQ starts, the two boxes are emptied.']},
@@ -538,13 +537,13 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                {'title': 'Saved files',
                 'items': [{'key': 'export.apo',
                            'title': 'Equalizer APO / squig.link filters (.txt)',
-                           'body': ['A text EQ file, which most apps can read. For Equalizer APO and Peace (Windows), '
-                                    'EasyEffects (Linux: Equalizer › Import Preset › APO, up to 32 filters) and Import '
-                                    'on squig.link (up to 20).']},
+                           'body': ['A text EQ file, which most apps can read. Equalizer APO and Peace (Windows) use '
+                                    'it. So do EasyEffects (Linux: Equalizer › Import Preset › APO, up to 32 filters) '
+                                    'and Import on squig.link (up to 20).']},
                           {'key': 'export.graphic',
                            'title': 'GraphicEQ (.txt)',
-                           'body': ['A GraphicEQ line (the EQ as one full curve): Wavelet and RootlessJamesDSP '
-                                    '(Android), and other apps that use a response curve.']},
+                           'body': ['A GraphicEQ line (the EQ as one full curve). It is for Wavelet and '
+                                    'RootlessJamesDSP (Android), and other apps that use a response curve.']},
                           {'key': 'export.poweramp',
                            'title': 'Poweramp preset (.json)',
                            'body': ['For Poweramp or Poweramp Equalizer (Android). Copy it to the phone. Then use '
@@ -554,7 +553,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'title': 'USB Audio Player PRO preset (.xml)',
                            'body': ['For the parametric EQ of USB Audio Player PRO (Android). Copy it into the '
                                     'TBEQPresets folder in the folder of UAPP. A maximum of 10 peaking filters and no '
-                                    'shelves: for a larger EQ, the app does not make this file.']},
+                                    'shelves. For a larger EQ, the app does not make this file.']},
                           {'key': 'export.soundsource',
                            'title': 'SoundSource (.txt)',
                            'body': ['For SoundSource (macOS). Add it with Headphone EQ › Add Other Profile… (up to 32 '
@@ -572,9 +571,9 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': 'export.convolution',
                            'title': 'Convolution impulse response (.wav)',
                            'body': ['The EQ as an impulse response (.wav, 32-bit float, stereo) for all convolution '
-                                    'EQs: Viper4Android, JamesDSP, the Convolver of EasyEffects, Roon, foobar2000, '
-                                    'HQPlayer, Equalizer APO. The accurate sound of the filters, with no limit on '
-                                    'their number, and the pre-amp.']},
+                                    'EQs. They include Viper4Android, JamesDSP, the Convolver of EasyEffects, Roon, '
+                                    'foobar2000, HQPlayer and Equalizer APO. The accurate sound of the filters, with '
+                                    'no limit on their number, and the pre-amp.']},
                           {'key': 'export.convolution_rate',
                            'title': 'Impulse response sample rate',
                            'body': ['It must be the same as the sample rate of your player or device (usually 48000 or '
@@ -613,9 +612,9 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'average, to show their differences.']},
                           {'key': '#snd-src',
                            'title': 'Sound',
-                           'body': ['The sound to play: short music, pink or white noise, a 20 Hz-20 kHz sweep, a tone '
-                                    'or Your audio file… (mp3, flac, wav, ogg …). The graph shows the frequency of the '
-                                    'tone.']},
+                           'body': ['The sound to play. It can be short music, pink or white noise, a 20 Hz-20 kHz '
+                                    'sweep or a tone. Or it can be Your audio file… (mp3, flac, wav, ogg …). The graph '
+                                    'shows the frequency of the tone.']},
                           {'key': '#tone-from',
                            'title': 'Tone: from … to',
                            'body': ['The frequency range of the tone: the slider adjacent to these boxes moves the tone '
@@ -658,26 +657,26 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': 'snd_list',
                            'title': 'Your EQs to compare',
                            'body': ['EQs to compare on this IEM or headphone. Each EQ is a version above the list '
-                                    '(keys 1–9) and, if Graph is on, a curve on the graph.',
+                                    '(keys 1–9). If Graph is on, it is also a curve on the graph.',
                                     'You can add the EQ in Your result (Keep to compare, or “The selected EQ” '
-                                    'below the list) or an EQ from History (Keep to compare). You can also add an EQ '
-                                    'file (as the Manually tab reads it: Equalizer APO, Room EQ Wizard, Peace) or '
-                                    'pasted filters. To rename an EQ, edit its name. Each measurement has its list (up '
-                                    'to 12 EQs), also after you close the app.']}]},
+                                    'below the list). You can also add an EQ from History (Keep to compare). You can '
+                                    'also add an EQ file or pasted filters. The app reads an EQ file as the Manually '
+                                    'tab does: Equalizer APO, Room EQ Wizard, Peace. To rename an EQ, edit its name. '
+                                    'Each measurement has its list (up to 12 EQs), also after you close the app.']}]},
                {'title': 'Find curves, and History',
                 'items': [{'key': '#pk-src',
                            'title': 'All, In the app, This PC, Online databases (tabs)',
                            'body': ['All shows the items of each source. Each of the other tabs shows the items of '
-                                    'one source. The number after the name is the number of items that the tab shows '
-                                    'for the words in the search box and the selections.',
+                                    'one source. The number after the name is the number of items that the tab shows. '
+                                    'It depends on the words in the search box and the selections.',
                                     '“…” after the number of This PC: the app continues to search this PC, and the '
                                     'number can change. “…” as the number of All or Online databases: the app '
                                     'continues to load the online lists.']},
                           {'key': '#pk-anykind',
                            'title': 'Targets and measurements',
-                           'body': ['Also shows files that can be of the other type (a measurement when you select a '
-                                    'target, or a target when you select a measurement). This helps if the app found '
-                                    'an incorrect type for a file.']},
+                           'body': ['Also shows files that can be of the other type. It shows a measurement when you '
+                                    'select a target, or a target when you select a measurement. This helps if the app '
+                                    'found an incorrect type for a file.']},
                           {'key': 'pk_filters',
                            'title': 'Rig, Type and Source lists',
                            'body': ['They make a long list shorter. Rig: one rig (for a measurement, first “Same rig '
@@ -703,14 +702,14 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     "entry isn't shown, select it from the site's list. For some websites, the app "
                                     "opens only the page of the database: select this entry from the site's list.",
                                     'Site target adjustments (like tilt or bass) are captured in the screenshot.',
-                                    'If a website does not let the app download an entry, the app also uses '
+                                    'Some websites do not let the app download an entry. Then the app also uses '
                                     'images for the other entries of that database. After 7 days, the app '
                                     'tries to download again.',
                                     'Maximize your browser for better accuracy, and close any popups over the graph. '
                                     'Press Win+Shift+S and drag over the graph, or click Screenshot on the site to '
                                     'save it to Downloads.',
-                                    'While the app waits, it looks at the clipboard and at the names of the image '
-                                    'files in your Downloads folder. It uses only an image that is new after it '
+                                    'While the app waits, it looks at the clipboard. It also looks at the names of the '
+                                    'image files in your Downloads folder. It uses only an image that is new after it '
                                     'started to wait. It does not change or delete a file. Paste the image uses the '
                                     'image that is on the clipboard at this time. The app waits for a maximum of 10 '
                                     'minutes, or until you click Cancel.',
@@ -734,13 +733,13 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'necessary. A message gives the cause.',
                                     'The curve gets the name of the entry and the rig of its database. If '
                                     'the image is not a graph, copy a new image of the graph. Then '
-                                    'paste it in the tracer. The tracer keeps the name and the rig of the entry. If '
-                                    'you paste the same image again before you add a curve from it, the tracer keeps '
-                                    'the result and your changes.']},
+                                    'paste it in the tracer. The tracer keeps the name and the rig of the entry. You '
+                                    'can paste the same image again before you add a curve from it. Then the tracer '
+                                    'keeps the result and your changes.']},
                           {'key': '#cmp-q',
                            'title': 'Model (which measurement to use)',
-                           'body': ['The model to find. Each word must be in a name. So, with a smaller number of '
-                                    'words, you find more results (for example, “Blessing 2” and not the full name).']},
+                           'body': ['The model to find. Each word must be in a name. So, with fewer words, you find '
+                                    'more results. For example, type “Blessing 2” and not the full name.']},
                           {'key': '#cmp-rig',
                            'title': 'Rig of your target',
                            'body': ['The rig that your target was made for. The app finds it from the name or the '
@@ -751,13 +750,13 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['Only the EQs that you made for the selected measurement.']},
                           {'key': 'history.keep',
                            'title': 'History keeps',
-                           'body': ['The EQs that History (adjacent to the title of the graph) keeps after you close the '
-                                    'app, set at the top of History. The two selections are “Saved or copied EQs” and “All results, and the '
-                                    'EQs that you save”.']},
+                           'body': ['The EQs that History keeps after you close the app (set at the top of History). '
+                                    'History is adjacent to the title of the graph. The two selections are “Saved or '
+                                    'copied EQs” and “All results, and the EQs that you save”.']},
                           {'key': 'history.eqd_before',
                            'title': 'Show “Previously EQ\'d” below Measurement',
                            'body': ['Below Measurement, a line tells how many EQs History has for that IEM or '
-                                    'headphone, with a link to them. Set at the top of History.']}]},
+                                    'headphone. It has a link to them. Set at the top of History.']}]},
                {'title': 'More settings › Website',
                 'items': [{'key': 'site.profile',
                            'title': 'Which website to copy',
@@ -775,9 +774,9 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'a file gets the usual values of squig.link websites. Best fit uses the app\'s own '
                                     'values (those of listener800), whatever the list says.',
                                     'A value that you type shows “custom ↺” and stays until you click it.',
-                                    'On most websites, the AutoEQ panel has no boxes for the gain or the Q: the '
-                                    'website always uses its own ranges (usually -12 to 12 dB and Q 0.5 to 2). For '
-                                    'such a website, the Website methods use them too, and their gain and Q boxes are '
+                                    'On most websites, the AutoEQ panel has no boxes for the gain or the Q. The '
+                                    'website always uses its own ranges: usually -12 to 12 dB and Q 0.5 to 2. For such '
+                                    'a website, the Website methods use them too. Their gain and Q boxes are '
                                     'off and show those values.']},
                           {'key': 'site.normalization',
                            'title': 'Normalization',
@@ -821,7 +820,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'Add a folder… opens Windows\' folder dialog; a folder\'s ✕ removes it (with Undo). '
                                     'With no folders added: your Downloads, Documents, Desktop and Music folders. '
                                     'Search again searches the folders again for new files. The '
-                                    'app does not search its downloads folder: its curves are the copies of the online '
+                                    'app does not search its downloads folder. Its curves are the copies of the online '
                                     'databases on this PC (also offline).']},
                           {'key': 'databases',
                            'title': 'Online databases',
@@ -834,32 +833,33 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                 'items': [{'key': '#queue',
                            'title': 'Queue… (calculate EQs one after the other)',
                            'body': ['Select IEMs and targets. The app makes an EQ for each IEM with each target, one '
-                                    'after the other, with your settings and method. It calculates the automatic '
+                                    'after the other. It uses your settings and method. It calculates the automatic '
                                     'settings for each EQ. When a file type is set in More settings › Saved files, it '
-                                    'saves each selected result in your Saved EQs folder with its automatic name (it '
-                                    'does not replace a file). It also keeps it in History and in EQs that you made.',
+                                    'saves each selected result. It saves it in your Saved EQs folder with its '
+                                    'automatic name. It does not replace a file. It also keeps it in History and in '
+                                    'EQs that you made.',
                                     'Stop stops the EQ in progress and the EQs after it. Your selection of files '
                                     'does not change.']}]},
                {'title': 'Your result: compare',
                 'items': [{'key': '#compare-results',
                            'title': 'Compare… (two EQs at the same time)',
-                           'body': ['Each of the two EQs can be the EQ in Your result (with your changes) or an EQ '
-                                    'in the History of this IEM. It can also be an EQ that you made (the best result '
-                                    'for each filter count).',
+                           'body': ['Each of the two EQs can be the EQ in Your result (with your changes). Or it can '
+                                    'be an EQ in the History of this IEM. It can also be an EQ that you made (the best '
+                                    'result for each filter count).',
                                     'The app shows the two EQs on your measurement and target. It shows their error in '
-                                    'the fit range, filters, pre-amp, maximum gain and Q, and the maximum difference '
-                                    'between them. It also shows their filters at the same time. Show A and Show B '
-                                    "show that EQ in Your result again, an EQ from History as History's Show "
-                                    'does.']}]},
+                                    'the fit range, filters, pre-amp, maximum gain and Q. It also shows the maximum '
+                                    'difference between them. It also shows their filters at the same time. Show A and '
+                                    'Show B show that EQ in Your result again. For an EQ from History, they do as '
+                                    "History's Show does."]}]},
                {'title': 'Target › Adjust: your target',
                 'items': [{'key': '#target-adjust',
                            'title': 'Adjust… (on the Target row)',
-                           'body': ['Opens a window with the target adjustments: tilt, bass, half-tilt, ear gain, '
-                                    'treble and air (the Custom DF of listener800), each on one row, and a graph of the '
-                                    'target. Value: how much '
-                                    '(+ increases, − decreases, and for the tilt, − gives more bass and + gives more '
-                                    'treble). − and + (or ↑ ↓ and the mouse wheel in the box) change it one step at a '
-                                    'time, and the graph changes with it. Hz: where a shelf starts, or the center of '
+                           'body': ['Opens a window with the target adjustments and a graph of the target. The '
+                                    'adjustments are tilt, bass, half-tilt, ear gain, treble and air, each on one row. '
+                                    'They are the Custom DF of listener800. Value: how much (+ increases, − '
+                                    'decreases). For the tilt, − gives more bass and + gives more treble. Its − and + '
+                                    'change it one step at a time, and so do ↑ ↓ and the mouse wheel in the box. The '
+                                    'graph changes with it. Hz: where a shelf starts, or the center of '
                                     'the ear gain. Q: the slope of a shelf, or the width of the ear gain.',
                                     'Hz and Q are gray while the value is 0, because they have no effect then. Below the '
                                     'Target row, the app shows the adjustments that you made. Clear adjustments sets '
@@ -869,21 +869,22 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': '#target-save',
                            'title': 'Save as a target…',
                            'body': ['The app shows this button when you adjust the target (tilt, bass, ear gain, '
-                                    'treble …). It saves the adjusted target as your target (in the targets of the '
-                                    'app, with the name that you give). Then the app uses it and sets the adjustments '
-                                    'to 0, because the new target contains them. The new target has the rig of the '
-                                    'original target, and the app changes it for a measurement, as for all targets. '
-                                    'Undo, adjacent to the message at the bottom of the window, undoes these changes.']}]},
+                                    'treble …). It saves the adjusted target as your target, in the targets of the '
+                                    'app. It gets the name that you give. Then the app uses it and sets the '
+                                    'adjustments to 0, because the new target contains them. The new target has the '
+                                    'rig of the original target. The app changes it for a measurement, as for all '
+                                    'targets. Undo, adjacent to the message at the bottom of the window, undoes these '
+                                    'changes.']}]},
                {'title': 'Presets',
                 'items': [{'key': '#presets',
                            'title': 'Presets (top bar, on Make an EQ)',
                            'body': ['A preset keeps all the settings of Make an EQ with a name. These are your EQ app, '
-                                    'the method, the automatic settings and your values, the target adjustments, Error '
-                                    'and selection and More settings. It does not keep your files: the target and the '
-                                    'measurement do not change. For example, make one preset for the website and one '
-                                    'for Equalizer APO.',
-                                    'Save as a preset… opens a box for a name (the new preset replaces a preset with '
-                                    'the same name). Click a preset to load all its settings. Undo, adjacent to the '
+                                    'the method, the automatic settings and your values. They also include the target '
+                                    'adjustments, Error and selection and More settings. It does not keep your files: '
+                                    'the target and the measurement do not change. For example, make one preset for '
+                                    'the website and one for Equalizer APO.',
+                                    'Save as a preset… opens a box for a name. The new preset replaces a preset with '
+                                    'the same name. Click a preset to load all its settings. Undo, adjacent to the '
                                     'message at the bottom, loads the previous settings again.',
                                     'Delete a preset removes a preset. Reset all settings… sets all settings to '
                                     'their default values (the app keeps your files and presets). Presets are files in '
