@@ -10,7 +10,7 @@ from helpers import paths as project
 
 # (for app\tools\relevant_tests.py: the tools this test imports through helpers.paths.import_tool, the icon they
 # draw, and the script it compiles)
-COVERS = ("make_installer", "brand_exe", "make_share_zip", "ui.icons")
+COVERS = ("make_installer", "brand_exe", "ui.icons")
 COVERS_FILES = ("app/tools/installer.iss",)
 
 NAME = "installer: installer.iss compiles (the real build and the test build)"

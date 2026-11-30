@@ -13,15 +13,10 @@ inputs/
 output/
 presets/
 downloads/
-# installers and zips made by the "Make ..." launchers
+# installers made by "Make installer.bat"
 releases/
 # the tests' logs, when kept in the main folder (selftest.py --out test-output, as GitHub's test run does)
 test-output/
-
-# the owner's launchers that make zips to send (app\tools\make_share_zip.py, make_installer.py --zip)
-Make share zip.bat
-Make ready-to-run zip.bat
-Make zip for friends.bat
 
 # Claude Code's files (its notes, settings and skills) and the git guide: on this PC only
 .claude/

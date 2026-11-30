@@ -456,7 +456,7 @@ def test_quick_run_says_what_it_left_out(tmp_path, capsys, check):
           and note.startswith("note: 2 of the chosen tests are slow") and "run without --quick before" in note,
           lines[-4:])
     (code_st, lines_st), (code_none, lines_none) = said["self-test"], said["none slow"]
-    check("test runner: the self-test's quick run (selftest.py --quick, which the zip and installer gates run) and a "
+    check("test runner: the self-test's quick run (selftest.py --quick, which the installer's gate runs) and a "
           "quick run that left nothing out still end \"All checks passed.\", with no note",
           code_st == 0 and lines_st[-1] == "All checks passed." and code_none == 0
           and lines_none[-1] == "All checks passed." and not any(line.startswith("note:") for line in lines_st + lines_none),

@@ -197,7 +197,7 @@ def _stop(pool):
     stop = getattr(pool, "terminate_workers", None)  # Python 3.14+
     if stop:
         stop()
-    else:  # (older Pythons, the testers' zip: shutdown can't stop a running fit, up to ~80 s of every core after
+    else:  # (older Pythons: shutdown can't stop a running fit, up to ~80 s of every core after
         # Cancel; the pool's own processes are ended, as terminate_workers does)
         pool.shutdown(wait=False, cancel_futures=True)
         for p in list((getattr(pool, "_processes", None) or {}).values()):

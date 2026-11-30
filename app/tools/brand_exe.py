@@ -4,7 +4,7 @@ names a program by its description (Task Manager's Startup apps and Processes, t
 "Open with"), and shows its icon. Changing a signed file breaks its signature, which Windows trusts less than none:
 the copy's signature (the Python Software Foundation's) is taken off, as the rest of the unsigned installer.
 
-    launcher_bytes(pythonw, ico, version)  the branded copy, as bytes (make_share_zip.runtime_entries uses it)
+    launcher_bytes(pythonw, ico, version)  the branded copy, as bytes (make_installer.runtime_entries uses it)
     write_icon_file(dest)                        the app's icon (ui\\icons.app_icon) as a Windows .ico
     describe(path)                         a program's {FileDescription, ProductName, …}, for checks
 """

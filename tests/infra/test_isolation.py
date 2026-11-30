@@ -187,12 +187,12 @@ def test_writes_in_the_session_pass_the_guard(tmp_path, check):
 
 def test_import_tool_keeps_the_copy(check):
     before = list(sys.path)
-    mz = paths.import_tool("make_share_zip")
+    mi = paths.import_tool("make_installer")
     import paths as app_paths
     loaded = [n for n, m in sys.modules.items() if n.split(".")[0] in APP_NAMES and getattr(m, "__file__", None)]
     wrong = [n for n in loaded if not session.inside(sys.modules[n].__file__, S.app)]
-    check("isolation: import_tool(\"make_share_zip\") leaves sys.path as it was and every app module in the copy",
-          sys.path == before and session.inside(mz.__file__, paths.TOOLS) and mz.paths is app_paths and not wrong,
+    check("isolation: import_tool(\"make_installer\") leaves sys.path as it was and every app module in the copy",
+          sys.path == before and session.inside(mi.__file__, paths.TOOLS) and mi.paths is app_paths and not wrong,
           wrong)
 
 

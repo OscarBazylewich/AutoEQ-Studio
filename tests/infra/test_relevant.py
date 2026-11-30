@@ -522,7 +522,7 @@ def test_this_project_expected_choices(check):
     words, every = picks("app/ui/help_text_eq.py")
     readers = {"tests/ui/test_help.py", "tests/ui/test_forms.py", "tests/ui/test_devices_screen.py",
                "tests/listen/test_listen_card.py", "tests/tracer/test_trace_window.py", "tests/tools/test_files.py",
-               "tests/tools/test_share_zip.py", "tests/tools/test_lint.py"}
+               "tests/tools/test_installer_files.py", "tests/tools/test_lint.py"}
     check("relevant tests: on this project, a change to ui\\help_text_eq.py chooses the help, forms, Devices screen, "
           "every Make an EQ, Listen card and tracer window test (and the file tests), and never a tests\\switcher or "
           "tests\\eq file (nor test_textfile, test_backup or test_winsys)",

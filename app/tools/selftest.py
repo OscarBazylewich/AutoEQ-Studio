@@ -6,9 +6,9 @@ saying a piece of work is done:
     ".venv\Scripts\python.exe" "app\tools\selftest.py" [--quick] [--all] [--out DIR] [--jobs N] [--timeout MINUTES]
 
 --quick    leaves out only the slow tests: Make an EQ's screen (the page and its windows, Listen's card, the
-           tracer's window) and long fitting runs. Everything else runs, the zips', the installer's, the launcher's
-           and the app's own start and quit included, so the release tools run it before making anything
-           (make_share_zip.py, make_installer.py) and stop when it fails.
+           tracer's window) and long fitting runs. Everything else runs, the installer's, the launcher's
+           and the app's own start and quit included, so the installer tool runs it before making anything
+           (make_installer.py) and stops when it fails.
 --all      also prints every check's own line, ok or FAIL.
 --out DIR  keeps each part's logs in DIR (pytest's output and its check log); without it they're deleted when
            everything passed, and kept (their place printed) when not.

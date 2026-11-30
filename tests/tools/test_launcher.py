@@ -1,5 +1,5 @@
-"""The launcher the installer and the ready-to-run zip start the app with (app\\tools\\brand_exe.py, through
-make_share_zip.launcher): named AutoEQ Studio with the app's version (Task Manager's Startup apps said "Python"),
+"""The launcher the installer starts the app with (app\\tools\\brand_exe.py, through
+make_installer.launcher): named AutoEQ Studio with the app's version (Task Manager's Startup apps said "Python"),
 Python's signature taken off rather than left broken, and it still runs Python (beside Python's DLLs, its library
 found through PYTHONHOME). Made in the test folder. Moved from selftest.py's launcher_checks."""
 import os
@@ -14,7 +14,7 @@ from helpers import qt, session
 
 # (for app\tools\relevant_tests.py: the tools this test imports through helpers.paths.import_tool, and the icon they
 # draw. It reads no other file of the project's: only this Python's own)
-COVERS = ("brand_exe", "make_share_zip", "paths", "ui.icons")
+COVERS = ("brand_exe", "make_installer", "paths", "ui.icons")
 
 
 def certificate_table(path):
@@ -36,12 +36,12 @@ def test_launcher_named_unsigned_and_runs_python(qapp, tmp_path, check):
     # (making it draws the app's icon: the tests' QApplication (qapp) is made first, or the drawing would make a plain
     # one and no window could be made in this process afterwards)
     brand_exe = project.import_tool("brand_exe")
-    mz = project.import_tool("make_share_zip")
+    mi = project.import_tool("make_installer")
     folder = os.path.join(tmp_path, "launcher")
     os.makedirs(folder)
     exe = os.path.join(folder, "AutoEQ Studio.exe")
     with open(exe, "wb") as fh:
-        fh.write(mz.launcher())
+        fh.write(mi.launcher())
     for n in os.listdir(sys.base_prefix):
         if n.lower().endswith(".dll"):
             shutil.copy2(os.path.join(sys.base_prefix, n), folder)

@@ -1,7 +1,7 @@
 """The self-test's one command (app\\tools\\selftest.py, ".venv\\Scripts\\python.exe" app\\tools\\selftest.py
 [--quick]): since the consolidation (2026-10-22) the front of app\\tools\\run_tests.py on the whole tests folder, its
 options passed on as they are, a wrong command line refused (exit code 2) before anything runs. The runs themselves
-are run_tests.py's (test_runner.py); the release tools' gate runs it (make_share_zip.selftest)."""
+are run_tests.py's (test_runner.py); the release tools' gate runs it (make_installer.selftest)."""
 import os
 
 from helpers import paths as project

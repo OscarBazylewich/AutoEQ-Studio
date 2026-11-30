@@ -45,7 +45,7 @@ def _copy_file(src, dst, done):
 
 def _merge_sources(src, dst, done):
     """AutoEQ Local's inputs\\sources.json (the database each file came from, for its rig): its records added for the
-    files AutoEQ Studio has no record of (a share zip's copy has its samples' already)."""
+    files AutoEQ Studio has no record of (an installed copy has its samples' already)."""
     theirs, ours = textfile.read_json(src, {}), textfile.read_json(dst, {})
     if not isinstance(theirs, dict) or not isinstance(ours, dict):
         return

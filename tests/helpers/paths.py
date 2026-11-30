@@ -28,8 +28,8 @@ def _inside(path, folder):
 
 
 def import_tool(name):
-    """app\\tools\\<name>.py imported (make_share_zip, make_installer, brand_exe, a11y), with sys.path put back as it
-    was afterwards: make_share_zip.py and make_installer.py put the project's app\\ first on the path when they're
+    """app\\tools\\<name>.py imported (make_installer, brand_exe, a11y), with sys.path put back as it
+    was afterwards: make_installer.py puts the project's app\\ first on the path when it's
     imported, and the app's modules must still come from the session's copy (tests\\conftest.py has loaded `paths`
     from it already). Raises ImportError if any app module was loaded from the project's app\\ (outside app\\tools)
     while it imported."""

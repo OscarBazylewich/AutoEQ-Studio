@@ -93,7 +93,7 @@ def locate():
 
 
 locate()
-SEED = os.path.join(PROGRAM, "first-start")  # (what a new copy puts in place: tools\make_share_zip.py, make_installer.py)
+SEED = os.path.join(PROGRAM, "first-start")  # (what a new copy puts in place: tools\make_installer.py)
 
 
 def first_start():
