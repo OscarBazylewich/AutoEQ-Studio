@@ -92,7 +92,7 @@ def test_the_card_texts_that_the_text_survey_removed_or_changed(devices_window, 
           "line has the hotkeys that are set",
           not any("The bar at the top" in t for t in small) and tip == ("Make an EQ", False)
           and lines == {("Ctrl+Alt+E", "Ctrl+Alt+Space"): "Switch profiles in the tray menu or with Ctrl+Alt+E while "
-                                                          "active. Ctrl+Alt+Space: EQ on/off.",
+                                                          "active. Ctrl+Alt+Space: EQ off/on.",
                         ("Ctrl+Alt+E", ""): "Switch profiles in the tray menu or with Ctrl+Alt+E while active.",
                         ("", ""): "Switch profiles in the tray menu."}, (small, tip, lines))
 

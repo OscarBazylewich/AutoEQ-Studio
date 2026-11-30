@@ -398,7 +398,7 @@ class DevicesScreen:
             self._auto_check(key)
         hk, onoff = self.sw.s.get("hotkey"), self.sw.s.get("onoff_hotkey")
         lay.addWidget(muted("Switch profiles in the tray menu" + (f" or with {hk} while active." if hk else ".")
-                            + (f" {onoff}: EQ on/off." if onoff else "")))
+                            + (f" {onoff}: EQ off/on." if onoff else "")))
         lay.addStretch(1)
         self._card_rows = [str(pid) for pid in rec["profiles"]]
         self._card_focus_again(place, old_rows)

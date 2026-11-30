@@ -144,13 +144,18 @@ def test_show_draws_without_using(eq_screen, find, check):
     page, pk = eq_screen.page, find["pk"]
     pk.clear_filters()
     app_row = next((r for r in find["rows"] if r["src"] == "app"), None)
+    said = None
     if app_row is not None:
         pk.preview(app_row)
         eq_screen.wait_for(lambda: page.previews, 30)
+        eq_screen.wait_for(lambda: pk.footer.line.text.text(), 5)
+        said = pk.footer.line.text.text()
     # was eq_checks.py:1450
     check("ui: Find…'s Show draws the curve on the graph without using it",
           app_row is not None and [p[0] for p in page.previews] == [app_row["key"]],
           page.previews if app_row is not None else "no row of the app's own for “gate”")
+    check("ui: after Preview, Find…'s message line says that the curve is on the graph behind the window",
+          said == "Shown on the graph behind this window", said)
     if app_row is not None:
         page.remove_preview(app_row["key"])
 

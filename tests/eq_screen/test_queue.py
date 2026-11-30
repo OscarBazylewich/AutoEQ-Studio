@@ -220,7 +220,7 @@ def test_run_several_keeps_the_focus_on_its_buttons(eq_screen, check):
                 qt.pump(50)
                 d["at the end"] = _focus_name(QApplication.focusWidget())
                 d["window open"] = q.isVisible()
-                # (the result's first word: “Done · 5 filters · …”, “Canceled”)
+                # (the result's first word: “Done · 5 filters · …”, “Stopped”)
                 d["result"] = q.table.item(0, 2).text().split(" · ")[0].split(":")[0] if q.table.rowCount() else None
                 seen[how] = d
             finally:
@@ -237,7 +237,7 @@ def test_run_several_keeps_the_focus_on_its_buttons(eq_screen, check):
           "went to Close)",
           seen.get("cancelled") == {"while it runs": cancel, "running": True,
                                     "after Cancel": "QTableWidget 'Result of each EQ'", "stopped": True,
-                                    "at the end": start, "window open": True, "result": "Canceled"},
+                                    "at the end": start, "window open": True, "result": "Stopped"},
           seen.get("cancelled"))
 
 

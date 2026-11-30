@@ -73,6 +73,51 @@ print(json.dumps(out))
 '''
 
 
+QUESTION = r'''
+import json, sys, time
+sys.path.insert(0, sys.argv[1])
+from PySide6.QtWidgets import QApplication, QMessageBox
+qapp = QApplication([])
+from ui import theme
+
+
+def pump(sec):
+    end = time.time() + sec
+    while time.time() < end:
+        qapp.processEvents()
+        time.sleep(0.01)
+
+
+def state(box):
+    focus = box.focusWidget()
+    return [box.defaultButton().text().replace("&", ""), focus.text().replace("&", "") if focus else None]
+theme.apply(qapp, dark=False)
+box = QMessageBox(QMessageBox.Question, "Delete", "Delete it?", QMessageBox.Yes | QMessageBox.No)
+box.setDefaultButton(QMessageBox.No)
+box.show()
+box.activateWindow()
+pump(0.3)
+out = {"as it opens": state(box)}
+theme.apply(qapp, dark=True)
+pump(0.3)
+out["after dark"] = state(box)
+theme.apply(qapp, dark=False)
+pump(0.3)
+out["after light"] = state(box)
+box.close()
+print(json.dumps(out))
+'''
+
+
+def test_open_question_keeps_its_default(check):
+    # (2026-11-27: Windows changed light/dark while “Delete … and its file?” was open, and Yes became the default)
+    out = subproc.run_python(QUESTION, session.SESSION.app)
+    d = out.data or {}
+    check("theme: a Yes/No question that is open keeps No as its default, with the focus, when the look changes "
+          "(Yes became the default, and Enter would have deleted)",
+          bool(d) and all(v == ["No", "No"] for v in d.values()), d or out.stderr[-300:])
+
+
 def test_contrast_theme_followed_and_left(check):
     # (Windows' contrast themes: the app's colours become Windows' own for it, here a stand-in set; white text on a
     # button only where the theme says so; and back)

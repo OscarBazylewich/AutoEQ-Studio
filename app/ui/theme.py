@@ -299,8 +299,16 @@ def apply(app, dark=None, contrast=None):
         font.setFamily(FONT if FONT in QFontDatabase.families() else "Segoe UI")
         app.setFont(font)
         t = tokens()
+        # (a question that is open keeps its default button: the restyle gave the focus, and with it Enter, to
+        # the box's first button, so Yes became the default of “Delete … and its file?”, 2026-11-27)
+        from PySide6.QtWidgets import QMessageBox
+        open_boxes = [(w, w.defaultButton()) for w in app.topLevelWidgets()
+                      if isinstance(w, QMessageBox) and w.isVisible() and w.defaultButton() is not None]
         app.setPalette(_palette(t))
         app.setStyleSheet(_stylesheet(t))
+        for box, button in open_boxes:
+            box.setDefaultButton(button)
+            button.setFocus(Qt.OtherFocusReason)
     if "names" not in _state:  # (once: names for a screen reader, pop-ups' corners: _Names)
         from ui import winsys
         _state["corners"] = winsys.supported_effects(QGuiApplication.platformName())[1]

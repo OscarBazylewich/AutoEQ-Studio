@@ -200,7 +200,7 @@ class QueueWindow(QDialog):
             except Exception as e:  # noqa: BLE001 - said in the row, the queue goes on
                 self.show_row_result(self.i, f"Save failed (not added to History): {e}")
         elif j.get("status") == "cancelled":
-            self.show_row_result(self.i, "Canceled")
+            self.show_row_result(self.i, "Stopped")  # (the button's word: Stop)
         else:
             self.show_row_result(self.i, ("Failed: " + j["message"]) if j.get("message") else "Failed")
         self.next_job()

@@ -1051,6 +1051,8 @@ class Picker(QDialog):
                 return
             else:
                 self.page.add_preview(r["key"], res["name"], res["vals"], self.request_body(r))
+                # (this window covers most of the graph when the main window is at its usual size)
+                self.footer.say("Shown on the graph behind this window")
             self.render()
         tasks.background(lambda: self.svc.call("/api/preview", body), done, owner=self)
 
