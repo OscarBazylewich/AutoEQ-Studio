@@ -156,8 +156,12 @@ def test_the_floating_graph_stays_beside_cancel_in_a_wide_window(eq_screen, chec
         seen = _while_it_runs(page, lg)
     finally:
         _tidy(page)
-    check("live graph: in a window 1200 px wide, where its place is beside Cancel, the floating graph stays in its "
-          "place while a job runs, and a click at Cancel's middle would go to Cancel",
-          floated is not None and seen["Cancel shows"] and seen["graph"] == floated
-          and not floated.intersects(seen["Cancel"]) and seen["on top"] is page.cancel_btn,
+    # (since 2026-11-30 its place there is beside the filters' table: it goes up or down with the table when the
+    # job's progress line comes, and keeps its size and its place from the left)
+    during = seen["graph"]
+    check("live graph: in a window 1200 px wide, where its place is clear of Cancel, the floating graph stays shown "
+          "while a job runs, the same size and as far from the left, and a click at Cancel's middle would go to Cancel",
+          floated is not None and seen["Cancel shows"] and during is not None
+          and (during.x(), during.size()) == (floated.x(), floated.size())
+          and not during.intersects(seen["Cancel"]) and seen["on top"] is page.cancel_btn,
           (floated and _box(floated), _told(seen)))

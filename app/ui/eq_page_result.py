@@ -467,6 +467,8 @@ class EqResult:
             b.setChecked(k == view)
         self.editor.set_filters(self.EDIT, self.preamp_text(self.stats()["preamp_raw"]) if self.current()[1] else "0.0")
         self.editor.set_view(view)
+        # (the floating graph's place is another with the sliders: once the page has given the view its place)
+        QTimer.singleShot(0, self, self.place_live_graph)
         if remember and self.sw.s.get("filters_view") != view:
             self.sw.set("filters_view", view)
 
@@ -474,20 +476,17 @@ class EqResult:
         self.EDIT.append({"enabled": True, "type": "PK", "freq": 1000, "gain": 0.0, "q": 1.0})
         self.editor.rebuild()
         self.live_update()
-        self.request_live_graph()
 
     def sort_filters(self):
         self.EDIT.sort(key=lambda f: f["freq"])
         self.editor.rebuild()
         self.live_update()
-        self.request_live_graph()
 
     def undo_all(self):
         self.EDIT[:] = [dict(f) for f in self.ORIG]
         self.editor.forget_removed()
         self.editor.rebuild()
         self.live_update()
-        self.request_live_graph()
 
     def auto_name(self):
         run, r = self.current()

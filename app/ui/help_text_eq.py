@@ -448,10 +448,11 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': '#live-graph',
                            'title': 'Show the graph while you edit',
                            'body': ['This tick box is adjacent to the tools of the filters (on at the start). If you '
-                                    'cannot see the graph, the page shows a copy of it while you change the '
-                                    'filters. This occurs with the table, the sliders, Add filter, Sort or Undo all.',
+                                    'can see the filters but not the graph, the page shows a copy of the graph. No '
+                                    'change of the filters is necessary.',
                                     'The copy shows the target, your IEM and, in blue, your IEM with the EQ. It also '
                                     'shows the error and the pre-amp. It is not on the control that you change. It is '
+                                    'adjacent to the table of the filters if there is space. If not, it is '
                                     'at the top of the window, or at the bottom if the control is at the top. It '
                                     'follows each change. It closes when you scroll to the graph or to a part with no '
                                     'filters. Its ✕ (with Undo in the message) or this tick box disables it.',
@@ -746,7 +747,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'source of the target. If it is incorrect, change it. The app sorts the '
                                     'measurements by how accurately it can change their rig to this rig.']},
                           {'key': '#hist-this',
-                           'title': 'This IEM only',
+                           'title': 'This measurement only',
                            'body': ['Only the EQs that you made for the selected measurement.']},
                           {'key': 'history.keep',
                            'title': 'History keeps',

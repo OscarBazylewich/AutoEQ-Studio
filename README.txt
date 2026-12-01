@@ -204,9 +204,9 @@ One column, from the top to the bottom:
       time. The second EQ has a different number of filters, or it is from a different # or from History.
     - The filters, to edit: a table, or Sliders (a graphic EQ). Each slider shows the gain of its filter from 0 dB, on
       a dB scale. It also has Undo all and Calculate from these filters. ✕ removes a filter (Undo is in the
-      message). When the graph is not on the screen, a copy of the graph is above the page while you edit. The copy
-      is not on the control that you change. If you clear "Show the graph while you edit", the copy does not show.
-      The ✕ of the copy clears it too (Undo is in the message).
+      message). When the filters are on the screen and the graph is not, a copy of the graph is above the page.
+      The copy is not on the control that you change. If you clear "Show the graph while you edit", the copy does
+      not show. The ✕ of the copy clears it too (Undo is in the message).
     - File name, then:
     Save filters       writes the files that your EQ app uses into the Saved EQs folder
     Copy               copies the filters to the clipboard, as Equalizer APO text

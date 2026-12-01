@@ -627,7 +627,7 @@ class EqCards:
                 self.revert_btn = b
         tools.space(12)
         tools.group()  # (the tick box and the button after it: together on the second line, not the button alone)
-        # (the graph floating over the page as you edit, while it's out of sight: on to start with, kept: eq_page_live)
+        # (the graph floating over the page while it's out of sight: on to start with, kept: eq_page_live)
         self.live_check = QCheckBox("Show the graph while you edit")
         self.live_check.setChecked(self.live_graph_on())
         self.live_check.toggled.connect(self.set_live_graph_on)
@@ -647,7 +647,8 @@ class EqCards:
         self.editor = FilterEditor(self.meta.get("limits", {}), lambda t, undo=None: self.status(t, 6000, undo))
         self.editor.empty_focus = add_btn  # (the last filter's ✕ pressed: the focus on Add filter, in sight above it)
         self.editor.changed.connect(self.live_update)
-        self.editor.changed.connect(self.request_live_graph)  # (after the page has drawn the change: its curves current)
+        self.editor.changed.connect(self.place_live_graph)  # (after the page has drawn the change: its curves current)
+        self.watch_for_live_graph()
         v.addWidget(self.editor)
         self.EDIT, self.ORIG = [], []
         name_row = placed(v, QHBoxLayout())

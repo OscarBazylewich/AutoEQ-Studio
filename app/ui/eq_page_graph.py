@@ -385,7 +385,7 @@ class EqGraph:
         self.plot.getAxis("left").setLabel("Δ dB" if rel else "dB")
         self._drawn = {"f": list(f), "rel": rel, "series": series}
         self.draw_handles()
-        self.update_live_graph()  # (the floating graph, while it's shown: the curves and scale just drawn)
+        self.place_live_graph()  # (the floating graph: shown if it's due now, with the curves and scale just drawn)
 
     def _draw_eq(self, f, gain, col):
         """The EQ graph (under the graph): the EQ shown, filled from 0 dB, on a scale that fits it (±6 dB at least, and

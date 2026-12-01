@@ -1,8 +1,8 @@
 """History: your past EQs, kept between sessions (eq.service /api/history, eq/history.py; AutoEQ Local's history.js,
 natively). An EQ goes in when it's saved or copied, or after every run if History keeps says so.
 
-The window lists them by day, newest first (a search over IEM, target and method; "This IEM only"), under History
-keeps (which EQs it keeps: the setting itself, in a form's cell). Each row, its
+The window lists them by day, newest first (a search over IEM, target and method; "This measurement only"), under
+History keeps (which EQs it keeps: the setting itself, in a form's cell). Each row, its
 buttons as every list's (.claude\\notes\\UI-RULES.md 18): Show (the EQ back on the graph and in the result card, with
 its files and curve settings when they're still in the app), then ⋯ (quiet, a menu: Copy, its filters as Equalizer
 APO text; Keep to compare, into Listen's EQs to compare; Remove from History, with Undo in the window's line; the
@@ -85,7 +85,7 @@ class HistoryWindow(QDialog):
         self._todo, self._lay = [], None
         self._heads = []  # ((label, entry)): the rows' first lines, coloured again when the theme changes
         self.q.textChanged.connect(lambda: self._later.start())
-        self.only = QCheckBox("This IEM only", self)  # (its parent at once: setVisible below, on a box with no
+        self.only = QCheckBox("This measurement only", self)  # (its parent at once: setVisible below, on a box with no
         # parent, showed it as a window of its own)
         help_window.tag(self.only, "#hist-this")
         self.only.setChecked(this_iem and bool(page.curves))

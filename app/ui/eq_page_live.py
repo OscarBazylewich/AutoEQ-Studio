@@ -1,11 +1,12 @@
 """Make an EQ's graph while you edit the filters (a part of EqPage, ui/eq_page.py; the user's ask, 2026-10-27: changing
 a slider or a table's value far below the graph, its result couldn't be seen): a copy of the graph (the target, your
 IEM, with the EQ) floating over the page while the graph itself is out of sight, out of the way of what you're
-changing: at the top of what the page shows, or at its bottom when the control in use is up there.
+changing: in the empty part at the right of the filters' table when it fits there, else at the top of what the page
+shows, or at its bottom when the control in use is up there.
 
-It comes with an edit of the filters (the table, the sliders, Add filter, Sort) and follows each one (the page's draw,
-and a handle held on the EQ graph: follow); it goes when the graph comes back into sight, when the filters scroll out
-of it, or with its ✕. While a job runs it makes way for Cancel: hidden while its place is over Cancel, back at the
+It shows as soon as the filters are in sight and the graph is not (the user's ask, 2026-11-30: it waited for an edit
+of the filters), and follows each edit (the page's draw, and a handle held on the EQ graph: follow); it goes when the
+graph comes back into sight, when the filters scroll out of it, or with its ✕. While a job runs it makes way for Cancel: hidden while its place is over Cancel, back at the
 job's end. The tick box "Show the graph while you edit" (in the filters' tools row) turns it off and on,
 kept for the next start (the switcher's "live_graph"); its ✕ turns it off too, with Undo in the message. Drawn as the graph is (its colours,
 log frequency axis) on a card with Windows 11's flyout border."""
@@ -19,6 +20,7 @@ from ui.eq_page_parts import TICKS, CurveNames, hz
 
 LIVE_W, LIVE_H = 560, 250  # (its size: the graph's shape at a glance, over the result card's head)
 EDGE = 12                  # (from the edges of what the page shows)
+BESIDE_MIN_W = 400         # (beside the filters' table it may be this narrow: the curves still read)
 
 
 class LiveGraph(QFrame):
@@ -90,7 +92,7 @@ class LiveGraph(QFrame):
 
 
 class _Watch(QObject):
-    """The page's scroll area's view: when it changes size, the floating graph's place again."""
+    """The page's scroll area's view, and the filters: when one changes size, the floating graph's place again."""
 
     def __init__(self, page):
         super().__init__(page)
@@ -116,7 +118,9 @@ class EqLive:
             self.live_check.blockSignals(True)
             self.live_check.setChecked(bool(on))
             self.live_check.blockSignals(False)
-        if not on:
+        if on:
+            self.place_live_graph()
+        else:
             self.hide_live_graph()
 
     def close_live_graph(self):
@@ -124,32 +128,32 @@ class EqLive:
         the ✕ of one card turned it off for good without a word)."""
         self.set_live_graph_on(False)
 
-        def back():
-            self.set_live_graph_on(True)
-            self.request_live_graph()
-        self.status("Graph hidden", undo=back)
+        self.status("Graph hidden", undo=lambda: self.set_live_graph_on(True))
+
+    def watch_for_live_graph(self):
+        """The page's filters are made: from now each scroll and each new size of the page's view or of the filters (a
+        filter added: the part beside the table is then tall enough) gives the floating graph its place, or shows
+        that it goes."""
+        area = self.page_area
+        area.verticalScrollBar().valueChanged.connect(lambda _v: self.place_live_graph())
+        watch = _Watch(self)
+        area.viewport().installEventFilter(watch)
+        self.editor.installEventFilter(watch)
 
     def _live_graph_card(self):
         """The floating card, made the first time it's wanted (on the page's scroll area's view, over the page)."""
         lg = getattr(self, "live_graph", None)
         if lg is None:
-            area = self.page_area
-            lg = self.live_graph = LiveGraph(area.viewport(), self.close_live_graph)
+            lg = self.live_graph = LiveGraph(self.page_area.viewport(), self.close_live_graph)
             help_window.tag(lg, "#live-graph")
-            area.verticalScrollBar().valueChanged.connect(lambda _v: self.place_live_graph())
-            area.viewport().installEventFilter(_Watch(self))
         return lg
 
-    def request_live_graph(self):
-        """An edit of the filters: the floating graph shown (if it's on and the graph is out of sight), placed and
-        drawn."""
-        if not self.live_graph_on() or not getattr(self, "_live_series", None) or getattr(self, "page_area", None) is None:
-            return
-        self._live_wanted = True
-        self.place_live_graph()
+    def live_graph_wanted(self):
+        """It's on, there is an EQ on the graph, and the page's filters are made."""
+        return (self.live_graph_on() and bool(getattr(self, "_live_series", None))
+                and getattr(self, "editor", None) is not None)
 
     def hide_live_graph(self):
-        self._live_wanted = False
         lg = getattr(self, "live_graph", None)
         if lg is not None:
             lg.hide()
@@ -161,12 +165,29 @@ class EqLive:
         r = QRect(w.mapTo(vp, QPoint(0, 0)), w.size()).intersected(vp.rect())
         return r.height() / max(1, w.height()) if r.isValid() else 0.0
 
+    def _beside_the_table(self, vp, r, w, h):
+        """The floating graph's place in the empty part at the right of the filters' table, as far up as that part and
+        what the page shows let it be, narrower than w if that part is (to BESIDE_MIN_W); None if it does not fit there
+        (a narrow window, few filters, the Sliders view).
+        Shown without an edit, at the top of what the page shows it stayed over Compare… and the result's line."""
+        ed = self.editor
+        if ed.view() != "table":
+            return None
+        e = QRect(ed.mapTo(vp, QPoint(0, 0)), ed.size())
+        table_right = ed.table.mapTo(vp, QPoint(0, 0)).x() + ed.table.width()
+        w = min(w, e.right() - table_right - EDGE)
+        top, bottom = max(e.top(), r.top() + EDGE), min(e.bottom(), r.bottom() - EDGE)
+        if w < BESIDE_MIN_W or bottom - top + 1 < h:
+            return None
+        return QRect(e.right() - w + 1, top, w, h)
+
     def place_live_graph(self):
         """Where the floating graph goes now, or that it goes: none while the graph is in sight, the filters out of it,
-        or no room; else at the top of what the page shows, right-aligned, or at its bottom when the control in use
-        (or, with none, the filters) is under the top place. None while a job runs if that place is over Cancel."""
+        or no room; else beside the filters' table if it fits there; else at the top of what the page shows,
+        right-aligned, or at its bottom when the control in use (or, with none, the filters) is under the top place.
+        None while a job runs if that place is over Cancel."""
         lg = getattr(self, "live_graph", None)
-        if not getattr(self, "_live_wanted", False):
+        if not self.live_graph_wanted():
             if lg is not None:
                 lg.hide()
             return
@@ -177,8 +198,6 @@ class EqLive:
         if self._in_view(self.plot, vp) >= 0.5 or editor_seen <= 0.0 or w < 320 or r.height() < h + 3 * EDGE:
             if lg is not None:
                 lg.hide()
-            if editor_seen <= 0.0:
-                self._live_wanted = False  # (the filters out of sight: shown again with the next edit)
             return
         lg = self._live_graph_card()
         rect_of = lambda wd: QRect(wd.mapTo(vp, QPoint(0, 0)), wd.size()).intersected(r)
@@ -191,21 +210,23 @@ class EqLive:
         editor = rect_of(self.editor)
         clear = ([p for p in places if not p.intersects(editor)]
                  or [p for p in places if held is not None and not p.intersects(held)])
-        pick = clear[0] if clear else min(places, key=lambda p: (p.intersected(editor).height(), places.index(p)))
+        pick = (self._beside_the_table(vp, r, w, h) or
+                (clear[0] if clear else min(places, key=lambda p: (p.intersected(editor).height(), places.index(p)))))
         # (never over Cancel while a job runs: in a window 841 px wide the top place covered all 90 px of Cancel, and
-        # no click could stop the job: measured, 2026-11-16. It is still wanted: run() and _poll_job place it again)
+        # no click could stop the job: measured, 2026-11-16. run() and _poll_job place it again)
         if self.cancel_btn.isVisible() and pick.intersects(rect_of(self.cancel_btn)):
             lg.hide()
             return
         lg.setGeometry(pick)
+        if not lg.isVisible():
+            lg.show()
+            lg.raise_()
         self.update_live_graph()
-        lg.show()
-        lg.raise_()
 
     def live_graph_as_a_job_starts(self):
         """Cancel has just been shown: the floating graph's place again, once the page has given Cancel its place
         (a Cancel never shown before has none yet). Each pass of the posted layouts can post one more, for a parent."""
-        if not getattr(self, "_live_wanted", False):
+        if not self.live_graph_wanted():
             return
         for _ in range(6):
             QApplication.sendPostedEvents(None, QEvent.LayoutRequest)
@@ -215,10 +236,7 @@ class EqLive:
         """The floating graph's curves as the page's graph has them now (its scale too), and the result's numbers."""
         lg = getattr(self, "live_graph", None)
         s = getattr(self, "_live_series", None)
-        if lg is None or not getattr(self, "_live_wanted", False):
-            return
-        if not s:  # (no EQ on the graph any more: nothing to show while editing)
-            lg.hide()
+        if lg is None or not s or not lg.isVisible():
             return
         yr = self.plot.getViewBox().viewRange()[1] if hasattr(self, "plot") else None
         st = self.stats() if self.current()[1] else None

@@ -346,19 +346,17 @@ def eq_steps(page):
         yield from api.type(box, f"{new:g}", keep=True, hold=200)
         page.EDIT[0]["gain"] = new
         page.live_update()
-        page.request_live_graph()  # (as an edit by hand: the graph floats over the page while it's out of sight)
 
         def back():
             page.EDIT[:] = old
             page.editor.rebuild()
             page.live_update()
-            page.hide_live_graph()
         api.undo(back)
         lg = getattr(page, "live_graph", None)
         if lg is not None and lg.isVisible():
             api.spot_on(lg)
             api.keep_clear(lg)  # (the card off it: it sat over the floating graph)
-            yield from api.at(lg, 0.5, 0.4, 1600, say="If you cannot see the graph, a copy of it shows on the page while you edit")
+            yield from api.at(lg, 0.5, 0.4, 1600, say="If you cannot see the graph, a copy of it shows on the page")
             yield from api.at(lg.close_btn, 0.5, 0.5, 1200, say="Its ✕ hides it, with Undo in the message")
         else:
             yield 1400

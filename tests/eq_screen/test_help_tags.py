@@ -215,7 +215,7 @@ def test_find_which_measurement_history_and_sources_lines(eq_screen, check):
         qt.close(cw)
     hw = HistoryWindow(page)
     try:
-        seen["This IEM only"] = (hw.only.toolTip(), qt.description(hw.only), bool(hw.only.accessibleName()),
+        seen["This measurement only"] = (hw.only.toolTip(), qt.description(hw.only), bool(hw.only.accessibleName()),
                                  help_window.entry_of_widget(hw.only))
     finally:
         qt.close(hw)
@@ -229,14 +229,14 @@ def test_find_which_measurement_history_and_sources_lines(eq_screen, check):
             "Source": ("", "", True, "set-pk-filters"),
             "Known rig": ("Hide entries with an unknown, guessed, or mixed rig",
                           "Hide entries with an unknown, guessed, or mixed rig", True, "set-pk-f-sure"),
-            # (2026-11-27: Available to download, Targets and measurements and This IEM only lost their tooltip,
+            # (2026-11-27: Available to download, Targets and measurements and This measurement only lost their tooltip,
             # both AIs' text audits)
             "Available to download": ("", "", True, "set-pk-f-dl"),
             "Targets and measurements": ("", "", True, "set-pk-anykind"),
             "Model": ("All words must match the measurement name", "All words must match the measurement name", True,
                       "set-cmp-q"),
             "Rig of your target": ("", "", True, "set-cmp-rig"),
-            "This IEM only": ("", "", True, "set-hist-this"),
+            "This measurement only": ("", "", True, "set-hist-this"),
             "Folders to search": ("", "", True, "set-library-folders"),
             "Online databases": ("", "", True, "set-databases")}
     check("help: Find…, Which measurement, History and Sources show the lines of the text survey (area 22), and the "
