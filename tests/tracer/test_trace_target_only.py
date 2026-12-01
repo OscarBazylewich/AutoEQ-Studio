@@ -238,7 +238,7 @@ def test_entry_of_a_measurement(qapp, monkeypatch, check):
 @pytest.mark.parametrize("form", ["purple, 550 px, JPEG 20, 5 dB apart", "blue, 500 px, JPEG 50, 6 dB apart",
                                   "gray (#808080), 1000 px, PNG", "black, 1396 px, JPEG 85"])
 def test_measurement_that_the_app_cannot_read(qapp, monkeypatch, check, form):
-    # (the verifier's 4 forms: the words and the state of the tracer of 357d228, NO_STRONG_CURVE with no curve, and
+    # (the verifier's 4 forms: the words and the state of the tracer of a99ec1f, NO_STRONG_CURVE with no curve, and
     # a second sentence only when the app found a gray line)
     kw, w, jpeg = {"purple": (dict(colours=("#8e44ad", "#6c3483"), offset_db=5), 550, 20),
                    "blue": (dict(offset_db=6), 500, 50), "gray": (dict(colours=("#808080", "#6e6e6e")), 1000, None),

@@ -3,7 +3,7 @@ Hangout.Audio, B&K 5128): steep, narrow peaks and dips at 8 to 16 kHz where the 
 cross, and a curve that goes out of the grid at the bottom before 20 kHz (the website does not draw it past the dB
 axis). helpers.website_graph draws these forms (STEEP_END, clip_db, top_logo): no real picture is kept here.
 
-The read with the code before this work (be8b0fe): the real screen copy and its look-alike at 1396 px failed
+The read with the code before this work (b271bfc): the real screen copy and its look-alike at 1396 px failed
 trace_curve and trace_gaps (a channel cut off by _continued at the steep parts, a dip cut as text, the end where a
 channel went out of the grid counted as not traced); at 1675 and 2234 px the look-alike passed with a curve 1.01 and
 7.37 dB off. Each read here uses the true words of the picture (helpers.website_graph.truth_reader) in place of

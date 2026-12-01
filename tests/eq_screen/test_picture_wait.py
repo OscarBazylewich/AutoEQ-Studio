@@ -3651,7 +3651,7 @@ def test_a_load_that_does_not_change_the_picture_keeps_the_focus_of_open_image_o
                                                                                                 monkeypatch, check):
     # (2026-11-16, the verifier of round 8: Open image… or Remove image had the focus when a large load started, and
     # kept it during the load. After the same picture again, the picture took the focus: nothing changed, and Space
-    # did not push that control. 584c76a kept the focus there)
+    # did not push that control. 87b3f09 kept the focus there)
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QImage
     from PySide6.QtTest import QTest

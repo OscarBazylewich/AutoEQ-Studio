@@ -44,7 +44,7 @@ Every limit here was measured (2026-11-10 to 2026-11-12) on five real pictures (
 1396 px, a channel out of the grid at 18.7 kHz; the fifth: the file of the website's Screenshot button, 2400 px) and
 on a drawn look-alike (tests\\helpers\\website_graph.py; the reviews' sets, 13,297 look-alikes of 420 to 2000 px, PNG
 and JPEG 85 to 20, with the stand-in for the text reader; STEEP_END for the forms of the screen copy): see
-.claude\\notes\\benchmarks\\BENCHMARKS.md. The pale targets of item 10, and items 14 and 16, were measured on b42d920
+.claude\\notes\\benchmarks\\BENCHMARKS.md. The pale targets of item 10, and items 14 and 16, were measured on 2845e1a
 and not again.
 
 Known limits (the picture alone cannot tell; ok can be True with a curve that is not correct). "N dB at P points": the
@@ -80,7 +80,7 @@ largest difference from the true average, and the count of points (of about 470)
    grid at the top next to the gray text 4.00 dB at 52 points (500 px, PNG), over the top grid line 1.47 dB at 1 point
    (81.2 dB, 800 px, PNG), steep (13 dB for each decade) and dashed 1.09 dB at 1 point (1300 px, JPEG 30). (A target
    that follows its own name where the curve is out of the grid from 9 kHz, a dB axis of 55 to 85 dB: 6.63 dB at 29
-   points with all checks passed on e60c1da; now the curve check fails, and there is no target under MIN_TRACED.)
+   points with all checks passed on 3462a94; now the curve check fails, and there is no target under MIN_TRACED.)
 10. With few points left the target is None (the user adds it): 67 of 176 targets near or across the curve, 175 of 458
    with ok=True in a second set, and each target whose parts are shorter than 2 % of the width with gaps of 1 % or
    more between them (48 of 48; with gaps of 0.8 %: 30 of 48). Also 12 of 16 targets in a pale color.

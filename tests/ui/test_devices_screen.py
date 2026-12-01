@@ -1031,7 +1031,7 @@ def test_the_button_on_with_its_tooltip(devices_window, qapp, check):
 
 
 def test_the_help_of_remove_says_from_devices(check):
-    # (2026-11-12: a source line of 121 characters. The 120-character limit stays: the commit c611474 of 2026-11-23
+    # (2026-11-12: a source line of 121 characters. The 120-character limit stays: the commit e883995 of 2026-11-23
     # kept it. The test audit of 2026-11-25 took out two parts: the lines were cut at the text {'key': '#use-device'
     # (the next entry, with these quotes), so a change of the quotes or of the order of the entries broke the check;
     # they are now the lines from the entry's key to the next key, in either quotes. And the empty line of

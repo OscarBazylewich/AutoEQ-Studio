@@ -135,7 +135,7 @@ def _website_then(saved, state, meas_names):
 
 
 def test_best_fit_never_runs_with_a_databases_values(hbb_measurement, check):
-    """1.6.8 ran Best fit with the saved file's 7 values as they were (eac198d: service._run_job used cfg_from(body)'s
+    """1.6.8 ran Best fit with the saved file's 7 values as they were (e85785b: service._run_job used cfg_from(body)'s
     cfg["site"]; settings.clamp then kept these values: the same limits and choices as now)."""
     files = {"the old default": {"site": dict(OLD, profile="listener800")},
              "your own values": {"site": dict(OWN, profile="custom")}}

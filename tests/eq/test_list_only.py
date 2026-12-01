@@ -103,7 +103,7 @@ def test_saved_lists_keep_the_links_for_version_1_6_1(db_guard, monkeypatch, tmp
     monkeypatch.setattr(databases, "_get", lambda url, **k: (json.dumps(book), url))
     site = dict(SITE, browse=True)
     databases.refresh_now([site], force=True)
-    # (1.6.1 (357d228) loads the saved lists so: each entry of the file as it is, with the name and the address of
+    # (1.6.1 (a99ec1f) loads the saved lists so: each entry of the file as it is, with the name and the address of
     # its database)
     saved = [dict(it, site=site["name"], site_url=URL) for it in databases.load_cache()[URL]["items"]]
     links = {(it["kind"], it["name"]): it.get("link") for it in saved}

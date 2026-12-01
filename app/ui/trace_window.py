@@ -1837,7 +1837,7 @@ class TraceWindow(QWidget):
         selected during the load keeps it, else the picture has it. But a control that had the focus when the load
         started and still has it keeps it (Open image… or Remove image: the load does not turn them off), because
         nothing changed: the picture took it, and Space then did not push that control (the verifier of round 8,
-        2026-11-16; 584c76a kept it there)."""
+        2026-11-16; 87b3f09 kept it there)."""
         had, self.focus_kept = self.focus_kept, None
         f = self.focusWidget()
         if f is not None and f is had and f is not self.stage and f.isEnabled() and f.isVisible():
