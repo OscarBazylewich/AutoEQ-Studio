@@ -241,7 +241,7 @@ def test_all_results_texts_of_the_text_survey(four, check):
     from PySide6.QtWidgets import QLabel
     ar = four
     muted = [lab.text() for lab in ar.findChildren(QLabel)  # (the footer's message line aside)
-             if lab.property("role") == "muted" and not ar.footer.isAncestorOf(lab)]
+             if lab.property("role") == "muted" and not ar.footer.isAncestorOf(lab) and not lab.isHidden()]
     found = {"muted lines": muted, "grid shown": not ar.grid.isHidden(), "note": hasattr(ar, "grid_note")}
     check("all results: the only gray line is “Click a result to show it in Your result”; under the grid there "
           "is no note (it told the lowest error, the highlighted cells and “up to … filters”)",
@@ -455,3 +455,30 @@ def test_all_results_fits_a_small_screen(eq_screen, history_eq, check, monkeypat
           "its parts not squeezed; on a big screen as before (720 high, its smallest 720 x 560)",
           all(seen[s]["fits"] for s in qt.SMALL_SCREENS) and big["fits"] and big["opens"][1] == 720
           and big["opens"][0] >= 940 and big["smallest"] == (720, 560), seen)
+
+
+def test_a_run_of_more_results_than_the_table_lists(eq_screen, history_eq, check, monkeypatch):
+    # (the wording audit, 2026-11-30: the title said "All N results" over a table cut at 500, with no word of it)
+    from ui import all_results
+    page = eq_screen.page
+    real = page.run_result
+    base = next(r for r in real["results"] if r["id"] == real["pick"])
+    rs = [dict(base, id=f"c{i}", rms=base["rms"] + 0.001 * i) for i in range(18)]
+    page.run_result = dict(real, mode="best_fit", results=rs, best="c0", pick="c0")
+    page.show_result("c0")
+    try:
+        monkeypatch.setattr(all_results, "MAX_ROWS", 10)
+        ar = AllResults(page)
+        cut = (not ar.cut_note.isHidden(), ar.cut_note.text(), ar.table.rowCount(), ar.windowTitle()[:14])
+        ar.close()
+        monkeypatch.undo()
+        ar = AllResults(page)
+        whole = (ar.cut_note.isHidden(), ar.table.rowCount())
+        ar.close()
+    finally:
+        monkeypatch.undo()
+        page.run_result = real
+        page.show_result(real["pick"])
+    check("all results: a run of more results than the table lists says that the lowest errors are listed; a run "
+          "that fits says nothing", cut == (True, "The 10 lowest errors are listed", 10, "All 18 results")
+          and whole == (True, 18), (cut, whole))

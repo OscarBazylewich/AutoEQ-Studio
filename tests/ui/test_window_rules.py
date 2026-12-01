@@ -78,13 +78,20 @@ def test_the_tray_texts(devices_window, check):
         QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
     # (Keep it and the time up, on a stand-in switcher: the real one needs APO on the device)
     said, rec = [], {"label": "Headset", "profiles": ["p"], "active": "p"}
-    stand_in = types.SimpleNamespace(compare=None, record=lambda key: rec, profile_name=lambda pid: "Daily" if pid else None)
+    stand_in = types.SimpleNamespace(compare=None, record=lambda key: rec, profile_name=lambda pid: "Daily" if pid else None,
+                                     s={"notify": True})
     stand_in.end_trial = lambda keep: setattr(stand_in, "trial", None)
     notices = types.SimpleNamespace(sw=stand_in, tray_message=lambda title, text: said.append(text))
     notices.eq_text = lambda r: App.eq_text(notices, r)
     for keep in (True, False):
         stand_in.trial = {"key": KEY, "name": "Bright"}
         App.end_trial(notices, keep)
+    # (the wording audit, 2026-11-30: with "Show a notification when the EQ changes" cleared, these two still showed)
+    stand_in.s["notify"], told = False, len(said)
+    for keep in (True, False):
+        stand_in.trial = {"key": KEY, "name": "Bright"}
+        App.end_trial(notices, keep)
+    quiet = (len(said) == told, stand_in.trial)
     check("tray: the 5-minute line says the time left (and the device when it isn't the active one), the 5-minute "
           "item has no tooltip of its own, the icon's tooltip has the device and its EQ on lines of their own, and "
           "the notices after Keep it and after the 5 minutes use the survey's words",
@@ -96,6 +103,65 @@ def test_the_tray_texts(devices_window, check):
           and plain == "Compare: EQ off"
           and said == ["Saved “Bright” as a profile", "5-min preview “Bright” ended. EQ: Daily."],
           (line, elsewhere, own_tip, tips, plain, said))
+    check("tray: with the notifications off, the end of an EQ used for 5 minutes shows none either (and the EQ's "
+          "5 minutes do end)", quiet == (True, None), quiet)
+
+
+def test_a_level_match_that_was_skipped_is_not_called_the_same_level(devices_window, check):
+    # (the wording audit, 2026-11-30: an EQ louder than no EQ is not matched, "off" is never turned up; the compare
+    # bar and the tray said "same level" then)
+    from ui.app import App
+    w = devices_window
+    sw = w.sw
+    fake = types.SimpleNamespace(sw=sw)
+    try:
+        sw.compare = {"key": KEY, "matched": True, "db": 0.0, "louder": True, "complete": True}
+        w.win.render_compare()
+        skipped = (w.win.compare_text.text(), App.eq_text(fake, sw.record(KEY)))
+        sw.compare = {"key": KEY, "matched": True, "db": 0.0, "louder": False, "complete": True}
+        w.win.render_compare()
+        same = (w.win.compare_text.text(), App.eq_text(fake, sw.record(KEY)))
+    finally:
+        sw.compare = None
+        w.win.render_compare()
+    check("compare: an EQ louder than no EQ (the level match skipped) is said so in the bar and in the tray, not "
+          "“same level”", "level match skipped to avoid clipping" in skipped[0] and "same level" not in skipped[0]
+          and skipped[1] == "Compare: EQ off (level match skipped)", skipped)
+    check("compare: an EQ as loud as no EQ still says “same level”",
+          "same level" in same[0] and same[1] == "Compare: EQ off (same level)", same)
+
+
+def test_the_trays_add_a_profile_opens_devices_on_the_playing_device(devices_window, check):
+    # (the wording audit, 2026-11-30: the item is under the playing device's name, and Devices opened on the device
+    # clicked last)
+    from PySide6.QtCore import QCoreApplication, QEvent
+    from PySide6.QtWidgets import QMenu
+    from ui.app import App
+    w = devices_window
+    sw, rec = w.sw, w.sw.record(KEY)
+    other = next(d.key for d in sw.devices if d.key != KEY)
+    asked, had, was = [], list(rec["profiles"]), w.win.selected
+    fake = types.SimpleNamespace(sw=sw, menu=QMenu(), win=w.win, on_onoff=lambda: None,
+                                 end_trial=lambda keep=False: None, switch=lambda key, pid: None, quit=lambda: None,
+                                 add_profile_for=asked.append)
+    try:
+        rec["profiles"] = []  # (the item shows for a playing device with no profile)
+        App.build_menu(fake)
+        item = next((a for a in fake.menu.actions() if a.text() == "Add a profile…"), None)
+        if item is not None:
+            item.trigger()
+        w.win.selected = other
+        App.add_profile_for(types.SimpleNamespace(win=w.win), KEY)
+        qt.pump(50)
+        on = w.win.selected
+    finally:
+        rec["profiles"] = had
+        w.win.selected = was
+        w.win.render_all()
+        fake.menu.deleteLater()  # (now: its actions' call-backs hold the stand-in, a loop the collector would find)
+        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    check("tray: Add a profile…, under the playing device, asks for Devices on that device, and Devices then shows "
+          "it, not the device clicked last", item is not None and asked == [KEY] and on == KEY, (asked, on, other))
 
 
 def _ink_box(img, x0, x1, y0, y1, ink):

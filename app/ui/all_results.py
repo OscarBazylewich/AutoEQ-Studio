@@ -28,6 +28,7 @@ from ui.window_parts import Footer, enter_presses, fit_to_screen
 HEAD = [("Error (dB)", "rms"), ("Filters", "n_filters"), ("Rows", "rows"), ("Range", None), ("Gain", None),
         ("Maximum Q", "q_max"), ("Maximum gain", "max_boost"), ("Pre-amp", "preamp")]
 SAME = Qt.UserRole + 1  # (a grid cell's mark: sounds the same as the target)
+MAX_ROWS = 500  # (the table's rows at most: the lowest errors)
 LEFT = Qt.AlignLeft | Qt.AlignVCenter  # (Windows 11's tables: words at the left, under their heading)
 # The room that a heading of the table has beside its words: the 8 px at each side of ui\theme_sheet.py's
 # "QHeaderView::section" and 2 px to spare; and the room of the sort arrow, in the one column that has it
@@ -130,6 +131,11 @@ class AllResults(QDialog):
         self.table.viewport().installEventFilter(self)
         self.table.horizontalHeader().sortIndicatorChanged.connect(self._fit_columns)
         self.table.cellClicked.connect(lambda row, _c: self.select_result(self.table.item(row, 0).data(Qt.UserRole)))
+        # (a run of more than MAX_ROWS results: the title counts them all, the table lists the best)
+        self.cut_note = QLabel(f"The {MAX_ROWS} lowest errors are listed")
+        theme.mark(self.cut_note, role="muted")
+        self.cut_note.hide()
+        v.addWidget(self.cut_note)
         v.addWidget(self.table, 1)
         self.footer = Footer(self)
         v.addWidget(self.footer)
@@ -302,7 +308,8 @@ class AllResults(QDialog):
         self._sorted_run = run
         t.setSortingEnabled(False)
         t.setRowCount(0)
-        for r in sorted(rs, key=lambda x: x["rms"])[:500]:
+        self.cut_note.setVisible(len(rs) > MAX_ROWS)
+        for r in sorted(rs, key=lambda x: x["rms"])[:MAX_ROWS]:
             i = t.rowCount()
             t.insertRow(i)
             err = _Num(f"{r['rms']:.3f}" + ("  ✓ recommended" if r["id"] == run["pick"] else ""), r["rms"])

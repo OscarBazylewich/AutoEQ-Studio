@@ -83,7 +83,9 @@ class SetUpDialog(QDialog):
         if es_line or es_auto or es_open:
             lay.addWidget(_title("EQ Switcher"))
         if es_line:
-            note = (" (AutoEQ Studio has your EQ Switcher profiles and selections)" if sw.profiles() else
+            import paths
+            note = (" (AutoEQ Studio has your EQ Switcher profiles and selections)"
+                    if sw.has_profiles_from(paths.EQ_SWITCHER_SETTINGS) else
                     " (AutoEQ Studio does not have the EQ Switcher profiles. Their EQ files are in the “EQ "
                     "Switcher\\profiles” folder of Equalizer APO. To add them, use “Import EQ files…” in "
                     "Profiles)")
@@ -117,7 +119,7 @@ class SetUpDialog(QDialog):
             lay.addWidget(self.file_list)
             _fit(self.file_list, 4)
             key, _ = sw.playing()
-            if key:
+            if key and not sw.record(key)["profiles"]:  # (with profiles there, _add_to_apo leaves its EQ as it is)
                 lay.addWidget(muted(f"The enabled EQ file becomes the active EQ for {shown(sw.record(key))}"))
         footer, self.go_btn = dialog_band(self, "Add to APO", self._add_to_apo)  # (every such dialog's: window_parts)
         outer.addWidget(footer)

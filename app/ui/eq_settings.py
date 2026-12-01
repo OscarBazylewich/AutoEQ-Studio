@@ -48,7 +48,9 @@ FORMATS = [("apo", "Equalizer APO / squig.link filters (.txt)"), ("graphic", "Gr
            # (Help's title for it; the apps that use it are in Help: with them, the words were cut at every width)
            ("convolution", "Convolution impulse response (.wav)"),
            ("report", "An HTML report")]
-HISTORY_KEEPS = [("saved", "Saved or copied EQs"), ("all", "All results, and the EQs that you save")]
+# (the Queue's EQs go in with either; "all": the result shown after each run, not the run's other results)
+HISTORY_KEEPS = [("saved", "Saved, copied or queued EQs"),
+                 ("all", "The result of every run, and the EQs that you save")]
 # (a tick box's words: beside it, in its box)
 CHECK_WORDS = {"best_fit.low_shelf": "Low shelf",
                "best_fit.start_keep": "Keep them as they are",
@@ -393,7 +395,7 @@ class EqSettings:
                 hh.setContentsMargins(0, 0, 0, 0)
                 hh.setSpacing(4)
                 hh.addWidget(h)
-                hh.addWidget(InfoMark("Use ↑/↓ or the scroll wheel in any field. Hz and Q apply only when value isn't "
+                hh.addWidget(InfoMark("Use ↑/↓ or the scroll wheel in the Value and Q fields. Hz and Q apply only when value isn't "
                                       "0.", "the values"))
                 hh.addStretch(1)
                 g.addWidget(head, 0, col)

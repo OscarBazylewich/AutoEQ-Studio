@@ -43,7 +43,7 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'AutoEQ Studio, because an update can delete it. With Move and start '
                                          'again, AutoEQ Studio moves your files into the new folder. If a file with the same name is in it, '
                                          'AutoEQ Studio does not replace that file. It keeps the new file in the same folder, '
-                                         'with (2) after its name. Then AutoEQ Studio starts again and uses the new '
+                                         'with (2), (3) … after its name. Then AutoEQ Studio starts again and uses the new '
                                          'folder.',
                                          'A previous version of AutoEQ Studio kept the files in its folder (inputs, '
                                          'output, presets). When Make an EQ opens for the first time, you can move '
@@ -55,7 +55,7 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'measurements, presets and saved EQs. It does not save the curves from the '
                                          'online databases: AutoEQ Studio downloads them again when it uses them. Load '
                                          'a backup… loads the data on this PC or on a different PC. First, it saves a '
-                                         'backup of the data that you have at this time (data\\backups). It replaces '
+                                         'backup of the data that you have at this time. The message tells where it is. It replaces '
                                          'the files that have the same names, and it does not delete other files. Then '
                                          'AutoEQ Studio starts again.']},
                                {'key': '#hotkey',

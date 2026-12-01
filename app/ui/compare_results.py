@@ -299,7 +299,7 @@ class CompareResults(QDialog):
                 it = QTableWidgetItem(fn(n))
                 it.setTextAlignment(LEFT)
                 self.numbers.setItem(i, j + 1, it)
-        self.apart.setText(f"Max difference (A vs. B): {apart:.1f} dB")
+        self.apart.setText(f"Max difference in the range (A vs. B): {apart:.1f} dB")
         self.numbers.setFixedHeight(self.numbers.horizontalHeader().height()
                                     + sum(self.numbers.rowHeight(i) for i in range(len(rows))) + 4)
         for tbl, o in zip(self.tables, self.chosen()):

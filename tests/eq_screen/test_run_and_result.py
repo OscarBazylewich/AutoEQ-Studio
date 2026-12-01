@@ -139,7 +139,7 @@ def test_website_method_line_and_use_in_single_run(eq_screen, chain, check):
           sub == "#99 · 5 rows · 20–10000 Hz · -12 to 6 dB · Q 0.5–3 · X → Y"
           and line == ("Enter in squig.link AutoEQ: Filter rows <b>5</b> · Frequency Range <b>20</b> to <b>10000</b> · "
                        "Gain Range <b>-12</b> to <b>6</b> · Q Range <b>0.5</b> to <b>3</b> → Pre-amp <b>-1.5 dB</b>")
-          and said == "Switched to Website AutoEQ", (sub, line, said))
+          and said == "Switched to Website AutoEQ (one set)", (sub, line, said))
     check("result: after an edit of the filters, the website line has no added words (the title says “edited”)",
           edited == ("Website best settings  ·  recommended  ·  edited", line), edited)
 

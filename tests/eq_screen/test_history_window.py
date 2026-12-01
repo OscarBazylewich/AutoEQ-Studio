@@ -440,7 +440,7 @@ def _show_with_page_put_back(page, entry, before_put_back=lambda: None):
 
 def test_show_says_the_frequency_range_without_decimals(eq_screen, check, monkeypatch):
     # (a review of the text survey, 2026-11-24: History keeps an EQ's frequency range as numbers with decimals, and
-    # Show said "Frequency range changed from 20.0–19000.0 Hz …")
+    # Show said "Fit range changed from 20.0–19000.0 Hz …")
     page = eq_screen.page
     if page.curves is None:
         raise RuntimeError("Show needs curves in use for this check")
@@ -452,7 +452,7 @@ def test_show_says_the_frequency_range_without_decimals(eq_screen, check, monkey
              "mode": "best_fit", "filters": [{"type": "PK", "freq": 1000, "gain": 1.0, "q": 1.0}], "n_filters": 1,
              "rms": 0.5, "band": [20.0, 19000.0]}
     _show_with_page_put_back(page, entry, monkeypatch.undo)
-    want = (f"Frequency range changed from 20–19000 Hz to {now[0]:g}–{now[1]:g} Hz, so the displayed error differs "
+    want = (f"Fit range changed from 20–19000 Hz to {now[0]:g}–{now[1]:g} Hz, so the displayed error differs "
             "from History")
     check("history: Show says a changed frequency range with no decimals (“20–19000 Hz”)", want in said, said)
 

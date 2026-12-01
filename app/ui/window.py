@@ -680,8 +680,10 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
                 self.compare_holder.hide()
             return
         hk = self.sw.s.get("onoff_hotkey")
-        how = (f"same level: {abs(c['db']):.1f} dB lower, for the same loudness as the EQ" if c.get("matched")
-               and c.get("db") else "same level" if c.get("matched") else "fully off")
+        # (an EQ louder than none: "off" is not turned up to it, so the two are not at the same level)
+        how = ("fully off" if not c.get("matched") else "level match skipped to avoid clipping" if c.get("louder")
+               else f"same level: {abs(c['db']):.1f} dB lower, for the same loudness as the EQ" if c.get("db")
+               else "same level")
         self.compare_text.setText(f"{shown(self.sw.record(c['key']))}: {how}."
                                   + (f" Press {hk} to turn EQ back on." if hk else ""))
         self.compare_holder.show()

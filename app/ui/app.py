@@ -138,7 +138,8 @@ class App:
     def eq_text(self, rec):
         c = self.sw.compare
         if c and self.sw.record(c["key"]) is rec:
-            return "Compare: EQ off" + (" (same level)" if c["matched"] else "")
+            return "Compare: EQ off" + ("" if not c["matched"] else " (level match skipped)" if c.get("louder")
+                                        else " (same level)")
         t = self.sw.trial
         if t and self.sw.record(t["key"]) is rec:
             return f"5-min preview: {t['name']}"
@@ -157,9 +158,17 @@ class App:
             self.sw.end_trial(False)
             return
         rec = self.sw.record(t["key"])
-        if rec:
+        if rec and self.sw.s["notify"]:
             self.tray_message(shown(rec), f"Saved “{t['name']}” as a profile" if keep else
                               f"5-min preview “{t['name']}” ended. {self.eq_text(rec)}.")
+
+    def add_profile_for(self, key):
+        """The tray's "Add a profile…", under the playing device: Devices, on that device (it opened on the device
+        clicked last)."""
+        self.win.selected = key
+        self.win.show_page("devices")
+        self.win.render_all()
+        self.win.show_front()
 
     def update_tray_icon(self):
         """The tray icon and its tooltip: the device playing and its EQ (blue: an EQ on; grey: off)."""
@@ -214,7 +223,7 @@ class App:
                 m.addAction(a)
             if not rec["profiles"]:
                 a = m.addAction("Add a profile…")
-                a.triggered.connect(lambda: (self.win.show_page("devices"), self.win.show_front()))
+                a.triggered.connect(lambda _=False, k=key: self.add_profile_for(k))
             comparing = bool(self.sw.compare and self.sw.compare["key"] == key)
             if comparing or self.sw.eq_file(key):  # (the on/off hotkey's, from the menu too)
                 m.addSeparator()  # (an act for now, apart from the group of EQs: Gemini's UI review, finding 12)

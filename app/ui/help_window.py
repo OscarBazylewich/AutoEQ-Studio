@@ -353,7 +353,8 @@ class HelpWindow(QWidget):
                          + "".join(f"<li>{esc(st)}</li>" for st in WIKI["steps"]) + "</ol>")
         elif anchor == "settings":
             parts.append("<h2>All settings</h2><p class='muted'>Each setting in full. Some settings also have a short line "
-                         "in their tooltip. In a number box that you clicked, ↑ ↓ or the mouse wheel change the "
+                         "in their tooltip. In a number box of Settings or More settings (Make an EQ) that you "
+                         "clicked, ↑ ↓ or the mouse wheel change the "
                          "value by one step.</p><ul>"
                          + "".join(f"<li><a href='#{sid}'>{esc(title)}</a></li>"
                                    for title, sid, _e in self.sections[len(WIKI["groups"]) + 1:]) + "</ul>")

@@ -101,7 +101,7 @@ class Switcher:
             self.problem = " ".join([self.problem] * bool(self.problem) + [
                 f"Couldn't read {os.path.basename(p)}. Backed it up as {os.path.basename(b)} in the data folder and "
                 "created a new settings file. Your device EQs are unchanged, but profiles were reset: re-import them "
-                "in Profiles from Equalizer APO's “AutoEQ Studio” folder."
+                "in Profiles from Equalizer APO's “AutoEQ Studio\\profiles” folder."
                 if m else textfile.set_aside_words(p, b) for (p, b), m in zip(aside, mine)])
         # (keys of other parts, e.g. Listen's and the tracer's choices, kept as they are)
         out = {k: v for k, v in s.items() if k not in DEFAULTS}
@@ -685,6 +685,13 @@ class Switcher:
         self._tell("apo")
 
     # ---------------------------------------------------------------- from EQ Switcher
+    def has_profiles_from(self, old_settings):
+        """Whether a profile here came over from EQ Switcher (bring_over keeps its id there): not any profile, which
+        can be an imported file."""
+        old = textfile.read_json(old_settings, None)
+        ids = old.get("profiles") if isinstance(old, dict) else None
+        return isinstance(ids, dict) and any(i in self.s["profiles"] for i in ids)
+
     def bring_over(self, old_settings, old_profiles):
         """EQ Switcher's profiles (their files copied from old_profiles) and devices' choices, when this app has none
         yet (its first start). Returns how many profiles came over (0: nothing to bring, or already done)."""

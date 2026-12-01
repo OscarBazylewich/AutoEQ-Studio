@@ -297,7 +297,7 @@ def eq_steps(page):
         yield from api.tween(1800, lambda p: (page.progress.setValue(int(p * 100)), page.progress_text.setText(
             f"Best fit (adding filters): {max(1, round(n * p))}/{n} · {max(1, round(p * 4))} s")))
         if page.curves:
-            api.say("The graph shows your IEM with the EQ (blue)")
+            api.say("The graph shows your measurement with the EQ (blue)")
             yield from api.pin_graph(page, page.run_btn)
             meas = page.curves["meas"]
             item = api.curve(page, meas, col["with_eq"], 2.6, name="With the EQ (demo)")
@@ -308,7 +308,7 @@ def eq_steps(page):
         if not page.curves:
             yield 300
             return
-        api.say("With the EQ, your IEM (orange) changes to the blue curve, near the dashed target")
+        api.say("With the EQ, your measurement (orange) changes to the blue curve, near the dashed target")
         api.spot_on(page.plot)
         meas = page.curves["meas"]
         item = api.curve(page, meas, col["with_eq"], 2.6, name="With the EQ (demo)")
@@ -626,8 +626,8 @@ def eq_steps(page):
         api.spot_on(w.frame)
         yield from api.at(w.scroll, 0.4, 0.25, 1500, say="Your previous EQs, by date. Show opens one with its files. "
                                                          "Its ⋯ has Copy, Keep to compare and Remove from History")
-        yield from api.at(w.q, 0.2, 0.5, 900, say="Search by IEM, target or method")
-        yield from api.at(w.keep_box, 0.3, 0.5, 1100, say="History keeps: saved or copied EQs, or all results")
+        yield from api.at(w.q, 0.2, 0.5, 900, say="Search by measurement, target or method")
+        yield from api.at(w.keep_box, 0.3, 0.5, 1100, say="History keeps: saved, copied or queued EQs, or the result of every run")
         yield from api.at(w.eqd_box, 0.05, 0.5, 1100,
                           say="Show “Previously EQ'd” below Measurement, when History has an EQ for it")
 
@@ -655,7 +655,8 @@ def eq_steps(page):
                    "then": find_target_demo}]},
         {"chapter": "1 · Select", "title": "Adjust the target (optional)", "target": lambda: st.adjust_btn,
          "text": "Adjust… on the Target row opens a window with a tilt, bass, half-tilt, ear gain, treble and "
-                 "air. Each row has a value, a frequency (Hz) and a width (Q), and its graph shows the target. "
+                 "air. Each row has a value, and most have a frequency (Hz) and a width (Q). The graph shows the "
+                 "target. "
                  "Save as a target… keeps the adjusted target.",
          "demo": lambda: adjust_demo(page)},
         {"chapter": "1 · Select", "title": "Select your IEM or headphone", "target": lambda: page.measurement_box,
@@ -666,7 +667,7 @@ def eq_steps(page):
                    "say": "Click Find… on the Measurement row (or press /)", "then": find_meas_demo}]},
         {"chapter": "1 · Select", "title": "Many results?", "target": lambda: page.measurement_box,
          "text": "The tag of each result shows the rig of the measurement; ⇄ means a rig change by its "
-                 "database. The lists above the results show one rig, type or source, each with a search box. "
+                 "database. The lists above the results show one rig, type or source; a long list has a search box. "
                  "Sources… sets where Find… looks: folders on this PC (Add a folder…) and the online databases.",
          "demo": [{"click": lambda: button(page.measurement_box, "Find…"), "say": "Search again",
                    "then": many_results_demo}]},
@@ -743,7 +744,7 @@ def eq_steps(page):
         {"chapter": "2 · Settings", "title": "The settings that the app tries", "target": lambda: [page.sa],
          "before": auto_on, "after": auto_off,
          "text": "Best fit adds filters one at a time until the EQ has the same sound as the target. This line "
-                 "shows how many EQs it tries and the time on this PC: seconds for most IEMs. Its tooltip "
+                 "shows how many EQs it tries and the time on this PC: seconds for most measurements. Its tooltip "
                  "gives the settings that it tries.",
          "demo": [{"at": lambda: page.estimate, "x": 0.2, "say": "The number of EQs, and how long the app calculates"},
                   {"at": lambda: page.estimate, "x": 0.6, "say": "Its tooltip gives the settings that the app tries"}]},
@@ -771,10 +772,10 @@ def eq_steps(page):
          "target": lambda: [page.run_btn, page.queue_btn, page.estimate],
          "before": auto_on, "after": auto_off,
          "text": "Calculate finds the filters; a long run shows its progress and can be canceled. Queue… makes "
-                 "EQs for several IEMs or targets, one after the other. It keeps each in History, and saves it "
-                 "if More settings › Saved files has a file type.",
+                 "EQs for several measurements or targets, one after the other. It keeps each in History, and saves it "
+                 "if More settings › Saved files has a file type other than An HTML report.",
          "demo": [{"click": lambda: page.run_btn, "say": "Click Calculate", "then": run_demo},
-                  {"at": lambda: page.queue_btn, "say": "Queue…: more than one IEM or target, one after the other"}]},
+                  {"at": lambda: page.queue_btn, "say": "Queue…: more than one measurement or target, one after the other"}]},
         {"chapter": "3 · Calculate and check", "title": "Or make it manually",
          # (Add filter only while it shows: with An empty EQ in Start from)
          "target": lambda: [page.way_btns["hand"], page.hand_source, page.hand_start]
@@ -786,10 +787,10 @@ def eq_steps(page):
          "demo": [{"click": lambda: page.way_btns["hand"], "say": "Click Manually", "then": manual_demo}]},
         {"chapter": "3 · Calculate and check", "title": "Check it on the graph", "target": lambda: page.plot,
          "ready": has_curves,
-         "text": "Orange is your IEM, dashed the target, blue with the EQ, and pink below it the EQ itself. "
+         "text": "Orange is your measurement, dashed the target, blue with the EQ, and pink below it the EQ itself. "
                  "Move the mouse on the graph to see the value of each curve. The two ends of the graph (in "
                  "another color) are outside the fit range.",
-         "demo": lambda: [{"run": graph_demo, "say": "With the EQ, your IEM changes to the blue curve, near the target"},
+         "demo": lambda: [{"run": graph_demo, "say": "With the EQ, your measurement changes to the blue curve, near the target"},
                           {"at": lambda: page.plot, "x": 0.3, "y": 0.35, "then": plot_value(page, 0.3, 0.35),
                            "say": "Move the mouse on the graph: its values show above it"},
                           {"at": lambda: page.plot, "x": 0.72, "y": 0.4, "then": plot_value(page, 0.72, 0.4),
@@ -893,8 +894,8 @@ def eq_steps(page):
                   {"at": lambda: win.nav["profiles"], "say": "Your EQs, as profiles"},
                   {"at": lambda: win.nav["settings"], "say": "The hotkeys: the next EQ, and EQ off and on to compare"}]},
         {"chapter": "More", "title": "Settings", "target": lambda: st.adv.btn, "before": website_open, "after": tab_back,
-         "text": "More settings (below Settings) has tabs: Best fit, Website best settings, Website, Saved "
-                 "files and History. On Website, Which website to copy starts at “The database of the "
+         "text": "More settings (below Settings) has tabs: Best fit, Website best settings, Website and Saved "
+                 "files. On Website, Which website to copy starts at “The database of the "
                  "measurement”; a gray line names the source. The Settings screen (top bar) has your files' "
                  "location, backups, Offline and Start with Windows.",
          # (More settings open on its Website tab for the step; with Best fit or Website AutoEQ: find the best

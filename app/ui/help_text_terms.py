@@ -69,7 +69,7 @@ TERMS = [{'title': 'Curves and sound',
                      'see': ['website-autoeq']},
                     {'id': 'target-adjustments',
                      'title': 'Target adjustments (Custom DF)',
-                     'body': ['Adjust (on the Target card) has the controls of listener800 that change a target as '
+                     'body': ['Adjust… (on the Target row) has the controls of listener800 that change a target as '
                               'you want. It has a tilt for the full curve (dB in each octave: a value below 0 = '
                               'less treble). It also has a half-tilt. Shelves or peaks change the bass, the ear gain '
                               '(2-5 kHz), the treble and the air above 10 kHz.',
@@ -199,8 +199,8 @@ TERMS = [{'title': 'Curves and sound',
                     {'id': 'seatings',
                      'title': 'Channels, seatings and averages',
                      'body': ['Many measurements have more than one file: the left and right channels (L, R). Some '
-                              'measurements also have more than one seating. For each, the person removed the IEM and '
-                              'put it in the ear again. The app uses the average of the selected files, as '
+                              'measurements also have more than one seating. For each, the person removed the IEM or headphone and '
+                              'put it on again. The app uses the average of the selected files, as '
                               'squig.link does. The average is a more stable curve than each file.',
                               'Where the seatings do not agree (often above 10 kHz), the measurement is not '
                               'accurate. The automatic settings do not calculate the error there.'],
@@ -217,7 +217,8 @@ TERMS = [{'title': 'Curves and sound',
                      'see': ['simplest', 'error', 'measurement']},
                     {'id': 'seal',
                      'title': 'Seal and bass leak',
-                     'body': ['An IEM without a seal in the ear (or on the rig) has less bass. A measurement can have '
+                     'body': ['An IEM or headphone without a seal (in the ear, on the head or on the rig) has less bass. '
+                              'A measurement can have '
                               'much less bass than other measurements of the same model. Then it is very possible that '
                               'it had no seal. An EQ for that measurement gives too much bass.',
                               '“Other measurements of this model…” gives a value for this (Bass). In Listen, you '
@@ -225,8 +226,8 @@ TERMS = [{'title': 'Curves and sound',
                      'see': ['compare-measurements', 'measurement']},
                     {'id': 'treble-limit',
                      'title': 'The treble above about 10 kHz',
-                     'body': ['Above about 10 kHz, the measured response of an IEM changes much. It depends on its '
-                              'depth in the ear, the tips and the ear canal. So, a measurement there does not '
+                     'body': ['Above about 10 kHz, the measured response of an IEM or headphone changes much. It depends on its '
+                              'position (for an IEM, its depth in the ear and the tips) and the ear. So, a measurement there does not '
                               'tell much about the sound that you hear. An EQ that agrees accurately with it can '
                               'make the sound worse.',
                               'So, the automatic settings calculate the error only to the frequency where the '
@@ -465,7 +466,7 @@ TERMS = [{'title': 'Curves and sound',
                     {'id': 'history',
                      'title': 'History',
                      'body': ['Your previous EQs, which the app keeps when you close it (History…, near the title of '
-                              'the graph). It keeps saved or copied EQs, or all results (More settings › '
+                              'the graph). It keeps saved, copied or queued EQs, or the result of every run (History keeps, at the top of '
                               'History). Show opens an EQ again with its files and settings. Keep to compare adds '
                               'it to your EQs to compare.'],
                      'see': ['eqs-to-compare']},
@@ -519,8 +520,9 @@ QUESTIONS = [{'id': 'q-which-method',
               'see': ['error', 'unit-variation']},
              {'id': 'q-treble',
               'q': 'The treble does not agree with the target, and the error stops at 10 kHz.',
-              'body': ['Above about 10 kHz, the response of an IEM changes. It depends on its depth in the ear, the '
-                       'tips and your ear. So, a measurement there is not accurate, and an EQ that follows it '
+              'body': ['Above about 10 kHz, the response of an IEM or headphone changes. It depends on its position (for '
+                       'an IEM, its depth and the '
+                       'tips) and your ear. So, a measurement there is not accurate, and an EQ that follows it '
                        'accurately can give a worse sound. The automatic settings calculate the error only to the '
                        'frequency where the seatings of the measurement agree. Adjust the treble with Listen.'],
               'see': ['treble-limit', 'scored-range']},
@@ -546,7 +548,7 @@ QUESTIONS = [{'id': 'q-which-method',
                        'your measurement is best. A measurement from the rig of the target is best too.'],
               'see': ['rig-conversion', 'rig']},
              {'id': 'q-many',
-              'q': 'There are many measurements of your IEM. Which one is best?',
+              'q': 'There are many measurements of your IEM or headphone. Which one is best?',
               'body': ['Use “Other measurements of this model…” below Measurement. It sorts them for your target '
                        'and gives the causes (rig, consensus, bass, averaging, data). It can also calculate '
                        'the average of more than one measurement from one rig.'],
@@ -580,7 +582,7 @@ QUESTIONS = [{'id': 'q-which-method',
                        'from tests on measurements of IEMs and headphones:',
                        ['Fit range: to the frequency where the files of your measurement (seatings, channels) '
                         'agree, often about 10 kHz. Above it, a measurement changes with the position '
-                        'and the depth of the IEM in the ear. So, an EQ that follows it there does not help.',
+                        'of the IEM or headphone (and the depth of an IEM). So, an EQ that follows it there does not help.',
                         'Filter counts: to the number where the result does not become better (32 filters for '
                         'Best fit, 20 rows for the website). It keeps the minimum number of filters for the '
                         'same sound as the target (0.25 dB or less, as the ear hears it). The previous method was '

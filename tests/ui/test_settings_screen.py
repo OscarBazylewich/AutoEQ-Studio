@@ -147,6 +147,37 @@ def test_backup_messages_say_one_file_and_one_profile(devices_window, check, mon
                   ["Restored 1 file.", "Restored 2 files."]), got)
 
 
+def test_a_restore_names_equalizer_apo_only_for_its_own_files(devices_window, check, monkeypatch):
+    # (the wording audit, 2026-11-30: a file that is in no folder of the app, left out of the restore, was said to be
+    # a profile's EQ file left out because Equalizer APO isn't installed)
+    import backup
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QFileDialog, QMessageBox
+    w = devices_window
+    sw, stub = w.sw, w.app
+    said = []
+    stub.timer = QTimer()
+    stub.restart = lambda: None
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", staticmethod(lambda *a, **k: ("b.zip", "")))
+    monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a, **k: QMessageBox.Yes))
+    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda p, t, text, *a: said.append(text)))
+    monkeypatch.setattr(backup, "read", lambda src: {"made": "today", "files": 1, "profiles": 0})
+    try:
+        for skipped in (["inputs/old/x.csv"], [backup.PROFILES + "/a.txt"], []):
+            monkeypatch.setattr(backup, "restore", lambda src, prof, s=skipped: {"files": 1, "kept": "kept.zip",
+                                                                                 "skipped": s})
+            w.win.load_backup()
+            sw.read_only = False
+    finally:
+        monkeypatch.undo()
+        sw.read_only = False
+        stub.timer.stop()
+        del stub.timer, stub.restart
+    got = ["Equalizer APO isn't installed" in text for text in said]
+    check("settings: after Load a backup…, the line about Equalizer APO shows only when a profile's EQ file was left "
+          "out, not for another file left out", got == [False, True, False], (got, said))
+
+
 def test_a_hotkey_box_keeps_the_key_while_you_type(devices_window, monkeypatch, check):
     # (the review of 2026-11-10: Qt empties the box at the first key press of a new hotkey, and that empty value was
     # said as "no hotkey": the app saved it and took the hotkey off, so a key that Windows then refused could not put

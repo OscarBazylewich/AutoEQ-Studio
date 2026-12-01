@@ -16,6 +16,12 @@ from ui.eq_page_parts import modal
 NO_PRESETS = "No presets yet: presets save all settings, not files"
 
 
+def _missing(have_m, have_t):
+    """What of a History entry's files is not in the app, as Show's messages start (one of the two is missing)."""
+    return ("Original target" if have_m else "Original measurement files" if have_t
+            else "Original measurement files and target")
+
+
 class EqHistory:
     # ---------------------------------------------------------------- History (history.js)
     def run_label(self, run, r):
@@ -152,21 +158,21 @@ class EqHistory:
             self.curves_loaded(curves)
             self.show_settings()
         elif self.curves:
-            tell(f"{'Original target' if have_m else 'Original measurement files'} not found. Showing EQ "
+            tell(f"{_missing(have_m, have_t)} not found. Showing EQ "
                  "filters on your current measurement and target.", 10000)
         if not self.curves:  # (nothing to show its filters on: what's needed first, in a box: UI-RULES 25)
             if have_m and have_t:  # (both found, but the curves failed: their error, not "not found")
                 QMessageBox.information(self, "Show", str((curves or {}).get("error")
                                                           or f"Couldn't calculate curves. Check {paths.LOG} for details."))
                 return
-            QMessageBox.information(self, "Show", f"{'Original target' if have_m else 'Original measurement files'} "
+            QMessageBox.information(self, "Show", f"{_missing(have_m, have_t)} "
                                     "not found. Select a measurement and target, then try Show again.")
             return
         band = e.get("band")
         if band and list(band) != list(S["scoring"]["band_hz"]):
             # (:g: History keeps the range as numbers with decimals, "20.0–20000.0 Hz")
             now = S["scoring"]["band_hz"]
-            tell(f"Frequency range changed from {band[0]:g}–{band[1]:g} Hz to {now[0]:g}–{now[1]:g} Hz, so the "
+            tell(f"Fit range changed from {band[0]:g}–{band[1]:g} Hz to {now[0]:g}–{now[1]:g} Hz, so the "
                  "displayed error differs from History", 10000)
         res = dict(e.get("result") or {}, id=1, filters=[dict(f) for f in e["filters"]])
         res.setdefault("n_filters", e.get("n_filters", len(e["filters"])))

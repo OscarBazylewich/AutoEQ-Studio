@@ -311,7 +311,8 @@ class SettingsScreen:
         self.sw.read_only = True
         self.app.timer.stop()
         extra = ("\n\nProfile EQ files weren't restored because Equalizer APO isn't installed. Install Equalizer APO, "
-                 "then restore the backup again." if got["skipped"] else "")
+                 "then restore the backup again."
+                 if any(n.startswith(backup.PROFILES + "/") for n in got["skipped"]) else "")
         QMessageBox.information(self, "Load a backup", f"Restored {_count(got['files'], 'file')}. Your previous data was backed "
                                 f"up to {got['kept']}.{extra}\n\nAutoEQ Studio will now restart.")
         self.app.restart()

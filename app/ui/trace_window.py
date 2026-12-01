@@ -1267,7 +1267,7 @@ class TraceWindow(QWidget):
         tv = t.v
         eff = [("Color tolerance", tv["tol"], "tol"), ("Points per octave", tv["ppo"], "ppo"),
                ("Save range", f"{tv['fmin']}–{tv['fmax']} Hz", "fmin"),
-               ("Dashed line", "yes" if tv["dashed"] else "no", "dashed")]
+               ("Dashed or dotted line", "yes" if tv["dashed"] else "no", "dashed")]
         def whose(k):
             return f" <i>{'custom' if t.is_custom(k) else 'auto'}</i>" if on and k else ""
         self.auto_eff.setText("<br>".join(f"{a}: <b>{esc(str(b))}</b>" + whose(k) for a, b, k in eff))
@@ -1717,7 +1717,7 @@ class TraceWindow(QWidget):
             self.focus_open_image(had)
             return
         h, w = rgb.shape[:2]
-        self.show_name(name if name != "Traced graph" else "Pasted image", (w, h))
+        self.show_name(name if name != "Traced graph" else "", (w, h))  # (pasted or dropped: "Image")
         self.show_tab(0)  # (a new picture: its axes first)
         self.stage.set_image(rgb, res["qimg"])
         self.saved_note = False

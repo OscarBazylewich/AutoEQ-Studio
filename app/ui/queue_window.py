@@ -76,7 +76,8 @@ class QueueWindow(QDialog):
         self._run_focus, self._table_focus = None, False  # (where the focus goes back to when the queue is done)
         v = QVBoxLayout(self)
         v.setContentsMargins(CARD, CARD, CARD, CARD)  # (Windows 11's roomier edges, as a card's)
-        lead = QLabel("Each EQ goes to History, and to Saved EQs if a file type is on (More settings › Saved files). "
+        lead = QLabel("Each EQ goes to History, and to Saved EQs if a file type other than An HTML report is on (More "
+                      "settings › Saved files). "
                       "Closing this window stops the queue.")
         lead.setWordWrap(True)
         theme.mark(lead, role="muted")
@@ -112,7 +113,7 @@ class QueueWindow(QDialog):
         self.table = QTableWidget(0, 3)
         self.table.setObjectName("eqwQueue")  # (room at the left of its cells: ui\theme_sheet.py's eq_windows)
         self.table.setAccessibleName("Result of each EQ")
-        self.table.setHorizontalHeaderLabels(["IEM", "Target", "Result"])
+        self.table.setHorizontalHeaderLabels(["Measurement", "Target", "Result"])
         self.table.verticalHeader().hide()
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setShowGrid(False)  # (rows told apart by their shade, as Windows 11's lists)
@@ -135,7 +136,7 @@ class QueueWindow(QDialog):
 
     def update_count(self):
         n = len(_ticked(self.devs)) * len(_ticked(self.tgts))
-        self.count_lab.setText(f"{n} EQ{'s' if n != 1 else ''} queued" if n else "Select an IEM and a target")
+        self.count_lab.setText(f"{n} EQ{'s' if n != 1 else ''} queued" if n else "Select a measurement and a target")
         self.start_btn.setEnabled(bool(n) and not self.running)
 
     # ---------------------------------------------------------------- running
@@ -248,7 +249,7 @@ class QueueWindow(QDialog):
             raise ValueError(h["error"])
         page.history = [e for e in page.history if e.get("key") != h["entry"]["key"]] + [h["entry"]]
         return (f"Done · {count_words(r['n_filters'], r.get('engine'))} · {r['rms']:.2f} dB · "
-                + (f"saved as {written[0]}" if written else "not saved (set file type in More settings › Saved files)"))
+                + (f"saved as {written[0]}" if written else "not saved (set a file type other than An HTML report in More settings › Saved files)"))
 
     def cancel(self):
         self.stop = True

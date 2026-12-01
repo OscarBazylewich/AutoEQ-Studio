@@ -98,7 +98,7 @@ def test_screen_reader_line_is_the_tooltip(eq_screen, check):
     from ui import help_window
     from ui.help_texts import HELP
     page = eq_screen.page
-    want = {"#queue": "Generate EQs for many IEMs or targets, one after another",
+    want = {"#queue": "Generate EQs for many measurements or targets, one after another",
             "#target-adjust": "Adjust target tilt, bass, half-tilt, ear gain, treble, and air",
             "#hand-close": "Return to previous EQ (edits stay in the list)",
             "#eq-graph": "Drag handle: frequency & gain · Scroll on handle: Q · Right-click: filter type or remove · "

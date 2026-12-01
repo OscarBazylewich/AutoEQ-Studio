@@ -77,7 +77,7 @@ class HistoryWindow(QDialog):
         v.setContentsMargins(CARD, CARD, CARD, CARD)  # (Windows 11's roomier edges, as a card's)
         top = placed(v, QHBoxLayout())
         self.q = QLineEdit()
-        self.q.setPlaceholderText("Search IEMs, targets and methods…")
+        self.q.setPlaceholderText("Search measurements, targets and methods…")
         self.q.setClearButtonEnabled(True)
         # (each key waits a moment: a full History, 1,000 entries, took 2 s a key drawn at once)
         self._later = QTimer(self, singleShot=True, interval=80, timeout=self.render)

@@ -827,7 +827,10 @@ class Picker(QDialog):
         if r.get("other"):
             other = QLabel("measurement?" if self.kind == "target" else "target?")
             theme.mark(other, role="muted")
-            other.setToolTip(f"Listed as a {'measurement' if self.kind == 'target' else 'target'} in the database")
+            what = "measurement" if self.kind == "target" else "target"
+            # (a file of This PC is in no database: its kind is read from its folder or name, eq\library.guess_kind)
+            other.setToolTip(f"Listed as a {what} in the database" if r["src"] == "db" else
+                             f"Looks like a {what}, by its file name or folder")
             h.addWidget(other)
         if r.get("link"):
             ext = QLabel("trace from website ↗")

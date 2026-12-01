@@ -91,8 +91,8 @@ def trace_steps(tw):
         {"chapter": "2 · Trace", "title": "More than one curve", "target": lambda: [tw.curves_box, tw.add_btn],
          "before": trace_tab_traced,
          "text": "Each traced curve has its name (L, R…): its colored dot selects it, and ✕ removes it. The "
-                 "tools change the selected curve, and Add a curve starts a new one. Curves saved together "
-                 "become one device.",
+                 "tools change the selected curve, and Add a curve starts a new one. Curves added as a measurement "
+                 "become one measurement.",
          "demo": [{"at": lambda: tw.curves_box, "say": "Each traced curve and its name"},
                   {"at": lambda: tw.add_btn, "say": "Start a new curve (the other channel)"}]},
         {"chapter": "2 · Trace", "title": "Trace manually", "target": lambda: list(tw.tool_btns.values()),

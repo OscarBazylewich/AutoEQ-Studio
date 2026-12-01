@@ -90,7 +90,7 @@ def test_damaged_settings(start, check):
           and broken.problem == (f"Couldn't read {os.path.basename(bad)}. Backed it up as {os.path.basename(bad)}.bad "
                                  "in the data folder and created a new settings file. Your device EQs are unchanged, "
                                  "but profiles were reset: re-import them in Profiles from Equalizer APO's “AutoEQ "
-                                 "Studio” folder.")
+                                 "Studio\\profiles” folder.")
           and not broken.read_only and broken.s["profiles"] == {} and apo_after == apo_before,
           (broken.problem, apo_before, apo_after))
 

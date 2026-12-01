@@ -195,7 +195,7 @@ def grids_for(mode, results, ear_db, best_rms):
                  "text: the high end of the frequency range, and the number of filters. " + same)]
     if mode == "best_fit":
         return [("Best fit: error by filter count and maximum Q",
-                 grid_table(results, "Filters", ear_db, lambda c: f"maximum +{c['max_boost']:g} dB"),
+                 grid_table(results, "Peaking filters added", ear_db, lambda c: f"maximum +{c['max_boost']:g} dB"),
                  "The lowest error in each cell, across the maximum gain limits that the app tried. Small text: the "
                  "largest gain in the EQ. " + same)]
     return []

@@ -260,7 +260,7 @@ class EqResult:
         self.S["mode"] = "site_single"
         self.changed()
         self.settings.refresh()
-        self.status("Switched to Website AutoEQ", 6000)
+        self.status("Switched to Website AutoEQ (one set)", 6000)
 
     def open_all_results(self):
         """Every result of the run shown, and the error grid (ui/all_results.py)."""

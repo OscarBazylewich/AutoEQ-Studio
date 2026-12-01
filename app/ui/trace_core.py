@@ -35,7 +35,7 @@ NBSP = "\N{NO-BREAK SPACE}"  # (between a tab's number and its name in a message
 NICE = [math.log10(v) for v in (1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10)]
 LOG_DIGITS = np.log10(np.arange(1, 11))
 NAMES = {"tol": "Color tolerance", "ppo": "Points per octave", "fmin": "Save from", "fmax": "Save to",
-         "dashed": "Dashed line"}
+         "dashed": "Dashed or dotted line"}
 # What Tracer.take() does with each part of a tracer's state ("ta.<key>" and "v.<key>": a key of those dicts; the
 # others are attributes). A new key or attribute goes into one of the three (tests\tracer\test_trace_website.py).
 # Copied from the other tracer: what describes the picture and what was read from it.
@@ -784,7 +784,7 @@ class Tracer:
                     if o["dashed"] and not dashed_now:
                         self.v["dashed"] = True
                         ta["dashed_found"] = True
-                        ta["notes"]["dashed"] = "Dashed line: bridges gaps where tracing stopped"
+                        ta["notes"]["dashed"] = "Dashed or dotted line: bridges gaps where tracing stopped"
                     if o.get("tol"):
                         self.v["tol"] = o["tol"]
                         ta["notes"]["tol"] = (f"Color tolerance {o['tol']}: increased because the curve's color varies "
