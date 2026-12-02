@@ -43,7 +43,7 @@ from PySide6.QtWidgets import (QMenu, QButtonGroup, QCheckBox, QDialog, QHBoxLay
                                QStyleOptionComboBox, QVBoxLayout, QWidget)
 
 import net
-from ui import bubble, help_window, icons, own_items, placed, tasks, theme
+from ui import bubble, features, help_window, icons, own_items, placed, tasks, theme
 from ui.eq_page_parts import Elided, NameCombo
 from ui.search_combo import natural_key
 from ui.theme_sheet import CARD
@@ -379,6 +379,8 @@ class Picker(QDialog):
         for b in (sources, trace):
             b.setAutoDefault(False)
         self.footer = Footer(self, [sources, trace])
+        features.gate(sources, "sources")
+        features.gate(trace, "trace")
         # (its message line wraps its words onto more lines when they need them, as the status line above the list:
         # at Find…'s smallest width, 680 px, the line has about 177 px between the buttons, and each message was cut
         # there, "Moved “Truthear Ga", 2026-11-11. Its tooltip has the whole message too)

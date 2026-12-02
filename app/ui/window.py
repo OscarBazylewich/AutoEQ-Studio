@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame, QHBoxLayout, 
 import net
 import paths
 from switcher.core import shown
-from ui import icons, placed, preload, theme, titlebar, winsys
+from ui import features, icons, placed, preload, theme, titlebar, winsys
 from ui.devices_screen import DevicesScreen, check_line  # noqa: F401 - (check_line: still taken from here)
 from ui.profiles_screen import ProfilesScreen
 from ui.settings_screen import SettingsScreen
@@ -108,6 +108,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
     def __init__(self, sw, app):
         super().__init__()
         self.sw, self.app = sw, app
+        features.load(sw.s)  # (Settings › Features: which parts show)
         self.setWindowTitle("AutoEQ Studio")
         self.setWindowIcon(icons.app_icon())
         # (within the screen's room: 760 high was under a laptop's taskbar at 150 %; 1200 wide, so the top bar, which is
@@ -280,6 +281,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
         self.presets_menu.aboutToShow.connect(self.fill_presets)
         self.presets_btn.setMenu(self.presets_menu)
         h.addWidget(self.presets_btn)
+        features.gate(self.presets_btn, "presets")
         self.guide_btn = QPushButton("Guide")
         theme.mark(self.guide_btn, nav=True)
         icons.put(self.guide_btn, "guide")

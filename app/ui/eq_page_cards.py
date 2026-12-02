@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame, QGrid
                                QLabel, QLineEdit, QMenu, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea,
                                QStackedWidget, QVBoxLayout, QWidget)
 
-from ui import help_window, icons, placed, theme
+from ui import features, help_window, icons, placed, theme
 from ui.bubble import InfoMark
 from ui.eq_page_graph import HoverEnd
 from ui.eq_page_parts import (PASTE_HINT, TICKS, CurveNames, Elided, NameCombo, PairTitle, SameWidth, WrapRow,
@@ -116,13 +116,16 @@ class EqCards:
         icons.put(self.trace_btn, "trace")
         self.trace_btn.clicked.connect(self.open_trace)
         head.addWidget(self.trace_btn)
+        features.gate(self.trace_btn, "trace")
         self.hist_btn = QPushButton("History…")
         icons.put(self.hist_btn, "history")
         self.hist_btn.clicked.connect(lambda: self.open_history(False))
         head.addWidget(self.hist_btn)
+        features.gate(self.hist_btn, "history")
         opts = placed(v, QHBoxLayout())  # (the graph's views, as AutoEQ Local's: kept between sessions)
         g = self.sw.s.get("graph") or {}
-        opts.addWidget(label("View", wrap=False))
+        view_lab, y_lab = label("View", wrap=False), label("Y range", wrap=False)
+        opts.addWidget(view_lab)
         self.view_combo = SearchCombo()
         self.view_combo.addItem("Frequency response", "abs")
         self.view_combo.addItem("Difference from target", "rel")
@@ -131,7 +134,7 @@ class EqCards:
         self.view_combo.activated.connect(lambda _i: self.set_graph_option(view=self.view_combo.currentData()))
         help_window.tag(self.view_combo, "#opt-view")
         opts.addWidget(self.view_combo)
-        opts.addWidget(label("Y range", wrap=False))
+        opts.addWidget(y_lab)
         self.yrange_combo = SearchCombo()
         for k, name in (("auto", "Automatic"), ("30", "30 dB"), ("40", "40 dB"), ("50", "50 dB"), ("60", "60 dB")):
             self.yrange_combo.addItem(name, k)
@@ -154,6 +157,8 @@ class EqCards:
         help_window.tag(self.files_btn, "#opt-files")
         self.files_btn.hide()
         opts.addWidget(self.files_btn)
+        for w in (view_lab, self.view_combo, y_lab, self.yrange_combo, self.channels_chk, self.files_btn):
+            features.gate(w, "graph_views")
         # (a view of the graph, with the others: it popped into the header between Trace and History, moving them)
         self.clear_prev_btn = QPushButton("Hide previews")  # (Find…'s Preview and Hide, and the legend's words)
         icons.put(self.clear_prev_btn, "hide")
@@ -197,6 +202,7 @@ class EqCards:
         self.eq_empty.setWordWrap(True)  # (on a narrow graph: two lines, never cut)
         self.eq_empty.setAttribute(Qt.WA_TransparentForMouseEvents)
         theme.mark(self.eq_empty, role="muted")
+        features.gate(self.eq_empty, "manual")
         self.eqplot.installEventFilter(self)  # (the words follow its size: eventFilter, eq_page)
         self.eqplot.setToolTip("Drag handle: frequency & gain · Scroll on handle: Q · Right-click: filter type or "
                                "remove · Double-click graph: add filter")
@@ -257,6 +263,7 @@ class EqCards:
                 other = QPushButton("Other measurements of this model…")  # (no tooltip: the text survey)
                 other.clicked.connect(self.open_other_measurements)
                 u.addWidget(other, 0, Qt.AlignLeft)
+                features.gate(other, "other_meas")
                 row2 = placed(u, QHBoxLayout())
                 self.eqd_before = label("", wrap=False)
                 row2.addWidget(self.eqd_before)
@@ -368,15 +375,18 @@ class EqCards:
             b.clicked.connect(lambda _=False, key=key: self.set_way(key))
             help_window.tag(b, "#make-way" if key == "auto" else "#by-hand")  # (F1: the entry named as it reads)
             tabs.addWidget(b)
+            features.gate(b, "manual")  # (with Manually hidden there is one way: no tabs)
             self.way_btns[key] = b
         tabs.addStretch(1)
+        features.watch(self.features_changed)
 
         # the way's own steps: a stack, as high as the higher one (the card keeps one height with either tab)
         self.way_stack = QStackedWidget()
         self.auto_w = QWidget()
         g = grid(self.auto_w)
         self.mode_hint = InfoMark("", "Method")
-        g.addWidget(name("Method", self.mode_hint), 0, 0)
+        mode_name = name("Method", self.mode_hint)
+        g.addWidget(mode_name, 0, 0)
         self.mode_combo = SearchCombo()
         for k, mode in self.meta["modes"].items():
             self.mode_combo.addItem(mode, k)
@@ -385,6 +395,8 @@ class EqCards:
         help_window.tag(self.mode_combo, "slot:method")
         self.mode_combo.setFixedWidth(CHOICE_MOST)
         g.addWidget(self.mode_combo, 0, 1, 1, 3, Qt.AlignLeft)
+        for w in (mode_name, self.mode_combo):  # (with the Website methods hidden there is one method: no row)
+            features.gate(w, "website")
         g.addWidget(name("Settings to try"), 1, 0)
         # what a run tries and how long it takes, in one short line ("36 EQs, 1 to 32 filters · ~20 s");
         # the whole text in its tooltip and in Help (the UI audit, 2026-11-08: 2 lines, 5 numbers, 3 settings)
@@ -468,6 +480,7 @@ class EqCards:
         help_window.tag(self.queue_btn, "#queue")
         run_row.addWidget(self.run_btn)
         run_row.addWidget(self.queue_btn)
+        features.gate(self.queue_btn, "queue")
         run_row.addWidget(self.cancel_btn)
         run_row.addStretch(1)
         ga.addStretch(1)
@@ -615,11 +628,13 @@ class EqCards:
         self.all_btn.setToolTip("Compare all results by filter count and max Q")
         self.all_btn.clicked.connect(self.open_all_results)
         pick.addWidget(self.all_btn)
+        features.gate(self.all_btn, "all_results")
         self.cmp_btn = QPushButton("Compare…")
         self.cmp_btn.setToolTip("Compare two EQs on one graph")
         self.cmp_btn.clicked.connect(self.open_compare)
         help_window.tag(self.cmp_btn, "#compare-results")
         pick.addWidget(self.cmp_btn)
+        features.gate(self.cmp_btn, "compare")
         pick.addStretch(1)
         # (the filters' tools, the card's widest row: on one line from 931 px; in a narrower window the tick box and
         # Calculate from these filters on a second line, the tick box at its left end and the button at the card's right
@@ -632,6 +647,7 @@ class EqCards:
             theme.mark(b, nav=True, flush=True)  # (its words at the card's left edge, as every tab's: the UI audit)
             b.clicked.connect(lambda _=False, k=key: self.set_view(k))
             tools.addWidget(b)
+            features.gate(b, "sliders")  # (with Sliders hidden the table is the one view: no tabs)
             tools.space(8)
             self.view_btns[key] = b
         tools.space(12)
@@ -667,6 +683,7 @@ class EqCards:
         retry_menu.addAction("Keep them and add filters", lambda: self.run(retry=self.retry_from_card(True)))
         self.retry_btn.setMenu(retry_menu)
         tools.addWidget(self.retry_btn)
+        features.gate(self.retry_btn, "retry")
         from ui.filter_editor import FilterEditor
         self.editor = FilterEditor(self.meta.get("limits", {}), lambda t, undo=None: self.status(t, 6000, undo))
         self.editor.empty_focus = add_btn  # (the last filter's ✕ pressed: the focus on Add filter, in sight above it)
@@ -728,6 +745,8 @@ class EqCards:
         use_row = placed(v, QHBoxLayout())
         for b in (self.use_btn, keep, report):
             use_row.addWidget(b)
+        features.gate(keep, "compare")
+        features.gate(report, "report")
         use_row.addStretch(1)
         box.hide()
         return box

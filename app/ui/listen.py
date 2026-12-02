@@ -34,7 +34,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QFileDialo
                                QSlider, QVBoxLayout, QWidget)
 
 import textfile
-from ui import bubble, help_window, icons, own_items, placed, tasks, theme, window_parts
+from ui import bubble, features, help_window, icons, own_items, placed, tasks, theme, window_parts
 from ui.eq_page_parts import count_words, tab_order
 from ui.search_combo import SearchCombo
 
@@ -206,6 +206,7 @@ class Listen(QGroupBox):
         self.src.setCurrentIndex(max(0, self.src.findData(st.get("src", "music") if st.get("src") != "file" else "music")))
         self.src.activated.connect(lambda _i: self.source_changed())
         row.addWidget(self.src)
+        features.gate(self.src, "sounds")
         row.addWidget(QLabel("Volume"))
         self.vol = QSlider(Qt.Horizontal)
         self.vol.setAccessibleName("Volume")
@@ -299,6 +300,7 @@ class Listen(QGroupBox):
         self.ears = _Ears("split" if st.get("ears") == "split" else "both")
         self.ears.changed.connect(self.ears_changed)
         ears.addWidget(self.ears)
+        features.gate(self.ears, "two_ears")
         # (Same level here, with the ears and Hide the names: the 3 settings of how you compare, in one row, which an
         # ABX test disables as one; the Play row stays enabled. The UI audit, 2026-11-08)
         ears.addWidget(self.lm)
@@ -306,6 +308,7 @@ class Listen(QGroupBox):
         self.blind.setToolTip("Shuffles and hides names as A, B, C…")
         self.blind.toggled.connect(self.hide_names_changed)
         ears.addWidget(self.blind)
+        features.gate(self.blind, "hide_names")
         self.reveal_btn = QPushButton("Show the names")
         self.reveal_btn.clicked.connect(self.show_names)
         ears.addWidget(self.reveal_btn)
@@ -361,6 +364,7 @@ class Listen(QGroupBox):
         self.abx_head = QLabel("ABX test")  # (a section title, as Your EQs to compare: the UI audit, 2026-11-08)
         theme.mark(self.abx_head, role="section")
         v.addWidget(self.abx_head)
+        features.gate(self.abx_head, "abx")
         self.abx_row = QWidget()
         ar = QHBoxLayout(self.abx_row)
         ar.setContentsMargins(0, 0, 0, 0)
@@ -388,6 +392,7 @@ class Listen(QGroupBox):
         for w in (self.abx_row, self.abx_a, self.abx_b, self.abx_n):
             help_window.tag(w, "#snd-abx")
         v.addWidget(self.abx_row)
+        features.gate(self.abx_row, "abx")
         self.abx_box = QWidget()
         ab = QVBoxLayout(self.abx_box)
         ab.setContentsMargins(0, 0, 0, 0)

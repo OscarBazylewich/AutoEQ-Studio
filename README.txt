@@ -405,6 +405,11 @@ loudness. The app decreases the volume of each profile to the loudness of the pr
 when you go from one profile to the next, you compare the sound, not the volume. The files of the profiles do not
 change. One profile with a large negative pre-amp decreases the volume of all the profiles of that device.
 
+Features (Settings): how much of the app shows. Simple shows the usual steps: select the files, calculate, save or
+use the EQ, and listen. Advanced shows all the features. Custom shows the features that you tick in "Select
+features…". A feature that you hide keeps its values. A new installation starts with Simple. An installation that
+you had before shows all the features.
+
 Start with Windows (Settings): the app starts in the tray when Windows starts. Startup apps in Task Manager shows it
 as "AutoEQ Studio" (a copy of pythonw.exe of Python with that name, in the .venv\Scripts folder). An item with the
 name "pythonw" there is from EQ Switcher, and Add to APO can disable it.

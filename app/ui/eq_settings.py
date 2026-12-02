@@ -34,7 +34,7 @@ from PySide6.QtCore import QEvent, QObject, QTimer, Qt
 from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QMessageBox,
                                QPushButton, QVBoxLayout, QWidget)
 
-from ui import help_window, icons, placed, theme
+from ui import features, help_window, icons, placed, theme
 from ui.bubble import InfoMark
 from ui.eq_page_parts import tab_order
 from ui.forms import Field, Fold, Form, Limits, fmt_list, help_of
@@ -233,6 +233,7 @@ class EqSettings:
         self.fold.add(self.form)
         self._label_checks()
         slot.addWidget(self.fold)
+        features.gate(self.fold, "settings")
         # (the rows and the automatic values follow the tab Automatically or Manually: method())
         above.currentChanged.connect(lambda _i: self.way_changed())
         tab_order(above, self.fold)  # (before Calculate, Queue… and Start, which are under it: it came after them)
@@ -330,6 +331,7 @@ class EqSettings:
         self.adv_form.fields["best_fit.start_filters"].box.setTabChangesFocus(True)
         self.adv.add(self.adv_form)
         slot.addWidget(self.adv)
+        features.gate(self.adv, "settings")
         # (after Settings and what is in it; the tabs' buttons before the tabs' settings: the form makes each button
         # after its own tab's settings)
         tab_order(self.fold, self.adv.btn, *self.adv_form.tab_btns.values(), self.adv_form.pages)
@@ -358,6 +360,7 @@ class EqSettings:
         help_window.tag(self.adjust_btn, "#target-adjust")
         self.adjust_btn.clicked.connect(self.open_adjust)
         target_row.addWidget(self.adjust_btn)
+        features.gate(self.adjust_btn, "adjust")
         self.adjust_summary = QLabel()
         theme.mark(self.adjust_summary, role="muted")
         self.adjust_summary.hide()

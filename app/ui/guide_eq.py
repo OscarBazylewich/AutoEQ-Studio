@@ -6,11 +6,55 @@ The demos' helpers are in guide_demos.py. Keep the steps in their order: the che
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import QApplication, QLabel, QPushButton
 
-from ui import tasks, theme, tour
+from ui import features, tasks, theme, tour
 from ui.eq_page_history import NO_PRESETS
 from ui.guide_demos import (adjust_demo, button, choose_row, point_at_menu_row, demo_filters, fold_before_after,
                             meas_with_eq, mock_combo, mock_menu, open_picker, picker_rows, plot_value, show_on_graph,
                             stage_manual, stage_result, type_search, wait_for_background, way_before_after)
+
+
+# (Settings › Features: a step that is all about one feature, by its title; it's left out while the feature is hidden)
+STEP_FEATURES = {"Adjust the target (optional)": ("adjust",),
+                 "More than one measurement of the same model?": ("other_meas",),
+                 "Automatically or manually": ("manual",), "Or make it manually": ("manual",),
+                 "Select an EQ method": ("website",),
+                 "Automatic settings": ("settings",), "Custom values": ("settings",),
+                 "Start from your filters": ("settings",), "Settings": ("settings",),
+                 "Edit on the EQ graph": ("handles",), "Compare by ear": ("hide_names", "two_ears"),
+                 "Presets": ("presets",), "History": ("history",),
+                 "Do you have only an image of a graph?": ("trace",)}
+
+
+def for_features(steps):
+    """The steps for the features in sight: without the steps of STEP_FEATURES whose feature is hidden, and without a
+    demo's action on a hidden feature's control (or with a hidden "feature" of its own). With every feature in sight
+    (Advanced): the steps as they are."""
+    if features.mode() == "advanced":
+        return steps
+
+    def in_sight(a):
+        if not all(features.shown(k) for k in a.get("feature", ())):
+            return False
+        w = next((a[k] for k in ("at", "click", "type", "spot") if k in a), None)
+        try:
+            w = w() if callable(w) else w
+        except Exception:  # (a control that isn't there now: the tour itself passes over that action)
+            return True
+        return not any(features.gated_off(x) for x in (w if isinstance(w, (list, tuple)) else [w]) if x is not None)
+
+    def acts(d):
+        return lambda: [a for a in ((d() if callable(d) else d) or []) if in_sight(a)]
+
+    out = []
+    for s in steps:
+        if not all(features.shown(k) for k in STEP_FEATURES.get(s.get("title"), ())):
+            continue
+        s = dict(s)
+        for name in ("demo", "alt_demo"):
+            if s.get(name) is not None:
+                s[name] = acts(s[name])
+        out.append(s)
+    return out
 
 
 # ---------------------------------------------------------------- Make an EQ's Guide
@@ -365,6 +409,8 @@ def eq_steps(page):
             yield from api.at(lg.close_btn, 0.5, 0.5, 1200, say="Its ✕ hides it, with Undo in the message")
         else:
             yield 1400
+        if not features.shown("sliders"):
+            return
         api.say("Or as sliders: a graphic EQ, with the gain of each filter filled from 0 dB")
         yield from api.click(page.view_btns["sliders"])
         was = page.sw.s.get("filters_view", "table")
@@ -381,7 +427,9 @@ def eq_steps(page):
         b = button(page.result_box, "Save filters")
         yield from api.click(b)
         yield from api.note("The app saves “New EQ”. (Demo: the app did not save a file.)", b, 1500)
-        api.say("Use on device: the EQ becomes a new profile of a device, or it goes into a profile that you have")
+        up, five = features.shown("update_profile"), features.shown("use_5_min")
+        api.say("Use on device: the EQ becomes a new profile of a device" +
+                (", or it goes into a profile that you have" if up else ""))
         yield from api.click(page.use_btn)
         from switcher.core import shown
         from ui.eq_page_parts import row_name, update_row_words, use_menu_order
@@ -402,15 +450,17 @@ def eq_steps(page):
             text, where, _ = update_row_words(fm, sw.profiles()[pid]["name"],
                                               [shown(sw.record(k)) for k in sw.on_for(pid)])
             ups.append(f"{text}  ·  {where}")
-        rows = (names or ["Headphones  ·  active"]) + [None] + ups + ["Update a profile ▸", None, "Use for 5 minutes on ▸"]
+        rows = ((names or ["Headphones  ·  active"]) + ([None] + ups + ["Update a profile ▸"] if up else [])
+                + ([None, "Use for 5 minutes on ▸"] if five else []))
         # (only Use on device lit, and the typed name taken away, while its menu shows: with the Update rows the menu is
         # wider, so at 1000 x 900 the card's only room is over File name, and the field's light and the typed “New EQ”
         # showed over the card's words and buttons, 2026-11-11)
         api.spot_to(page.use_btn)
         api.untype(page.name_edit)
         m = yield from mock_menu(api, page.use_btn, rows)
-        api.say("Update a profile: the EQ goes into a profile that you have, and the profile keeps its devices")
-        yield from point_at_menu_row(api, m, rows.index("Update a profile ▸"), hold=900)
+        if up:
+            api.say("Update a profile: the EQ goes into a profile that you have, and the profile keeps its devices")
+            yield from point_at_menu_row(api, m, rows.index("Update a profile ▸"), hold=900)
         api.say("A device: the EQ becomes its new profile, and it is on")
         yield from point_at_menu_row(api, m, 0)
         api.close(m)
@@ -517,9 +567,11 @@ def eq_steps(page):
     def listen_demo(api):
         L = page.listen
         api.undo(L.render_versions)  # (put back last: the version buttons as the choice is again)
-        api.say("Music, noise, a sweep, a tone or your audio file")
-        k = next((n for n in range(L.src.count()) if "pink" in L.src.itemText(n).lower()), min(1, L.src.count() - 1))
-        yield from mock_combo(api, L.src, k)
+        if features.shown("sounds"):
+            api.say("Music, noise, a sweep, a tone or your audio file")
+            k = next((n for n in range(L.src.count()) if "pink" in L.src.itemText(n).lower()),
+                     min(1, L.src.count() - 1))
+            yield from mock_combo(api, L.src, k)
         api.say("Play (the demo makes no sound)")
         yield from api.click(L.play_btn)
         api.stage_text(L.play_btn, "Stop")
@@ -879,7 +931,7 @@ def eq_steps(page):
                  "Different in each ear puts one version in each ear. An ABX test shows if you can hear a "
                  "difference, and how often guessing gets the same score.",
          "demo": [{"run": compare_ear_demo, "say": "Hide the names, or a version in each ear"},
-                  {"run": abx_demo, "say": "An ABX test: can you hear a difference?"}]},
+                  {"run": abx_demo, "say": "An ABX test: can you hear a difference?", "feature": ("abx",)}]},
         {"chapter": "More", "title": "Presets", "target": lambda: win.presets_btn, "top bar": True,
          "text": "A preset keeps all settings under a name, e.g., one for the website and one for Equalizer "
                  "APO. Load it again when you need it; it keeps settings, not your files.",
@@ -931,7 +983,7 @@ def eq_steps(page):
          "buttons": [("Open Help", lambda: win.open_help())] if hasattr(win, "open_help") else []},
     ]
     # (the steps about the app window's top bar: only when the screen is in it, not on its own as in the checks)
-    return [s for s in steps if not s.get("top bar") or hasattr(win, "nav")]
+    return for_features([s for s in steps if not s.get("top bar") or hasattr(win, "nav")])
 
 
 def start_eq(page):

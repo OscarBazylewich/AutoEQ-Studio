@@ -20,7 +20,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 import textfile
-from ui import bubble, icons
+from ui import bubble, features, icons
 from ui.eq_page_parts import (MESSAGE_NAMES, MODE_SHORT, and_list, count_words, file_base_name, first_names, modal,
                               row_name, skipped_words, update_row_words, use_menu_order)
 from ui.search_combo import natural_key
@@ -483,7 +483,20 @@ class EqResult:
         self.chips["maxq"].setText(f"Maximum Q  {st['max_q']:g}" if st["max_q"] else "Maximum Q  –")
         self.editor.set_preamp_text(self.preamp_text(st["preamp_raw"]))
 
+    def features_changed(self):
+        """Settings › Features changed: the parts of the page that are not one control follow (a tab in use that is
+        now hidden gives way to the other; the handles are drawn again or go)."""
+        if not getattr(self, "ready", False):
+            return
+        if self.way == "hand" and not features.shown("manual"):
+            self.set_way("auto", remember=False)
+        if not features.shown("sliders") and self.view_btns["sliders"].isChecked():
+            self.set_view("table", remember=False)
+        self.draw_handles_again()
+
     def set_view(self, view, remember=True):
+        if view == "sliders" and not features.shown("sliders"):  # (Sliders is hidden: the table, your choice kept)
+            view, remember = "table", False
         for k, b in self.view_btns.items():
             b.setChecked(k == view)
         self.editor.set_filters(self.EDIT, self.preamp_text(self.stats()["preamp_raw"]) if self.current()[1] else "0.0")
@@ -623,6 +636,8 @@ class EqResult:
         a switch the app makes as it shows what you did: an EQ by hand begun elsewhere, a run started from the result
         card)."""
         way = way if way in ("auto", "hand") else "auto"
+        if way == "hand" and not features.shown("manual"):  # (Manually is hidden: your choice kept for when it shows)
+            way, remember = "auto", False
         self.way = way
         for key, b in self.way_btns.items():
             b.setChecked(key == way)
@@ -950,7 +965,8 @@ class EqResult:
             a.triggered.connect(lambda _=False, k=key: self.use_on(k))
         if not keys:
             m.addAction("No playback devices").setEnabled(False)
-        if profiles:  # (into a profile you have: the ones that are on, one click; all of them, A to Z, in a submenu)
+        if profiles and features.shown("update_profile"):  # (into a profile you have: the ones that are on, one
+            # click; all of them, A to Z, in a submenu)
             m.addSeparator()
             for on in ups:  # (every device's, in the device rows' sequence)
                 self._update_row(m, on, unused=unused)
@@ -959,7 +975,7 @@ class EqResult:
             for other, _ in sorted(profiles.items(), key=lambda x: natural_key(x[1]["name"])):  # (UI-RULES 22)
                 self._update_row(u, other, quoted=False, unused=unused)
         live = [d.key for d in self.sw.devices if d.connected]
-        if live:  # (hear it in every app for a few minutes before keeping it)
+        if live and features.shown("use_5_min"):  # (hear it in every app for a few minutes before keeping it)
             m.addSeparator()
             t = m.addMenu("Use for 5 minutes on")
             t.setToolTipsVisible(True)

@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QCheckBox, QFileDialog, QGridLayout, QGroupBox, Q
                                QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget)
 
 import paths
-from ui import help_window, icons, placed, theme
+from ui import features, help_window, icons, placed, theme
 from ui.setup_dialog import SetUpDialog
 from ui.window_parts import glyph_label, muted
 
@@ -66,6 +66,17 @@ class SettingsScreen:
     the window's)."""
 
     # ---------------------------------------------------------------- Settings
+    def _show_features(self):
+        """Features shows the selection in use (also after Select features…'s ticks made it Custom)."""
+        c = self.features_combo
+        c.setCurrentIndex(max(0, c.findData(features.mode())))
+
+    def open_features(self):
+        from ui.features_window import FeaturesWindow
+        dlg = FeaturesWindow(self, self.sw)
+        dlg.exec()
+        dlg.deleteLater()
+
     def _settings_tab(self):
         w = QWidget()
         # (at most about 900 px wide, at the left, as Windows 11's Settings: on a wide window a card's buttons were far
@@ -85,6 +96,26 @@ class SettingsScreen:
         bl.addWidget(self.chk_autostart)
         bl.addWidget(self.chk_notify)
         bl.addWidget(self.chk_offline)
+        # (the user, 2026-12-02: a simple app and an advanced one, and any part shown or hidden: ui\features.py)
+        row = placed(bl, QHBoxLayout())
+        row.addWidget(QLabel("Features"))
+        from ui.search_combo import SearchCombo
+        self.features_combo = SearchCombo()
+        for key, name in features.MODES:
+            self.features_combo.addItem(name, key)
+        self.features_combo.sort_items()
+        self.features_combo.setAccessibleName("Features")
+        self.features_combo.activated.connect(
+            lambda _i: features.choose(self.sw, self.features_combo.currentData()))
+        help_window.tag(self.features_combo, "#features")
+        row.addWidget(self.features_combo)
+        self.features_btn = QPushButton("Select features…")
+        self.features_btn.clicked.connect(self.open_features)
+        help_window.tag(self.features_btn, "#features-select")
+        row.addWidget(self.features_btn)
+        row.addStretch(1)
+        features.watch(self._show_features)
+        self._show_features()
         lay.addWidget(box)
 
         # the hotkeys, as a form (UI-RULES 26): their labels in one column, their boxes lined up in the next, each
@@ -171,6 +202,8 @@ class SettingsScreen:
         # (with the other loudness match, though no hotkey is needed for it: the user, 2026-12-01, one tick box here)
         self.chk_profiles, self.profiles_words = tick(
             PROFILES_WORDS, lambda on: self.sw.set_profiles_matched(on), "#profiles-matched", 5)
+        for part in (self.chk_matched.parentWidget(), self.chk_profiles.parentWidget()):
+            features.gate(part, "match_loudness")
         lay.addWidget(box)
 
         # (the condition first, with its symbol and colour, as the line about the EQ on Devices; the folder's path under

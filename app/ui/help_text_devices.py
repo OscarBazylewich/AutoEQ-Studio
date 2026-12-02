@@ -16,7 +16,9 @@ HELP_DEVICES = {'#dev-check': ['', 'q-applies'],
  '#hotkey': 'Goes through its EQs, then Off; works in all apps',
  '#onoff-hotkey': ['Active device; works in all apps', 'match-loudness'],
  '#onoff-matched': ['', 'match-loudness'],
- '#profiles-matched': ['', 'match-loudness']}
+ '#profiles-matched': ['', 'match-loudness'],
+ '#features': 'Shows the basic steps, all features, or your selection',
+ '#features-select': 'Shows or hides each feature'}
 
 SETTINGS_DEVICES = [{'title': 'Devices',
                      'items': [{'key': '#dev-check',
@@ -87,6 +89,18 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'no pre-amp can have more loudness than no EQ. Then the same level is not '
                                          'possible without clipping, and the notification shows this. Off: “off” is no '
                                          'EQ, with no other change.']},
+                               {'key': '#features',
+                                'title': 'Features',
+                                'body': ['Selects how much of the app shows. Simple shows the usual steps: select '
+                                         'the files, calculate, save or use the EQ, and listen. Advanced shows all '
+                                         'the features. Custom shows the features that you selected.',
+                                         'A feature that you hide keeps its values. For example, a target keeps '
+                                         'its adjustments when Adjust… does not show.']},
+                               {'key': '#features-select',
+                                'title': 'Select features…',
+                                'body': ['Opens a window with a tick box for each feature, in the parts of the '
+                                         'app. A tick shows the feature immediately, and Features then shows '
+                                         'Custom.']},
                                {'key': '#profiles-matched',
                                 'title': "Match loudness of a device's profiles",
                                 'body': ['On: all the profiles of a device have the same loudness. The app decreases '

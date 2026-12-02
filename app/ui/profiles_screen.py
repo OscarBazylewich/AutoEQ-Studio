@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QFileDialog, QFrame, QHBoxLayo
 
 import paths
 from switcher import eqfile
-from ui import help_window, icons, placed, theme
+from ui import features, help_window, icons, placed, theme
 from ui.search_combo import natural_key
 from ui.window_parts import EmptyText, profile_line
 
@@ -86,6 +86,7 @@ class ProfilesScreen:
                 b.setToolTip("Save changes back with Use on device › Update")
                 help_window.tag(b, "#prof-edit")
                 self.prof_edit_btn = b
+                features.gate(b, "edit_profile")
         self.prof_table = QTableWidget(0, 4)
         self.prof_table.setObjectName("profileTable")  # (its cells' words under their headings: window_screens)
         self.prof_table.setAccessibleName("Profiles")

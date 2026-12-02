@@ -17,7 +17,7 @@ import pyqtgraph as pg
 from PySide6.QtCore import QPoint, QPointF, Qt, QTimer
 from PySide6.QtWidgets import QMenu
 
-from ui import theme
+from ui import features, theme
 
 LIGHT_MS = 30     # (the curves, numbers and sound follow a held handle at most this often)
 SETTLE_MS = 400   # (after the mouse wheel stops: the whole page again, its scales fitted)
@@ -85,7 +85,7 @@ class EqHandles:
     def draw_handles(self):
         """The handles of the EQ shown, drawn again with the EQ graph (draw)."""
         self._handles = []
-        if not self.current()[1]:
+        if not self.current()[1] or not features.shown("handles"):
             return
         col = theme.graph_colours()
         for i, f in enumerate(self.EDIT):
@@ -93,6 +93,12 @@ class EqHandles:
             h.setToolTip(self.handle_tip(i))
             self.eqplot.addItem(h)
             self._handles.append(h)
+
+    def draw_handles_again(self):
+        """Settings › Features showed or hid the handles: the ones on the EQ graph go, then the ones to show."""
+        for h in getattr(self, "_handles", []):
+            self.eqplot.removeItem(h)
+        self.draw_handles()
 
     def handle_tip(self, i):
         f = self.EDIT[i]
@@ -233,6 +239,10 @@ class EqHandles:
     def eq_graph_clicked(self, ev):
         """A double-click on the EQ graph where there's no handle: a new peak there."""
         if not ev.double() or ev.button() != Qt.LeftButton or ev.isAccepted():
+            return
+        # (a hidden feature does nothing by accident: no manual EQ begun with Manually hidden, and no filter added
+        # to an EQ with the handles and Manually both hidden; the graph's words promise it while Manually shows)
+        if not features.shown("manual") and not (self.current()[1] and features.shown("handles")):
             return
         vb = self.eqplot.getPlotItem().vb
         if not vb.sceneBoundingRect().contains(ev.scenePos()):

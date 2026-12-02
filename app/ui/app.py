@@ -44,6 +44,10 @@ class App:
         self.qapp, self.hotkey_problem, self.onoff_problem = qapp, "", ""
         first = not os.path.exists(paths.SETTINGS)
         self.sw = core.make(paths.SETTINGS)
+        if first:  # (a new install shows the simple app: Settings › Features)
+            from ui import features
+            features.first_start(self.sw.s)
+            self.sw.save()  # (kept at once: nothing else may save before the app closes)
         self.brought = 0
         if first and self.sw.apo.found:  # (the first start: EQ Switcher's profiles and choices, when it was used)
             try:
