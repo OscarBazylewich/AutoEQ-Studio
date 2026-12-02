@@ -357,7 +357,7 @@ class EqGraph:
         g = getattr(self, "_graph_demo", None) or self.sw.s.get("graph") or {}
         rel = g.get("view") == "rel"
         # (a curve hidden by a click on its name: not drawn, out of the values under the pointer and of the
-        # automatic scale; its name stays in the line, struck through. The error and the EQ stay as they are)
+        # automatic scale; its name stays in the line, gray. The error and the EQ stay as they are)
         hidden = self._curves_off = set(g.get("hidden") or [])
 
         def curve(key, name, vals, pen, read=None):

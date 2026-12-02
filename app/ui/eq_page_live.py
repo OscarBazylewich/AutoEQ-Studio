@@ -114,7 +114,7 @@ class LiveGraph(QFrame):
     def show_curves(self, f, target, meas, with_eq, yrange, numbers, off=()):
         """Its curves (None: one that the graph has not got now, so its name goes too), scale and numbers. off: the
         keys ("target", "meas", "with") of the curves hidden by a click on their names: not drawn, their names
-        struck through."""
+        gray."""
         off = set(off)
         self.shown = (f, target, meas, with_eq)  # (as given: what the checks compare with the page's graph)
         for key, curve, vals in (("target", self.c_target, target), ("meas", self.c_meas, meas),

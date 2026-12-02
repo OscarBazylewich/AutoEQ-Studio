@@ -437,11 +437,11 @@ class CurveNames(QWidget):
     longer than the whole line ends in "…" (it went past the graph's edge, cut off: a code review, 2026-11-10), its
     whole name in its tooltip (full_name_at).
     With keys (set_items' keys, one for each name), a click on a name tells its key (clicked): the graph then hides
-    or shows that curve (the user, 2026-12-02). A name in `off` is a curve not drawn now: gray, with a line through
-    it, its short line gray too. Such names are each on a quiet rounded fill, a little darker under the pointer,
-    so that they look like things to click (the user, 2026-12-02: subtle)."""
+    or shows that curve (the user, 2026-12-02). Such a name has a small eye after it, so that it looks like a thing
+    to click (the user, 2026-12-02: of five looks, the eye); the eye is darker under the pointer. A name in `off`
+    is a curve not drawn now: gray, its short line gray too, its eye crossed out."""
     SAMPLE, GAP, SPACE = 20, 6, 18  # (px: the line, from it to the name, between two names)
-    PAD, CHIP_SPACE, ROW_GAP = 7, 6, 4  # (px, names that take a click: inside a fill's ends, between two, two lines)
+    EYE, EYE_GAP = 14, 5  # (px, names that take a click: the eye's size, from the name to it)
     clicked = Signal(object)
 
     def __init__(self):
@@ -483,16 +483,15 @@ class CurveNames(QWidget):
         from PySide6.QtGui import QFontMetrics
         fm = QFontMetrics(self.font())
         x, y, out, h = 0, 0, [], fm.height() + 4
-        chips = self.keys is not None  # (names that take a click: x and w are of the fill, the name inside it)
-        pad, space, step = (self.PAD, self.CHIP_SPACE, h + self.ROW_GAP) if chips else (0, self.SPACE, h)
-        room = max(0, width - self.SAMPLE - self.GAP - 2 * pad)  # (for the words of a name alone on its line)
+        eye = self.EYE_GAP + self.EYE if self.keys is not None else 0  # (names that take a click: the eye, in w)
+        room = max(0, width - self.SAMPLE - self.GAP - eye)  # (for the words of a name alone on its line)
         for name, pen in self.items:
             shown = name if fm.horizontalAdvance(name) <= room else fm.elidedText(name, Qt.ElideRight, room)
-            w = self.SAMPLE + self.GAP + fm.horizontalAdvance(shown) + 2 * pad
+            w = self.SAMPLE + self.GAP + fm.horizontalAdvance(shown) + eye
             if x and x + w > width:
-                x, y = 0, y + step
+                x, y = 0, y + h
             out.append((x, y, w, shown, pen, name))
-            x += w + space
+            x += w + self.SPACE
         return out, (y + h if out else 0)
 
     def shown_names(self):
@@ -593,24 +592,28 @@ class CurveNames(QWidget):
         p.setRenderHint(QPainter.Antialiasing)
         fm = p.fontMetrics()
         t = theme.tokens()
-        plain, struck = p.font(), p.font()
-        struck.setStrikeOut(True)
-        chips = self.keys is not None
+        plain = p.font()
+        eyes = self.keys is not None
+        if eyes:
+            from PySide6.QtCore import QRectF
+            from PySide6.QtGui import QFont, QFontDatabase
+            from ui import icons
+            symbols = QFont("Segoe Fluent Icons" if "Segoe Fluent Icons" in QFontDatabase.families()
+                            else "Segoe MDL2 Assets")
+            symbols.setPixelSize(self.EYE)
         for i, (x, y, w, name, pen, _whole) in enumerate(self._places(self.width())[0]):
-            off = chips and self.keys[i] in self.off  # (a curve not drawn now)
-            if chips:
-                from PySide6.QtCore import QRectF
-                p.setPen(Qt.NoPen)
-                p.setBrush(QColor(t["subtle_hover" if self.keys[i] == self._over else "subtle"]))
-                p.drawRoundedRect(QRectF(x, y, w, fm.height() + 4), 4, 4)
-                p.setBrush(Qt.NoBrush)
-                x += self.PAD
+            off = eyes and self.keys[i] in self.off  # (a curve not drawn now)
             mid = y + (fm.height() + 4) / 2
+            if eyes:
+                p.setFont(symbols)
+                p.setPen(QColor(t["ink2" if self.keys[i] == self._over else "muted"]))
+                p.drawText(QRectF(x + w - self.EYE, mid - self.EYE / 2, self.EYE, self.EYE), Qt.AlignCenter,
+                           chr(int(icons.GLYPHS["hide" if off else "view"], 16)))
+                p.setFont(plain)
             line = self.sample_pen(pen)
             if off:
                 line.setColor(QColor(t["muted"]))
             p.setPen(line)
             p.drawLine(QPointF(x, mid), QPointF(x + self.SAMPLE, mid))
-            p.setFont(struck if off else plain)
             p.setPen(QColor(t["muted" if off else "ink2"]))
             p.drawText(int(x + self.SAMPLE + self.GAP), int(y + 2 + fm.ascent()), name)

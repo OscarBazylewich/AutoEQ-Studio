@@ -630,9 +630,9 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'adjusts it to the curves.']},
                           {'key': '#curve-names',
                            'title': 'The names of the curves (above the graph)',
-                           'body': ['The line above the graph has the name of each curve, in its color. Click a '
-                                    'name to hide its curve. The name is then gray, with a line through it. '
-                                    'Click it again to show the curve.',
+                           'body': ['The line above the graph has the name of each curve, in its color, with '
+                                    'an eye after it. Click a name or its eye to hide the curve. The name is '
+                                    'then gray and its eye is crossed out. Click it again to show the curve.',
                                     'This is for each curve: the target, the measurement, the measurement with '
                                     'the EQ, each preview and each EQ that you keep to compare. The copy of the '
                                     'graph has the same names, and they do the same. The app keeps your '
