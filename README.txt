@@ -344,8 +344,9 @@ Update puts it into the profile again, and its devices keep it. If you do not cl
 its EQ is on again. If Equalizer APO uses AutoEQ Studio, all other connected devices with Equalizer APO use the change
 immediately.
 The rows Update "name" and "Update a profile" of Use on device put the EQ of a result into a profile that you have.
-Rename… gives the selected profile a different name, and its file in the folder of Equalizer APO gets that name
-too. Delete… (the last button) deletes its file, after a message.
+Rename… gives the selected profile a different name. Its file in the folder of Equalizer APO gets that name too,
+and so does the file in the From column, if it is still there. Delete… (the last button) deletes the file in the
+folder of Equalizer APO, after a message.
 
 Devices: your playback devices, with their Windows names ("Headset (EarPods)"), connected devices first, from A to Z.
 A green dot: active. Your Windows accent color (blue at first): connected. Gray: not connected.

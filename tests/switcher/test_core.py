@@ -274,6 +274,44 @@ def test_a_rename_names_the_file_too(start, imported, check):
           sw.profiles()[pid]["file"] == was_file and not sw.profile_missing(pid), sw.profiles()[pid]["file"])
 
 
+def test_a_rename_names_the_file_it_was_made_from(start, check, tmp_path):
+    # (the user, 2026-12-01: "the eq file itself, not just the profile": the file in the From column)
+    sw = start.sw
+    eq = "Preamp: -2 dB\nFilter 1: ON PK Fc 900 Hz Gain 2 dB Q 1\n"
+    mine = tmp_path / "mine"
+    mine.mkdir()
+    (mine / "First name.txt").write_text(eq, encoding="utf-8")
+    (mine / "Second.txt").write_text("another file", encoding="utf-8")
+    in_apo = os.path.join(sw.apo.config, "In config.txt")
+    with open(in_apo, "w", encoding="utf-8") as fh:
+        fh.write(eq.replace("900", "950"))
+    a = sw.import_profile(str(mine / "First name.txt"))
+    b = sw.import_profile(in_apo)
+    try:
+        sw.rename_profile(a, "Evening")
+        renamed = (sorted(os.listdir(mine)), sw.profiles()[a]["source"] == str(mine / "Evening.txt"),
+                   (mine / "Evening.txt").read_text(encoding="utf-8") == eq)
+        sw.rename_profile(a, "Second")
+        taken = (sorted(os.listdir(mine)), (mine / "Second.txt").read_text(encoding="utf-8"),
+                 os.path.basename(sw.profiles()[a]["source"]))
+        sw.rename_profile(b, "Elsewhere")
+        apo_file = (os.path.isfile(in_apo), sw.profiles()[b]["source"] == os.path.abspath(in_apo))
+        os.remove(sw.profiles()[a]["source"])
+        gone = (sw.rename_profile(a, "No file now"), sw.profile_name(a), sorted(os.listdir(mine)))
+    finally:
+        sw.remove_profile(a)
+        sw.remove_profile(b)
+        os.remove(in_apo)
+    check("core: a renamed profile's From file gets the name too, in its own folder with its own ending, and the "
+          "profile knows it by that name", renamed == (["Evening.txt", "Second.txt"], True, True), renamed)
+    check("core: a rename to the name of another file of that folder leaves that file as it is: the From file "
+          "gets a number", taken == (["Second (2).txt", "Second.txt"], "another file", "Second (2).txt"), taken)
+    check("core: a From file in Equalizer APO's config folder (config.txt can name it) keeps its name",
+          apo_file == (True, True), apo_file)
+    check("core: a profile whose From file is gone is renamed all the same, and no file is made",
+          gone == (True, "No file now", ["Second.txt"]), gone)
+
+
 def test_settings_read_back(start, on_devices, started_playing, check):
     c = start
     sw2 = core.Switcher(c.data, Apo(c.conf), endpoints=lambda: list(c.eps), playing=lambda: "{1}")

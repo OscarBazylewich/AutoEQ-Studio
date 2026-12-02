@@ -403,7 +403,7 @@ class Switcher:
         kept its first name, so the folder and Equalizer APO's own editor showed another name than the app). The file
         is first copied under the new name, then APO's lines are written, then the old file goes: APO never reads a
         line that names a file that is not there. A file that can't be copied keeps its name; the profile is renamed
-        all the same."""
+        all the same. The file it was made from (its "From") is renamed too, where it is: _rename_source."""
         name = (name or "").strip()[:80]
         p = self.s["profiles"].get(pid)
         if not p or not name:
@@ -425,6 +425,7 @@ class Switcher:
                 p["file"] = file
             except OSError:
                 gone = None
+        self._rename_source(p)
         self.save()
         self.apply()
         if gone:
@@ -434,6 +435,33 @@ class Switcher:
                 pass
         self._tell("profiles")
         return True
+
+    def _rename_source(self, p):
+        """The file a profile was made from, named after the profile in its own folder, with its own ending (the
+        user, 2026-12-01: the EQ file itself, not only the app's copy), and the other profiles made from it told.
+        Never over another file (a number after the name then). Left as it is: a file that is gone (a profile from
+        Use on device was made from a file of a moment), a file in Equalizer APO's config folder (config.txt can
+        name it), one that Windows won't rename."""
+        src = p.get("source") or ""
+        if self.read_only or not os.path.isfile(src):
+            return
+        inside = os.path.normcase(os.path.abspath(self.apo.config)) + os.sep
+        if os.path.normcase(os.path.abspath(src)).startswith(inside):
+            return
+        folder, ext = os.path.dirname(src), os.path.splitext(src)[1]
+        want = textfile.safe_name(p["name"], "EQ", 80, keep_ext=False)
+        new, n = os.path.join(folder, want + ext), 2
+        while os.path.normcase(new) != os.path.normcase(src) and os.path.exists(new):
+            new, n = os.path.join(folder, f"{want} ({n}){ext}"), n + 1
+        if new == src:
+            return
+        try:
+            os.rename(src, new)
+        except OSError:
+            return
+        for other in self.s["profiles"].values():
+            if os.path.normcase(other.get("source") or "") == os.path.normcase(src):
+                other["source"] = new
 
     def remove_profile(self, pid):
         p = self.s["profiles"].pop(pid, None)
