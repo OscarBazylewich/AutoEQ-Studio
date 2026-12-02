@@ -898,12 +898,12 @@ def test_lists_a_demo_shows(s, check):
 def test_the_card_top_and_the_step_list(s, check):
     # (the UI audit, 2026-11-08: ✕ at the card's top right closes the Guide, no "Close the Guide" at its foot; the
     # Demo words in gray under the bar; Play all steps and the speed at the foot of the list of steps, which clears
-    # Play all steps when you click a step; the pointer's words not drawn where they would cover the card)
-    from PySide6.QtCore import QPointF, QRectF
+    # Play all steps when you click a step. 2026-12-02, the user: a demo's words are in the card only, where they
+    # stay still; the box that followed the pointer is gone)
     from PySide6.QtWidgets import QPushButton
     from ui import theme
     t = _on_step(s.page, "Calculate")
-    on_card = off_card = off = card = None
+    lines = {}
     past = []
     try:
         x = t.end_btn
@@ -936,19 +936,20 @@ def test_the_card_top_and_the_step_list(s, check):
             past += [w.text() for w in t.bubble.findChildren(QPushButton) if w.isVisible() and w.text() == "Open Help"]
         finally:
             t.steps[k].pop("buttons", None)
-        # the pointer's words: with the pointer in the card's middle, every place beside it is on the card: no box;
-        # with the pointer far from the card, a box off the card
-        t.say = "Some words"
-        t.cur = QPointF(t.bubble.geometry().center())
-        on_card = t.words_box()
-        card = QRectF(t.bubble.geometry())
-        far = QPointF(t.width() - card.right() > card.left() and t.width() - 200 or 200, t.height() / 2)
-        t.cur = far
-        off = t.words_box()
-        off_card = off is not None and not off.intersects(card)
-    finally:
+        # a demo's words: the card's line of the action that plays now, also for the words of a moment (a drag's
+        # label, a demo's own moves); nothing draws them beside the pointer
+        t.acts, t.act_now, t.demo_running = ["First action", "Second action"], 1, True
         t.say = ""
-        t.cur = None
+        t._show_acts()
+        lines["the action's own"] = ("Second action" in t.acts_lab.text(), "First action" in t.acts_lab.text(),
+                                     t.acts_lab.isVisible())
+        t.say = "Tilt -1.0 dB"
+        lines["a moment's"] = ("Tilt -1.0 dB" in t.acts_lab.text(), "Second action" in t.acts_lab.text(),
+                               t.acts_lab.isVisible())
+        lines["no box"] = not hasattr(t, "words_box")
+    finally:
+        t.demo_running = False
+        t.say = ""
         t.end()
     check("guide: ✕ at the card's top right closes the Guide (Close the Guide is its name for a screen reader), no "
           "Close the Guide button at the foot; the Demo words gray under the bar; Play all steps and the speed only "
@@ -956,9 +957,10 @@ def test_the_card_top_and_the_step_list(s, check):
           top_right and "Close the Guide" not in words and under_bar and gray and closed == (False, False)
           and opened == (True, True, True) and after == (1, False) and not past,
           (top_right, words, under_bar, gray, closed, opened, after, past))
-    check("guide: the pointer's words get no box where every place beside the pointer would cover the card (the "
-          "card's line says them); away from the card, their box is off the card", on_card is None and off_card,
-          (on_card, off, card))
+    check("guide: a demo's words are in the card, in the line of the action that plays now (the words of a moment, "
+          "as a drag's value, in place of the action's own); no box follows the pointer",
+          lines == {"the action's own": (True, False, True), "a moment's": (True, False, True), "no box": True},
+          lines)
 
 
 def test_start_from_your_filters_puts_your_tab_back(s, check):
@@ -1052,28 +1054,6 @@ def test_step_list_inside_the_window(s, check):
           all(all(v.values()) for v in seen.values()), seen)
     # (the debate's consensus, T13-1, 2026-11-28: the name says what it does)
     check("guide: Play all steps has no tooltip", tip == "", tip)
-
-
-def test_pointer_words_off_what_is_lit(s, check):
-    # (2026-11-10, the code's review: on Automatic settings the pointer's words covered About these settings, a lit
-    # control's words; now they go just under or over the lit part, off the card)
-    from PySide6.QtCore import QPointF, QRectF
-    from helpers import qt
-    win, t = _low_card_window(900)
-    try:
-        s.qapp.processEvents()
-        lit = QRectF(t.holes[0])
-        t.say = "Some words of the demo"
-        t.cur = QPointF(lit.center().x() + 100, lit.center().y())
-        box = t.words_box()
-        card = QRectF(t.bubble.geometry())
-    finally:
-        t.say = ""
-        t.cur = None
-        t.end()
-        qt.close(win)
-    check("guide: the pointer's words go off the lit control (just under or over it) and off the card",
-          box is not None and not box.intersects(lit) and not box.intersects(card), (box, lit, card))
 
 
 @pytest.mark.timeout(900)  # (the demo of Calculate played, waited for up to 60 s times the time factor)

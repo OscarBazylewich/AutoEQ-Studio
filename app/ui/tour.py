@@ -29,7 +29,7 @@ A step: {"chapter", "title", "text" (str or fn), "target": fn -> a widget or [wi
 control(s) lit when the target isn't on screen (with "alt_text" and "alt_demo"), "ready": fn -> bool (offered in the
 step list), "before"/"after" (show what the step needs, put it back), "avoid": fn -> widgets the card keeps off,
 "demo": [actions] or fn -> [actions], "buttons": [(label, fn)] (end the tour, then fn)}.
-A demo's actions (each with "say": a few words, shown in the card and beside the pointer; "hold": ms to stay; "x",
+A demo's actions (each with "say": a few words, shown in the card, which stays still; "hold": ms to stay; "x",
 "y": where on the control, 0-1; a control is a function giving the widget):
 - {"at": control}: the pointer moves there, the control ringed while it's on it
 - {"click": control, "then": f}: and clicks (a ripple only: nothing is pressed). f() (or f(api)) shows what the click
@@ -37,7 +37,7 @@ A demo's actions (each with "say": a few words, shown in the card and beside the
 - {"type": control, "text": "…", "keep": False}: the text appears letter by letter over the field (drawn: the field
   is unchanged); keep: it stays until the demo ends, or until api.untype(field) takes it away
 - {"drag": control, "from": (x, y), "to": (x, y), "set": f(p), "undo": g, "label": f(p)}: press and drag, leaving a
-  trail; set(p) shows each moment (0-1), undo() puts it back, label(p) the words beside the pointer
+  trail; set(p) shows each moment (0-1), undo() puts it back, label(p) the words of that moment (in the card)
 - {"run": f(api)}: a generator: the demo's own moves (api: move, ripple, sleep, tween, note, mock lists, a window
   shown inside the tour, the graph kept in sight, curves on the graph, staging a control; every change undone)
 - {"note": control, "text": "…"}: a message under the control, as the app would show it
@@ -1209,15 +1209,30 @@ class Tour(QWidget):
         self.pause_btn.setToolTip(tip)
         _set_symbol(self.pause_btn, "pause" if text == "Pause" else "play")
 
+    @property
+    def say(self):
+        """The words of the demo's present moment: in the card, as the line of the action that plays now (a drag's
+        label, or the words of a demo's own moves, in place of the action's own). They were also in a box that
+        followed the pointer: words that moved, hard to read (the user, 2026-12-02), so the card alone has them."""
+        return self._say
+
+    @say.setter
+    def say(self, text):
+        was, self._say = getattr(self, "_say", ""), text or ""
+        if self._say != was and self.demo_running and hasattr(self, "acts_lab"):
+            self._show_acts()
+
     def _show_acts(self):
         """The demo's actions, numbered, in the card (while it plays, only the one playing now: on a quiet fill with
-        the accent's bar beside it, as Windows 11 marks a chosen row)."""
+        the accent's bar beside it, as Windows 11 marks a chosen row; its words are the present moment's, `say`)."""
         t = theme.tokens()
         playing = self.demo_running and self.glide
         rows = []
         for n, text in enumerate(self.acts):
             if playing and n != self.act_now:
                 continue
+            if playing and self.say:
+                text = self.say
             esc = text.replace("&", "&amp;").replace("<", "&lt;")
             if n == self.act_now:
                 rows.append(f"<table width='100%' cellspacing='0' cellpadding='0'><tr>"
@@ -2073,36 +2088,6 @@ class Tour(QWidget):
         p.drawRoundedRect(tag, tag.height() / 2, tag.height() / 2)
         p.setPen(QColor(t["on_accent"]))
         p.drawText(tag, Qt.AlignCenter, "demo")
-        box = self.words_box() if self.say else None
-        if box is not None:
-            p.setFont(QFont(self.font()))
-            p.setPen(QPen(QColor(t["accent"]), 1))
-            p.setBrush(QColor(t["card"]))
-            p.drawRoundedRect(box.adjusted(0.5, 0.5, -0.5, -0.5), 8, 8)
-            p.setPen(QColor(t["ink"]))
-            p.drawText(box.adjusted(10, 6, -10, -6), Qt.TextWordWrap, self.say)
-
-    def words_box(self):
-        """Where the pointer's words go: beside the pointer, in the window, off the card, what the demo shows and what
-        is lit (just under or over the lit part when the pointer is in it); else off the card and what the demo shows;
-        else off the card only. None where every place would cover the card: the card's line says the same words (the
-        UI audit, 2026-11-08: the box covered the card's words; 2026-11-10: it covered the words of the lit controls,
-        as Automatic settings' About these settings)."""
-        x, y = self.cur.x(), self.cur.y()
-        r = QFontMetrics(QFont(self.font())).boundingRect(QRect(0, 0, 260, 400), Qt.TextWordWrap, self.say)
-        w, h = r.width() + 20, r.height() + 12
-        places = [QRectF(x + 22, y + 40, w, h), QRectF(x + 22, y - 10 - h, w, h), QRectF(x - 10 - w, y + 24, w, h),
-                  QRectF(x - 10 - w, y - 10 - h, w, h)]
-        lit = [QRectF(hole) for hole in self.holes]
-        for hole in lit:
-            if hole.contains(self.cur):
-                places += [QRectF(x + 22, hole.bottom() + 8, w, h), QRectF(x + 22, hole.top() - 8 - h, w, h)]
-        inside = [b for b in places if QRectF(self.rect()).adjusted(8, 8, -8, -8).contains(b)] or places[:1]
-        keep = [QRectF(self.bubble.geometry())] + [QRectF(v.geometry()) for v in self.inside
-                                                   if _alive(v) and v.isVisible() and isinstance(v, (_Note, Mock))]
-        return next((b for b in inside if not any(b.intersects(k) for k in keep + lit)),
-                    next((b for b in inside if not any(b.intersects(k) for k in keep)),
-                         next((b for b in inside if not b.intersects(keep[0])), None)))
 
     # ---------------------------------------------------------------- your scrolling, the keys, the end
     def _scroll_area_at(self, pos):
