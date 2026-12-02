@@ -237,6 +237,43 @@ def test_rename_to_a_name_in_use(start, imported, check):
     check("core: a rename to a name in use gets its own", sw.profile_name(again) == "EarPods (2)")
 
 
+def test_a_rename_names_the_file_too(start, imported, check):
+    # (the user, 2026-12-01: a renamed profile kept its file's first name in APO's profiles folder)
+    sw, pid = start.sw, imported.again
+    folder = sw.apo.profiles
+    was_name, was_file = sw.profile_name(pid), sw.profiles()[pid]["file"]
+    with open(os.path.join(folder, was_file), "rb") as fh:
+        text = fh.read()
+    with open(os.path.join(folder, "Taken.txt"), "wb") as fh:
+        fh.write(b"Preamp: 0 dB\n")  # (a file put there by hand: never written over)
+    try:
+        sw.rename_profile(pid, "Evening / walk")
+        file = sw.profiles()[pid]["file"]
+        with open(os.path.join(folder, file), "rb") as fh:
+            same = fh.read() == text
+        own = _read(os.path.join(sw.apo.own, "switcher.txt"), encoding="utf-8")
+        renamed = (file, same, os.path.exists(os.path.join(folder, was_file)), sw.profile_missing(pid),
+                   was_file in own)
+        sw.rename_profile(pid, "evening / walk")  # (only a capital differs: the same file to Windows)
+        capital = (sw.profiles()[pid]["file"], sorted(f for f in os.listdir(folder) if f.lower().startswith("evening")))
+        sw.rename_profile(pid, "Taken")
+        taken = sw.profiles()[pid]["file"]
+        with open(os.path.join(folder, "Taken.txt"), "rb") as fh:
+            kept = fh.read() == b"Preamp: 0 dB\n"
+    finally:
+        sw.rename_profile(pid, was_name)
+        os.remove(os.path.join(folder, "Taken.txt"))
+    check("core: a renamed profile's file in APO's profiles folder gets the name too (made safe for a file), with "
+          "the same EQ in it; the old file is gone, and APO's lines do not name it",
+          renamed == ("Evening _ walk.txt", True, False, False, False), renamed)
+    check("core: a rename that changes only a capital renames the one file",
+          capital == ("evening _ walk.txt", ["evening _ walk.txt"]), capital)
+    check("core: a rename to the name of a file that is already in the folder takes a numbered file name and "
+          "leaves that file as it is", taken == "Taken 2.txt" and kept, (taken, kept))
+    check("core: renamed back, the profile has its first file name again",
+          sw.profiles()[pid]["file"] == was_file and not sw.profile_missing(pid), sw.profiles()[pid]["file"])
+
+
 def test_settings_read_back(start, on_devices, started_playing, check):
     c = start
     sw2 = core.Switcher(c.data, Apo(c.conf), endpoints=lambda: list(c.eps), playing=lambda: "{1}")

@@ -399,12 +399,39 @@ class Switcher:
             raise
 
     def rename_profile(self, pid, name):
+        """A profile's new name, and its file in APO's profiles folder named after it (the user, 2026-12-01: the file
+        kept its first name, so the folder and Equalizer APO's own editor showed another name than the app). The file
+        is first copied under the new name, then APO's lines are written, then the old file goes: APO never reads a
+        line that names a file that is not there. A file that can't be copied keeps its name; the profile is renamed
+        all the same."""
         name = (name or "").strip()[:80]
-        if pid not in self.s["profiles"] or not name:
+        p = self.s["profiles"].get(pid)
+        if not p or not name:
             return False
-        self.s["profiles"][pid]["name"] = self._unique_name(name, but=pid)
+        p["name"] = self._unique_name(name, but=pid)
+        old = os.path.join(self.apo.profiles, p["file"])
+        file, n = _file_name(p["name"], ""), 2
+        while file.lower() != p["file"].lower() and os.path.exists(os.path.join(self.apo.profiles, file)):
+            file, n = _file_name(p["name"], f" {n}"), n + 1  # (another profile's file, or a file put there by hand)
+        gone = None
+        if file != p["file"] and os.path.isfile(old) and not self.read_only:
+            try:
+                if file.lower() == p["file"].lower():  # (only capitals differ: the same file to Windows)
+                    os.rename(old, os.path.join(self.apo.profiles, file))
+                else:
+                    with open(old, "rb") as fh:
+                        textfile.write_atomic(os.path.join(self.apo.profiles, file), fh.read())
+                    gone = old
+                p["file"] = file
+            except OSError:
+                gone = None
         self.save()
         self.apply()
+        if gone:
+            try:
+                os.remove(gone)
+            except OSError:
+                pass
         self._tell("profiles")
         return True
 
