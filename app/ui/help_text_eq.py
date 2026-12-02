@@ -492,6 +492,9 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'the EQ, and the error. If the EQ started from a profile, Use on device › Update '
                                     'saves it into that profile. Close, in Your result, shows the result before '
                                     'it.',
+                                    'A calculation in progress continues when you start a manual EQ: its progress '
+                                    'and Cancel stay in the card. When it ends, the manual EQ stays in Your result. '
+                                    'The calculated EQ is in “EQs that you made”.',
                                     'On Manually, Settings has only the fit range, and More settings has only '
                                     'Website and Saved files: a manual EQ uses no other setting. Calculate from '
                                     "these filters uses Best fit's settings. They show on Automatically, with Best "

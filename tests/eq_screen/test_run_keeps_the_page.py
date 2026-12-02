@@ -156,6 +156,50 @@ def test_cancel_gives_the_focus_back_to_calculate(eq_screen, check):
           (clicked, at, bar.value(), _name(focus), page.progress_text.text()))
 
 
+def test_a_manual_eq_begun_during_a_run_keeps_both(eq_screen, check):
+    # (the user, 2026-12-02: a calculation started, then Profiles' Edit in Make an EQ: the progress and Cancel went
+    # out of sight with Automatically, and the result took the manual EQ's place on the card)
+    page = eq_screen.page
+    _quick(page, counts=(4, 6, 8, 10))
+    said = []
+    was_status = page.status
+    page.status = lambda text, ms=None, undo=None: said.append(text)
+    try:
+        _at_calculate(page)
+        QTest.mouseClick(page.run_btn, Qt.LeftButton, Qt.NoModifier, QPoint(10, 10))
+        page._poll.stop()  # (the run's end read only once the manual EQ is begun, however soon the job ends)
+        qt.pump(50)
+        page.start_manual([{"freq": 900.0, "gain": 2.0, "q": 1.0}], "from a test", "By hand")
+        qt.pump(100)
+        manual, n = page.run_result, page.runs
+        during = (page.way, page.go_stack.currentIndex(), page.progress.isVisible(), page.hand_cancel.isVisible(),
+                  page.hand_cancel.text(), page.progress.parentWidget() is page.go_stack.parentWidget())
+        page._poll.start()
+        done = qt.wait_for(lambda: not page._poll.isActive(), 120)
+        qt.pump(150)
+        new = page.session_runs[-2] if len(page.session_runs) > 1 else {}
+        after = (page.run_result is manual, [f["freq"] for f in page.EDIT], page.session_runs[-1] is manual,
+                 new.get("mode"), new.get("n"), page.runs, new.get("_history_due"),
+                 page.runs_combo.currentData() == id(manual), page.hand_cancel.isVisible(), page.progress.isVisible())
+        page.show_run(new)
+        qt.pump(100)
+        picked = (page.run_result is new, "_history_due" in new, page.run_result.get("mode"))
+    finally:
+        page.status = was_status
+        page.set_way("auto", remember=False)
+    check("eq page: a manual EQ begun while a calculation goes on: Manually shows, with the calculation's progress "
+          "line under it and Cancel in its row",
+          during == ("hand", 1, True, True, "Cancel", True), during)
+    check("eq page: the calculation ended, the manual EQ stays on the card as it was, the calculated EQ is in EQs "
+          "that you made (the manual EQ still the one selected), a message says where, and Cancel and the progress "
+          "line are gone",
+          done and after == (True, [900.0], True, "best_fit", n + 1, n + 1, True, True, False, False)
+          and len(said) == 1 and said[0].startswith(f"EQ #{n + 1} is ready. Your manual EQ stays here"),
+          (done, after, said))
+    check("eq page: the calculated EQ, selected there, shows on the card (History gets it then)",
+          picked == (True, False, "best_fit"), picked)
+
+
 def test_calculate_from_these_filters_gives_the_focus_to_cancel(eq_screen, check):
     page = eq_screen.page
     _quick(page)

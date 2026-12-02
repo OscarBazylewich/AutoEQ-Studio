@@ -92,6 +92,7 @@ class EqResult:
         # to the next control in the page's order, and the page scrolled to that control, the Target row's Adjust… at
         # its top: 597 px to 0, 2026-11-13. A click on Calculate gives it the focus, as Space does)
         self.cancel_btn.show()
+        self.hand_cancel.show()
         had = self.window().focusWidget()
         self._run_focus = had if any(had is b for b in (self.run_btn, self.queue_btn, self.retry_btn)) else None
         if self._run_focus is not None:
@@ -141,11 +142,27 @@ class EqResult:
             usable = back is not None and back.isVisible() and back.isEnabled()
             (back if usable else self.run_btn).setFocus(Qt.OtherFocusReason)
         self._run_focus = None
+        if self.window().focusWidget() is self.hand_cancel:  # (as Cancel above: hidden with the focus)
+            self.hand_start.setFocus(Qt.OtherFocusReason)
         self.cancel_btn.hide()
+        self.hand_cancel.hide()
         self.place_live_graph()  # (the floating graph back, if it made way for Cancel)
         self.progress.hide()
         if j.get("status") == "done":
             self.runs += 1
+            shown = self.run_result
+            if getattr(self, "way", "auto") == "hand" and shown is not None and shown.get("mode") == "manual":
+                # (a manual EQ begun while it was calculated stays on the card: the result took its place while you
+                # edited it, the user, 2026-12-02. The result waits in EQs that you made; History gets it when it is
+                # first shown (show_run), as an entry is made from the card)
+                new = dict(j["result"], n=self.runs, _history_due=True)
+                self.keep_run(new)
+                self.keep_run(shown)  # (the newest stays the one shown)
+                self.render_runs()
+                self.say_progress(f"Done in {j['result'].get('seconds')} s")
+                self.status(f"EQ #{self.runs} is ready. Your manual EQ stays here: select #{self.runs} in "
+                            "“EQs that you made”.", 10000)
+                return
             self.run_result = dict(j["result"], n=self.runs)
             self.keep_run(self.run_result)
             self.say_progress(f"Done in {j['result'].get('seconds')} s")
@@ -315,6 +332,8 @@ class EqResult:
             self.run_result = run
             self.name_edit.clear()
             self.show_result(run["_sel"] if run.get("_sel") is not None else run["pick"])  # (result 0 is a result)
+            if run.pop("_history_due", False):  # (calculated while a manual EQ was on the card: _poll_job)
+                self.add_to_history(False)
             return
         self.run_result, self.sel, self.EDIT, self.ORIG = None, None, [], []
         self.name_edit.clear()
