@@ -38,6 +38,8 @@ PASTE_FIRST = "Paste filters in the Filters box first"
 # (the card's Add filter while a calculated EQ with edits is shown: a new manual EQ there would lose the edits, which
 # are kept only in the filters shown, so nothing starts and this bubble at Add filter says why)
 EDITS_SHOWN = "Can't start an empty EQ: the EQ shown has edits. Use Add filter in Your result, or Undo all first."
+# (a profile selected in Start from while a calculated EQ with edits is shown: nothing starts, as for Add filter)
+EDITS_FIRST = "The EQ shown has edits. Click Start to replace it."
 # (Start from with no profile: the bubble at Start and the ⓘ say these words)
 NO_PROFILES = "No device profiles yet. Add one in Devices first, then select it here."
 # (Calculate with no curves: no files, or files that gave no curves, whose cause is in the line below the EQ graph)
@@ -702,6 +704,24 @@ class EqResult:
         if not add and f is self.hand_add:
             self.hand_start.setFocus(Qt.OtherFocusReason)
         self.hand_add.setVisible(add)
+
+    def source_chosen(self):
+        """An item that you selected in Start from (the box's activated: not the app's own fills, not the Guide's
+        demo). A device's profile, or A copy of the selected EQ with an EQ shown, starts at once: nothing else is
+        needed for it, and a profile selected with nothing shown looked like a fault (the user, 2026-12-02). Start
+        stays, and begins it again. The other items wait for their button (a file to select, lines to paste, Add
+        filter). A calculated EQ shown with edits is not replaced by a selection (its edits are only in the filters
+        shown): a bubble at Start says so, and Start replaces it."""
+        key = self.hand_source.currentData() or "empty"
+        run, r = self.current()
+        if key == "copy":
+            if r:
+                self.manual_from_shown()
+        elif key.startswith("profile:") and key != "profile:":
+            if r and run.get("mode") != "manual" and self.EDIT and self.edited():
+                bubble.tell(None, EDITS_FIRST, near=self.hand_start)
+                return
+            self.manual_from_profile(key.split(":", 1)[1], at=self.hand_start)
 
     def start_from_source(self):
         """Start (Manually): an EQ by hand from the source chosen in Start from. What's needed first is said in a

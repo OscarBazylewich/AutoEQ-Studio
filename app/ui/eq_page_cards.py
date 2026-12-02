@@ -394,6 +394,7 @@ class EqCards:
         self.hand_source.setAccessibleName("Start from")
         self.hand_source.setFixedWidth(CHOICE_MOST)  # (as Your EQ app's: UI-RULES 26)
         self.hand_source.currentIndexChanged.connect(lambda _i: self.manual_source_changed())
+        self.hand_source.activated.connect(lambda _i: self.source_chosen())
         help_window.tag(self.hand_source, "#by-hand")
         g.addWidget(self.hand_source, 0, 1, 1, 3, Qt.AlignLeft)
         # Pasted filters: the name and the lines in the card (they were in a window of their own, Paste filters, which

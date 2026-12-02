@@ -787,10 +787,10 @@ def eq_steps(page):
          + ([page.hand_add] if page.hand_add.isVisible() else []),
          "before": hand_on, "after": hand_off,
          "text": "Click Manually, next to Automatically, and choose in Start from what your EQ starts from. "
-                 "Add filter starts an empty EQ, Import an EQ file… reads a file, and Start begins the other "
-                 "items. The EQ shows as a result, and Close shows the previous EQ again. On Manually, Settings "
-                 "has only the fit range. A calculation in progress continues, and its EQ is then in “EQs that you "
-                 "made”.",
+                 "Add filter starts an empty EQ, Import an EQ file… reads a file, and Start begins pasted "
+                 "filters. A profile or a copy starts when you select it. The EQ shows as a result, and Close shows "
+                 "the previous EQ again. On Manually, Settings has only the fit range. A calculation in progress "
+                 "continues, and its EQ is then in “EQs that you made”.",
          "demo": [{"click": lambda: page.way_btns["hand"], "say": "Click Manually", "then": manual_demo}]},
         {"chapter": "3 · Calculate and check", "title": "Check it on the graph", "target": lambda: page.plot,
          "ready": has_curves,

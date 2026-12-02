@@ -515,6 +515,55 @@ def test_own_profile_off_with_a_long_name_gives_the_whole_name(eq_screen, result
           and "graphic EQ" in first.toolTip(), (first.text(), first.toolTip()))
 
 
+def test_a_profile_or_a_copy_starts_when_it_is_selected(eq_screen, result, tmp_path, check, dialogs):
+    # (the user, 2026-12-02: a profile selected in Start from, and nothing loaded: it waited for Start)
+    page, sw = eq_screen.page, eq_screen.sw
+    ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
+    calc = next(r for r in page.session_runs if r.get("mode") != "manual")
+    page.set_way("hand", remember=False)
+    page.fill_manual_sources()
+    c = page.hand_source
+
+    def select(key):
+        """As a click on a row of the list: the row chosen, then the box's activated."""
+        i = c.findData(key)
+        c.setCurrentIndex(i)
+        c.activated.emit(i)
+        return page.current()[0]
+
+    try:
+        page.show_run(calc)
+        n = page.runs
+        waits = [select(k) is calc and page.runs == n for k in ("empty", "file", "paste")]
+        run = select("profile:" + ids["Daily"])
+        prof = (run.get("mode"), run.get("profile") == ids["Daily"], [f["freq"] for f in page.EDIT], page.runs - n,
+                page.hand_start.isVisibleTo(page))
+        page.show_run(calc)
+        copy = select("copy")
+        copied = (copy.get("mode"), copy.get("source"), len(page.EDIT) == len(calc["results"][0]["filters"]) or
+                  len(page.EDIT) > 0)
+        page.show_run(calc)
+        page.add_filter()
+        n, told = page.runs, len(dialogs.asked)
+        kept = (page.edited(), select("profile:" + ids["Daily"]) is calc, page.runs == n, dialogs.asked[told:])
+        page.hand_start.click()
+        by_start = page.current()[0].get("profile") == ids["Daily"]
+    finally:
+        page.show_run(calc)
+        page.undo_all()
+        page.set_way("auto", remember=False)
+    check("by hand: An empty EQ, An EQ file and Pasted filters, selected in Start from, start nothing (they wait for "
+          "their button)", waits == [True, True, True], waits)
+    check("by hand: a device's profile selected in Start from starts at once as a manual EQ with its filters, and "
+          "Start stays", prof == ("manual", True, [1000.0], 1, True), prof)
+    check("by hand: A copy of the selected EQ, selected with an EQ shown, starts at once",
+          copied[0] == "manual" and copied[1].startswith("copy of #") and copied[2], copied)
+    check("by hand: with a calculated EQ shown that has edits, a profile selected starts nothing and a bubble at "
+          "Start says why; Start then starts it",
+          kept == (True, True, True, [("bubble", "The EQ shown has edits. Click Start to replace it.")]) and by_start,
+          (kept, by_start))
+
+
 LONG_SPEAKERS = D.Endpoint("{8}", "Speakers", "Realtek(R) High Definition Audio", D.ACTIVE, True)
 TV = D.Endpoint("{7}", "TV", "NVIDIA", D.ACTIVE, True)
 

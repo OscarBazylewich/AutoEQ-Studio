@@ -171,11 +171,11 @@ One column, from the top to the bottom:
   device's profile. An EQ file can be from Equalizer APO, AutoEq, squig.link, Room EQ Wizard ("Export filter settings
   as text") or Peace (a preset). An empty EQ: click Start, or Add filter (beside Start) for its first filter. An EQ
   file: click Import an EQ file… and select the file. Pasted filters: paste the lines in the Filters box (below Start
-  from), then click Start. The other items: click Start. The manual EQ is in Your result, the same as a
-  calculated EQ. So, all the parts of Your result work for it.
+  from), then click Start. A copy of the selected EQ or a device's profile starts when you select it. The manual EQ
+  is in Your result, the same as a calculated EQ. So, all the parts of Your result work for it.
   A measurement and a target are optional (if you select them, the graph shows your IEM with the EQ, and its error).
-  On Manually, Settings has only the fit range, and More settings has only Website and Saved files: a manual EQ
-  uses no other setting.
+  On Manually, Settings has only the fit range, and More settings has only Saved files: a manual EQ has no other
+  setting. The Website values stay as they are: change them on Automatically.
   A calculation in progress continues when you start a manual EQ: its progress and Cancel stay in the card. When it
   ends, the manual EQ stays in Your result, and the calculated EQ is in "EQs that you made".
   The app reads files as Equalizer APO plays them (a shelf at its corner frequency moves to its center frequency, a

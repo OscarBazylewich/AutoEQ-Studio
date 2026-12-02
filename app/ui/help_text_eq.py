@@ -484,7 +484,8 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     "Equalizer APO, AutoEq, squig.link, Room EQ Wizard's export or a Peace preset.",
                                     'An empty EQ: click Start, or Add filter for its first filter. An EQ file: click '
                                     'Import an EQ file… and select the file. Pasted filters: paste the lines in the '
-                                    'Filters box of the card, then click Start. Other items: click Start.',
+                                    'Filters box of the card, then click Start. A copy of the selected EQ or a '
+                                    "device's profile starts when you select it.",
                                     'The app reads the files as Equalizer APO uses them. A file can have an item that '
                                     'an EQ here cannot have (other filter types, a graphic EQ…). Then the app tells '
                                     'you.',
@@ -496,14 +497,18 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'and Cancel stay in the card. When it ends, the manual EQ stays in Your result. '
                                     'The calculated EQ is in “EQs that you made”.',
                                     'On Manually, Settings has only the fit range, and More settings has only '
-                                    'Website and Saved files: a manual EQ uses no other setting. Calculate from '
-                                    "these filters uses Best fit's settings. They show on Automatically, with Best "
-                                    'fit as the method.']},
+                                    'Saved files: a manual EQ has no other setting. The Website values stay as '
+                                    'they are: change them on Automatically. Calculate from these filters uses '
+                                    "Best fit's settings. They show on Automatically, with Best fit as the "
+                                    'method.']},
                           {'key': '#hand-start',
                            'title': 'Start and Import an EQ file… (Manually)',
                            'body': ['Below Start from on the Manually tab. It starts a manual EQ from the item in '
                                     'Start from, and Your result shows it. For an EQ file, the button is Import '
                                     'an EQ file…: you select the file, and the EQ starts.',
+                                    "A copy of the selected EQ or a device's profile starts when you select it. "
+                                    'Start begins it again. If the calculated EQ shown has edits, a profile '
+                                    'starts only with Start.',
                                     'An empty EQ: add filters on the EQ graph (double-click) or with Add filter. A '
                                     'copy of the selected EQ: the EQ in Your result, to change it and keep the '
                                     'original EQ. Pasted filters: paste the lines in the Filters box first. A '

@@ -155,6 +155,7 @@ class EqSettings:
         S = lambda: page.S
         # (the method whose rows show: on Manually none, method())
         mode = lambda *ms: lambda: self.method() in ms
+        calc = lambda: self.method() != "manual"  # (a row that only Automatically shows)
         lay = lambda: next((l for l in m.get("layouts", []) if l["key"] == S()["best_fit"]["layout"]), {})
         fixed = lambda: self.method() == "best_fit" and bool(lay().get("fixed"))
         free = lambda: self.method() == "best_fit" and not lay().get("fixed")
@@ -274,20 +275,23 @@ class EqSettings:
                 ("Which website to copy", [("site.profile", "choice", [("auto", "The database of the measurement"),
                                                                         ("custom", "Other"),
                                                                         *[tuple(c) for c in m.get("site_choices", [])]],
-                                            "", 2)]),
-                (self.site_note, [], lambda: bool(self.site_note.text())),  # (where the values come from: in sight)
+                                            "", 2)], calc),
+                # (where the values come from: in sight)
+                (self.site_note, [], lambda: calc() and bool(self.site_note.text())),
                 ("Normalization", [("site.normalization", "choice", [("Hz~", "Hz~ (average across 4 octaves)"),
-                                                                      ("Hz", "Hz (one frequency)"), ("dB", "dB (equal loudness, phon)")])]),
+                                                                      ("Hz", "Hz (one frequency)"), ("dB", "dB (equal loudness, phon)")])],
+                 calc),
                 # (by the levelling the curves have: the one shown, page.site_now)
-                ("Around (Hz)", [("site.norm_hz", "num")], lambda: page.site_now()["normalization"] != "dB"),
-                ("Loudness (phon)", [("site.norm_db", "num")], lambda: page.site_now()["normalization"] == "dB"),
+                ("Around (Hz)", [("site.norm_hz", "num")], lambda: calc() and page.site_now()["normalization"] != "dB"),
+                ("Loudness (phon)", [("site.norm_db", "num")],
+                 lambda: calc() and page.site_now()["normalization"] == "dB"),
                 # (only the website's own AutoEQ reads it: engines.js_site_cfg, for the two Website methods)
                 ("AutoEQ TrebleStartFrom (Hz)", [("site.treble_start_from", "num")], mode("site_single", "site_sweep")),
-                ("Sample rate", [("site.sample_rate", "choice", _opts(C["site.sample_rate"]))]),
-                ("Smoothing level", [("site.smooth_level", "num")]),
-                ("Smoothing scale", [("site.scale_smoothing", "num")]),
+                ("Sample rate", [("site.sample_rate", "choice", _opts(C["site.sample_rate"]))], calc),
+                ("Smoothing level", [("site.smooth_level", "num")], calc),
+                ("Smoothing scale", [("site.scale_smoothing", "num")], calc),
                 ("Loudness tables", [("site.phon_table", "choice", [("ISO 226:2023", "ISO 226:2023"),
-                                                                   ("ISO 226:2003", "ISO 226:2003")])])]),
+                                                                   ("ISO 226:2003", "ISO 226:2003")])], calc)]),
             # (the file types as a group of their own, under a heading, the other settings on the rows under them: the
             # control audit, 2026-11-27. Made in the second half's step, which places it)
             ("Saved files", lambda: [(_section_label("File types"), [])]
@@ -800,15 +804,16 @@ class EqSettings:
         # (only what the method in use has in More settings: the layout and the limits are Best fit's, the search
         # ranges are Website AutoEQ: find the best settings', CPU cores both's; the first item with a capital letter)
         own = {"best_fit": "layout, limits, CPU, ", "site_sweep": "search ranges, CPU, "}.get(self.method(), "")
-        words = own + "website values and saved files"
+        words = "saved files" if self.method() == "manual" else own + "website values and saved files"
         self.adv.summary.setText(words[0].upper() + words[1:])
 
     def method(self):
         """The method whose settings show: the one chosen on Automatically; on Manually "manual", no method: only
-        the settings that an EQ made by hand uses show there (the fit range of its error, the Website values of its
-        curves, Saved files). Best fit's rows showed there, as Calculate from these filters runs Best fit with them
-        (the control audit's item E, 2026-11-27): settings of a calculation beside an EQ that you edit yourself
-        (the user, 2026-12-02). Calculate from these filters uses them as they are."""
+        the settings that an EQ made by hand uses show there (the fit range of its error, Saved files). Best fit's
+        rows showed there, as Calculate from these filters runs Best fit with them (the control audit's item E,
+        2026-11-27): settings of a calculation beside an EQ that you edit yourself (the user, 2026-12-02). Calculate
+        from these filters uses them as they are. The Website tab does not show there either (the user, 2026-12-02:
+        why the website's settings beside a manual EQ): its values stay in use for the curves, as set."""
         return "manual" if getattr(self.page, "way", "auto") == "hand" else self.page.S["mode"]
 
     def way_changed(self):
