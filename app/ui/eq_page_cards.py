@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame, QGrid
 
 from ui import help_window, icons, placed, theme
 from ui.bubble import InfoMark
+from ui.eq_page_graph import HoverEnd
 from ui.eq_page_parts import (PASTE_HINT, TICKS, CurveNames, Elided, NameCombo, PairTitle, SameWidth, WrapRow,
                               combo_width, hz, label)
 from ui.forms import CHOICE_MOST, LONG
@@ -139,6 +140,18 @@ class EqCards:
         self.yrange_combo.activated.connect(lambda _i: self.set_graph_option(y=self.yrange_combo.currentData()))
         help_window.tag(self.yrange_combo, "#opt-y")
         opts.addWidget(self.yrange_combo)
+        # (the user, 2026-12-02: the target or the measurement out of the graph, to see the other curves alone;
+        # ticked at the start, kept as the other views)
+        self.target_chk = QCheckBox("Target")
+        self.target_chk.setChecked(g.get("target", True) is not False)
+        self.target_chk.toggled.connect(lambda on: self.set_graph_option(target=on))
+        help_window.tag(self.target_chk, "#opt-target")
+        opts.addWidget(self.target_chk)
+        self.meas_chk = QCheckBox("Measurement")
+        self.meas_chk.setChecked(g.get("meas", True) is not False)
+        self.meas_chk.toggled.connect(lambda on: self.set_graph_option(meas=on))
+        help_window.tag(self.meas_chk, "#opt-meas")
+        opts.addWidget(self.meas_chk)
         self.channels_chk = QCheckBox("Channels")
         self.channels_chk.setChecked(bool(g.get("channels")))
         self.channels_chk.toggled.connect(lambda on: self.set_graph_option(channels=on))
@@ -161,6 +174,7 @@ class EqCards:
         self.plot = pg.PlotWidget()
         self.plot.setMinimumHeight(300)
         self.plot.scene().sigMouseMoved.connect(self._hover)
+        HoverEnd(self.plot, self.hover_lab)
         self.eqplot = pg.PlotWidget()
         self.eqplot.setFixedHeight(130)
         self.eqplot.setXLink(self.plot)

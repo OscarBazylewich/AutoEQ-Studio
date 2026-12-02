@@ -47,6 +47,10 @@ def test_graph_views_and_the_values_under_the_pointer(eq_screen, check):
     pl = page.plot
     page._hover(pl.mapToScene(QPoint(int(pl.width() * 0.5), int(pl.height() * 0.5))))
     read = page.hover_lab.text()
+    from PySide6.QtCore import QEvent
+    from PySide6.QtWidgets import QApplication
+    QApplication.sendEvent(pl.viewport(), QEvent(QEvent.Leave))
+    left = page.hover_lab.text()
     curves = len(page._drawn["series"])
     page.set_graph_option(**keep)
     page._graph_timer.stop()
@@ -57,6 +61,8 @@ def test_graph_views_and_the_values_under_the_pointer(eq_screen, check):
           and "Hz" in read and "Measurement" in read and curves > 1 and read.count(" dB") == curves
           and all(part.endswith(" dB") for part in read.split("  ·  ")[1:]) and (page.sw.s.get("graph") or {}).get("view") == keep.get("view", "abs"),
           (rel_ok, lo, hi, read))
+    # (the user, 2026-12-02: the last values stayed in the line)
+    check("graph: the pointer out of the graph, the line of its values is empty", left == "", left)
 
 
 def test_long_auto_message_keeps_the_page_width(eq_screen, monkeypatch, check):

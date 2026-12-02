@@ -73,22 +73,6 @@ def test_tick_boxes_say_their_words(one_set, check):
           len(names) >= 11 and not wrong, wrong or len(names))
 
 
-def test_adjust_graph_in_the_theme(one_set, check):
-    from PySide6.QtGui import QColor
-    from ui import theme
-    page = one_set.page
-    st = page.settings
-    st.open_adjust()
-    qt.pump(100)
-    want = QColor(theme.graph_colours()["axis"]).name()
-    got = {ax: (st.adjust_plot.getAxis(ax).pen().color().name(), st.adjust_plot.getAxis(ax).textPen().color().name())
-           for ax in ("left", "bottom")}
-    st.adjust_window.close()
-    # (pyqtgraph's own gray axes: the other graphs have the theme's)
-    check("adjust: the target's graph has the axes of the page's graphs (the theme's colour)",
-          all(v == (want, want) for v in got.values()), (want, got))
-
-
 def test_layout_list_rows_are_short(one_set, check):
     # (the user, 2026-11-10: each of the 23 EQ apps read "EQ apps (Your EQ app): FxSound")
     from ui.eq_settings import layout_words

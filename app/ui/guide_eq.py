@@ -660,8 +660,8 @@ def eq_steps(page):
                    "then": find_target_demo}]},
         {"chapter": "1 · Select", "title": "Adjust the target (optional)", "target": lambda: st.adjust_btn,
          "text": "Adjust… on the Target row opens a window with a tilt, bass, half-tilt, ear gain, treble and "
-                 "air. Each row has a value, and most have a frequency (Hz) and a width (Q). The graph shows the "
-                 "target. "
+                 "air. Each row has a value, and most have a frequency (Hz) and a width (Q). The graph shows "
+                 "each change. If the graph is out of sight, a copy of it shows. "
                  "Save as a target… keeps the adjusted target.",
          "demo": lambda: adjust_demo(page)},
         {"chapter": "1 · Select", "title": "Select your IEM or headphone", "target": lambda: page.measurement_box,
@@ -803,15 +803,18 @@ def eq_steps(page):
                           {"at": lambda: page.plot, "x": 0.72, "y": 0.4, "then": plot_value(page, 0.72, 0.4),
                            "say": "The dB of each curve at that frequency"}] if page.curves else []},
         {"chapter": "3 · Calculate and check", "title": "Graph views", "ready": has_curves,
-         "target": lambda: [page.view_combo, page.yrange_combo] + ([page.channels_chk] if page.channels_chk.isVisible() else []),
+         "target": lambda: [page.view_combo, page.yrange_combo, page.target_chk, page.meas_chk]
+         + ([page.channels_chk] if page.channels_chk.isVisible() else []),
          "avoid": lambda: [page.plot],
          "text": "View › “Difference from target” shows only what the EQ must correct (0 dB = on the target). "
-                 "Y range zooms in, and Channels shows the curve of each file. The line below names each curve "
-                 "in its color.",
+                 "Y range zooms in. Target and Measurement show or hide these curves, and Channels shows the "
+                 "curve of each file. The line below names each curve in its color.",
          "demo": lambda: [{"click": lambda: page.view_combo, "say": "Difference from target: the difference to correct",
                            "then": lambda api: views_demo(api, view="rel")},
                           {"click": lambda: page.yrange_combo, "say": "Y range: zoom in (for example, 30 dB)",
-                           "then": lambda api: views_demo(api, y="30")}]
+                           "then": lambda api: views_demo(api, y="30")},
+                          {"click": lambda: page.meas_chk, "x": 0.1, "say": "Measurement: hide or show its curve",
+                           "then": lambda: page.demo_graph(meas=False)}]
          + ([{"click": lambda: page.channels_chk, "x": 0.1, "say": "Channels: the curve of each file and their average",
               "then": lambda: page.demo_graph(channels=True)}] if page.channels_chk.isVisible() else [])},
         {"chapter": "3 · Calculate and check", "title": "Your result",
@@ -834,7 +837,8 @@ def eq_steps(page):
          "target": lambda: [page.editor, page.live_check, page.retry_btn],
          "before": result_before, "after": result_after, "ready": has_curves,
          "text": lambda: "Change a filter in the table or with the sliders: the numbers and the graph follow. "
-                         "“Show the graph while you edit” shows a copy of the graph when it is out of sight. Undo all "
+                         "“Show the graph while you edit” shows a copy of the graph when it is out of sight. "
+                         "Drag the copy to move it, and drag its edge to change its size. Undo all "
                          "shows the calculated filters again, and Calculate from these filters starts Best "
                          "fit from yours." + example(),
          "demo": [{"run": edit_demo, "say": "Change a value: the numbers and the graph change with it"},

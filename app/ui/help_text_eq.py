@@ -86,6 +86,8 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  'export.q_decimals': 'Also in copied text and Use on device',
  '#opt-view': ['', 'error'],
  '#opt-y': '',
+ '#opt-target': 'Show or hide the target curve',
+ '#opt-meas': 'Show or hide the measurement curve',
  '#opt-ch': ['Each file (L, R, seatings) behind the average', 'seatings'],
  '#snd-src': '',
  '#tone-from': '',
@@ -458,6 +460,12 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'at the top of the window, or at the bottom if the control is at the top. It '
                                     'follows each change. It closes when you scroll to the graph or to a part with no '
                                     'filters. Its ✕ (with Undo in the message) or this tick box disables it.',
+                                    'Drag the copy to move it. Drag its edge or its corner to change its size. '
+                                    'The app keeps this position and size. Double-click the title of the copy '
+                                    'for the automatic position and size.',
+                                    'The copy also shows while the Adjust the target window is open, if you '
+                                    'cannot see the graph. Before you calculate an EQ, it shows the target and '
+                                    'your measurement.',
                                     'While the app calculates, the copy does not show if it is on Cancel.']},
                           {'key': '#eq-graph',
                            'title': 'The EQ graph: edit on the curve',
@@ -620,6 +628,14 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'title': 'Y range',
                            'body': ['The height of the dB scale: a smaller range shows smaller differences. Automatic '
                                     'adjusts it to the curves.']},
+                          {'key': '#opt-target',
+                           'title': 'Target (above the graph)',
+                           'body': ['Shows or hides the curve of the target on the graph (on at the start). The '
+                                    'copy of the graph does the same. The error and the EQ do not change.']},
+                          {'key': '#opt-meas',
+                           'title': 'Measurement (above the graph)',
+                           'body': ['Shows or hides the curve of your measurement on the graph (on at the start). '
+                                    'The copy of the graph does the same. The error and the EQ do not change.']},
                           {'key': '#opt-ch',
                            'title': 'Channels',
                            'body': ['Also shows each file of the measurement (channels, seatings) behind their '
@@ -870,7 +886,8 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                {'title': 'Target › Adjust: your target',
                 'items': [{'key': '#target-adjust',
                            'title': 'Adjust… (on the Target row)',
-                           'body': ['Opens a window with the target adjustments and a graph of the target. The '
+                           'body': ['Opens a window with the target adjustments. The graph of the page shows each '
+                                    'change. If you cannot see the graph, a copy of it shows on the page. The '
                                     'adjustments are tilt, bass, half-tilt, ear gain, treble and air, each on one row. '
                                     'They are the Custom DF of listener800. Value: how much (+ increases, − '
                                     'decreases). For the tilt, − gives more bass and + gives more treble. Its − and + '

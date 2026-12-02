@@ -27,6 +27,22 @@ EMPTY_GRAPH = "No curves yet. Select a target and a measurement."
 EMPTY_DB = (-15, 15)  # (the dB scale of the empty graph: as a levelled IEM's curves span it)
 
 
+class HoverEnd(QObject):
+    """The pointer left the graph: the line of the values under it is emptied (the user, 2026-12-02: the last values
+    stayed there, and read as something about the graph). The graph's scene tells only moves inside the graph."""
+
+    def __init__(self, graph, label):
+        super().__init__(graph)
+        self.label = label
+        graph.installEventFilter(self)
+        graph.viewport().installEventFilter(self)
+
+    def eventFilter(self, obj, e):
+        if e.type() == QEvent.Leave:
+            self.label.setText("")
+        return False
+
+
 class _Centred(QObject):
     """Keeps a label in the middle of a graph's plotting area (inside its axes), only as large as its words."""
 
@@ -208,7 +224,8 @@ class EqGraph:
         return self.run_result, next((r for r in self.run_result["results"] if r["id"] == self.sel), None)
 
     def set_graph_option(self, **kw):
-        """A view of the graph chosen (View, Y range, Channels): kept, without redrawing the other screens."""
+        """A view of the graph chosen (View, Y range, Target, Measurement, Channels): kept, without redrawing the
+        other screens."""
         sw = self.sw
         sw.s["graph"] = dict(sw.s.get("graph") or {}, **kw)
         if not hasattr(self, "_graph_timer"):
@@ -224,10 +241,13 @@ class EqGraph:
         g = self._graph_demo = dict(was or self.sw.s.get("graph") or {}, **kw)
 
         def show(g):
-            with QSignalBlocker(self.view_combo), QSignalBlocker(self.yrange_combo), QSignalBlocker(self.channels_chk):
+            with QSignalBlocker(self.view_combo), QSignalBlocker(self.yrange_combo), QSignalBlocker(self.channels_chk), \
+                    QSignalBlocker(self.target_chk), QSignalBlocker(self.meas_chk):
                 self.view_combo.setCurrentIndex(max(0, self.view_combo.findData(g.get("view", "abs"))))
                 self.yrange_combo.setCurrentIndex(max(0, self.yrange_combo.findData(g.get("y", "auto"))))
                 self.channels_chk.setChecked(bool(g.get("channels")))
+                self.target_chk.setChecked(g.get("target", True) is not False)
+                self.meas_chk.setChecked(g.get("meas", True) is not False)
             self.draw()
         show(g)
 
@@ -281,11 +301,10 @@ class EqGraph:
         self.eqplot.clear()
         self.legend.clear()
         c = self.curves
-        if hasattr(self, "settings"):  # (Adjust's window has a graph of the target too)
-            self.settings.redraw_adjust()
         # (the curves' names in their line, and the EQ graph's words, once this drawing is done)
         QTimer.singleShot(0, self, self._after_draw)
         self._drawn = self._eq_drawn = self._live_series = None  # (the floating graph's curves: eq_page_live)
+        self._target_item = None  # (the target's curve on the graph: the Guide's demo of Adjust… moves it)
         if not c:
             # (the usual empty axes, not pyqtgraph's 0 to 1: 20 Hz to 20 kHz, and a dB scale as with curves)
             self.plot.setXRange(np.log10(20), np.log10(20000), padding=0)
@@ -305,6 +324,9 @@ class EqGraph:
             return
         g = getattr(self, "_graph_demo", None) or self.sw.s.get("graph") or {}
         rel = g.get("view") == "rel"
+        # (the graph's Target and Measurement tick boxes: a curve out of the graph, its name and its values too; the
+        # other curves, the error and the automatic scale's middle stay as they are)
+        show_t, show_m = g.get("target", True) is not False, g.get("meas", True) is not False
         f = np.asarray(c["f"])
         meas, tgt = np.asarray(c["meas"]), np.asarray(c["target"])
         base = tgt if rel else np.zeros_like(tgt)  # (relative to target: what's left to correct, 0 dB = on target)
@@ -322,7 +344,7 @@ class EqGraph:
             for ch in chans:
                 self.plot.plot(f, sub(ch), pen=pg.mkPen(t["muted"], width=1))
         rig = c.get("rig") if isinstance(c.get("rig"), dict) else {}
-        if rig.get("applied") and rig.get("uncertainty") and len(rig["uncertainty"]) == len(f):
+        if show_t and rig.get("applied") and rig.get("uncertainty") and len(rig["uncertainty"]) == len(f):
             u = np.asarray(rig["uncertainty"], dtype=float)  # (a converted target: how far off it may be)
             up = self.plot.plot(f, sub(tgt) + u, pen=pg.mkPen(None))
             dn = self.plot.plot(f, sub(tgt) - u, pen=pg.mkPen(None))
@@ -331,9 +353,16 @@ class EqGraph:
             self.plot.addItem(pg.FillBetweenItem(up, dn, brush=pg.mkBrush(tc)))
         tname = (f"Target (for {rig['unit']})" if rig.get("unit") else f"Target (for the {rig.get('meas_rig')})") \
             if rig.get("applied") else "Target"
-        self.plot.plot(f, sub(tgt), pen=pg.mkPen(col["target"], width=2, style=Qt.DashLine), name=tname)
-        self.plot.plot(f, sub(meas), pen=pg.mkPen(col["meas"], width=2), name="Measurement")
-        series += [("Target", sub(tgt)), ("Measurement", sub(meas))]
+        if show_t:
+            self._target_item = self.plot.plot(f, sub(tgt), pen=pg.mkPen(col["target"], width=2, style=Qt.DashLine),
+                                               name=tname)
+            series.append(("Target", sub(tgt)))
+        if show_m:
+            self.plot.plot(f, sub(meas), pen=pg.mkPen(col["meas"], width=2), name="Measurement")
+            series.append(("Measurement", sub(meas)))
+        # (the floating graph's curves: with no EQ yet too, for Adjust…'s window; "with" comes with a result below)
+        self._live_series = {"f": f, "target": sub(tgt) if show_t else None, "meas": sub(meas) if show_m else None,
+                             "with": None}
         self.clear_prev_btn.setVisible(bool(self.previews))
         for i, (_, name, vals) in enumerate(self.previews):  # (from the search: shown, not in use)
             if len(vals) == len(f):
@@ -364,7 +393,7 @@ class EqGraph:
             series.append(("With the EQ", sub(meas + gain)))
             # (the curves a held handle moves: EqHandles.follow sets their data, nothing drawn again)
             self._eq_drawn = {"f": f, "eq": self._draw_eq(f, gain, col), "with": with_eq, "meas": meas, "base": base}
-            self._live_series = {"f": f, "target": sub(tgt), "meas": sub(meas), "with": sub(meas + gain)}
+            self._live_series["with"] = sub(meas + gain)
         else:
             self.eqplot.setYRange(-12, 12, padding=0)  # (no EQ yet: a sensible scale, not a line's own)
             self.eqplot.addLine(y=0, pen=pg.mkPen(col["axis"], width=1))
@@ -372,7 +401,8 @@ class EqGraph:
         # the Y range (plot.js): auto from the curves (60 dB at most), or a span around the target's 100 Hz-10 kHz
         ys = g.get("y", "auto")
         if ys == "auto":
-            allv = np.concatenate([v for _n, v in series])
+            # (both tick boxes cleared and no EQ: the scale of the two curves, as if they showed)
+            allv = np.concatenate([v for _n, v in series] or [sub(tgt), sub(meas)])
             hi = np.ceil((np.nanmax(allv) + 2) / 5) * 5
             lo = max(np.floor((np.nanmin(allv) - 2) / 5) * 5, hi - 60)
         else:

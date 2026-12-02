@@ -1,5 +1,5 @@
-"""The Target's Adjust… (ui\\eq_settings.py): on the Target row, it opens a window (the UI audit, 2026-11-08) with a
-graph of the target; + and ↑ step the tilt and the target is drawn again; a gain's Hz and Q stay in place, greyed
+"""The Target's Adjust… (ui\\eq_settings.py): on the Target row, it opens a window (the UI audit, 2026-11-08) with
+no graph of its own; + and ↑ step the tilt and the target is drawn again; a gain's Hz and Q stay in place, greyed
 while it's 0; Clear adjustments puts them back to 0 (Undo, in the window's own line, brings them back). And Save as a target…: the adjusted target kept as a target of its own, in use, the adjustments back to
 0, its rig kept; Undo puts it all back. Moved from eq_checks.py's adjust_checks (lines 2383-2425) and
 target_save_checks (2428-2471), on a page opened as the old checks opened it (the eq_screen fixture), the target
@@ -35,15 +35,15 @@ def test_adjust_on_the_target_card(eq_screen, check):
     reset = (page.S["target_adjust"]["tilt"], tilt.box.text(), st.reset_adjust_btn.isEnabled())
     st.adjust_footer.line.undo_btn.click()  # (the window's own line's Undo: UI-RULES 7)
     undone = page.S["target_adjust"]["tilt"]
-    xs = st.adjust_curve.getData()[0]
-    drawn = xs is not None and len(xs) > 0
+    import pyqtgraph as pg
+    drawn = not dlg.findChildren(pg.PlotWidget)  # (no graph of its own: the user, 2026-12-02)
     bass, bass_hz = st.adjust_form.fields["target_adjust.bass_gain"], st.adjust_form.fields["target_adjust.bass_freq"]
     hz_greyed = bass_hz.box.isVisibleTo(dlg) and not bass_hz.box.isEnabled()
     bass.plus.click()
     hz_usable = bass_hz.box.isVisibleTo(dlg) and bass_hz.box.isEnabled()
     bass.minus.click()
     # was eq_checks.py:2417
-    check("target: Adjust…, on the Target row, opens a window with the adjustments and a graph of the target; + and ↑ "
+    check("target: Adjust…, on the Target row, opens a window with the adjustments and no graph of its own; + and ↑ "
           "step the tilt and the target is drawn again; a gain's Hz and Q stay in place, greyed while it's 0; Clear the "
           "adjustments puts them back to 0 (Undo, in the window's own line, brings them back); the adjustments show "
           "under the Target row",

@@ -135,8 +135,9 @@ One column, from the top to the bottom:
   "Other measurements of this model…" sorts all the measurements of your IEM for the target (Which measurement to
   use).
   Adjust… (on the Target row) opens a window: tilt, bass, half-tilt, ear gain, treble and air, one row for each.
-  Value: − and + (or ↑ ↓ and the mouse wheel in the box), and the graph of the window shows each change. Then Hz and Q
-  (gray while the value is 0). Below the Target row, the app shows the adjustments that you made.
+  Value: − and + (or ↑ ↓ and the mouse wheel in the box), and the graph shows each change. If you cannot see the
+  graph, a copy of it shows on the page. Then Hz and Q (gray while the value is 0). Below the Target row, the app
+  shows the adjustments that you made.
   "Clear adjustments" changes them to 0. "Save as a target…" saves the adjusted target as your target and uses
   it. The adjustments go to 0, because they are in the new target. Undo, at the bottom of the window, gives you all
   of this again.
@@ -146,6 +147,7 @@ One column, from the top to the bottom:
     - View: Frequency response, or Difference from target (the part that the EQ must correct: 0 dB is on the
       target).
     - Y range: Automatic, or 30 to 60 dB.
+    - Target and Measurement: show or hide these curves.
     - Channels: also the curve of each file.
   When the pointer is on the graph, the graph shows its values at that position. The app does not calculate the
   error at the gray ends. If the app changed a target for a different rig, a band shows the possible error of that
@@ -210,7 +212,9 @@ One column, from the top to the bottom:
       a dB scale. It also has Undo all and Calculate from these filters. ✕ removes a filter (Undo is in the
       message). When the filters are on the screen and the graph is not, a copy of the graph is above the page.
       The copy is not on the control that you change. If you clear "Show the graph while you edit", the copy does
-      not show. The ✕ of the copy clears it too (Undo is in the message).
+      not show. The ✕ of the copy clears it too (Undo is in the message). Drag the copy to move it, and drag its
+      edge to change its size. The app keeps this position and size. Double-click its title for the automatic
+      position and size.
     - File name, then:
     Save filters       writes the files that your EQ app uses into the Saved EQs folder
     Copy               copies the filters to the clipboard, as Equalizer APO text

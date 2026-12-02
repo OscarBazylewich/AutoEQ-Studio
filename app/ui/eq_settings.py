@@ -13,8 +13,10 @@ More settings, a tab for each section (less height; a method's tab only with its
 bands, shelves, limits, penalties, and your own filters to start from), Website best settings, Website, Saved files. CPU
 cores is last in the tab of the method shown (Best fit's or Website best settings').
 The Target's Adjust… (AutoEQ Local's Adjust): a window with tilt, bass, half-tilt, ear gain, treble and air, each
-with − and +, a small graph of the target, Clear adjustments and Save as a target… (the UI audit: in the page,
-the graph was out of view while you adjusted). Rig change (the rig conversion) is a row of the Target and
+with − and +, Clear adjustments and Save as a target… (the UI audit: in the page, the graph was out of view while
+you adjusted). The window has no graph of its own (the user, 2026-12-02: it had a small one of the target): the
+page's graph shows each change, and while it is out of sight or under the window, its floating copy
+(ui/eq_page_live.py; _AdjustWatch tells the page when the window shows, goes or moves). Rig change (the rig conversion) is a row of the Target and
 Measurement card, under the Target's rows: it changes the target on the graph at once.
 
 A value the automatic settings fill in becomes "yours" once you change it (kept through new files
@@ -26,10 +28,9 @@ them in four parts, one per step of the page's build (ui/eq_page_cards.py: each 
 between): Adjust… (its button on the Target row) with Rig change, the Settings fold, More settings' first half, its second half
 (Form.add_sections). Each part goes into its place in the step that makes it, on the page and in the Tab sequence
 (tab_order: Qt puts a part made later at the sequence's end). Adjust…'s window is made at its first use (adjust()),
-not in the build: with its graph it was most of the build's "adjust" step (34 ms, now under 1 ms, offscreen,
-2026-11-10).
+not in the build: it was most of the build's "adjust" step (34 ms, now under 1 ms, offscreen, 2026-11-10).
 """
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent, QObject, QTimer, Qt
 from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QMessageBox,
                                QPushButton, QVBoxLayout, QWidget)
 
@@ -39,6 +40,7 @@ from ui.eq_page_parts import tab_order
 from ui.forms import Field, Fold, Form, Limits, fmt_list, help_of
 
 ADJUST_GAINS = ("tilt", "bass_gain", "halftilt_gain", "ear_gain", "treble_gain", "air_gain")  # (eq.service's)
+ADJUST_SIZE = (560, 380)  # (Adjust…'s window as it opens: its six rows, its two buttons and its message line)
 CURVE_KEYS = ("target_adjust.","site.", "scoring.band_hz", "files.", "rig_convert.")  # (settings.js)
 FORMATS = [("apo", "Equalizer APO / squig.link filters (.txt)"), ("graphic", "GraphicEQ for Wavelet (.txt)"),
            ("poweramp", "Poweramp / Poweramp Equalizer preset (.json)"),
@@ -128,11 +130,25 @@ def _adjust_part(part):
     return property(lambda self: getattr(self.adjust(), part), doc=f"Adjust…'s window's {part} (made when first used)")
 
 
+class _AdjustWatch(QObject):
+    """Adjust…'s window shown, hidden, moved or given a size: the page's floating graph gets its place again (it
+    shows with the window while the graph is out of sight or under it, clear of the window)."""
+
+    def __init__(self, dlg, page):
+        super().__init__(dlg)
+        self.page = page
+        dlg.installEventFilter(self)
+
+    def eventFilter(self, obj, ev):
+        if ev.type() in (QEvent.Show, QEvent.Hide, QEvent.Move, QEvent.Resize):
+            QTimer.singleShot(0, self.page, self.page.place_live_graph)  # (once the window has its new place)
+        return False
+
+
 class EqSettings:
     # Adjust…'s window and its parts, made at their first use (EqSettings.adjust); adjust_panel is the Guide's name
     adjust_window = adjust_panel = _adjust_part("dlg")
     adjust_form, adjust_rows, adjust_footer = _adjust_part("form"), _adjust_part("rows"), _adjust_part("footer")
-    adjust_plot, adjust_curve = _adjust_part("plot"), _adjust_part("curve")
     reset_adjust_btn, save_target_btn = _adjust_part("reset_btn"), _adjust_part("save_btn")
 
     def __init__(self, page):
@@ -353,6 +369,7 @@ class EqSettings:
         code that uses one of its parts), with the values as they are then; the same window after that."""
         if self._adjust is None:
             self._adjust = self.make_adjust_window()
+            _AdjustWatch(self._adjust.dlg, self.page)
             self._show_adjust_values()
         return self._adjust
 
@@ -361,7 +378,7 @@ class EqSettings:
         return self._adjust is not None and self._adjust.dlg.isVisible()
 
     def make_adjust_window(self):
-        """Adjust…'s window, its parts in a namespace (dlg, form, rows, plot, curve, footer, reset_btn, save_btn): the
+        """Adjust…'s window, its parts in a namespace (dlg, form, rows, footer, reset_btn, save_btn): the
         page's own (adjust(): made at its first use), or one for the Guide's demo (shown in the Guide's frame, then
         thrown away)."""
         import types
@@ -371,7 +388,7 @@ class EqSettings:
         out = types.SimpleNamespace(dlg=dlg)
         dlg.setWindowTitle("Adjust the target")
         dlg.setModal(False)
-        fit_to_screen(dlg, (560, 560), (460, None))
+        fit_to_screen(dlg, ADJUST_SIZE, (460, None))
         v = QVBoxLayout(dlg)
         v.setContentsMargins(16, 16, 16, 16)  # (a card's room around it, as Windows 11's own windows have)
         out.footer = Footer(dlg)
@@ -447,22 +464,6 @@ class EqSettings:
             out.rows[amount] = deps
         g.setColumnStretch(4, 1)
         v.addWidget(grid_w)
-        # the target, as it changes (the graph of the page can be under this window)
-        import numpy as np
-        import pyqtgraph as pg
-        from ui.eq_page_parts import TICKS, hz as hz_text
-        out.plot = plot = pg.PlotWidget()
-        plot.setFixedHeight(170)
-        plot.setLogMode(x=True, y=False)
-        plot.setMenuEnabled(False)
-        plot.setMouseEnabled(x=False, y=False)
-        plot.hideButtons()
-        plot.getAxis("bottom").setTicks([[(np.log10(t), hz_text(t).replace(" Hz", "").replace(" kHz", "k"))
-                                          for t in TICKS]])
-        plot.setXRange(np.log10(20), np.log10(20000), padding=0)
-        plot.setAccessibleName("Graph of the adjusted target")
-        out.curve = plot.plot([], [])
-        v.addWidget(plot)
         out.reset_btn = QPushButton("Clear adjustments")
         out.reset_btn.clicked.connect(self.clear_adjustments)
         out.save_btn = QPushButton("Save as a target…")
@@ -477,38 +478,15 @@ class EqSettings:
         v.addWidget(out.footer)
         return out
 
-    def draw_adjust(self, w):
-        """An Adjust window's graph (w: make_adjust_window's parts): the target as it is now, adjusted."""
-        c = self.page.curves
-        import numpy as np
-        import pyqtgraph as pg
-        col = theme.graph_colours()
-        w.plot.setBackground(col["bg"])
-        for ax in ("left", "bottom"):  # (the axes and grid as the page's graphs have them: pyqtgraph's own were gray)
-            w.plot.getAxis(ax).setPen(pg.mkPen(col["axis"]))
-            w.plot.getAxis(ax).setTextPen(pg.mkPen(col["axis"]))
-        w.plot.showGrid(x=True, y=True, alpha=0.25)
-        if not c:
-            w.curve.setData([], [])
-            return
-        f, t = np.asarray(c["f"], dtype=float), np.asarray(c["target"], dtype=float)
-        w.curve.setData(f, t, pen=pg.mkPen(col["target"], width=2))  # (the frequencies as they are: a log graph)
-
     def open_adjust(self):
         """Adjust…: its window, in front (made at the first click, adjust())."""
         dlg = self.adjust_window
         if not dlg.isVisible():
             from ui.window_parts import fit_to_screen
-            fit_to_screen(dlg, (560, 560), (460, None))
+            fit_to_screen(dlg, ADJUST_SIZE, (460, None))
         dlg.show()
         dlg.raise_()
         dlg.activateWindow()
-        self.redraw_adjust()
-
-    def redraw_adjust(self):
-        if self.adjust_open():
-            import types
-            self.draw_adjust(types.SimpleNamespace(plot=self.adjust_plot, curve=self.adjust_curve))
 
     def adjusted(self):
         return any(self.page.S["target_adjust"].get(k) for k in ADJUST_GAINS)
@@ -757,7 +735,6 @@ class EqSettings:
         self.why_head.setText(f"About these settings ({len(notes)})" if notes else "About these settings")
         # (hidden while Automatic settings is off: it has nothing to tell then, and an empty row that opens would stay)
         self.why_fold.setVisible(on)
-        self.redraw_adjust()
         # (only the custom values whose boxes show now: one of another method, or AutoEQ TrebleStartFrom with Best
         # fit, was named with no box in sight to reset it. One with a box in no form (best_fit.high_shelf) is named
         # too: Make automatic resets it)

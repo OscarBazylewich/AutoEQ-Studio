@@ -435,14 +435,13 @@ def _adj_shape(page, key, v):
 
 def adjust_demo(page):
     """Adjust…: its window (one made for the demo, in the Guide's frame: the page's own is not touched), a value
-    typed into some rows (drawn over the box, not set) and the target in the window's graph with each one (then as it
+    typed into some rows (drawn over the box, not set) and the target on the page's graph with each one (then as it
     was), and Clear adjustments."""
     st = page.settings
     hold = {}
 
     def open_(api):
         from PySide6.QtCore import QSize
-        import numpy as np
         w = st.make_adjust_window()
         w.form.refresh()  # (its values, as the page's own window shows them)
         hold["w"] = w
@@ -450,23 +449,25 @@ def adjust_demo(page):
         # random later moment)
         api.undo(w.form.deleteLater)
         api.window(w.dlg, near=st.adjust_btn, size=QSize(int(min(560, api.t.width() * 0.6)),
-                                                          int(min(600, api.t.height() * 0.85))))
-        st.draw_adjust(w)
-        if page.curves:
-            hold["f"] = np.asarray(page.curves["f"], dtype=float)
-            hold["base"] = np.asarray(page.curves["target"], dtype=float)
+                                                          int(min(440, api.t.height() * 0.85))))
         yield 300
 
     def morph(api, key, text):
-        w, b = hold.get("w"), hold.get("base")
-        if w is None or b is None:
+        # (the target's curve on the page's graph, as drawn now; none in the view Difference from target, where the
+        # target is the 0 dB line, or with the Target tick box cleared: the value is typed, nothing moves)
+        import numpy as np
+        item, drawn = getattr(page, "_target_item", None), getattr(page, "_drawn", None) or {}
+        b = next((np.asarray(v, dtype=float) for n, v in drawn.get("series") or [] if n == "Target"), None)
+        if item is None or b is None or drawn.get("rel"):
             yield 600
+            api.untype(field(key))
             return
         d = _adj_shape(page, key, float(text))
-        f = hold["f"]
-        yield from api.tween(900, lambda p: w.curve.setData(f, b + d * p))
+        f = np.asarray(drawn["f"], dtype=float)
+        api.undo(lambda: item.setData(f, b) if getattr(page, "_target_item", None) is item else None)
+        yield from api.tween(900, lambda p: item.setData(f, b + d * p))
         yield 1300
-        yield from api.tween(450, lambda p: w.curve.setData(f, b + d * (1 - p)))
+        yield from api.tween(450, lambda p: item.setData(f, b + d * (1 - p)))
         api.untype(field(key))  # (the graph went back: the typed value goes too, the box shows its own value)
 
     def field(key):
@@ -477,8 +478,6 @@ def adjust_demo(page):
         acts += [{"type": (lambda k=key: field(k)), "text": text, "keep": True, "hold": 250,
                   "say": say(page.S["target_adjust"])},
                  {"run": (lambda api, k=key, t=text: morph(api, k, t))}]
-    acts.append({"at": lambda: hold["w"].plot if hold.get("w") else st.adjust_btn,
-                 "say": "The graph of the window shows the target while you change the values"})
     acts.append({"at": lambda: hold["w"].reset_btn if hold.get("w") else st.adjust_btn,
                  "say": "“Clear adjustments” sets all the values to 0"})
     return acts
