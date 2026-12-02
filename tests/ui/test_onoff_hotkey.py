@@ -40,6 +40,28 @@ def test_settings_row(devices_window, check):
           (seq, matched, emitted, saved))
 
 
+def test_the_profiles_tick_box(devices_window, check):
+    # (the user, 2026-12-01: one tick box in Settings for a device's profiles at the same loudness)
+    from ui import help_window
+    w = devices_window
+    win = w.win
+    win.render_settings()
+    first = (win.chk_profiles.isChecked(), w.sw.s.get("profiles_matched"))
+    try:
+        win.chk_profiles.setChecked(True)
+        saved = w.sw.s.get("profiles_matched")
+        win.render_settings()
+        shown = win.chk_profiles.isChecked()
+    finally:
+        w.sw.set_profiles_matched(False)
+        win.render_settings()
+    check("matched profiles: Settings shows the tick box clear to start with; ticked, the setting is saved and shown; "
+          "the box and its words have their Help entry, and the box has its name",
+          first == (False, False) and saved is True and shown and win.chk_profiles.accessibleName() == win.profiles_words.text()
+          and help_window.entry_of_widget(win.chk_profiles) and help_window.entry_of_widget(win.profiles_words),
+          (first, saved, shown))
+
+
 def test_a_refused_key_said_as_a_warning(devices_window, check):
     w = devices_window
     w.app.onoff_problem = "Windows didn't take Ctrl+Alt+Space as a hotkey: another program may use it."

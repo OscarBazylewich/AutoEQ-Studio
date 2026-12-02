@@ -10,11 +10,13 @@ HELP_DEVICES = {'#dev-check': ['', 'q-applies'],
  '#backup': 'Loading a backup restarts AutoEQ Studio',
  '#files-folder': ['', 'q-files'],
  '#dev-rename': '',
+ '#dev-eq-rename': '',
  '#dev-remove': '',
  '#prof-edit': ['', 'by-hand', 'set-use-update'],
  '#hotkey': 'Goes through its EQs, then Off; works in all apps',
  '#onoff-hotkey': ['Active device; works in all apps', 'match-loudness'],
- '#onoff-matched': ['', 'match-loudness']}
+ '#onoff-matched': ['', 'match-loudness'],
+ '#profiles-matched': ['', 'match-loudness']}
 
 SETTINGS_DEVICES = [{'title': 'Devices',
                      'items': [{'key': '#dev-check',
@@ -85,6 +87,17 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'no pre-amp can have more loudness than no EQ. Then the same level is not '
                                          'possible without clipping, and the notification shows this. Off: “off” is no '
                                          'EQ, with no other change.']},
+                               {'key': '#profiles-matched',
+                                'title': "Match loudness of a device's profiles",
+                                'body': ['On: all the profiles of a device have the same loudness. The app decreases '
+                                         'the volume of each profile to the loudness of the profile with the least '
+                                         'loudness (pink noise as the ear hears it, as in Listen). So, when you go '
+                                         'from one profile to the next, you compare the sound, not the volume. The '
+                                         'files of the profiles do not change. The app never increases the volume, so '
+                                         'this cannot cause clipping.',
+                                         'One profile with a large negative pre-amp decreases the volume of all the '
+                                         'profiles of that device. A device with one profile does not change. Off '
+                                         '(the default setting): each profile has its own loudness.']},
                                {'key': '#prof-edit',
                                 'title': 'Edit in Make an EQ (Profiles)',
                                 'body': ['Edit in Make an EQ opens the selected profile in Make an EQ as a manual EQ. You '
@@ -102,6 +115,11 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                 'body': ['Your name for a device (for example, “Dongle – KZ”). AutoEQ Studio shows it '
                                          'in the list, the tray and the notifications. The Windows name stays below it. '
                                          'If the name is empty, the device has the Windows name again.']},
+                               {'key': '#dev-eq-rename',
+                                'title': 'Rename… (a profile of a device)',
+                                'body': ['The button before the ✕ in the row of a profile gives the profile a '
+                                         'different name. It is the same as Rename… in Profiles: the profile has the '
+                                         'new name on all devices, and its files get that name too.']},
                                {'key': '#dev-remove',
                                 'title': 'Remove (a device)',
                                 'body': ['Remove removes the selected device from Devices. You can remove a device '

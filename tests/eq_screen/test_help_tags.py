@@ -37,7 +37,7 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#compare-results", "#make-way", "#by
               "#tr-auto-on", "#tr-d1", "#tr-d2", "#tr-f1", "#tr-f2", "#tr-ppo", "#tr-fmin", "#tr-name",
               # (area 30: the line about Equalizer APO and Check again, Rename… and Edit in Make an EQ; and the lines
               # of Remove (a device) and Presets, which have own tooltips of the survey that stay)
-              "#dev-check", "#dev-rename", "#prof-edit", "#dev-remove", "#presets",
+              "#dev-check", "#dev-rename", "#dev-eq-rename", "#prof-edit", "#dev-remove", "#presets",
               # (2026-11-27: the lines that both AIs' text audits call bloat; the owner let the survey's choices go)
               "slot:target", "slot:measurement", "slot:method", "target_adjust.bass_gain", "target_adjust.bass_freq",
               "target_adjust.bass_q", "target_adjust.halftilt_freq", "target_adjust.ear_gain",
@@ -46,7 +46,7 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#compare-results", "#make-way", "#by
               "best_fit.low_shelf", "best_fit.bands.freqs", "best_fit.bands.q", "best_fit.bands.gain_min",
               "best_fit.bands.gain_max", "site_single.gain_min", "site_single.q_min", "x_name", "#opt-y",
               "#pk-f-dl", "#hist-this", "history.keep", "history.eqd_before", "site.profile", "#files-folder",
-              "#onoff-matched", "#tr-snap", "#tr-dashed", "#tr-shows", "#tr-target-line",
+              "#onoff-matched", "#profiles-matched", "#tr-snap", "#tr-dashed", "#tr-shows", "#tr-target-line",
               # (2026-11-28, the debate with Gemini: Normalization, the ABX test's row and Filter rows of Website
               # AutoEQ; their words or their choices say it)
               "site.normalization", "#snd-abx", "site_single.rows"}

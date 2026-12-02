@@ -334,6 +334,17 @@ class DevicesScreen:
             group.addButton(rb)
             two_lines(row, rb, profile_line(p) + ("  (missing from APO folder)" if
                                                   self.sw.profile_missing(pid) else ""))
+            # (Rename… of Profiles, here too: the user, 2026-12-01. Its symbol alone, as the row's ✕ is: a row of
+            # each profile with words on its buttons made the card as wide as its longest name and two buttons)
+            r = QToolButton()
+            theme.mark(r, quiet=True)
+            icons.put(r, "rename")
+            r.setToolTip("Rename…")
+            r.setAccessibleName(f"Rename {p['name']}")
+            r.clicked.connect(lambda _=False, pid=pid: self.rename_profile_here(pid))
+            r.setProperty("card_place", f"rename:{pid}")
+            help_window.tag(r, "#dev-eq-rename")
+            row.addWidget(r, 0, Qt.AlignVCenter)
             x = QToolButton()
             theme.mark(x, quiet=True)  # (a row's ✕: every list's one look, UI-RULES 18)
             x.setText("✕")
@@ -482,6 +493,14 @@ class DevicesScreen:
         self.dev_list.setFocus()  # (the button went with the old panel: the keyboard and the message stay at the list)
         self.status(f"Removed “{name}” from Devices." + (" It will reappear when reconnected." if before["hidden"]
                                                           else ""), undo=undo)
+
+    def rename_profile_here(self, pid):
+        """Rename… of a profile's row on the device's card: Profiles' Rename… (the same question, the same act: the
+        profile has the new name on every device, and its files too)."""
+        from ui.window_parts import ask_text  # (looked up here: the tests answer it)
+        name, ok = ask_text(self, "Rename the profile", "Its name", self.sw.profile_name(pid), "Rename")
+        if ok:
+            self.sw.rename_profile(pid, name)
 
     def rename_device(self, key):
         from ui.window_parts import ask_text  # (looked up here: the tests answer it)

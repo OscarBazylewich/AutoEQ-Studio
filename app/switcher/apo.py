@@ -145,11 +145,13 @@ class Apo:
     # ---------------------------------------------------------------- AutoEQ Studio's file
     @staticmethod
     def switcher_text(sections):
-        """switcher.txt for sections [(label, guids, profile file name or None)]."""
+        """switcher.txt for sections [(label, guids, profile file name or None)], each with or without a fourth
+        part: a pre-amp in dB that plays before the profile (core.py's profile_cut: the device's profiles at the
+        same loudness). Under 0.05 dB, no line."""
         out = ["# Written by AutoEQ Studio: one section per device, with the EQ chosen for it. Change it in AutoEQ Studio",
                "# (this file is written again each time). APO applies the lines after \"Device:\" only on that device.",
                ""]
-        for label, guids, profile in sections:
+        for label, guids, profile, *more in sections:
             if not guids:
                 continue
             out.append(f"# {label}: {profile[:-4] if profile else 'off'}")
@@ -157,6 +159,8 @@ class Apo:
             # an id without its { } never matches: seen in APO's Benchmark.exe trace, 2026-10-05)
             out.append("Device: " + "; ".join("{" + g.strip("{}") + "}" for g in guids))
             if profile:
+                if more and abs(more[0]) >= 0.05:
+                    out.append(f"Preamp: {more[0]:.1f} dB")
                 out.append(f"Include: {PROFILES}\\{profile}")
             out.append("")
         out += ["# everything after this in config.txt applies to every device again", "Device: all", ""]

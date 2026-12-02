@@ -336,6 +336,44 @@ def test_deleting_a_profile_asks_with_no_the_default(devices_window, monkeypatch
           (a[1:], kept))
 
 
+def test_a_devices_profile_has_rename(devices_window, monkeypatch, check):
+    # (the user, 2026-12-01: Rename… for each EQ in Devices, not only in Profiles)
+    from PySide6.QtWidgets import QRadioButton, QToolButton
+    from ui import help_window, window_parts
+    w = devices_window
+    win, sw = w.win, w.sw
+    path = os.path.join(w.top, "For a rename.txt")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("Preamp: -2 dB\nFilter 1: ON PK Fc 900 Hz Gain 2 dB Q 1\n")
+    pid = sw.import_profile(path)
+    asked = []
+    monkeypatch.setattr(window_parts, "ask_text", lambda *a, **k: asked.append(a[1:5]) or ("Night", True))
+    find = lambda kind, place: [b for b in win.findChildren(kind) if b.property("card_place") == place]
+    try:
+        sw.add_to_device(KEY, pid, switch_on=False)
+        win.selected = KEY
+        win.render_all()
+        qt.pump(20)
+        btn = find(QToolButton, f"rename:{pid}")
+        first = (len(btn), btn and btn[0].accessibleName(), btn and btn[0].toolTip(), btn and not btn[0].icon().isNull(),
+                 bool(btn and help_window.entry_of_widget(btn[0])))
+        btn[0].click()
+        qt.pump(20)
+        row = find(QRadioButton, f"profile:{pid}")
+        after = (sw.profile_name(pid), row and row[0].text(), sw.profiles()[pid]["file"])
+        again = find(QToolButton, f"rename:{pid}")
+        named = again and again[0].accessibleName()
+    finally:
+        sw.remove_profile(pid)
+        win.render_all()
+    check("devices: each profile's row on a device's card has Rename… (its symbol, with its name, tooltip and Help "
+          "entry); it asks as Profiles' Rename… does",
+          first == (1, "Rename For a rename", "Rename…", True, True)
+          and asked == [("Rename the profile", "Its name", "For a rename", "Rename")], (first, asked))
+    check("devices: the answer renames the profile and its file, and the card shows the new name",
+          after == ("Night", "Night", "Night.txt") and named == "Rename Night", (after, named))
+
+
 def test_dialogs_ask_with_windows_11s_band(devices_window, monkeypatch, check):
     # (2026-10-27, the rules' review: the name boxes (Rename…, Save as…) were Qt's own, OK and Cancel at their right,
     # while Paste filters and Set up had Windows 11's band; Set up's words were 18 px from its edges, the others' 24)

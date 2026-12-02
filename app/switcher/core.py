@@ -21,6 +21,10 @@ pressed again, never saved (a start, or any other choice for the device, ends it
 to start with): instead of nothing, the device plays COMPARE_FILE, a pre-amp alone that turns it down to the EQ's
 loudness (switcher\\level.py, Listen's measure), so "off" isn't louder and the louder one doesn't win for that.
 
+A device's profiles at the same loudness (profiles_matched, off to start with; the user, 2026-12-01): the device's
+part of APO's file gets a pre-amp before its profile, which turns it down to the loudness of the device's quietest
+profile (profile_cut). Never up: nothing can clip for it. The profiles' own files stay as they are.
+
 Listeners (on_change) are told after every change, with what changed: "devices" (plugged in or out, another one
 playing), "profiles", "active" (an EQ switched), "settings", "apo".
 """
@@ -57,7 +61,7 @@ def _file_name(name, suffix):
 
 DEFAULTS = {"profiles": {}, "devices": {}, "notify": True, "hotkey": "Ctrl+Alt+E", "autostart": False,
             "told_tray": False, "offline": False, "page": "eq", "onoff_hotkey": "Ctrl+Alt+Space",
-            "onoff_matched": True}
+            "onoff_matched": True, "profiles_matched": False}
 
 
 class Switcher:
@@ -68,6 +72,7 @@ class Switcher:
         self.devices, self.playing_key, self.listeners = [], None, []
         self.trial = None  # {"key", "name", "until"}: an EQ being tried on a device (try_eq)
         self.compare = None  # {"key", "matched", "db", "louder", "complete"}: a device's EQ off for now (compare_toggle)
+        self._levels = {}  # {a profile's file: (its time and size, level.level of it)}: measured again when it changed
         self.refresh(quiet=True)
         if os.path.isfile(self.trial_path()) and not self.hold:
             self.apply()
@@ -675,7 +680,8 @@ class Switcher:
             except OSError:
                 text = ""
             lv = level.level(text)
-            c.update(db=round(min(0.0, lv["db"]), 1), louder=lv["db"] > 0.05, complete=lv["complete"])
+            db = lv["db"] + self.profile_cut(key)  # (the EQ as it plays: turned down to the device's quietest profile)
+            c.update(db=round(min(0.0, db), 1), louder=db > 0.05, complete=lv["complete"])
             os.makedirs(self.apo.profiles, exist_ok=True)
             textfile.write_atomic(self.compare_path(), f"Preamp: {c['db']:.1f} dB\n")  # (written with Windows' line end)
         self.compare = c
@@ -697,15 +703,52 @@ class Switcher:
             return True
         return False
 
+    # ---------------------------------------------------------------- a device's profiles at the same loudness
+    def _level_of(self, file):
+        """level.level of a profile's file, or None (no file). Measured again only when the file changed: APO's file
+        is written at every change of any device."""
+        path = os.path.join(self.apo.profiles, file)
+        try:
+            st = os.stat(path)
+            stamp = (st.st_mtime_ns, st.st_size)
+            got = self._levels.get(path)
+            if not got or got[0] != stamp:
+                got = self._levels[path] = (stamp, level.level(textfile.read(path)))
+        except OSError:
+            return None
+        return got[1]
+
+    def profile_cut(self, key):
+        """How much the device's profile is turned down (dB, 0 or less) to play as loud as the quietest of the
+        device's profiles (profiles_matched). 0: the setting off, one profile only, no profile on, an EQ on trial
+        (it is none of the device's profiles)."""
+        d = self.record(key)
+        if not self.s.get("profiles_matched") or not d or (self.trial and self.trial["key"] == key):
+            return 0.0
+        dbs = {}
+        for pid in d["profiles"]:
+            lv = self._level_of(self.s["profiles"][pid]["file"])
+            if lv:
+                dbs[pid] = lv["db"]
+        if d["active"] not in dbs or len(dbs) < 2:
+            return 0.0
+        return round(min(0.0, min(dbs.values()) - dbs[d["active"]]), 1)
+
+    def set_profiles_matched(self, on):
+        self.set("profiles_matched", bool(on))
+        self.apply()
+
     # ---------------------------------------------------------------- APO's file
     def sections(self):
+        """[(Windows' name, ids, the file to play or None, the pre-amp before it in dB)] for each device."""
         out = []
         for key, d in self.s["devices"].items():
             p = self.s["profiles"].get(d["active"])
             file = TRIAL_FILE if self.trial and self.trial["key"] == key else p["file"] if p else None
+            cut = self.profile_cut(key) if file else 0.0
             if self.compare and self.compare["key"] == key:
-                file = COMPARE_FILE if self.compare["matched"] else None
-            out.append((d["label"], d["guids"], file))
+                file, cut = (COMPARE_FILE if self.compare["matched"] else None), 0.0
+            out.append((d["label"], d["guids"], file, cut))
         return out
 
     def apply(self, auto=False):

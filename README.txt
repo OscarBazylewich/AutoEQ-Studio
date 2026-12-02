@@ -352,6 +352,7 @@ Devices: your playback devices, with their Windows names ("Headset (EarPods)"), 
 A green dot: active. Your Windows accent color (blue at first): connected. Gray: not connected.
 Select a device to give it profiles ("Add a profile": a profile, Import EQ files… or Make an EQ). Then select the
 profile that is on, or Off. The ✕ of a profile removes it from the device (Undo is in the message near the ✕).
+The button before the ✕ gives the profile a different name, as Rename… in Profiles does.
 Rename… (in the card with the name of the device) gives the device your name for it ("Dongle – KZ"). All screens
 show this name. During an EQ for 5 minutes, the card shows that EQ as selected.
 Remove (after Rename…) removes a device that is not connected from Devices. Its profiles stay in Profiles, and the
@@ -388,6 +389,11 @@ has more loudness. The notification shows the difference in dB.
 The app does not save this condition: if you select an EQ for the device, or start AutoEQ Studio again, the EQ is
 on again. When the EQ is off, a bar at the top of the window shows it, with "Enable it again". This bar is the same
 as the bar of "EQ for 5 minutes". If no EQ is on, the hotkey enables the last EQ of the device.
+
+"Match loudness of a device's profiles" (Settings, off at first): all the profiles of a device have the same
+loudness. The app decreases the volume of each profile to the loudness of the profile with the least loudness. So,
+when you go from one profile to the next, you compare the sound, not the volume. The files of the profiles do not
+change. One profile with a large negative pre-amp decreases the volume of all the profiles of that device.
 
 Start with Windows (Settings): the app starts in the tray when Windows starts. Startup apps in Task Manager shows it
 as "AutoEQ Studio" (a copy of pythonw.exe of Python with that name, in the .venv\Scripts folder). An item with the

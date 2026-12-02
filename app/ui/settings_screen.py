@@ -41,6 +41,7 @@ class _KeyWatch(QObject):
 
 
 MATCHED_WORDS = "Match loudness when EQ is off"
+PROFILES_WORDS = "Match loudness of a device's profiles"
 
 
 class _TickWords(QLabel):
@@ -146,23 +147,30 @@ class SettingsScreen:
         # 777 px wide, so the window's smallest width went from 788 to 805 px once Settings showed; 2026-11-10. The
         # tick box's words are a label of their own beside it that wraps, each line under the first, as Windows wraps
         # a tick box's words; a click on them ticks the box, as on its own words)
-        same = QWidget()
-        sl = QHBoxLayout(same)
-        sl.setContentsMargins(0, 0, 0, 0)
-        sl.setSpacing(1)  # (a tick box with no words keeps 8 px after its box: its words 9 px from it, as the others')
-        self.chk_matched = QCheckBox()
-        self.chk_matched.setAccessibleName(MATCHED_WORDS)
-        self.chk_matched.toggled.connect(lambda on: self.sw.set("onoff_matched", bool(on)))
-        help_window.tag(self.chk_matched, "#onoff-matched")
-        sl.addWidget(self.chk_matched, 0, Qt.AlignTop)
-        self.matched_words = _TickWords(MATCHED_WORDS, self.chk_matched)
-        help_window.tag(self.matched_words, "#onoff-matched")
-        sl.addWidget(self.matched_words, 1)
-        g.addWidget(same, 3, 1, 1, 2)
+        def tick(words, changed, tag, row):
+            same = QWidget()
+            sl = QHBoxLayout(same)
+            sl.setContentsMargins(0, 0, 0, 0)
+            sl.setSpacing(1)  # (a tick box with no words keeps 8 px after its box: its words 9 px from it, as the others')
+            box = QCheckBox()
+            box.setAccessibleName(words)
+            box.toggled.connect(changed)
+            help_window.tag(box, tag)
+            sl.addWidget(box, 0, Qt.AlignTop)
+            label = _TickWords(words, box)
+            help_window.tag(label, tag)
+            sl.addWidget(label, 1)
+            g.addWidget(same, row, 1, 1, 2)
+            return box, label
+        self.chk_matched, self.matched_words = tick(
+            MATCHED_WORDS, lambda on: self.sw.set("onoff_matched", bool(on)), "#onoff-matched", 3)
         self.onoff_note = QLabel()
         self.onoff_note.setWordWrap(True)
         theme.mark(self.onoff_note, role="warn")
         g.addWidget(self.onoff_note, 4, 1, 1, 2)
+        # (with the other loudness match, though no hotkey is needed for it: the user, 2026-12-01, one tick box here)
+        self.chk_profiles, self.profiles_words = tick(
+            PROFILES_WORDS, lambda on: self.sw.set_profiles_matched(on), "#profiles-matched", 5)
         lay.addWidget(box)
 
         # (the condition first, with its symbol and colour, as the line about the EQ on Devices; the folder's path under
@@ -331,6 +339,9 @@ class SettingsScreen:
         self.chk_matched.blockSignals(True)
         self.chk_matched.setChecked(bool(self.sw.s.get("onoff_matched", True)))
         self.chk_matched.blockSignals(False)
+        self.chk_profiles.blockSignals(True)
+        self.chk_profiles.setChecked(bool(self.sw.s.get("profiles_matched")))
+        self.chk_profiles.blockSignals(False)
         problem = getattr(self.app, "onoff_problem", "")
         self.onoff_note.setText(problem or "")
         self.onoff_note.setVisible(bool(problem))
