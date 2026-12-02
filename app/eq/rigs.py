@@ -99,7 +99,7 @@ def forget_source(names):
 
 # ---------------------------------------------------------------- files
 # a rig named in a file name ("…_BK5128_raw"), as a guess
-_NAME_RIGS = [(r"5128", "5128"), (r"(?<![0-9])711(?![0-9])", "711"), (r"43ag", "43AG"), (r"(?<![a-z])hms(?![a-z])|innerfidelity", "HMS")]
+_NAME_RIGS = [(r"(?<![0-9])5128(?![0-9])", "5128"), (r"(?<![0-9])711(?![0-9])", "711"), (r"43ag", "43AG"), (r"(?<![a-z])hms(?![a-z])|innerfidelity", "HMS")]
 _TAG_RE = re.compile(r"\(([^()]+)\)(?:[\s_-]*(?:L|R|Left|Right)?[\s_-]*\d{0,2})?$", re.I)  # "(Amigo) L", "(L800 IEM) R3"
 _autoeq_index = {}
 
@@ -145,12 +145,17 @@ def file_rig(name, folder=None, recorded=None):
     tag = m.group(1).strip() if m else ""
     site = _site_of_file(tag, folder)
     if site:
-        if site.get("rig") and site["rig"][0]:
-            return tuple(site["rig"])
-        if site.get("short") == "AutoEq" and tag:
-            it = _autoeq_item(site["url"], base[:m.start()].strip(), tag)
+        if site.get("short") == "AutoEq":
+            it = _autoeq_item(site["url"], base[:m.start()].strip(), tag) if tag else None
             if it:
                 return source_rig(it)
+        else:
+            # (as a recorded file's: the rig worked out from the database's measurements first, rigmap.py. The
+            # database's rig in the list alone gave "711?" where a record gave "711", and no rig for the headphone
+            # databases that the list has none for, 2026-12-02)
+            rig = source_rig({"site_url": site["url"], "name": base[:m.start()].strip() if tag else base})
+            if rig[0]:
+                return rig
     low = name.lower()
     for pat, rig in _NAME_RIGS:
         if re.search(pat, low):

@@ -133,6 +133,32 @@ def test_headphones_folder_without_a_record(eq_cfg, check):
           {k: st_hp.get(k) for k in ("state", "meas_rig", "target_rig", "device")})
 
 
+def test_a_file_known_by_its_tag_has_its_databases_rig(monkeypatch, check):
+    # (2026-12-02: a file with a "(database)" tag and no record had the rig of the app's list of databases, not the
+    # rig worked out from the database's measurements, which a recorded file of the same database had)
+    units = {"https://sai.squig.link": {"rig": "43AG", "confidence": "high", "models": 59, "wins": 0.8},
+             "https://squig.link": {"rig": "711", "confidence": "high", "models": 60, "wins": 0.9,
+                                    "entries": {"Odd One": "5128"}}}
+    monkeypatch.setitem(rigmap._data, "d", {"units": units})
+    names = ("Sony WH-1000XM5 (Unheard).txt", "Some IEM (Super) L.txt", "Odd One (Super) R.txt")
+    by_tag = [rigs.file_rig(n, recorded={}) for n in names]
+    recorded = [rigs.file_rig("a.txt", recorded={"a.txt": {"site_url": u, "name": n}})
+                for u, n in (("https://sai.squig.link/", "Sony WH-1000XM5"), ("https://squig.link/", "Some IEM"),
+                             ("https://squig.link/", "Odd One"))]
+    monkeypatch.setitem(rigmap._data, "d", {"units": {}})
+    listed = [rigs.file_rig(n, recorded={}) for n in names[:2]]
+    monkeypatch.undo()
+    check("rigs: a file known by its “(database)” tag has the rig worked out from that database's measurements, as "
+          "a file with a record has (an entry's own rig too)",
+          by_tag == recorded == [("43AG", True), ("711", True), ("5128", True)], (by_tag, recorded))
+    check("rigs: without an answer from the measurements, it has the rig of the list of databases (none for Unheard "
+          "Lab's headphones; a guess for Super* Review's IEMs)", listed == [(None, False), ("711", False)], listed)
+    guesses = [rigs.file_rig(n, recorded={}) for n in ("KZ ZS10 Pro_BK5128_raw.txt", "Part 15128-2.txt",
+                                                       "Model 7110.txt", "IEM on a 711.txt")]
+    check("rigs: a rig in a file's name is a guess, and a longer number that has 5128 or 711 in it is none",
+          guesses == [("5128", False), (None, False), (None, False), ("711", False)], guesses)
+
+
 def test_unknown_per_entry_rig_not_used(monkeypatch, check):
     # a per-entry rig the app doesn't know isn't used
     monkeypatch.setitem(rigmap._data, "d", {"units": {"https://m.squig.link": {"rig": "711", "confidence": "high", "models": 5, "wins": 4,
