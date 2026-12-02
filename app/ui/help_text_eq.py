@@ -492,8 +492,10 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'the EQ, and the error. If the EQ started from a profile, Use on device › Update '
                                     'saves it into that profile. Close, in Your result, shows the result before '
                                     'it.',
-                                    "On Manually, Settings and More settings show Best fit's settings: Calculate from "
-                                    'these filters uses them.']},
+                                    'On Manually, Settings has only the fit range, and More settings has only '
+                                    'Website and Saved files: a manual EQ uses no other setting. Calculate from '
+                                    "these filters uses Best fit's settings. They show on Automatically, with Best "
+                                    'fit as the method.']},
                           {'key': '#hand-start',
                            'title': 'Start and Import an EQ file… (Manually)',
                            'body': ['Below Start from on the Manually tab. It starts a manual EQ from the item in '

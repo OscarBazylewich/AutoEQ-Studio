@@ -121,7 +121,7 @@ def test_settings_and_advanced_line_up_and_head_their_sections(eq_screen, check)
     qt.pump(100)
     kept = (page.S["mode"], s.adv_form.pages.currentIndex())
     try:
-        # (on Automatically, whose rows follow the method: Manually shows Best fit's, and an EQ by hand made in an
+        # (on Automatically, whose rows follow the method: Manually shows no method's, and an EQ by hand made in an
         # earlier test of this file showed Manually)
         page.set_way("auto", remember=False)
         above, widths, seen = [], set(), set()

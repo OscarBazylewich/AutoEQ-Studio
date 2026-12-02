@@ -153,7 +153,7 @@ class EqSettings:
         page, m = self.page, self.page.meta
         C = self.eq_settings.CHOICES
         S = lambda: page.S
-        # (the method whose rows show: on Manually, Best fit's, as Calculate from these filters runs Best fit)
+        # (the method whose rows show: on Manually none, method())
         mode = lambda *ms: lambda: self.method() in ms
         lay = lambda: next((l for l in m.get("layouts", []) if l["key"] == S()["best_fit"]["layout"]), {})
         fixed = lambda: self.method() == "best_fit" and bool(lay().get("fixed"))
@@ -731,6 +731,9 @@ class EqSettings:
         self.auto_on.blockSignals(False)
         mine = [p for p in self.your_values() if self.is_auto_path(p)]
         notes = (a.get("notes") or []) if on else []
+        hand = self.method() == "manual"
+        if hand:  # (only the lines of the settings in sight there: the others are Best fit's, with no box)
+            notes = [n for n in notes if any(f.applies(n.get("path")) for f in self.forms())]
         t = theme.tokens()
         items = []
         for n in notes:
@@ -755,7 +758,8 @@ class EqSettings:
         # fit, was named with no box in sight to reset it. One with a box in no form (best_fit.high_shelf) is named
         # too: Make automatic resets it)
         forms = self.forms()
-        seen = [p for p in mine if any(f.applies(p) for f in forms) or not any(p in f.fields for f in forms)]
+        seen = [p for p in mine if any(f.applies(p) for f in forms)
+                or not hand and not any(p in f.fields for f in forms)]
         self.mine_box.setVisible(on and bool(seen))
         # (eq.settings' names for these settings: the automatic notes that name a setting use them too)
         self.mine_text.setText("Custom values: " + ", ".join(self.eq_settings.AUTO_NAMES.get(p, p) for p in seen)
@@ -800,9 +804,12 @@ class EqSettings:
         self.adv.summary.setText(words[0].upper() + words[1:])
 
     def method(self):
-        """The method whose settings show: the one chosen on Automatically; on Manually, Best fit (Calculate from
-        these filters runs Best fit with its settings: the control audit's item E, 2026-11-27)."""
-        return "best_fit" if getattr(self.page, "way", "auto") == "hand" else self.page.S["mode"]
+        """The method whose settings show: the one chosen on Automatically; on Manually "manual", no method: only
+        the settings that an EQ made by hand uses show there (the fit range of its error, the Website values of its
+        curves, Saved files). Best fit's rows showed there, as Calculate from these filters runs Best fit with them
+        (the control audit's item E, 2026-11-27): settings of a calculation beside an EQ that you edit yourself
+        (the user, 2026-12-02). Calculate from these filters uses them as they are."""
+        return "manual" if getattr(self.page, "way", "auto") == "hand" else self.page.S["mode"]
 
     def way_changed(self):
         """Automatically or Manually shown: the rows of its method, and their automatic values (page.refresh_auto)

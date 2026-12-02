@@ -48,6 +48,11 @@ def eq_steps(page):
         was_tab["i"] = st.adv_form.pages.currentIndex()
         tab_named("Website")()
     auto_on, auto_off = way_before_after(page, "auto")
+    # (the steps that show a method's settings: on Automatically, as Manually shows no method's rows)
+    auto_about_open, auto_about_close = way_before_after(page, "auto",
+                                                         (about_open, lambda: (about_close(), settings_close())))
+    auto_fold_open, auto_fold_close = way_before_after(page, "auto", (settings_open, settings_close))
+    auto_website_open, auto_website_close = way_before_after(page, "auto", (website_open, tab_back))
     auto_settings_open, auto_settings_close = way_before_after(page, "auto", (best_fit_tab, tab_back))
     hand_on, hand_off = way_before_after(page, "hand")
     staged = {}
@@ -719,8 +724,8 @@ def eq_steps(page):
         {"chapter": "2 · Settings", "title": "Automatic settings",
          "target": lambda: [st.fold.btn, st.fold.summary, st.auto_on, st.why_fold.btn] if st.auto_on.isChecked()
          else None,
-         "alt": lambda: [st.fold.btn, st.fold.summary, st.auto_on], "before": about_open,
-         "after": lambda: (about_close(), settings_close()),
+         "alt": lambda: [st.fold.btn, st.fold.summary, st.auto_on], "before": auto_about_open,
+         "after": auto_about_close,
          "text": "Settings (above Calculate) has the settings that you can change: the automatic settings, the "
                  "filters, and Error and selection. About these settings tells you how each value was set; "
                  "More settings has the rest. In a number box that you clicked, ↑ ↓ or the mouse wheel change "
@@ -749,7 +754,7 @@ def eq_steps(page):
          "demo": [{"at": lambda: page.estimate, "x": 0.2, "say": "The number of EQs, and how long the app calculates"},
                   {"at": lambda: page.estimate, "x": 0.6, "say": "Its tooltip gives the settings that the app tries"}]},
         {"chapter": "2 · Settings", "title": "Custom values", "target": lambda: [st.form],
-         "before": settings_open, "after": settings_close,
+         "before": auto_fold_open, "after": auto_fold_close,
          "text": "If you change a setting, it shows “custom”, and new files don't change it. Click “custom ↺” "
                  "to make it automatic again, or turn off Automatic settings.",
          "demo": [{"run": your_value_demo, "say": "Type your value. Press Enter"},
@@ -783,7 +788,8 @@ def eq_steps(page):
          "before": hand_on, "after": hand_off,
          "text": "Click Manually, next to Automatically, and choose in Start from what your EQ starts from. "
                  "Add filter starts an empty EQ, Import an EQ file… reads a file, and Start begins the other "
-                 "items. The EQ shows as a result, and Close shows the previous EQ again.",
+                 "items. The EQ shows as a result, and Close shows the previous EQ again. On Manually, Settings "
+                 "has only the fit range.",
          "demo": [{"click": lambda: page.way_btns["hand"], "say": "Click Manually", "then": manual_demo}]},
         {"chapter": "3 · Calculate and check", "title": "Check it on the graph", "target": lambda: page.plot,
          "ready": has_curves,
@@ -893,7 +899,8 @@ def eq_steps(page):
          "demo": [{"at": lambda: win.nav["devices"], "say": "The EQ of each device"},
                   {"at": lambda: win.nav["profiles"], "say": "Your EQs, as profiles"},
                   {"at": lambda: win.nav["settings"], "say": "The hotkeys: the next EQ, and EQ off and on to compare"}]},
-        {"chapter": "More", "title": "Settings", "target": lambda: st.adv.btn, "before": website_open, "after": tab_back,
+        {"chapter": "More", "title": "Settings", "target": lambda: st.adv.btn, "before": auto_website_open,
+         "after": auto_website_close,
          "text": "More settings (below Settings) has tabs: Best fit, Website best settings, Website and Saved "
                  "files. On Website, Which website to copy starts at “The database of the "
                  "measurement”; a gray line names the source. The Settings screen (top bar) has your files' "

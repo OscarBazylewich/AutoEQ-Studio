@@ -206,17 +206,20 @@ def test_history_message_box_in_the_history_window(places, check):
           and place == (True, True) and after == (not kept, not kept), (before, place, after))
 
 
-def test_manually_shows_best_fits_settings(places, check):
+def test_manually_shows_only_a_manual_eqs_settings(places, check):
     page, st = places.page, places.page.settings
-    rows = ("best_fit.filter_counts", "best_fit.layout", "best_fit.gain_max", "site_single.rows")
-    seen = {}
+    rows = ("best_fit.filter_counts", "best_fit.layout", "best_fit.gain_max", "site_single.rows", "scoring.pick",
+            "performance.cores", "scoring.band_hz.0", "site.sample_rate", "export.q_decimals")
+    seen, shown = {}, {}
 
     def look(name):
         qt.settle(0.5, 60)
         notes = {n.get("path") for n in (page.auto or {}).get("notes") or []}
         tabs = [t.text() for t in st.adv_form.tab_btns.values() if not t.isHidden()]
-        seen[name] = ({p: _applies(st, p) for p in rows}, "Best fit" in tabs,
+        seen[name] = ("".join("y" if _applies(st, p) else "-" for p in rows), tabs,
                       "best_fit.filter_counts" in notes, "site_single.rows" in notes, page.S["mode"])
+        shown[name] = (st.why.text().count("<li>"), st.why_head.text(), st.adv.summary.text(),
+                       st.fold.summary.text().split(" · ")[1][:9])
     try:
         _mode(places, "site_single")
         look("Automatically")
@@ -224,18 +227,28 @@ def test_manually_shows_best_fits_settings(places, check):
         look("Manually")
         page.set_way("auto", remember=False)
         look("Automatically again")
+        _mode(places, "best_fit")
+        look("Best fit")
+        page.set_way("hand", remember=False)
+        look("Manually, from Best fit")
     finally:
         page.set_way("auto", remember=False)
         _mode(places, "best_fit")
-    best = ({"best_fit.filter_counts": True, "best_fit.layout": True, "best_fit.gain_max": True,
-             "site_single.rows": False}, True, True, False, "site_single")
-    site = ({"best_fit.filter_counts": False, "best_fit.layout": False, "best_fit.gain_max": False,
-             "site_single.rows": True}, False, False, True, "site_single")
-    # (the control audit's item E, 2026-11-27: on Manually the rows followed Automatically's method, so with a Website
-    # method chosen Best fit's rows were hidden, though Calculate from these filters runs Best fit with them)
-    check("settings: on Manually, Settings and More settings show Best fit's rows, its automatic values and their "
-          "lines in About these settings, with a Website method chosen on Automatically; the method chosen stays",
-          seen == {"Automatically": site, "Manually": best, "Automatically again": site}, seen)
+    hand = ("------yyy", ["Website", "Saved files"], True, False)
+    site = ("---y--yyy", ["Website", "Saved files"], False, True, "site_single")
+    best = ("yyy-yyyyy", ["Best fit", "Website", "Saved files"], True, False, "best_fit")
+    # (the user, 2026-12-02: Best fit's rows on Manually, the control audit's item E, were settings of a calculation
+    # beside an EQ that you edit yourself. Calculate from these filters still runs Best fit with its automatic values)
+    check("settings: on Manually, Settings shows only the fit range and More settings only Website and Saved files, "
+          "whatever the method chosen on Automatically, which stays; the automatic values are Best fit's there",
+          seen == {"Automatically": site, "Manually": hand + ("site_single",), "Automatically again": site,
+                   "Best fit": best, "Manually, from Best fit": hand + ("best_fit",)}, seen)
+    m, b = shown["Manually"], shown["Best fit"]
+    check("settings: on Manually, About these settings lists only the settings in sight (the fit range's line, the "
+          "website's), and More settings' summary names no method's settings",
+          1 <= m[0] < b[0] and m[1] == f"About these settings ({m[0]})" and m[2] == "Website values and saved files"
+          and b[2].startswith("Layout, limits, CPU") and m[3] == "fit range" and shown["Manually"] ==
+          shown["Manually, from Best fit"], shown)
 
 
 def test_rig_change_in_the_target_card(places, check):

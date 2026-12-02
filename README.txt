@@ -174,6 +174,8 @@ One column, from the top to the bottom:
   from), then click Start. The other items: click Start. The manual EQ is in Your result, the same as a
   calculated EQ. So, all the parts of Your result work for it.
   A measurement and a target are optional (if you select them, the graph shows your IEM with the EQ, and its error).
+  On Manually, Settings has only the fit range, and More settings has only Website and Saved files: a manual EQ
+  uses no other setting.
   The app reads files as Equalizer APO plays them (a shelf at its corner frequency moves to its center frequency, a
   slope becomes its Q). An EQ here has peaking filters and shelf filters. So, the app removes other filter types, a
   graphic EQ or a convolution, and it tells you.
