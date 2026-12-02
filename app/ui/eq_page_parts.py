@@ -438,13 +438,16 @@ class CurveNames(QWidget):
     whole name in its tooltip (full_name_at).
     With keys (set_items' keys, one for each name), a click on a name tells its key (clicked): the graph then hides
     or shows that curve (the user, 2026-12-02). A name in `off` is a curve not drawn now: gray, with a line through
-    it, its short line gray too."""
+    it, its short line gray too. Such names are each on a quiet rounded fill, a little darker under the pointer,
+    so that they look like things to click (the user, 2026-12-02: subtle)."""
     SAMPLE, GAP, SPACE = 20, 6, 18  # (px: the line, from it to the name, between two names)
+    PAD, CHIP_SPACE, ROW_GAP = 7, 6, 4  # (px, names that take a click: inside a fill's ends, between two, two lines)
     clicked = Signal(object)
 
     def __init__(self):
         super().__init__()
         self.items, self.keys, self.off = [], None, set()
+        self._over = None  # (the key of the name under the pointer)
         from PySide6.QtWidgets import QSizePolicy
         sp = QSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         sp.setHeightForWidth(True)
@@ -480,14 +483,16 @@ class CurveNames(QWidget):
         from PySide6.QtGui import QFontMetrics
         fm = QFontMetrics(self.font())
         x, y, out, h = 0, 0, [], fm.height() + 4
-        room = max(0, width - self.SAMPLE - self.GAP)  # (for the words of a name alone on its line)
+        chips = self.keys is not None  # (names that take a click: x and w are of the fill, the name inside it)
+        pad, space, step = (self.PAD, self.CHIP_SPACE, h + self.ROW_GAP) if chips else (0, self.SPACE, h)
+        room = max(0, width - self.SAMPLE - self.GAP - 2 * pad)  # (for the words of a name alone on its line)
         for name, pen in self.items:
             shown = name if fm.horizontalAdvance(name) <= room else fm.elidedText(name, Qt.ElideRight, room)
-            w = self.SAMPLE + self.GAP + fm.horizontalAdvance(shown)
+            w = self.SAMPLE + self.GAP + fm.horizontalAdvance(shown) + 2 * pad
             if x and x + w > width:
-                x, y = 0, y + h
+                x, y = 0, y + step
             out.append((x, y, w, shown, pen, name))
-            x += w + self.SPACE
+            x += w + space
         return out, (y + h if out else 0)
 
     def shown_names(self):
@@ -516,11 +521,21 @@ class CurveNames(QWidget):
         return None
 
     def mouseMoveEvent(self, e):
-        if self.key_at(e.position().toPoint()) is not None:
+        key = self.key_at(e.position().toPoint())
+        if key is not None:
             self.setCursor(Qt.PointingHandCursor)
         else:
             self.unsetCursor()
+        if key != self._over:
+            self._over = key
+            self.update()
         super().mouseMoveEvent(e)
+
+    def leaveEvent(self, e):
+        if self._over is not None:
+            self._over = None
+            self.update()
+        super().leaveEvent(e)
 
     def mousePressEvent(self, e):
         key = self.key_at(e.position().toPoint()) if e.button() == Qt.LeftButton else None
@@ -580,8 +595,16 @@ class CurveNames(QWidget):
         t = theme.tokens()
         plain, struck = p.font(), p.font()
         struck.setStrikeOut(True)
-        for i, (x, y, _w, name, pen, _whole) in enumerate(self._places(self.width())[0]):
-            off = self.keys is not None and self.keys[i] in self.off  # (a curve not drawn now)
+        chips = self.keys is not None
+        for i, (x, y, w, name, pen, _whole) in enumerate(self._places(self.width())[0]):
+            off = chips and self.keys[i] in self.off  # (a curve not drawn now)
+            if chips:
+                from PySide6.QtCore import QRectF
+                p.setPen(Qt.NoPen)
+                p.setBrush(QColor(t["subtle_hover" if self.keys[i] == self._over else "subtle"]))
+                p.drawRoundedRect(QRectF(x, y, w, fm.height() + 4), 4, 4)
+                p.setBrush(Qt.NoBrush)
+                x += self.PAD
             mid = y + (fm.height() + 4) / 2
             line = self.sample_pen(pen)
             if off:

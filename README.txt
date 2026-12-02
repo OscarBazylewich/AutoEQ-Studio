@@ -149,7 +149,8 @@ One column, from the top to the bottom:
     - Y range: Automatic, or 30 to 60 dB.
     - Channels: also the curve of each file. Files (when Channels is on): select which files show.
     - The names of the curves (below these controls): click a name to hide its curve, and click it again to show
-      the curve. The copy of the graph has the same names.
+      the curve. The copy of the graph has the same names. "With the EQ" shows only when the EQ changes the
+      measurement (not for an EQ with no filters).
   When the pointer is on the graph, the graph shows its values at that position. The app does not calculate the
   error at the gray ends. If the app changed a target for a different rig, a band shows the possible error of that
   change.

@@ -227,3 +227,29 @@ def test_moved_and_sized_with_the_mouse_and_kept(eq_screen, check):
     check("live graph: a kept place outside a smaller view is used inside the view (the kept place stays); a "
           "double-click on its head gives the app's place and size again, and nothing is kept",
           inside and back == (True, None), (inside, back))
+
+
+def test_no_with_the_eq_curve_for_an_eq_that_changes_nothing(eq_screen, check):
+    """Last in the file: it puts a manual EQ on the card."""
+    page = _ready(eq_screen)
+    way = page.way
+    full = [n for n, _p in page.curve_names.items]
+    try:
+        page.set_way("hand", remember=False)
+        page.fill_manual_sources()
+        page.hand_source.setCurrentIndex(page.hand_source.findData("empty"))
+        page.hand_start.click()
+        qt.pump(200)
+        empty = (page.current()[1] is not None, len(page.enabled_filters()), [n for n, _v in page._drawn["series"]],
+                 [n for n, _p in page.curve_names.items], page._live_series["with"] is None)
+        page.add_filter_at(1000.0, 4.0)
+        qt.pump(200)
+        one = (len(page.enabled_filters()), [n for n, _v in page._drawn["series"]],
+               [n for n, _p in page.curve_names.items], page._live_series["with"] is not None)
+    finally:
+        page.set_way(way, remember=False)
+    t, m, w = "Target", "Measurement", "With the EQ"
+    check("graph: a manual EQ with no filters changes nothing, so the graph has no \"With the EQ\" curve, name or "
+          "values (it would be the measurement's own curve); the first filter brings them",
+          full == [t, m, w] and empty == (True, 0, [t, m], [t, m], True) and one == (1, [t, m, w], [t, m, w], True),
+          (full, empty, one))

@@ -636,7 +636,9 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'This is for each curve: the target, the measurement, the measurement with '
                                     'the EQ, each preview and each EQ that you keep to compare. The copy of the '
                                     'graph has the same names, and they do the same. The app keeps your '
-                                    'selection. The error and the EQ do not change.']},
+                                    'selection. The error and the EQ do not change.',
+                                    '"With the EQ" shows only when the EQ changes the measurement. An EQ with no '
+                                    'filters changes nothing, so the graph has no such curve then.']},
                           {'key': '#opt-files',
                            'title': 'Files (adjacent to Channels)',
                            'body': ['Shows when Channels is on and the measurement has more than one file. Its '

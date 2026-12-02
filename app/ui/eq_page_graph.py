@@ -27,6 +27,7 @@ EMPTY_GRAPH = "No curves yet. Select a target and a measurement."
 EMPTY_DB = (-15, 15)  # (the dB scale of the empty graph: as a levelled IEM's curves span it)
 
 
+NO_EFFECT_DB = 0.005  # (an EQ with no gain over this anywhere changes nothing: no "With the EQ" curve)
 FIXED_CURVES = ("target", "meas", "with", "mine")  # (the keys of the curves that the graph has for every EQ)
 
 
@@ -432,10 +433,17 @@ class EqGraph:
         if r:
             from eq import engines
             gain = engines.eq_gain(f, self.enabled_filters(), self.S["site"]["sample_rate"])
-            with_eq = curve("with", "With the EQ", sub(meas + gain), pg.mkPen(col["with_eq"], width=2.5), "With the EQ")
+            pen = pg.mkPen(col["with_eq"], width=2.5)
+            if np.any(np.abs(gain) > NO_EFFECT_DB):
+                with_eq = curve("with", "With the EQ", sub(meas + gain), pen, "With the EQ")
+                self._live_series["with"] = sub(meas + gain)
+            else:
+                # (an EQ that changes nothing, as an EQ made manually with no filters yet: "With the EQ" would be
+                # the measurement's own curve under another name, so it has no name and no values (the user,
+                # 2026-12-02). Its curve is there, empty, for a handle that is dragged: unless its name was hidden)
+                with_eq = None if "with" in hidden else self.plot.plot([], [], pen=pen)
             # (the curves a held handle moves: EqHandles.follow sets their data, nothing drawn again)
             self._eq_drawn = {"f": f, "eq": self._draw_eq(f, gain, col), "with": with_eq, "meas": meas, "base": base}
-            self._live_series["with"] = sub(meas + gain)
         else:
             self.eqplot.setYRange(-12, 12, padding=0)  # (no EQ yet: a sensible scale, not a line's own)
             self.eqplot.addLine(y=0, pen=pg.mkPen(col["axis"], width=1))
