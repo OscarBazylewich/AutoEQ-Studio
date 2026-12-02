@@ -86,8 +86,8 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  'export.q_decimals': 'Also in copied text and Use on device',
  '#opt-view': ['', 'error'],
  '#opt-y': '',
- '#opt-target': 'Show or hide the target curve',
- '#opt-meas': 'Show or hide the measurement curve',
+ '#opt-files': 'Select which files Channels shows',
+ '#curve-names': 'Click a name to hide or show its curve',
  '#opt-ch': ['Each file (L, R, seatings) behind the average', 'seatings'],
  '#snd-src': '',
  '#tone-from': '',
@@ -628,14 +628,20 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'title': 'Y range',
                            'body': ['The height of the dB scale: a smaller range shows smaller differences. Automatic '
                                     'adjusts it to the curves.']},
-                          {'key': '#opt-target',
-                           'title': 'Target (above the graph)',
-                           'body': ['Shows or hides the curve of the target on the graph (on at the start). The '
-                                    'copy of the graph does the same. The error and the EQ do not change.']},
-                          {'key': '#opt-meas',
-                           'title': 'Measurement (above the graph)',
-                           'body': ['Shows or hides the curve of your measurement on the graph (on at the start). '
-                                    'The copy of the graph does the same. The error and the EQ do not change.']},
+                          {'key': '#curve-names',
+                           'title': 'The names of the curves (above the graph)',
+                           'body': ['The line above the graph has the name of each curve, in its color. Click a '
+                                    'name to hide its curve. The name is then gray, with a line through it. '
+                                    'Click it again to show the curve.',
+                                    'This is for each curve: the target, the measurement, the measurement with '
+                                    'the EQ, each preview and each EQ that you keep to compare. The copy of the '
+                                    'graph has the same names, and they do the same. The app keeps your '
+                                    'selection. The error and the EQ do not change.']},
+                          {'key': '#opt-files',
+                           'title': 'Files (adjacent to Channels)',
+                           'body': ['Shows when Channels is on and the measurement has more than one file. Its '
+                                    'menu has one row for each file. Clear the tick of a file to hide its curve. '
+                                    'The average does not change.']},
                           {'key': '#opt-ch',
                            'title': 'Channels',
                            'body': ['Also shows each file of the measurement (channels, seatings) behind their '

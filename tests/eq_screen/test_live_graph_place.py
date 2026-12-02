@@ -1,9 +1,9 @@
-"""The floating graph (ui\\eq_page_live.py) with Adjust…'s window, moved and given a size, and the graph's Target
-and Measurement tick boxes (the user, 2026-12-02): Adjust…'s window has no graph of its own, so the copy shows with
+"""The floating graph (ui\\eq_page_live.py) with Adjust…'s window, moved and given a size, the names that hide and
+show their curves, and Files (the user, 2026-12-02): Adjust…'s window has no graph of its own, so the copy shows with
 it while the page's graph is out of sight or under the window, clear of the window; the copy is moved by its head
-and sized by its edges with the mouse, kept, and a double-click on its head gives its place back to the app; a curve
-that a tick box hides is out of the graph, of its names and of the copy. One page for the file (the eq_screen
-fixture), a run's result on its card."""
+and sized by its edges with the mouse, kept, and a double-click on its head gives its place back to the app; a click
+on a curve's name, on the graph or on the copy, takes that curve out of both; Files selects which files Channels
+shows. One page for the file (the eq_screen fixture), a run's result on its card."""
 import numpy as np
 from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtTest import QTest
@@ -29,36 +29,85 @@ def _ready(eq_screen):
     return page
 
 
-def test_target_and_measurement_tick_boxes(eq_screen, check):
+def _click_name(names, key):
+    """A click with the mouse on the name of the curve `key` in a line of names."""
+    x, y, w = names._places(names.width())[0][names.keys.index(key)][:3]
+    QTest.mouseClick(names, Qt.LeftButton, Qt.NoModifier, QPoint(int(x + w / 2), int(y + 6)))
+    qt.pump(120)
+
+
+def test_a_click_on_a_name_hides_and_shows_its_curve(eq_screen, check):
     page = _ready(eq_screen)
     seen = {}
 
     def look(name):
-        qt.pump(120)
         lg = page.live_graph
         seen[name] = ([n for n, _v in page._drawn["series"]], [n for n, _p in page.curve_names.items],
-                      [n for n, _p in lg.names.items], [v is not None for v in lg.shown[1:]],
-                      (page.sw.s.get("graph") or {}).get("target", True), (page.sw.s.get("graph") or {}).get("meas", True))
+                      sorted(page.curve_names.off), [n for n, _p in lg.names.items], sorted(lg.names.off),
+                      [len(c.getData()[0] if c.getData()[0] is not None else ()) > 0
+                       for c in (lg.c_target, lg.c_meas, lg.c_with)],
+                      (page.sw.s.get("graph") or {}).get("hidden") or [])
     try:
         err = page.chips["error"].text()
-        look("both")
-        page.target_chk.setChecked(False)
-        look("no target")
-        page.target_chk.setChecked(True)
-        page.meas_chk.setChecked(False)
+        look("all")
+        _click_name(page.curve_names, "meas")
         look("no measurement")
+        _click_name(page.live_graph.names, "target")
+        look("two hidden")
         same_error = page.chips["error"].text() == err
+        _click_name(page.live_graph.names, "meas")
+        _click_name(page.curve_names, "target")
+        look("back")
     finally:
-        page.target_chk.setChecked(True)
-        page.meas_chk.setChecked(True)
+        page.set_graph_option(hidden=[])
         qt.pump(80)
     t, m, w = "Target", "Measurement", "With the EQ"
-    check("graph: Target and Measurement (above the graph, ticked at the start) each take their curve out of the "
-          "graph, of the curves' names and of the copy of the graph, kept; the error stays as it was",
-          seen == {"both": ([t, m, w], [t, m, w], [t, m, w], [True, True, True], True, True),
-                   "no target": ([m, w], [m, w], [m, w], [False, True, True], False, True),
-                   "no measurement": ([t, w], [t, w], [t, w], [True, False, True], True, False)} and same_error,
+    full = [t, m, w]
+    check("graph: a click on a curve's name (above the graph, or on the copy of the graph) takes that curve out of "
+          "both, and a second click puts it back; the name stays in both lines, marked as hidden; kept; the error "
+          "stays as it was",
+          seen == {"all": (full, full, [], full, [], [True, True, True], []),
+                   "no measurement": ([t, w], full, ["meas"], full, ["meas"], [True, False, True], ["meas"]),
+                   "two hidden": ([w], full, ["meas", "target"], full, ["meas", "target"], [False, False, True],
+                                  ["meas", "target"]),
+                   "back": (full, full, [], full, [], [True, True, True], [])} and same_error,
           (seen, same_error))
+    tips = (page.curve_names.key_at(QPoint(page.curve_names.width() - 2, 2)), page.curve_names.cursor().shape())
+    check("graph: the space of the line that has no name does nothing when clicked", tips[0] is None, tips)
+
+
+def test_files_selects_which_files_channels_shows(eq_screen, check):
+    page = _ready(eq_screen)
+    was, opts = page.curves, dict(page.sw.s.get("graph") or {})
+    seen = {}
+    try:
+        c = dict(was)
+        meas = np.asarray(c["meas"], dtype=float)
+        c["channels"], c["channel_names"] = [list(meas - 1), list(meas + 1), list(meas + 2)], ["L.txt", "R.txt", "R2.txt"]
+        page.curves = c
+        page.set_graph_option(channels=False)
+        seen["channels off"] = (page.files_btn.isVisibleTo(page), len(page.plot.listDataItems()))
+        page.set_graph_option(channels=True)
+        seen["channels on"] = (page.files_btn.isVisibleTo(page), len(page.plot.listDataItems()))
+        page.fill_files_menu()
+        rows = [(a.text(), a.isChecked()) for a in page.files_menu.actions()]
+        page.files_menu.actions()[1].setChecked(False)
+        seen["one file out"] = (page.files_btn.isVisibleTo(page), len(page.plot.listDataItems()))
+        page.fill_files_menu()
+        rows2 = [(a.text(), a.isChecked()) for a in page.files_menu.actions()]
+        page.files_menu.actions()[1].setChecked(True)
+        seen["in again"] = (page.files_btn.isVisibleTo(page), len(page.plot.listDataItems()))
+    finally:
+        page.curves = was
+        page.sw.s["graph"] = opts
+        page.draw()
+        qt.pump(80)
+    n = seen["channels off"][1]
+    check("graph: Files shows only with Channels ticked and more than one file; its menu has a ticked row for each "
+          "file, and a row with its tick cleared takes that file's curve out of the graph",
+          seen == {"channels off": (False, n), "channels on": (True, n + 3), "one file out": (True, n + 2), "in again": (True, n + 3)}
+          and rows == [("L.txt", True), ("R.txt", True), ("R2.txt", True)]
+          and rows2 == [("L.txt", True), ("R.txt", False), ("R2.txt", True)], (seen, rows, rows2))
 
 
 def test_the_copy_shows_with_adjust(eq_screen, check):

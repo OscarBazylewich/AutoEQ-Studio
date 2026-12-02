@@ -13,7 +13,8 @@ log frequency axis) on a card with Windows 11's flyout border.
 
 It also shows while Adjust…'s window is open and the graph is out of sight or under that window, clear of the window
 when it can be (the user, 2026-12-02: the window had a graph of its own; with no EQ yet the copy has the target and
-the measurement only). The curves that the graph's Target and Measurement tick boxes hide are not in the copy either.
+the measurement only). A click on a curve's name hides or shows that curve, here and on the graph (the same names,
+the same choice: the page's toggle_curve).
 
 You can move it (drag it by its head) and give it a size (drag an edge or a corner): the user's ask, 2026-12-02. That
 place and size are kept (the switcher's "live_graph_place": x, y, width, height in the page's view) and used from
@@ -38,14 +39,14 @@ _CURSORS = {"l": Qt.SizeHorCursor, "r": Qt.SizeHorCursor, "t": Qt.SizeVerCursor,
 
 class LiveGraph(QFrame):
     """The floating card: its title and the result's numbers, ✕, and the graph's curves. on_placed(rect): you moved
-    it or gave it a size; on_reset(): a double-click on its head."""
+    it or gave it a size; on_reset(): a double-click on its head; on_curve(key): a click on a curve's name."""
 
-    def __init__(self, parent, on_close, on_placed=None, on_reset=None):
+    def __init__(self, parent, on_close, on_placed=None, on_reset=None, on_curve=None):
         super().__init__(parent)
         self.setObjectName("liveGraph")  # (its card and border: theme_sheet's eq_screen part)
         self.on_placed, self.on_reset = on_placed, on_reset
         self._drag = None  # (while a mouse button holds it: the edges held ("" = moved), where, its place then)
-        self._has = (True, True, True)
+        self._has, self._off = (True, True, True), set()
         v = QVBoxLayout(self)
         v.setContentsMargins(12, GRIP, GRIP, GRIP)
         v.setSpacing(2)
@@ -68,6 +69,8 @@ class LiveGraph(QFrame):
         head.addWidget(x)
         # (its curves' names in their colours, as the page's graph has them: the UI audit, 2026-11-08)
         self.names = CurveNames()
+        if on_curve is not None:
+            self.names.clicked.connect(on_curve)
         v.addWidget(self.names)
         self.plot = pg.PlotWidget()
         self.plot.setAccessibleName("The graph while you edit")
@@ -85,7 +88,7 @@ class LiveGraph(QFrame):
         # (the edges' cursors: the card hears the pointer with no button held, and its parts keep the arrow, or
         # they would show the cursor of the edge the pointer came in by)
         self.setMouseTracking(True)
-        for w in (title, self.numbers, x, self.names, self.plot):
+        for w in (title, self.numbers, x, self.plot):
             w.setCursor(Qt.ArrowCursor)
         self.recolour()
         self.hide()
@@ -104,19 +107,25 @@ class LiveGraph(QFrame):
         items = (("Target", pg.mkPen(col["target"], width=2, style=Qt.DashLine)),
                  ("Measurement", pg.mkPen(col["meas"], width=1.6)),
                  ("With the EQ", pg.mkPen(col["with_eq"], width=2.5)))
-        self.names.set_items([it for it, has in zip(items, self._has) if has])
+        keys = ("target", "meas", "with")
+        there = [i for i, has in enumerate(self._has) if has]
+        self.names.set_items([items[i] for i in there], [keys[i] for i in there], self._off)
 
-    def show_curves(self, f, target, meas, with_eq, yrange, numbers):
-        """Its curves (None: a curve that the graph does not show now, so its name goes too), scale and numbers."""
-        self.shown = (f, target, meas, with_eq)  # (as drawn: what the checks compare with the page's graph)
-        for curve, vals in ((self.c_target, target), (self.c_meas, meas), (self.c_with, with_eq)):
-            if vals is None:
+    def show_curves(self, f, target, meas, with_eq, yrange, numbers, off=()):
+        """Its curves (None: one that the graph has not got now, so its name goes too), scale and numbers. off: the
+        keys ("target", "meas", "with") of the curves hidden by a click on their names: not drawn, their names
+        struck through."""
+        off = set(off)
+        self.shown = (f, target, meas, with_eq)  # (as given: what the checks compare with the page's graph)
+        for key, curve, vals in (("target", self.c_target, target), ("meas", self.c_meas, meas),
+                                 ("with", self.c_with, with_eq)):
+            if vals is None or key in off:
                 curve.setData([], [])
             else:
                 curve.setData(f, vals)
         has = (target is not None, meas is not None, with_eq is not None)
-        if has != self._has:
-            self._has = has
+        if has != self._has or off != self._off:
+            self._has, self._off = has, off
             self.recolour()
         if yrange:
             self.plot.setYRange(*yrange, padding=0)
@@ -254,7 +263,7 @@ class EqLive:
         lg = getattr(self, "live_graph", None)
         if lg is None:
             lg = self.live_graph = LiveGraph(self.page_area.viewport(), self.close_live_graph,
-                                             self.live_graph_placed, self.live_graph_reset)
+                                             self.live_graph_placed, self.live_graph_reset, self.toggle_curve)
             help_window.tag(lg, "#live-graph")
         return lg
 
@@ -392,4 +401,4 @@ class EqLive:
         st = self.stats() if self.current()[1] else None
         numbers = (f"Error {st['rms']:.2f} dB  ·  Pre-amp {self.preamp_text(st['preamp_raw'])} dB"
                    if st and st["rms"] is not None else "")
-        lg.show_curves(s["f"], s["target"], s["meas"], s["with"], yr, numbers)
+        lg.show_curves(s["f"], s["target"], s["meas"], s["with"], yr, numbers, s.get("off") or ())

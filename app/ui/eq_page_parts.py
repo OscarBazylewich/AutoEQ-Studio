@@ -435,20 +435,32 @@ class CurveNames(QWidget):
     audit, 2026-11-08: pyqtgraph's names were in the graph, on the curves at its top left); more lines when they
     need them. set_items([(name, pen)]); from_legend(legend): the names a pyqtgraph legend has (kept hidden). A name
     longer than the whole line ends in "…" (it went past the graph's edge, cut off: a code review, 2026-11-10), its
-    whole name in its tooltip (full_name_at)."""
+    whole name in its tooltip (full_name_at).
+    With keys (set_items' keys, one for each name), a click on a name tells its key (clicked): the graph then hides
+    or shows that curve (the user, 2026-12-02). A name in `off` is a curve not drawn now: gray, with a line through
+    it, its short line gray too."""
     SAMPLE, GAP, SPACE = 20, 6, 18  # (px: the line, from it to the name, between two names)
+    clicked = Signal(object)
 
     def __init__(self):
         super().__init__()
-        self.items = []
+        self.items, self.keys, self.off = [], None, set()
         from PySide6.QtWidgets import QSizePolicy
         sp = QSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         sp.setHeightForWidth(True)
         self.setSizePolicy(sp)
 
-    def set_items(self, items):
-        self.items = [(str(n), p) for n, p in items if n]
-        self.setAccessibleName("Curves: " + ", ".join(n for n, _p in self.items))
+    def set_items(self, items, keys=None, off=()):
+        """items: [(name, pen)]; keys: one for each item, if a click on a name is to tell it; off: the keys of the
+        curves that are not drawn now."""
+        keep = [i for i, (n, _p) in enumerate(items) if n]
+        self.items = [(str(items[i][0]), items[i][1]) for i in keep]
+        self.keys = [keys[i] for i in keep] if keys is not None else None
+        self.off = set(off) if keys is not None else set()
+        self.setMouseTracking(self.keys is not None)
+        hidden = [n for (n, _p), k in zip(self.items, self.keys or []) if k in self.off]
+        self.setAccessibleName("Curves: " + ", ".join(n for n, _p in self.items)
+                               + (". Hidden: " + ", ".join(hidden) if hidden else ""))
         self.setVisible(bool(self.items)) if self.parentWidget() is not None else None
         self.updateGeometry()
         self.update()
@@ -492,11 +504,41 @@ class CurveNames(QWidget):
                 return name
         return ""
 
+    def key_at(self, pos):
+        """The key of the name at pos (its short line too), if names tell their clicks; else None."""
+        if self.keys is None:
+            return None
+        from PySide6.QtGui import QFontMetrics
+        h = QFontMetrics(self.font()).height() + 4
+        for i, (x, y, w, _s, _p, _n) in enumerate(self._places(self.width())[0]):
+            if x <= pos.x() <= x + w and y <= pos.y() < y + h:
+                return self.keys[i]
+        return None
+
+    def mouseMoveEvent(self, e):
+        if self.key_at(e.position().toPoint()) is not None:
+            self.setCursor(Qt.PointingHandCursor)
+        else:
+            self.unsetCursor()
+        super().mouseMoveEvent(e)
+
+    def mousePressEvent(self, e):
+        key = self.key_at(e.position().toPoint()) if e.button() == Qt.LeftButton else None
+        if key is None:
+            super().mousePressEvent(e)
+            return
+        e.accept()
+        self.clicked.emit(key)
+
     def event(self, e):
         from PySide6.QtCore import QEvent
-        if e.type() == QEvent.ToolTip:  # (only on a name that ends in "…": its whole name)
+        if e.type() == QEvent.ToolTip:  # (a name that ends in "…": its whole name; a name that a click hides: that)
             from PySide6.QtWidgets import QToolTip
             whole = self.full_name_at(e.pos())
+            key = self.key_at(e.pos())
+            if key is not None:
+                does = "Click to show" if key in self.off else "Click to hide"
+                whole = f"{whole}. {does}" if whole else does
             if whole:
                 QToolTip.showText(e.globalPos(), whole, self)
             else:
@@ -535,9 +577,17 @@ class CurveNames(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         fm = p.fontMetrics()
-        for x, y, _w, name, pen, _whole in self._places(self.width())[0]:
+        t = theme.tokens()
+        plain, struck = p.font(), p.font()
+        struck.setStrikeOut(True)
+        for i, (x, y, _w, name, pen, _whole) in enumerate(self._places(self.width())[0]):
+            off = self.keys is not None and self.keys[i] in self.off  # (a curve not drawn now)
             mid = y + (fm.height() + 4) / 2
-            p.setPen(self.sample_pen(pen))
+            line = self.sample_pen(pen)
+            if off:
+                line.setColor(QColor(t["muted"]))
+            p.setPen(line)
             p.drawLine(QPointF(x, mid), QPointF(x + self.SAMPLE, mid))
-            p.setPen(QColor(theme.tokens()["ink2"]))
+            p.setFont(struck if off else plain)
+            p.setPen(QColor(t["muted" if off else "ink2"]))
             p.drawText(int(x + self.SAMPLE + self.GAP), int(y + 2 + fm.ascent()), name)

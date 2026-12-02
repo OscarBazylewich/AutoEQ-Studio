@@ -27,6 +27,9 @@ EMPTY_GRAPH = "No curves yet. Select a target and a measurement."
 EMPTY_DB = (-15, 15)  # (the dB scale of the empty graph: as a levelled IEM's curves span it)
 
 
+FIXED_CURVES = ("target", "meas", "with", "mine")  # (the keys of the curves that the graph has for every EQ)
+
+
 class HoverEnd(QObject):
     """The pointer left the graph: the line of the values under it is emptied (the user, 2026-12-02: the last values
     stayed there, and read as something about the graph). The graph's scene tells only moves inside the graph."""
@@ -224,8 +227,8 @@ class EqGraph:
         return self.run_result, next((r for r in self.run_result["results"] if r["id"] == self.sel), None)
 
     def set_graph_option(self, **kw):
-        """A view of the graph chosen (View, Y range, Target, Measurement, Channels): kept, without redrawing the
-        other screens."""
+        """A view of the graph chosen (View, Y range, Channels, the curves hidden by a click on their names): kept,
+        without redrawing the other screens."""
         sw = self.sw
         sw.s["graph"] = dict(sw.s.get("graph") or {}, **kw)
         if not hasattr(self, "_graph_timer"):
@@ -241,13 +244,10 @@ class EqGraph:
         g = self._graph_demo = dict(was or self.sw.s.get("graph") or {}, **kw)
 
         def show(g):
-            with QSignalBlocker(self.view_combo), QSignalBlocker(self.yrange_combo), QSignalBlocker(self.channels_chk), \
-                    QSignalBlocker(self.target_chk), QSignalBlocker(self.meas_chk):
+            with QSignalBlocker(self.view_combo), QSignalBlocker(self.yrange_combo), QSignalBlocker(self.channels_chk):
                 self.view_combo.setCurrentIndex(max(0, self.view_combo.findData(g.get("view", "abs"))))
                 self.yrange_combo.setCurrentIndex(max(0, self.yrange_combo.findData(g.get("y", "auto"))))
                 self.channels_chk.setChecked(bool(g.get("channels")))
-                self.target_chk.setChecked(g.get("target", True) is not False)
-                self.meas_chk.setChecked(g.get("meas", True) is not False)
             self.draw()
         show(g)
 
@@ -284,8 +284,36 @@ class EqGraph:
             self._empty_place = _Centred(lab, self.plot)
         return lab
 
+    def toggle_curve(self, key):
+        """A click on a curve's name (the graph's line of names, or its floating copy's): that curve out of the graph,
+        or in it again. Kept with the graph's other views (the settings' graph "hidden": the keys of draw); a key of
+        a curve that is gone (a preview hidden, an EQ no longer kept) goes from it."""
+        g = getattr(self, "_graph_demo", None) or self.sw.s.get("graph") or {}
+        now = {k for k, _n, _p in getattr(self, "_curve_list", [])} | set(FIXED_CURVES)
+        self.set_graph_option(hidden=sorted((set(g.get("hidden") or []) & now) ^ {key}))
+
+    def fill_files_menu(self):
+        """Files (beside Channels): a row with a tick for each file of the measurement; a tick cleared takes that
+        file's curve out of the graph (for these files only: not kept)."""
+        m = self.files_menu
+        m.clear()
+        off = getattr(self, "_files_off", set())
+        for name in (self.curves or {}).get("channel_names") or []:
+            a = m.addAction(name)
+            a.setCheckable(True)
+            a.setChecked(name not in off)
+            a.toggled.connect(lambda on, n=name: self.show_file(n, on))
+
+    def show_file(self, name, on):
+        off = set(getattr(self, "_files_off", set()))
+        off.discard(name) if on else off.add(name)
+        self._files_off = off
+        self.draw()
+
     def _after_draw(self):
-        self.curve_names.from_legend(self.legend)
+        cl = getattr(self, "_curve_list", [])
+        self.curve_names.set_items([(n, p) for _k, n, p in cl], [k for k, _n, _p in cl],
+                                   getattr(self, "_curves_off", set()))
         self.eq_empty.setVisible(not self.current()[1])
         nothing = not self.curves and self.graph_note.text() in NOT_SELECTED
         self.empty_words().setVisible(nothing)
@@ -305,6 +333,9 @@ class EqGraph:
         QTimer.singleShot(0, self, self._after_draw)
         self._drawn = self._eq_drawn = self._live_series = None  # (the floating graph's curves: eq_page_live)
         self._target_item = None  # (the target's curve on the graph: the Guide's demo of Adjust… moves it)
+        # (the curves' names in their line: (key, name, pen) for each curve that the graph has, drawn or hidden by a
+        # click on its name; the keys hidden now)
+        self._curve_list, self._curves_off = [], set()
         if not c:
             # (the usual empty axes, not pyqtgraph's 0 to 1: 20 Hz to 20 kHz, and a dB scale as with curves)
             self.plot.setXRange(np.log10(20), np.log10(20000), padding=0)
@@ -324,9 +355,20 @@ class EqGraph:
             return
         g = getattr(self, "_graph_demo", None) or self.sw.s.get("graph") or {}
         rel = g.get("view") == "rel"
-        # (the graph's Target and Measurement tick boxes: a curve out of the graph, its name and its values too; the
-        # other curves, the error and the automatic scale's middle stay as they are)
-        show_t, show_m = g.get("target", True) is not False, g.get("meas", True) is not False
+        # (a curve hidden by a click on its name: not drawn, out of the values under the pointer and of the
+        # automatic scale; its name stays in the line, struck through. The error and the EQ stay as they are)
+        hidden = self._curves_off = set(g.get("hidden") or [])
+
+        def curve(key, name, vals, pen, read=None):
+            """A named curve: in the line of names, and drawn unless hidden (then None). read: its name in the
+            values under the pointer, if it has them."""
+            self._curve_list.append((key, name, pen))
+            if key in hidden:
+                return None
+            if read:
+                series.append((read, vals))
+            return self.plot.plot(f, vals, pen=pen, name=name)
+        show_t = "target" not in hidden
         f = np.asarray(c["f"])
         meas, tgt = np.asarray(c["meas"]), np.asarray(c["target"])
         base = tgt if rel else np.zeros_like(tgt)  # (relative to target: what's left to correct, 0 dB = on target)
@@ -340,9 +382,13 @@ class EqGraph:
                                                       brush=pg.mkBrush(QColor(t["shade"])), pen=pg.mkPen(None)))
         chans = c.get("channels") or []
         self.channels_chk.setVisible(len(chans) > 1)
+        files = c.get("channel_names") or []
+        files_off = self._files_off = set(getattr(self, "_files_off", set())) & set(files)
+        self.files_btn.setVisible(bool(g.get("channels")) and len(chans) > 1 and len(files) == len(chans))
         if g.get("channels") and len(chans) > 1:
-            for ch in chans:
-                self.plot.plot(f, sub(ch), pen=pg.mkPen(t["muted"], width=1))
+            for i, ch in enumerate(chans):
+                if not (len(files) == len(chans) and files[i] in files_off):  # (Files: this file's tick cleared)
+                    self.plot.plot(f, sub(ch), pen=pg.mkPen(t["muted"], width=1))
         rig = c.get("rig") if isinstance(c.get("rig"), dict) else {}
         if show_t and rig.get("applied") and rig.get("uncertainty") and len(rig["uncertainty"]) == len(f):
             u = np.asarray(rig["uncertainty"], dtype=float)  # (a converted target: how far off it may be)
@@ -353,21 +399,18 @@ class EqGraph:
             self.plot.addItem(pg.FillBetweenItem(up, dn, brush=pg.mkBrush(tc)))
         tname = (f"Target (for {rig['unit']})" if rig.get("unit") else f"Target (for the {rig.get('meas_rig')})") \
             if rig.get("applied") else "Target"
-        if show_t:
-            self._target_item = self.plot.plot(f, sub(tgt), pen=pg.mkPen(col["target"], width=2, style=Qt.DashLine),
-                                               name=tname)
-            series.append(("Target", sub(tgt)))
-        if show_m:
-            self.plot.plot(f, sub(meas), pen=pg.mkPen(col["meas"], width=2), name="Measurement")
-            series.append(("Measurement", sub(meas)))
-        # (the floating graph's curves: with no EQ yet too, for Adjust…'s window; "with" comes with a result below)
-        self._live_series = {"f": f, "target": sub(tgt) if show_t else None, "meas": sub(meas) if show_m else None,
-                             "with": None}
+        self._target_item = curve("target", tname, sub(tgt), pg.mkPen(col["target"], width=2, style=Qt.DashLine),
+                                  "Target")
+        curve("meas", "Measurement", sub(meas), pg.mkPen(col["meas"], width=2), "Measurement")
+        # (the floating graph's curves: with no EQ yet too, for Adjust…'s window; "with" comes with a result below;
+        # "off": the ones hidden, by a click on a name there or here)
+        self._live_series = {"f": f, "target": sub(tgt), "meas": sub(meas), "with": None,
+                             "off": hidden & set(FIXED_CURVES)}
         self.clear_prev_btn.setVisible(bool(self.previews))
         for i, (_, name, vals) in enumerate(self.previews):  # (from the search: shown, not in use)
             if len(vals) == len(f):
-                self.plot.plot(f, sub(vals), name=f"{name} (preview)",
-                               pen=pg.mkPen(t[("c3", "c5", "c4", "c2")[i % 4]], width=1.6, style=Qt.DotLine))
+                curve(f"preview:{name}", f"{name} (preview)", sub(vals),
+                      pg.mkPen(t[("c3", "c5", "c4", "c2")[i % 4]], width=1.6, style=Qt.DotLine))
         if hasattr(self, "listen"):
             from eq import engines
             from ui.listen import COLOURS
@@ -375,13 +418,13 @@ class EqGraph:
                 if pin.get("shown", True):
                     pg_ = engines.eq_gain(f, [x for x in pin["filters"] if x.get("enabled", True) is not False],
                                           self.S["site"]["sample_rate"])
-                    self.plot.plot(f, sub(meas + pg_), name=pin["name"],
-                                   pen=pg.mkPen(t[COLOURS[pin.get("color", i) % len(COLOURS)]], width=1.6, style=Qt.DashLine))
+                    curve(f"pin:{pin['name']}", pin["name"], sub(meas + pg_),
+                          pg.mkPen(t[COLOURS[pin.get("color", i) % len(COLOURS)]], width=1.6, style=Qt.DashLine))
         mine = self.your_filters()
         if mine:
             from eq import engines
-            self.plot.plot(f, sub(meas + engines.eq_gain(f, mine, self.S["site"]["sample_rate"])), name="With your filters",
-                           pen=pg.mkPen(col["with_eq"], width=1.8, style=Qt.DashDotLine))
+            curve("mine", "With your filters", sub(meas + engines.eq_gain(f, mine, self.S["site"]["sample_rate"])),
+                  pg.mkPen(col["with_eq"], width=1.8, style=Qt.DashDotLine))
         self.marker = pg.InfiniteLine(angle=90, movable=False, pen=pg.mkPen(t["c4"], width=1.5))
         self.marker.hide()
         self.plot.addItem(self.marker)
@@ -389,8 +432,7 @@ class EqGraph:
         if r:
             from eq import engines
             gain = engines.eq_gain(f, self.enabled_filters(), self.S["site"]["sample_rate"])
-            with_eq = self.plot.plot(f, sub(meas + gain), pen=pg.mkPen(col["with_eq"], width=2.5), name="With the EQ")
-            series.append(("With the EQ", sub(meas + gain)))
+            with_eq = curve("with", "With the EQ", sub(meas + gain), pg.mkPen(col["with_eq"], width=2.5), "With the EQ")
             # (the curves a held handle moves: EqHandles.follow sets their data, nothing drawn again)
             self._eq_drawn = {"f": f, "eq": self._draw_eq(f, gain, col), "with": with_eq, "meas": meas, "base": base}
             self._live_series["with"] = sub(meas + gain)
@@ -401,7 +443,7 @@ class EqGraph:
         # the Y range (plot.js): auto from the curves (60 dB at most), or a span around the target's 100 Hz-10 kHz
         ys = g.get("y", "auto")
         if ys == "auto":
-            # (both tick boxes cleared and no EQ: the scale of the two curves, as if they showed)
+            # (every curve with values hidden: the scale of the target and the measurement, as if they showed)
             allv = np.concatenate([v for _n, v in series] or [sub(tgt), sub(meas)])
             hi = np.ceil((np.nanmax(allv) + 2) / 5) * 5
             lo = max(np.floor((np.nanmin(allv) - 2) / 5) * 5, hi - 60)

@@ -803,18 +803,18 @@ def eq_steps(page):
                           {"at": lambda: page.plot, "x": 0.72, "y": 0.4, "then": plot_value(page, 0.72, 0.4),
                            "say": "The dB of each curve at that frequency"}] if page.curves else []},
         {"chapter": "3 · Calculate and check", "title": "Graph views", "ready": has_curves,
-         "target": lambda: [page.view_combo, page.yrange_combo, page.target_chk, page.meas_chk]
+         "target": lambda: [page.view_combo, page.yrange_combo, page.curve_names]
          + ([page.channels_chk] if page.channels_chk.isVisible() else []),
          "avoid": lambda: [page.plot],
          "text": "View › “Difference from target” shows only what the EQ must correct (0 dB = on the target). "
-                 "Y range zooms in. Target and Measurement show or hide these curves, and Channels shows the "
-                 "curve of each file. The line below names each curve in its color.",
+                 "Y range zooms in, and Channels shows the curve of each file (Files: which of them). The line "
+                 "below names each curve in its color. Click a name to hide or show its curve.",
          "demo": lambda: [{"click": lambda: page.view_combo, "say": "Difference from target: the difference to correct",
                            "then": lambda api: views_demo(api, view="rel")},
                           {"click": lambda: page.yrange_combo, "say": "Y range: zoom in (for example, 30 dB)",
                            "then": lambda api: views_demo(api, y="30")},
-                          {"click": lambda: page.meas_chk, "x": 0.1, "say": "Measurement: hide or show its curve",
-                           "then": lambda: page.demo_graph(meas=False)}]
+                          {"click": lambda: page.curve_names, "x": 0.12, "say": "Click a name: its curve is hidden. Click again: it shows",
+                           "then": lambda: page.demo_graph(hidden=["meas"])}]
          + ([{"click": lambda: page.channels_chk, "x": 0.1, "say": "Channels: the curve of each file and their average",
               "then": lambda: page.demo_graph(channels=True)}] if page.channels_chk.isVisible() else [])},
         {"chapter": "3 · Calculate and check", "title": "Your result",
