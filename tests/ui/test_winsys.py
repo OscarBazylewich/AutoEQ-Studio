@@ -30,6 +30,18 @@ def test_f13_shift_win_9_none(qapp, check):
           and winsys.to_windows("") is None, got)
 
 
+def test_punctuation_keys(qapp, check):
+    # (2026-12-01, the user: Ctrl+Alt+, and every other punctuation key had no Windows code here, so Settings said
+    # "Windows rejected …. Another app or hotkey may already use it" for each of them)
+    mods = winsys.MOD_NOREPEAT | winsys.MOD_CONTROL | winsys.MOD_ALT
+    got = {c: winsys.to_windows("Ctrl+Alt+" + c) for c in (",", ".", "/", ";", "[", "]", "-", "=")}
+    check("hotkey: Ctrl+Alt with a punctuation key (, . / ; [ ] - =) is a hotkey that Windows can take: the key of "
+          "this keyboard that types it", all(k is not None and k[0] == mods and 0xBA <= k[1] <= 0xE2
+                                             for k in got.values()) and len({k for k in got.values()}) == len(got), got)
+    check("hotkey: a punctuation key without Ctrl, Alt or Win is refused, as a letter is",
+          winsys.to_windows(",") is None and winsys.to_windows("Shift+,") is None, winsys.to_windows(","))
+
+
 def test_typing_keys_need_ctrl_alt_or_win(qapp, check):
     alone = [winsys.to_windows(t) for t in ("E", "Shift+E", "Space", "Down")]
     # was selftest.py:294

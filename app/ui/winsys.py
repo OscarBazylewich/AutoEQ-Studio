@@ -22,6 +22,7 @@ from PySide6.QtWidgets import QWidget
 WM_HOTKEY = 0x0312
 MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN, MOD_NOREPEAT = 0x1, 0x2, 0x4, 0x8, 0x4000
 _user32 = ctypes.windll.user32
+_user32.VkKeyScanW.argtypes, _user32.VkKeyScanW.restype = [ctypes.c_wchar], ctypes.c_short
 _SPECIAL = {Qt.Key_Space: 0x20, Qt.Key_PageUp: 0x21, Qt.Key_PageDown: 0x22, Qt.Key_End: 0x23, Qt.Key_Home: 0x24,
             Qt.Key_Left: 0x25, Qt.Key_Up: 0x26, Qt.Key_Right: 0x27, Qt.Key_Down: 0x28, Qt.Key_Insert: 0x2D,
             Qt.Key_Delete: 0x2E, Qt.Key_Pause: 0x13, Qt.Key_ScrollLock: 0x91,
@@ -30,7 +31,7 @@ _SPECIAL = {Qt.Key_Space: 0x20, Qt.Key_PageUp: 0x21, Qt.Key_PageDown: 0x22, Qt.K
 
 def to_windows(text):
     """(modifiers, virtual key) for a key sequence written like "Ctrl+Alt+E", or None when Windows can't take it as
-    a hotkey (no key, a key without a Windows code here, or a typing key without Ctrl, Alt or Win: it would be taken
+    a hotkey (no key, a key without a Windows code here or on this keyboard, or a typing key without Ctrl, Alt or Win: it would be taken
     from every program). F-keys, media keys, Pause and Scroll Lock can be one on their own."""
     seq = QKeySequence(text or "")
     if seq.isEmpty():
@@ -41,6 +42,11 @@ def to_windows(text):
         vk = int(key)  # (Qt's codes for letters and digits are their ASCII, as Windows' are)
     elif Qt.Key_F1 <= key <= Qt.Key_F24:
         vk = 0x70 + int(key) - int(Qt.Key_F1)
+    elif 0x21 <= int(key) <= 0x7E:
+        # (a punctuation key: Qt's code is its character, and Windows tells its key on this keyboard layout. Without
+        # this, Ctrl+Alt+, and every such key was refused, and said as taken by another program: the user, 2026-12-01)
+        scan = _user32.VkKeyScanW(chr(int(key)))  # (the key in the low byte; -1: no key types it here)
+        vk = None if scan == -1 else scan & 0xFF
     else:
         vk = _SPECIAL.get(key)
     if vk is None:
