@@ -5,8 +5,9 @@ frequency-response graph (a maker's sheet, a review's screenshot) becomes a meas
   traces drawn over it, zoom (wheel, + / -, Show all) and move (Move, Space or the right button); the Hz and dB under
   the pointer
 - the side: Automatic settings (switch, About these settings), 1 Axes (the four values, Align with grid lines, Follow
-  all grid lines, Find axes again, Read labels), 2 Trace (Click curve, Draw, Erase, Move; the curves with their
-  names; Add a curve; Trace automatically; Color tolerance; Dashed or dotted line; Smooth, Undo, Redo, Clear),
+  all grid lines, Find axes again, Read labels), 2 Trace (Trace automatically; Curves: the curves with their
+  names, Add a curve; Trace manually: Click curve, Draw, Erase, Move, then Smooth, Undo, Redo, Clear; Line
+  settings: Color tolerance, Dashed or dotted line),
   3 Save (Name, Points per octave, "The graph shows": the type of the graph, SHOWS, and for the 2 types with a
   difference from a target "Target of the graph"; the range; one add button whose name follows the type, Add as
   measurement or Add as target; Save .txt…; Add the target line as target…, shown only with a target line that the
@@ -1058,11 +1059,12 @@ class TraceWindow(QWidget):
         return box
 
     def _trace_box(self):
-        # (automatic first, the button the Guide says to use first, with its two settings; then the curves; then "Trace
-        # manually": the tools, their words and the edit row, Clear set apart. The UI audit, 2026-11-08)
+        # (automatic first, the button the Guide says to use first: no heading, the button is its name. Then, each
+        # with its heading, "Curves", "Trace manually" (the tools and the edit row, Clear set apart) and "Line
+        # settings": Color tolerance and Dashed or dotted line act on Trace automatically and on Click curve, so
+        # they are not under the automatic button, where they were until 1.7.14 (the user, 2026-12-03))
         box, v = self._card()
-        # Trace automatically with the colour it traced beside it; the tolerance on a row of its own (the slider's room
-        # at 10.5 pt text)
+        # Trace automatically with the colour it traced beside it
         row = placed(v, QHBoxLayout())
         self.auto_btn = QPushButton("Trace automatically")
         theme.mark(self.auto_btn, primary=True)
@@ -1080,22 +1082,9 @@ class TraceWindow(QWidget):
         self.swatch.setToolTip("Curve color to trace")
         row.addWidget(self.swatch)
         row.addStretch(1)
-        row = placed(v, QHBoxLayout())
-        row.addWidget(_label("Color tolerance", wrap=False))
-        self.tol = QSlider(Qt.Horizontal)
-        self.tol.setAccessibleName("Color tolerance")
-        self.tol.setRange(8, 128)
-        self.tol.setToolTip(help_of("#tr-tol"))
-        self.tol.valueChanged.connect(self.tol_moved)
-        row.addWidget(self.tol, 1)
-        row.addWidget(self._tag("tol"))
-        row = placed(v, QHBoxLayout())
-        self.dashed = QCheckBox("Dashed or dotted line")
-        self.dashed.setToolTip(help_of("#tr-dashed"))
-        self.dashed.toggled.connect(self.dashed_changed)
-        row.addWidget(self.dashed)
-        row.addWidget(self._tag("dashed"))
-        row.addStretch(1)
+        self.curves_head = QLabel("Curves")
+        theme.mark(self.curves_head, role="section")
+        v.addWidget(self.curves_head)
         self.curves_box = QWidget()
         self.curves_lay = QVBoxLayout(self.curves_box)
         self.curves_lay.setContentsMargins(0, 0, 0, 0)
@@ -1140,6 +1129,28 @@ class TraceWindow(QWidget):
             b.clicked.connect(fn)
             row.addWidget(b)
             self.edit_btns[key] = b
+        row.addStretch(1)
+        self.lines_head = QLabel("Line settings")
+        theme.mark(self.lines_head, role="section")
+        v.addWidget(self.lines_head)
+        self.lines_note = _label("For Trace automatically and Click curve", "muted")
+        v.addWidget(self.lines_note)
+        # (the tolerance on a row of its own: the slider's room at 10.5 pt text)
+        row = placed(v, QHBoxLayout())
+        row.addWidget(_label("Color tolerance", wrap=False))
+        self.tol = QSlider(Qt.Horizontal)
+        self.tol.setAccessibleName("Color tolerance")
+        self.tol.setRange(8, 128)
+        self.tol.setToolTip(help_of("#tr-tol"))
+        self.tol.valueChanged.connect(self.tol_moved)
+        row.addWidget(self.tol, 1)
+        row.addWidget(self._tag("tol"))
+        row = placed(v, QHBoxLayout())
+        self.dashed = QCheckBox("Dashed or dotted line")
+        self.dashed.setToolTip(help_of("#tr-dashed"))
+        self.dashed.toggled.connect(self.dashed_changed)
+        row.addWidget(self.dashed)
+        row.addWidget(self._tag("dashed"))
         row.addStretch(1)
         return box
 

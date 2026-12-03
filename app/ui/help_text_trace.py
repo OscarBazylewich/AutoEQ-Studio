@@ -59,7 +59,8 @@ SETTINGS_TRACE = [{'title': 'Trace a graph image',
                               'title': 'Color tolerance',
                               'body': ["How different a pixel's color can be from the curve's color, and be part of the "
                                        'curve. For curves with a weak color or edges that are not sharp, increase it. If '
-                                       'the traced line goes to a different line, decrease it.']},
+                                       'the traced line goes to a different line, decrease it. Trace '
+                                       'automatically and Click curve use this value.']},
                              {'key': '#tr-ppo',
                               'title': 'Points per octave',
                               'body': ['The number of points per octave that the app saves. squig.link uses 48. '
@@ -76,7 +77,8 @@ SETTINGS_TRACE = [{'title': 'Trace a graph image',
                                        'than one measurement curve, each file also has the name of its curve.']},
                              {'key': '#tr-dashed',
                               'title': 'Dashed or dotted line',
-                              'body': ['For dashed or dotted curves: the traced line continues across the spaces.']},
+                              'body': ['For dashed or dotted curves: the traced line continues across the spaces. '
+                                       'Trace automatically and Click curve use this setting.']},
                              {'key': '#tr-shows',
                               'title': 'The graph shows',
                               'body': ['The type of the graph in the image. The name of the add button and the gray '

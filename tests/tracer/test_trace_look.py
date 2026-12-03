@@ -375,7 +375,9 @@ def test_one_step_at_a_time(eq_screen, check):
     # (the UI audit, 2026-11-08: no large title, the picture's name in bold at the top, its size in gray, or "No
     # picture"; the side's Automatic settings card, then the tabs 1 Axes, 2 Trace and 3 Save with one card at a time; a
     # new picture shows 1 Axes, a key of the Trace step (A, T…) shows 2 Trace; 1 Axes in two rows, its labels at the
-    # left; 2 Trace with Trace automatically first and "Trace manually" over the tools and the edit row)
+    # left; 2 Trace with Trace automatically first and "Trace manually" over the tools and the edit row. The user,
+    # 2026-12-03: "Curves" over the curves, and the two line settings last under "Line settings", since Click curve
+    # uses them too)
     from PySide6.QtGui import QKeyEvent
     tw = _new(eq_screen)
     empty = (tw.file_lab.text(), tw.size_lab.text(), tw.file_lab.property("role"),
@@ -398,8 +400,12 @@ def test_one_step_at_a_time(eq_screen, check):
     names = [tw.boxes[k].accessibleName() for k in ("d1", "d2", "f1", "f2")]
     card = tw.auto_btn.parentWidget()
     order = sorted((w.mapTo(card, w.rect().topLeft()).y(), name) for name, w in
-                   (("auto", tw.auto_btn), ("curves", tw.curves_box), ("manual", tw.manual_head),
-                    ("tools", tw.tool_btns["trace"]), ("edit", tw.edit_btns["undo"])))
+                   (("auto", tw.auto_btn), ("curves head", tw.curves_head), ("curves", tw.curves_box),
+                    ("add", tw.add_btn), ("manual", tw.manual_head), ("tools", tw.tool_btns["trace"]),
+                    ("edit", tw.edit_btns["undo"]), ("lines head", tw.lines_head), ("lines note", tw.lines_note),
+                    ("tol", tw.tol), ("dashed", tw.dashed)))
+    heads = [(lab.text(), lab.property("role")) for lab in (tw.curves_head, tw.manual_head, tw.lines_head)]
+    heads.append((tw.lines_note.text(), tw.lines_note.property("role")))
     clear_apart = tw.edit_btns["clear"].x() - tw.edit_btns["redo"].geometry().right()
     qt.close(tw)
     check("tracer: no large title; the top shows No picture, then the picture's name in bold (a heading) with its "
@@ -410,9 +416,12 @@ def test_one_step_at_a_time(eq_screen, check):
           and shown == [[True, False, False, True], [False, True, False, True], [False, False, True, True]]
           and after_key == 1, (empty, loaded, shown, after_key))
     check("tracer: 1 Axes has two rows, Red lines (dB) with Top and Bottom, Blue lines (Hz) with Left and Right (the "
-          "boxes' full names for a screen reader); 2 Trace has Trace automatically first, then the curves, then "
-          "Trace manually with its tools and the edit row, Clear set apart",
+          "boxes' full names for a screen reader); 2 Trace has Trace automatically first, then Curves with the "
+          "curves and Add a curve, then Trace manually with its tools and the edit row, Clear set apart, then Line "
+          "settings with its gray line, Color tolerance and Dashed or dotted line",
           rows == ["Red lines (dB)", "Top", "Bottom", "Blue lines (Hz)", "Left", "Right"]
           and names == ["Top red line (dB)", "Bottom red line (dB)", "Left blue line (Hz)", "Right blue line (Hz)"]
-          and [n for _y, n in order] == ["auto", "curves", "manual", "tools", "edit"] and clear_apart >= 12,
-          (rows, names, order, clear_apart))
+          and [n for _y, n in order] == ["auto", "curves head", "curves", "add", "manual", "tools", "edit",
+                                         "lines head", "lines note", "tol", "dashed"] and clear_apart >= 12
+          and heads == [("Curves", "section"), ("Trace manually", "section"), ("Line settings", "section"),
+                        ("For Trace automatically and Click curve", "muted")], (rows, names, order, clear_apart, heads))

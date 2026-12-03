@@ -78,16 +78,13 @@ def trace_steps(tw):
         {"chapter": "1 · Axes", "title": "Read labels / Find axes again", "target": lambda: [tw.ocr_btn, tw.detect_btn],
          "before": tab(0),
          "text": "These buttons read the labels or find the grid lines again, for example to undo your manual changes."},
-        {"chapter": "2 · Trace", "title": "Trace automatically", "target": lambda: [tw.auto_btn, tw.tol, tw.swatch_lab, tw.swatch],
+        {"chapter": "2 · Trace", "title": "Trace automatically", "target": lambda: [tw.auto_btn, tw.swatch_lab, tw.swatch],
          "before": trace_tab_traced,
          "text": "This button finds a curve and follows it; click it again for the next curve (e.g., the other "
                  "channel). If a traced line stops early, it tries again as a dashed line or with more "
                  "tolerance. Traced color shows the color that it follows.",
          "demo": [{"click": lambda: tw.auto_btn, "say": "It finds and follows a curve"},
                   {"at": lambda: tw.swatch, "say": "The color that it traced"}]},
-        {"chapter": "2 · Trace", "title": "Dashed or dotted lines", "target": lambda: tw.dashed, "before": tab(1),
-         "text": "The traced line continues across the spaces in a dashed or dotted curve. If a traced line stops at "
-                 "spaces, the automatic settings select this tick box."},
         {"chapter": "2 · Trace", "title": "More than one curve", "target": lambda: [tw.curves_box, tw.add_btn],
          "before": trace_tab_traced,
          "text": "Each traced curve has its name (L, R…): its colored dot selects it, and ✕ removes it. The "
@@ -107,6 +104,13 @@ def trace_steps(tw):
          "text": "Smooth makes the pixel steps smooth. Undo and Redo (Ctrl+Z, Ctrl+Shift+Z) are for all curves. "
                  "Clear removes the traced line of the selected curve.",
          "demo": lambda: [{"at": (lambda b=b: b), "say": b.toolTip()} for b in tw.edit_btns.values()]},
+        {"chapter": "2 · Trace", "title": "Line settings", "target": lambda: [tw.tol, tw.dashed], "before": tab(1),
+         "text": "These two settings are for Trace automatically and Click curve. Color tolerance is how different "
+                 "a color can be and stay part of the curve. With Dashed or dotted line, the traced line continues "
+                 "across the spaces in the curve. If a traced line stops at spaces, the automatic settings select "
+                 "this tick box.",
+         "demo": [{"at": lambda: tw.tol, "say": "Higher follows weaker colors"},
+                  {"at": lambda: tw.dashed, "say": "For a dashed or dotted curve"}]},
         {"chapter": "3 · Save", "title": "The graph shows",
          "target": lambda: [tw.shows] + ([tw.comp] if tw.comp.isVisible() else []), "before": tab(2),
          "text": "Select the graph's type: “A measurement” saves the curve as it is, “A target line” as a "
