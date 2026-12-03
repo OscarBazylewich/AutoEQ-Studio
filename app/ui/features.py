@@ -6,12 +6,16 @@ Kept in the settings as "features": {"mode": "simple" | "advanced" | "custom", "
 Custom only). With no such setting the app shows every part (Advanced): the settings of an earlier version, and the
 tests. The first start of a new install writes Simple (first_start).
 
-A hidden feature is only out of sight: what it did before stays (a target keeps its adjustments, a custom setting
-its value).
+On Simple a hidden feature works with its defaults (the user, 2026-12-02: a value set in Advanced stayed in use on
+Simple, with no control to change it). Its own values are put aside in the settings' "features_kept" and come back
+with Advanced or Custom. With Custom a hidden feature keeps the values it has (the user, 2026-12-02): it is only
+out of sight.
 
 - gate(widget, key): the widget shows only while its feature does. Its own showing and hiding go on as before (the
   page shows and hides many of its controls itself): the gate remembers what the page last asked for.
 - watch(fn): fn() after each change, for the parts that are not one widget (a tab, a list's items, a menu's rows).
+- keep(name, key, take, give): a value of the feature, for Simple. take() puts the default in use and returns
+  yours (None: it was the default); give(yours) puts yours back.
 - shown(key): is the feature in sight now.
 """
 import weakref
@@ -47,9 +51,11 @@ FEATURES = (
 KEYS = tuple(k for k, _n, _g in FEATURES)
 MODES = (("simple", "Simple"), ("advanced", "Advanced"), ("custom", "Custom"))
 
-_state = {"mode": "advanced", "on": frozenset()}
+_state = {"mode": "advanced", "on": frozenset(), "sw": None}
 _gates = []    # [_Gate]
 _watchers = []  # [fn or weak method]
+_holders = {}  # {name: (key, weak take, weak give)}: the values of keep()
+_no_sw_kept = {}  # (the values put aside with no settings to keep them in: the tests)
 
 
 def read(settings):
@@ -61,8 +67,11 @@ def read(settings):
     return mode, frozenset(k for k in on if k in KEYS)
 
 
-def load(settings):
-    """The settings' selection becomes the one in use (the window, as it starts)."""
+def load(settings, sw=None):
+    """The settings' selection becomes the one in use (the window, as it starts; sw: the switcher that keeps the
+    values put aside)."""
+    if sw is not None:
+        _state["sw"] = sw
     mode, on = read(settings)
     _use(mode, on)
 
@@ -98,14 +107,16 @@ def choose(sw, new_mode, on=None):
         if new_mode == "custom" and not on:
             on = keys_on()
     sw.s["features"] = {"mode": new_mode, "on": sorted(on)}
-    sw.save()
+    _state["sw"] = sw
     _use(new_mode, on)
+    sw.save()
 
 
 def _use(new_mode, on):
     _state["mode"], _state["on"] = new_mode, frozenset(on)
     for g in list(_gates):
         g.follow()
+    settle(save=False)
     for ref in list(_watchers):
         fn = ref()
         if fn is None:
@@ -166,6 +177,65 @@ def gated_off(widget):
     """Is the widget out of sight because its feature is (the Guide leaves out a demo's action on such a control)."""
     g = next((g for g in _gates if g.w is widget), None)
     return g is not None and not shown(g.key)
+
+
+def _kept():
+    sw = _state["sw"]
+    if sw is None:
+        return _no_sw_kept
+    if not isinstance(sw.s.get("features_kept"), dict):
+        sw.s["features_kept"] = {}
+    return sw.s["features_kept"]
+
+
+def keep(name, key, take, give):
+    """A value of the feature `key` (name: its own, and the value's key in the settings). take and give are bound
+    methods, held weakly. It follows the feature now, and at each change of the selection."""
+    if key not in KEYS:
+        raise KeyError(key)
+    _holders[name] = (key, weakref.WeakMethod(take), weakref.WeakMethod(give))
+    settle([name])
+
+
+def settle(names=None, save=True):
+    """Each kept value follows the selection: on Simple, the default in use and yours put aside (the first ones
+    put aside stay, if a hidden value changed again out of sight); with Advanced or Custom, yours back, also for a
+    feature that Custom hides. The names that changed."""
+    kept, changed = _kept(), []
+    for name in list(names or _holders):
+        key, take, give = _holders.get(name) or (None, None, None)
+        take, give = take and take(), give and give()
+        if take is None or give is None:
+            _holders.pop(name, None)
+            continue
+        try:
+            if _state["mode"] == "simple" and not shown(key):
+                mine = take()
+                if mine is not None:
+                    kept.setdefault(name, mine)
+                    changed.append(name)
+            elif name in kept:
+                give(kept.pop(name))
+                changed.append(name)
+        except RuntimeError:  # (its window has gone)
+            _holders.pop(name, None)
+    if changed and save and _state["sw"] is not None:
+        _state["sw"].save()
+    return changed
+
+
+def forget(name, paths=None):
+    """A value put aside is no longer yours to bring back: all of it, or these paths of its "values"."""
+    kept = _kept()
+    if name not in kept:
+        return
+    if paths is None:
+        del kept[name]
+    elif isinstance(kept[name], dict) and isinstance(kept[name].get("values"), dict):
+        for p in paths:
+            kept[name]["values"].pop(p, None)
+    if _state["sw"] is not None:
+        _state["sw"].save()
 
 
 def watch(fn):

@@ -571,6 +571,45 @@ class Listen(QGroupBox):
         self.render_versions()
 
     # ---------------------------------------------------------------- settings kept (the switcher's, app-wide)
+    # ---------------------------------------------------------------- Settings › Features: a hidden feature's
+    # choice is its default, and yours comes back when the feature shows (ui\features.py's keep)
+    def keep_values(self):
+        features.keep("listen sound", "sounds", self._take_sound, self._give_sound)
+        features.keep("listen ears", "two_ears", self._take_ears, self._give_ears)
+        features.keep("listen names", "hide_names", self._take_names, self._give_names)
+
+    def _take_sound(self):
+        kind = self.src.currentData()
+        if kind == "music":
+            return None
+        self._give_sound("music")
+        return kind if kind != "file" else None  # (your audio file is for this opening of the app: not kept)
+
+    def _give_sound(self, kind):
+        if self.src.findData(kind) >= 0:
+            self.src.setCurrentIndex(self.src.findData(kind))
+            self.source_changed()
+
+    def _take_ears(self):
+        if self.ears.currentData() != "split":
+            return None
+        self._give_ears("both")
+        return "split"
+
+    def _give_ears(self, key):
+        self.ears.set_data(key)
+        self.ears_changed()
+
+    def _take_names(self):
+        if not self.blind.isChecked():
+            return None
+        self.blind.setChecked(False)
+        return True
+
+    def _give_names(self, _on):
+        if self.ears.currentData() != "split":  # (as the tick box itself: no hidden names with an EQ in each ear)
+            self.blind.setChecked(True)
+
     def _save_listen_settings(self, **kw):
         """Listen's choices into the app's settings, written half a second after the last change (a slider moves
         through many values) and without redrawing the other screens (nothing else shows them)."""

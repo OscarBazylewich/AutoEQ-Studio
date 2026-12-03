@@ -71,6 +71,23 @@ class SettingsScreen:
         c = self.features_combo
         c.setCurrentIndex(max(0, c.findData(features.mode())))
 
+    def _take_matched(self):
+        """Match loudness hidden: its two settings as at the start (the on/off hotkey's on, the profiles' off)."""
+        mine = {"onoff_matched": bool(self.sw.s.get("onoff_matched", True)),
+                "profiles_matched": bool(self.sw.s.get("profiles_matched"))}
+        if mine == {"onoff_matched": True, "profiles_matched": False}:
+            return None
+        self._give_matched({"onoff_matched": True, "profiles_matched": False})
+        return mine
+
+    def _give_matched(self, mine):
+        if not isinstance(mine, dict):
+            return
+        if bool(mine.get("onoff_matched", True)) != bool(self.sw.s.get("onoff_matched", True)):
+            self.sw.set("onoff_matched", bool(mine.get("onoff_matched", True)))
+        if bool(mine.get("profiles_matched")) != bool(self.sw.s.get("profiles_matched")):
+            self.sw.set_profiles_matched(bool(mine.get("profiles_matched")))
+
     def open_features(self):
         from ui.features_window import FeaturesWindow
         dlg = FeaturesWindow(self, self.sw)
@@ -204,6 +221,7 @@ class SettingsScreen:
             PROFILES_WORDS, lambda on: self.sw.set_profiles_matched(on), "#profiles-matched", 5)
         for part in (self.chk_matched.parentWidget(), self.chk_profiles.parentWidget()):
             features.gate(part, "match_loudness")
+        features.keep("match loudness", "match_loudness", self._take_matched, self._give_matched)
         lay.addWidget(box)
 
         # (the condition first, with its symbol and colour, as the line about the EQ on Devices; the folder's path under

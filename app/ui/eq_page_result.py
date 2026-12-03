@@ -493,6 +493,7 @@ class EqResult:
         if not features.shown("sliders") and self.view_btns["sliders"].isChecked():
             self.set_view("table", remember=False)
         self.draw_handles_again()
+        self.kept_changed()
 
     def set_view(self, view, remember=True):
         if view == "sliders" and not features.shown("sliders"):  # (Sliders is hidden: the table, your choice kept)

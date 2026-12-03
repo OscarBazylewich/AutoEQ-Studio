@@ -1,5 +1,6 @@
 """Settings › Features on Make an EQ (ui\\features.py): Simple hides the less-used parts of the page, Advanced shows
 them again, and the Guide leaves out the steps of hidden features. One page for the file (the eq_screen fixture)."""
+import copy
 import inspect
 
 import pytest
@@ -9,8 +10,8 @@ from ui import features, guide, guide_eq, tour
 
 
 class _Sw:
-    def __init__(self):
-        self.s = {}
+    def __init__(self, s=None):
+        self.s = s if s is not None else {}
 
     def save(self):
         pass
@@ -72,6 +73,68 @@ def test_simple_hides_the_less_used_parts_and_advanced_shows_them(eq_screen, che
     qt.pump(120)
     after = [n for n, w in parts.items() if not w.isVisible()]
     check("features: Advanced shows every part again", after == [] and len(page._handles) == handles, after)
+
+
+def test_a_hidden_features_values_are_the_defaults(eq_screen, check):
+    page = eq_screen.page
+    S, D, L, st = page.S, page.meta["defaults"], page.listen, page.settings
+    before, graph = copy.deepcopy(S), copy.deepcopy(page.sw.s.get("graph"))
+    sw = _Sw(page.sw.s)  # (the page's own settings: the graph's views are in them)
+    kept = lambda: sw.s.get("features_kept") or {}
+    try:
+        features.choose(sw, "advanced")
+        S["target_adjust"]["tilt"] = -1.0
+        st.changed("scoring.band_hz.0", S["scoring"]["band_hz"][0] + 15)
+        st.changed("best_fit.filter_counts", [3, 4])  # (an automatic setting, made yours)
+        st.changed("best_fit.q_min", 0.7)
+        page.set_mode("site_sweep")
+        page.set_graph_option(view="rel", y="40")
+        L.ears.set_data("split")
+        L.ears_changed()
+        qt.pump(200)
+        mine = copy.deepcopy(S)
+        features.choose(sw, "simple")
+        qt.pump(200)
+        check("hidden values: Simple makes the target adjustments 0", S["target_adjust"] == D["target_adjust"]
+              and not st.adjusted(), S["target_adjust"])
+        check("hidden values: Simple puts the settings back to their defaults, and none is a value of yours",
+              S["scoring"]["band_hz"][0] == D["scoring"]["band_hz"][0] and S["best_fit"]["q_min"] == D["best_fit"]["q_min"]
+              and S["auto"]["manual"] == [] and S["auto"]["enabled"] is True,
+              (S["scoring"]["band_hz"], S["best_fit"]["q_min"], S["auto"]))
+        check("hidden values: Simple's method is the one of Your EQ app",
+              S["mode"] == page.app_values().get("mode", D["mode"]) != "site_sweep", S["mode"])
+        g = page.sw.s.get("graph") or {}
+        check("hidden values: Simple shows the graph as at the start, an EQ in both ears",
+              (g.get("view"), g.get("y")) == ("abs", "auto") and page.view_combo.currentData() == "abs"
+              and L.ears.currentData() == "both", g)
+        check("hidden values: your values are put aside in the settings",
+              set(kept()) == {"eq adjust", "eq settings", "eq method", "eq graph", "listen ears"}
+              and kept()["eq settings"]["manual"] == ["best_fit.filter_counts"], sorted(kept()))
+        features.settle()
+        check("hidden values: nothing more is put aside while they stay hidden (the automatic values are not yours)",
+              set(kept()) == {"eq adjust", "eq settings", "eq method", "eq graph", "listen ears"}
+              and kept()["eq settings"]["values"].get("best_fit.q_min") == 0.7, kept().get("eq settings"))
+        features.choose(sw, "custom", [])
+        qt.pump(200)
+        same = {k: S[k] == mine[k] for k in ("target_adjust", "scoring", "mode")}
+        check("hidden values: Custom brings your values back, with every feature hidden too", all(same.values())
+              and S["best_fit"]["q_min"] == 0.7 and S["best_fit"]["filter_counts"] == [3, 4]
+              and "best_fit.filter_counts" in S["auto"]["manual"] and kept() == {}
+              and (page.sw.s["graph"].get("view"), page.sw.s["graph"].get("y")) == ("rel", "40")
+              and page.yrange_combo.currentData() == "40" and L.ears.currentData() == "split",
+              (same, S["best_fit"]["filter_counts"], S["auto"], kept()))
+    finally:
+        features.load({})
+        sw.s.pop("features_kept", None)
+        sw.s.pop("features", None)
+        for k in list(S):
+            S[k] = copy.deepcopy(before[k]) if k in before else S[k]
+        page.set_graph_option(**{"view": "abs", "y": "auto", "channels": False, **(graph or {})})
+        page._show_graph_options()
+        L.ears.set_data("both")
+        L.ears_changed()
+        page.changed(curves=True)
+        qt.pump(300)
 
 
 def test_the_guide_leaves_out_the_steps_of_hidden_features(eq_screen, check):

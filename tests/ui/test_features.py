@@ -81,6 +81,60 @@ def test_a_gated_control_follows_its_feature(qapp, check):
     top.deleteLater()
 
 
+class _Value:
+    """A value of a feature, as a page keeps one: 0 is its default."""
+
+    def __init__(self, v=0):
+        self.v = v
+
+    def take(self):
+        if self.v == 0:
+            return None
+        mine, self.v = self.v, 0
+        return mine
+
+    def give(self, mine):
+        self.v = mine
+
+
+def test_a_hidden_features_value_is_its_default(check):
+    sw, a, b = _Sw(), _Value(7), _Value(0)
+    features.choose(sw, "advanced")
+    features.keep("test a", "history", a.take, a.give)
+    features.keep("test b", "trace", b.take, b.give)
+    check("kept values: a value of a feature in sight stays as it is", a.v == 7 and "features_kept" not in sw.s
+          or sw.s.get("features_kept") == {}, sw.s)
+    features.choose(sw, "simple")
+    check("kept values: Simple puts the default in use and your value aside, in the settings; a default one is not "
+          "put aside", (a.v, b.v) == (0, 0) and sw.s["features_kept"] == {"test a": 7}, sw.s)
+    a.v = 3  # (changed out of sight, as a History entry shown would)
+    features.settle()
+    check("kept values: a hidden value changed again is the default again, and the first one put aside stays",
+          a.v == 0 and sw.s["features_kept"] == {"test a": 7}, sw.s)
+    features.choose(sw, "custom", ["trace"])
+    check("kept values: Custom brings your value back, also for a feature that it hides",
+          a.v == 7 and sw.s["features_kept"] == {}, sw.s)
+    a.v = 3
+    features.settle()
+    features.choose(sw, "custom", [])
+    check("kept values: with Custom a hidden feature keeps the value it has", a.v == 3 and sw.s["features_kept"] == {},
+          sw.s)
+    features.choose(sw, "simple")
+    late = _Value(0)
+    features.keep("test a", "history", late.take, late.give)  # (the page made again, at the next start)
+    features.choose(sw, "advanced")
+    check("kept values: a value put aside comes back at a later start too", late.v == 3, late.v)
+    features.choose(sw, "simple")
+    features.forget("test a")
+    features.choose(sw, "advanced")
+    check("kept values: a forgotten value does not come back", late.v == 0 and sw.s["features_kept"] == {}, sw.s)
+    gone = _Value(5)
+    features.keep("test gone", "history", gone.take, gone.give)
+    del gone
+    features.choose(sw, "simple")
+    check("kept values: a value whose page has gone is passed over", "test gone" not in sw.s["features_kept"], sw.s)
+
+
 def test_the_settings_row_and_the_window(devices_window, qapp, check):
     from ui.features_window import FeaturesWindow
     w = devices_window
@@ -115,7 +169,25 @@ def test_the_settings_row_and_the_window(devices_window, qapp, check):
               sw.s.get("features"))
         dlg.close()
         dlg.deleteLater()
+        features.choose(sw, "advanced")
+        was = sw.s.get("onoff_matched", True), bool(sw.s.get("profiles_matched"))
+        sw.set("onoff_matched", False)
+        sw.set_profiles_matched(True)
+        features.choose(sw, "simple")
+        check("settings: Simple puts Match loudness's two settings as at the start (the hotkey's on, the profiles' "
+              "off), and yours aside", sw.s["onoff_matched"] is True and sw.s["profiles_matched"] is False
+              and sw.s["features_kept"].get("match loudness") == {"onoff_matched": False, "profiles_matched": True},
+              sw.s.get("features_kept"))
+        features.choose(sw, "advanced")
+        qapp.processEvents()
+        check("settings: Advanced brings your two Match loudness settings back, in their tick boxes too",
+              sw.s["onoff_matched"] is False and sw.s["profiles_matched"] is True and not win.chk_matched.isChecked()
+              and win.chk_profiles.isChecked() and "match loudness" not in sw.s["features_kept"],
+              (sw.s["onoff_matched"], sw.s["profiles_matched"]))
+        sw.set("onoff_matched", was[0])
+        sw.set_profiles_matched(was[1])
     finally:
+        sw.s.pop("features_kept", None)
         if had is None:
             sw.s.pop("features", None)
         else:

@@ -94,8 +94,10 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                 'body': ['Selects how much of the app shows. Simple shows the usual steps: select '
                                          'the files, calculate, save or use the EQ, and listen. Advanced shows all '
                                          'the features. Custom shows the features that you selected.',
-                                         'A feature that you hide keeps its values. For example, a target keeps '
-                                         'its adjustments when Adjust… does not show.']},
+                                         'Simple uses the default values of the features that it hides. For example, '
+                                         'a target has no adjustments. Your values come back with Advanced or '
+                                         'Custom.',
+                                         'With Custom, a feature that you hide keeps its values.']},
                                {'key': '#features-select',
                                 'title': 'Select features…',
                                 'body': ['Opens a window with a tick box for each feature, in the parts of the '

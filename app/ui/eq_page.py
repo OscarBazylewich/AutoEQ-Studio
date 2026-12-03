@@ -43,6 +43,7 @@ from ui.eq_page_files import EqFiles
 from ui.eq_page_graph import EqGraph
 from ui.eq_page_handles import EqHandles
 from ui.eq_page_history import EqHistory
+from ui.eq_page_kept import EqKept
 from ui.eq_page_live import EqLive
 from ui.eq_page_parts import FORMAT_NAMES, MODE_HINT, Notices, label
 from ui.eq_page_result import EqResult
@@ -82,7 +83,7 @@ class _Held:
             preload.release()
 
 
-class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, QWidget):
+class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, EqKept, QWidget):
     def __init__(self, sw, status):
         super().__init__()
         self.sw, self._window_status = sw, status  # (the per-device part, for Use on device; the window's line)
@@ -254,6 +255,7 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
             self._lists_timer = QTimer(self, interval=500, timeout=self._lists_loaded)
             self._lists_timer.start()
             self.ready = True
+            self.keep_values()  # (Settings › Features: a hidden feature's values are its defaults)
         finally:
             self._hold.release()
         # (This PC: once the window has drawn the page, a frame later; searched meanwhile, it made that drawing longer)
@@ -379,6 +381,7 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         off = [f for f in exports.FORMATS if S["export"].get(f) and f != file and f not in own]
         for f in exports.FORMATS:
             S["export"][f] = f == file
+        self.app_chosen()
         self.changed(curves=self.site_values_change(was, S["mode"]))
         if off:  # (said at Your EQ app, the control you used: UI-RULES 24. Gemini's finding 13, 2026-11-27)
             names = [FORMAT_NAMES.get(f, f) for f in off]
@@ -401,12 +404,15 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
 
     def apply_bands(self, a):
         """A graphic EQ app's sliders: its range and steps, or the defaults when it states none (settings.js)."""
-        S, lim = self.S, self.meta.get("limits", {})
+        self.S["best_fit"]["bands"].update(self.bands_of(a))
+
+    def bands_of(self, a):
+        lim = self.meta.get("limits", {})
         d = self.meta["defaults"]["best_fit"]["bands"]
         g = a.get("bands_gain") or [d["gain_min"], d["gain_max"]]
-        S["best_fit"]["bands"]["gain_min"] = max(g[0], lim.get("best_fit.bands.gain_min", {}).get("min", -1e9))
-        S["best_fit"]["bands"]["gain_max"] = min(g[1], lim.get("best_fit.bands.gain_max", {}).get("max", 1e9))
-        S["best_fit"]["bands"]["step"] = a.get("bands_step") or d["step"]
+        return {"gain_min": max(g[0], lim.get("best_fit.bands.gain_min", {}).get("min", -1e9)),
+                "gain_max": min(g[1], lim.get("best_fit.bands.gain_max", {}).get("max", 1e9)),
+                "step": a.get("bands_step") or d["step"]}
 
     def set_mode(self, mode):
         was = self.S["mode"]

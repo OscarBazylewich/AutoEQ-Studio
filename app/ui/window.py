@@ -108,7 +108,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
     def __init__(self, sw, app):
         super().__init__()
         self.sw, self.app = sw, app
-        features.load(sw.s)  # (Settings › Features: which parts show)
+        features.load(sw.s, sw)  # (Settings › Features: which parts show)
         self.setWindowTitle("AutoEQ Studio")
         self.setWindowIcon(icons.app_icon())
         # (within the screen's room: 760 high was under a laptop's taskbar at 150 %; 1200 wide, so the top bar, which is
