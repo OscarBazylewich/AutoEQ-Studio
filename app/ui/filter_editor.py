@@ -23,8 +23,8 @@ import math
 from PySide6.QtCore import QEvent, QPointF, QRectF, QSignalBlocker, QSize, QTimer, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import (QAbstractItemView, QAbstractSlider, QCheckBox, QGridLayout, QHBoxLayout, QHeaderView,
-                               QLabel, QLineEdit, QScrollArea, QSlider, QStackedWidget, QStyle, QTableWidget,
-                               QToolButton, QVBoxLayout, QWidget)
+                               QLabel, QLineEdit, QScrollArea, QSlider, QStackedWidget, QStyle, QStyleOptionButton,
+                               QTableWidget, QToolButton, QVBoxLayout, QWidget)
 
 from ui import theme
 from ui.eq_page_parts import tab_order
@@ -459,6 +459,12 @@ class FilterEditor(QWidget):
             tick = QCheckBox()
             tick.setChecked(on)
             tick.setAccessibleName(f"Filter {i + 1} on")
+            # (as wide as its square: a tick box keeps room for words at its right also when it has none, and the
+            # tick and the ✕ were 9 px left of the slider's line; the user, 2026-12-02)
+            tick.ensurePolished()
+            opt = QStyleOptionButton()
+            opt.initFrom(tick)
+            tick.setFixedWidth(tick.style().subElementRect(QStyle.SE_CheckBoxIndicator, opt, tick).width())
             tick.toggled.connect(lambda v, f=f: (f.__setitem__("enabled", v), self._edited(),
                                                  QTimer.singleShot(0, self.rebuild)))  # (not inside its own signal)
             fl.addWidget(tick)
@@ -468,8 +474,14 @@ class FilterEditor(QWidget):
             x.setAccessibleName(f"Remove filter {i + 1}")
             x.clicked.connect(lambda _=False, i=i: self.delete(i))
             fl.addWidget(x)
+            # (the ✕ is in the middle of a button wider than the tick box: room at the left, half as wide as the
+            # difference, so the square and the ✕ are as far from the slider's line each)
+            x.ensurePolished()
+            fl.insertSpacing(0, max(0, x.sizeHint().width() - tick.width()) // 2)
             g.addWidget(foot, 5, col, Qt.AlignHCenter)
-            g.setColumnStretch(col, 1)  # (the columns share the width when they fit, as a graphic EQ's across the card)
+        # (the columns start at the left, each as wide as its parts, and the room left over is after the last: the
+        # user, 2026-12-02. They shared the card's width before: one filter was in the middle, far from its dB scale)
+        g.setColumnStretch(len(self.filters) + 2, 1)
         self.sliders_empty = None
         if not self.filters:  # (the table's gray line, in the room right of the pre-amp: the view was blank there)
             from ui.window_parts import EmptyText

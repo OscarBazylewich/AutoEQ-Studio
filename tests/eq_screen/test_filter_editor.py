@@ -466,8 +466,8 @@ def _sliders(ed):
 
 def test_sliders_drawn_as_a_graphic_eq(own_editor, check):
     # (the user's ask: the sliders more polished. Each filled from 0 dB to its gain in the accent, its track in the
-    # theme's, the dB marked at the left with a line across at each, each filter's number as on the EQ graph, and the
-    # columns sharing the card's width when they fit)
+    # theme's, the dB marked at the left with a line across at each, each filter's number as on the EQ graph. The
+    # columns start at the left, each as wide as its parts: the user, 2026-12-02; they shared the card's width)
     from PySide6.QtWidgets import QLabel
     from ui import filter_editor, theme
     ed = own_editor
@@ -483,15 +483,22 @@ def test_sliders_drawn_as_a_graphic_eq(own_editor, check):
         numbers = [lab.text() for lab in ed.sliders_scroll.widget().findChildren(QLabel) if "&nbsp;" in lab.text()]
         xs = [w.mapTo(ed, w.rect().center()).x() for w in sl]
         even = max(xs[1] - xs[0], xs[2] - xs[1]) - min(xs[1] - xs[0], xs[2] - xs[1]) <= 2
-        wide = xs[-1] - xs[0] > ed.width() // 2
+        at_left = xs[1] - xs[0] <= 150 and xs[-1] < ed.width() * 0.7  # (three columns in a window of 820 px)
+        from PySide6.QtWidgets import QCheckBox, QToolButton
+        holder = ed.sliders_scroll.widget()
+        tick = next(w for w in holder.findChildren(QCheckBox) if w.accessibleName() == "Filter 1 on")
+        x = next(w for w in holder.findChildren(QToolButton) if w.accessibleName() == "Remove filter 1")
+        pair = (tick.mapTo(ed, tick.rect().center()).x() + x.mapTo(ed, x.rect().center()).x()) / 2
     finally:
         ed.set_view("table")
     check("filters: the Sliders view is a graphic EQ's: a slider filled from 0 dB to its gain in the accent (its track "
           "the theme's), the dB marked at the left (every 6 dB, 0 among them), each filter numbered as its handle on "
-          "the EQ graph, the columns sharing the width when they fit",
+          "the EQ graph, the columns side by side from the left, the room left over after the last",
           _near(between, t["accent"]) and _near(above, t["strong"]) and filter_editor.ticks(12) == [-12, -6, 0, 6, 12]
           and filter_editor.ticks(30) == [-24, -12, 0, 12, 24] and len(numbers) == 3 and "1" in numbers[0]
-          and "○" in numbers[1] and even and wide, (between, above, numbers, xs))
+          and "○" in numbers[1] and even and at_left, (between, above, numbers, xs, ed.width()))
+    check("filters: a column's tick box and ✕ are in the middle under its slider (the tick box kept room for words, and the ✕ is in a wider button: "
+          "the two were 9 px to the left)", abs(pair - xs[0]) <= 2, (pair, xs[0]))
 
 
 def test_slider_moves_where_it_is_clicked_and_dragged(own_editor, check):
