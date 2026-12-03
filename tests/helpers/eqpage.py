@@ -25,7 +25,7 @@ OLD_START = {
     "export": {"graphic": True, "poweramp": True, "uapp": True, "soundsource": True, "voicemeeter": True,
                "rockbox": True, "convolution": True},
     "performance": {"cores": 2},
-    "auto": {"enabled": False},
+    "auto": {"enabled": False, "fixed": True},  # ("fixed": the settings file keeps them off, eq.settings.load)
 }
 DEVICE = "Headset|EarPods"  # (the stand-in device's key)
 
@@ -147,7 +147,7 @@ def quick_run(s, counts=(3, 5)) -> dict:
     """A quick Best fit run with the Run button (lines 1528-1532): automatic settings off, these filter counts, no
     random starts, boosts up to 6 dB, Q up to 2, not seeded from the website's; waited for (180 s). The result."""
     page = s.page
-    page.S["auto"]["enabled"] = False
+    page.S["auto"].update(enabled=False, fixed=True)
     page.S["best_fit"].update(filter_counts=list(counts), random_starts=0, gain_max=[6], q_max=[2], seed_with_site=False)
     before = page.run_result
     page.run_btn.click()  # (the button itself, as the old check did: a click passes Qt's checked=False on)

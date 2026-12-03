@@ -1298,7 +1298,7 @@ class Tracer:
             self.set_auto_value("fmax", fmax, None)
 
     def mark_your_value(self, k):
-        """A control the user changed: theirs (with automatic settings on)."""
+        """A control the user changed: theirs (with the automatic settings on: no control turns them off)."""
         if self.ta["enabled"] and not self.is_your_value(k):
             self.ta["manual"].add(k)
 

@@ -56,7 +56,7 @@ def test_handing_a_value_back(eq_screen, fold, check):
     st.make_auto("best_fit.filter_counts")
     # was eq_checks.py:1517
     check("ui: settings: handing a value back gives it to the automatic settings again (auto tag)",
-          "best_fit.filter_counts" not in page.S["auto"]["manual"] and f.tag.text() == "automatic", page.S["auto"]["manual"])
+          "best_fit.filter_counts" not in page.S["auto"]["manual"] and f.tag.text() == "default", page.S["auto"]["manual"])
 
 
 def test_website_profile(eq_screen, fold, check):
@@ -84,9 +84,9 @@ def test_automatic_settings_off(eq_screen, fold, check):
           not f.tag.isVisible() and st.why.text() == "" and not st.why_fold.isVisibleTo(st.fold), st.why.text())
 
 
-def test_rows_say_the_condition_and_the_tick_box_says_nothing(eq_screen, check, monkeypatch):
-    # (the text survey, 2026-11-23: the Settings row says "automatic" or "manual"; the Automatic settings tick box
-    # no longer puts a message in the status line; the More settings row lists only what the method in use has there;
+def test_rows_say_the_condition(eq_screen, check, monkeypatch):
+    # (the Settings row says the fit range: until 1.7.14 "automatic" or "manual" came first, the state of the tick
+    # box Automatic settings, which went (the user, 2026-12-03); the More settings row lists only what the method in use has there;
     # the column title Value of Adjust… has no tooltip, as the ⓘ after it has those words)
     from PySide6.QtWidgets import QLabel
     page, st = eq_screen.page, eq_screen.page.settings
@@ -97,7 +97,7 @@ def test_rows_say_the_condition_and_the_tick_box_says_nothing(eq_screen, check, 
     try:
         for on in (True, False):
             st.auto_switched(on)
-            rows[on] = st.fold.summary.text().split(" · ")[0]
+            rows[on] = st.fold.summary.text()
         for mode in ("best_fit", "site_sweep", "site_single"):
             page.set_mode(mode)
             more[mode] = st.adv.summary.text()
@@ -106,8 +106,9 @@ def test_rows_say_the_condition_and_the_tick_box_says_nothing(eq_screen, check, 
         page.changed()
         st.refresh()
     tips = {h.text(): h.toolTip() for h in st.adjust().dlg.findChildren(QLabel) if h.text() in ("Value", "Hz", "Q")}
-    check("ui: settings: the Settings row says automatic or manual, and the tick box Automatic settings puts no "
-          "message in the status line", rows == {True: "automatic", False: "manual"} and said == [], (rows, said))
+    check("ui: settings: the Settings row says the fit range, with no \"automatic\" or \"manual\" before it, and the "
+          "code's switch puts no message in the status line",
+          all(r.startswith("Fit range ") and " · " not in r for r in rows.values()) and said == [], (rows, said))
     check("ui: settings: the More settings row lists the layout and the limits only with Best fit, and the search "
           "ranges only with Website AutoEQ: find the best settings",
           # (CPU cores only with the two methods that use it, in their tabs: 2026-11-27)
@@ -141,3 +142,29 @@ def test_one_search(eq_screen, check):
           and not hasattr(page, "sa_btns")
           and "level" not in old["auto"] and old["best_fit"]["fight_penalty"] == [0.004],
           (bf["fight_penalty"], bf["q_max"], what, est, old["auto"], old["best_fit"]["fight_penalty"]))
+
+
+def test_settings_row_open_and_closed(eq_screen, check):
+    # (the user, 2026-12-03: Revert to defaults in the Settings row, after the title, while Settings is open; the
+    # row's fit range only while it is closed, as the Fit range boxes say it when open; About these settings under
+    # the fields)
+    from helpers import qt
+    st = eq_screen.page.settings
+    was = st.fold.btn.isChecked()
+    seen = {}
+    try:
+        for on in (True, False):
+            st.fold.btn.setChecked(on)
+            qt.pump(5)
+            seen[on] = (st.revert_btn.isVisibleTo(st.fold), st.fold.summary.isVisibleTo(st.fold),
+                        st.fold.summary.text()[:9])
+            if on:
+                under = st.fold.body_lay.indexOf(st.why_fold) > st.fold.body_lay.indexOf(st.form) >= 0
+                left = st.revert_btn.mapTo(st.fold, st.revert_btn.rect().topLeft()).x() - \
+                    st.fold.btn.mapTo(st.fold, st.fold.btn.rect().topRight()).x()
+    finally:
+        st.fold.btn.setChecked(was)
+    check("settings: open, the Settings row has Revert to defaults after its title and no fit range; closed, the "
+          "fit range and no button; About these settings is under the fields",
+          seen == {True: (True, False, "Fit range"), False: (False, True, "Fit range")} and under and 0 < left < 40,
+          (seen, under, left))

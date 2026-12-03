@@ -329,7 +329,7 @@ TERMS = [{'title': 'Curves and sound',
                               'values).'],
                      'see': ['best-fit']},
                     {'id': 'automatic-settings',
-                     'title': 'Automatic settings, “custom” and ↺',
+                     'title': 'Default values, “custom” and ↺',
                      'body': ['When you select a target and a measurement, the app adjusts these settings of the '
                               'method for them:',
                               ['The fit range.',
@@ -338,9 +338,9 @@ TERMS = [{'title': 'Curves and sound',
                                'The maximum Q.',
                                'If it uses a low shelf.'],
                               '“About these settings” gives the cause of each value.',
-                              'If you change a setting, it shows “custom”, and the app keeps your value. “custom ↺” '
-                              'makes it automatic again. To use all settings as they are, clear Automatic '
-                              'settings.'],
+                              'A value that the app set shows “default”. If you change a setting, it shows '
+                              '“custom”, and the app keeps your value. “custom ↺” makes it default again. '
+                              '“Revert to defaults” does this for all your values.'],
                      'see': ['speed-accuracy']},
                     {'id': 'speed-accuracy',
                      'title': 'The settings that the app tries',
@@ -573,8 +573,8 @@ QUESTIONS = [{'id': 'q-which-method',
               'see': ['unit-variation', 'seal', 'match-loudness']},
              {'id': 'q-yours',
               'q': 'A setting shows “custom”.',
-              'body': ['You changed it. So, the automatic settings do not change it. “custom ↺” makes it '
-                       'automatic again.'],
+              'body': ['You changed it. So, the app does not change it. “custom ↺” makes it default '
+                       'again.'],
               'see': ['automatic-settings']},
              {'id': 'q-auto-why',
               'q': 'How the automatic settings get their values',

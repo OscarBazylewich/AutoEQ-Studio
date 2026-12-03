@@ -74,6 +74,22 @@ def test_saved_gain_ranges_load_as_they_are(tmp_path, check):
           "back to the default", got == [want for _saved, want in cases], list(zip(cases, got)))
 
 
+def test_loaded_settings_have_the_automatic_settings_on(tmp_path, check):
+    # (the user, 2026-12-03: the tick box Automatic settings went, so settings saved with them off would have no
+    # control to turn them on. A file with "fixed" keeps them as they are: the tests' starting settings)
+    got = {}
+    for name, auto in (("off", {"enabled": False, "manual": ["best_fit.q_max"]}), ("on", {"enabled": True}),
+                       ("fixed", {"enabled": False, "fixed": True})):
+        sp = os.path.join(tmp_path, f"{name}.json")
+        with open(sp, "w", encoding="utf-8") as fh:
+            json.dump({"auto": auto}, fh)
+        a = settings.load(sp)["auto"]
+        got[name] = (a["enabled"], a["manual"])
+    check("settings: settings saved with the automatic settings off load with them on, their custom values kept; "
+          "a file whose \"auto\" has \"fixed\" keeps them off",
+          got == {"off": (True, ["best_fit.q_max"]), "on": (True, []), "fixed": (False, [])}, got)
+
+
 def test_not_settings_at_all(check):
     # was eq_checks.py:127
     check("settings: something that isn't settings at all gives the defaults",

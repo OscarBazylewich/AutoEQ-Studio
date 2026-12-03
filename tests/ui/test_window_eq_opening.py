@@ -674,7 +674,7 @@ def controls(title):
     if title == "How to make an EQ":
         return [page.target_combo, page.measurement_combo, page.sa, page.run_btn, page.plot]
     if title == "Custom values":
-        return [None, page.settings.auto_on]
+        return [None, page.settings.revert_btn]
     if title == "Your EQs to compare":
         return [button("The selected EQ"), button("From an EQ file"), button("Paste filters")]
     return [win.help_btn, page.sa]
@@ -837,7 +837,7 @@ def test_the_guide_markers_with_what_the_step_lights(markers, check):
           d.get("closed") is True and d.get("on_target") is True and d.get("in_view") is True, d or err)
     low, small = d.get("values") or {}, d.get("values, smallest") or {}
     check("window: with Windows' animation effects off, the step Custom values in a window 1000x600 and in the smallest "
-          "window has the marker of its second line on the tick box Automatic settings, the tick box all in sight: "
+          "window has the marker of its second line on the button Revert to defaults, the button all in sight: "
           "the page moves once at most, and the lit settings keep 60 % or more of what they showed (with a page that "
           "never moved, no marker showed there)",
           all(x.get("step") == "Custom values" and x.get("shown") is True and _drawn_right(x, 2, whole_controls=True)

@@ -267,7 +267,7 @@ def test_tracers_guide(s, check):
     # are in the list of steps, not on the card)
     wrong = [(title, has, shown) for title, has, shown, opts in play if shown != has or opts]
     check("guide: the card's Play demo shows on a step with a demo and not on one without (the tracer's “How to "
-          "trace a graph”, “Automatic settings” …); Play all steps and the speed are not on the card",
+          "trace a graph”, “Default values” …); Play all steps and the speed are not on the card",
           not wrong and sum(not has for _t, has, _s, _o in play) >= 5, (wrong, play))
     tw.close()
 

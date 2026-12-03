@@ -190,11 +190,11 @@ One column, from the top to the bottom:
   Close (on the right side of its title) shows the result that was there before the manual EQ, or no result. If you
   changed the EQ, it stays in "EQs that you made", and you can open it again. If it is empty, it closes. If it has no
   changes, it closes, and Undo in the message can open it again.
-- Settings and More settings (in EQ method, click to open or close them): the values of the automatic settings, or
-  your values. Each label is above its box. "About these settings" (click to open it) tells you how the app adjusts
-  each value. A value that you change shows "custom", and ↺ makes it automatic again. More settings has a tab for
-  each part (the tab of a method shows only with that method). In a number box that you clicked, ↑ ↓ or the mouse
-  wheel change the value by one step.
+- Settings and More settings (in EQ method, click to open or close them): the default values, which the app sets
+  for your files, or your values. Each label is above its box. "About these settings" (click to open it) tells you
+  how the app sets each value. A value that you change shows "custom", and ↺ makes it default again. "Revert to
+  defaults" does this for all your values. More settings has a tab for each part (the tab of a method shows only
+  with that method). In a number box that you clicked, ↑ ↓ or the mouse wheel change the value by one step.
   All lists are from A to Z (numbers in their sequence). A list with more than 15 items (More settings › Layout, the
   Source list of Find…, …) opens with a search box at the top. Best fit can start from your filters (More settings ›
   Best fit). Type them, or use "Edit as a table…" or "Load an EQ file…". The graph shows them as "With your filters".
@@ -279,9 +279,9 @@ step at a time.
    them as the difference from a target ("compensated"). For a difference from a target, also select that target in
    "Target of the graph". The tracer then adds the target to the curves. The add button is Add as measurement (the
    curves become the measurement that you use) or Add as target. Save .txt… makes a file for other apps.
-The automatic settings adjust the color tolerance, the points per octave and the range to save for the image.
+The app sets the default color tolerance, points per octave and range to save for the image.
 The tracer always reads the labels and follows the curves as accurately as possible (about 1 s). A value
-that you change shows "custom" (↺ makes it automatic again).
+that you change shows "custom" (↺ makes it default again; "Revert to defaults" does this for all your values).
 Keys: T D E H the tools, A Trace automatically, S Smooth, F Show all, + and - zoom, Delete clears the curve,
 Ctrl+Z undo. The mouse wheel zooms, and the right button (or Space) moves the image. On a touch screen, two fingers
 zoom and move the image. With one finger, a tap traces and a finger that moves drags.

@@ -214,8 +214,8 @@ def test_overridden_follows_a_note_without_a_period(eq_screen, check):
         page.changed()
     check("settings: in About these settings, “(overridden)” follows the note of a value of yours with no period "
           "before it; the other notes show as they are",
-          lines == ["custom · Automatic: Maximum 16 filters: made up for the test, with its cause (overridden)",
-                    "custom · Automatic: Maximum 16 filters: no period (overridden)", "Not a value of yours."],
+          lines == ["custom · Default: Maximum 16 filters: made up for the test, with its cause (overridden)",
+                    "custom · Default: Maximum 16 filters: no period (overridden)", "Not a value of yours."],
           lines)
 
 
@@ -347,17 +347,22 @@ def test_about_these_settings_hidden_while_automatic_settings_is_off(eq_screen, 
     was, was_open = bool(page.S["auto"]["enabled"]), st.fold.btn.isChecked()
     st.fold.btn.setChecked(True)
     try:
-        st.auto_on.setChecked(True)
+        st.auto_switched(True)
         on = (st.why_fold.isVisibleTo(st.fold), st.why.text() != "")
-        st.auto_on.setChecked(False)
+        st.auto_switched(False)
         off = (st.why_fold.isVisibleTo(st.fold), st.why.text())
-        st.auto_on.setChecked(True)
+        st.auto_switched(True)
         again = st.why_fold.isVisibleTo(st.fold)
     finally:
-        st.auto_on.setChecked(was)
+        st.auto_switched(was)
         st.fold.btn.setChecked(was_open)
-    check("settings: About these settings shows while Automatic settings is on, and is hidden with no words while it "
-          "is off", on == (True, True) and off == (False, "") and again, (on, off, again))
+    check("settings: About these settings shows while the automatic settings are on, and is hidden with no words "
+          "while they are off (the code's switch: no control has it)",
+          on == (True, True) and off == (False, "") and again, (on, off, again))
+    from PySide6.QtWidgets import QCheckBox
+    boxes = [c.text() for c in st.fold.findChildren(QCheckBox) if c.text() == "Automatic settings"]
+    check("settings: no tick box Automatic settings, and no line of the custom values (the user, 2026-12-03)",
+          boxes == [] and not hasattr(st, "auto_on") and not hasattr(st, "mine_text"), boxes)
 
 
 def test_graph_card_title_lined_up_with_the_cards(eq_screen, check):

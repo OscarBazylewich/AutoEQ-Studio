@@ -133,7 +133,7 @@ def test_tab_row_by_row_on_the_page(shown, check):
     auto = (seq(), want())
     check("gain ranges on the page: Tab goes from Frequency “to” values row by row (first box, second box, ✕), then "
           "Add a range, the tag, and Q from: after Add a range, and after a click on “custom ↺”",
-          added[0] == added[1] and auto[0] == auto[1] and f.tag.text() == "automatic",
+          added[0] == added[1] and auto[0] == auto[1] and f.tag.text() == "default",
           ([type(w).__name__ for w in added[0]], len(added[1]), [type(w).__name__ for w in auto[0]], len(auto[1])))
 
 

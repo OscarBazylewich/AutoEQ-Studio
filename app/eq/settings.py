@@ -192,7 +192,7 @@ PAIR_NAMES = {"site_single.freq_low": "Frequency range", "site_single.gain_min":
               "best_fit.q_min": "Q range", "best_fit.low_shelf_freq.0": "Low shelf frequencies",
               "best_fit.high_shelf_freq.0": "High shelf frequencies", "best_fit.bands.gain_min": "The sliders' range",
               "scoring.band_hz.0": "Fit range"}
-# What Settings calls each setting that can be automatic ("Custom values: …" there, and the notes of the automatic
+# What Settings calls each setting that can be automatic (Revert to defaults there counts them, and the notes of the automatic
 # settings that name one: autoset)
 AUTO_NAMES = {
     "scoring.band_hz.1": "Fit up to", "site_single.rows": "Filter rows", "site_single.freq_high": "Frequency to",
@@ -394,6 +394,15 @@ def with_auto(user):
 
 
 # ---------------------------------------------------------------- settings.json and presets
+def _always_automatic(cfg):
+    """Settings and presets that you load have the automatic settings on: the tick box that turned them off went
+    in 1.7.15 (the user, 2026-12-03), so a file that had them off would have no control to turn them on. A file
+    whose "auto" has "fixed": true keeps them as it has them (the tests' starting settings: no screen writes it)."""
+    if not cfg["auto"].get("fixed"):
+        cfg["auto"]["enabled"] = True
+    return cfg
+
+
 _SAVE_LOCK = threading.Lock()
 
 
@@ -424,7 +433,7 @@ def load(path=PATH):
             except OSError:
                 pass
             user = {}
-    return with_auto(user)
+    return _always_automatic(with_auto(user))
 
 
 def save(cfg, path=PATH):
@@ -462,7 +471,7 @@ def read_preset(name):
     if not isinstance(p, dict):
         raise ValueError(f"Preset “{name}” is missing or unreadable")
     p["files"] = load()["files"]
-    return with_auto(p)
+    return _always_automatic(with_auto(p))
 
 
 def load_preset(name):

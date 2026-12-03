@@ -539,10 +539,10 @@ def test_tracer_help_lines(eq_screen, check):
     img, _s = sample_image()
     tw.load_image(img, "Sample IEM")
     eq_screen.wait_for(lambda: not tw.reading and not tw.loading, 60)
-    bare = {"Automatic settings": tw.auto_on, "Points per octave": tw.ppo, "Name": tw.name}
+    bare = {"Points per octave": tw.ppo, "Name": tw.name}
     got = {n: (w.toolTip(), bool(w.accessibleName()), qt.description(w), bool(help_window.entry_of_widget(w)))
            for n, w in bare.items()}
-    check("help: Automatic settings, Points per octave and Name of the tracer show no tooltip, and keep their name "
+    check("help: Points per octave and Name of the tracer show no tooltip, and keep their name "
           "for a screen reader and their entry in Help", all(v == ("", True, "", True) for v in got.values()), got)
     limits = {"d1": "trace.db", "d2": "trace.db", "f1": "trace.hz", "f2": "trace.hz", "fmin": "trace.save",
               "fmax": "trace.save"}

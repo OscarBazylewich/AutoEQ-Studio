@@ -16,7 +16,7 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
             'file-formats'],
  'slot:method': ['', 'best-fit', 'website-autoeq', 'q-which-method'],
  'sa': ['', 'speed-accuracy', 'best-fit'],
- '#auto-on': ['Sets the fit range, filter counts and gain/Q limits; your typed values stay', 'automatic-settings', 'q-yours'],
+ '#auto-on': ['Makes all your custom values default again', 'automatic-settings', 'q-yours'],
  'rig_convert.enabled': ['Compensates for rig differences so the EQ corrects the device, not the rig', 'rig-conversion', 'rig', 'q-rigs'],
  'target_adjust.tilt': ['Tilts the full target: − gives more bass, + gives more treble', 'target-adjustments'],
  'target_adjust.bass_gain': ['', 'target-adjustments', 'shelf'],
@@ -196,11 +196,12 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'this is some seconds. If no EQ can have the same sound as the target, it is up to '
                                     'about 90 seconds.']},
                           {'key': '#auto-on',
-                           'title': 'Automatic settings',
-                           'body': ['Adjusts the settings of the method for your measurement and target. These are the '
-                                    'fit range, the filter counts, the minimum and maximum gain, the Q limits and '
-                                    'the shelves. A setting that you change shows “custom”, and the app keeps it. '
-                                    'Off: the app uses each setting as it is.',
+                           'title': 'Revert to defaults',
+                           'body': ['The app sets the default values of the method for your measurement and target. '
+                                    'These are the fit range, the filter counts, the minimum and maximum gain, the Q '
+                                    'limits and the shelves. A setting that you change shows “custom”, and the app '
+                                    'keeps it. This button makes all your custom values default again. You can '
+                                    'use it while a setting that shows here is custom.',
                                     'More settings has the other settings, and the app sets them for you too.']}]},
                {'title': 'Target › Adjust',
                 'items': [{'key': 'target_adjust.tilt',

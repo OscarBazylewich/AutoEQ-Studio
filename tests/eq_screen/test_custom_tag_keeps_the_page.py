@@ -1,5 +1,5 @@
 """Make an EQ's Settings: the "custom ↺" tag of a setting, pressed with the keyboard (ui\\forms.py's Field.set_tag;
-2026-11-15, found by the verifier of the Calculate fault). The tag goes off when it says "automatic", and Qt gave the
+2026-11-15, found by the verifier of the Calculate fault). The tag goes off when it says "default", and Qt gave the
 focus of a control that goes off to the next control in the page's order: the next setting, and the page scrolled to
 it (670 px to 791 px, measured). Now the value's box beside the tag gets the focus first, after it shows the automatic
 value (a box with the focus keeps what it shows), and the page stays where it is. One page for the file (the eq_screen
@@ -25,7 +25,7 @@ def test_custom_tag_with_the_keyboard_keeps_the_page(eq_screen, check):
     from ui.forms import Fold, number_text
     page = eq_screen.page
     st = page.settings
-    fold = st.auto_on.parentWidget()
+    fold = st.form.parentWidget()
     while fold is not None and not isinstance(fold, Fold):
         fold = fold.parentWidget()
     fold.btn.setChecked(True)  # (Settings open)
@@ -46,8 +46,11 @@ def test_custom_tag_with_the_keyboard_keeps_the_page(eq_screen, check):
     _tab_to(tag)
     area = page.page_area
     bar, vp = area.verticalScrollBar(), area.viewport()
-    # (the tag at the bottom of the view: the next setting is under it, out of sight)
-    bar.setValue(tag.mapTo(area.widget(), QPoint(0, 0)).y() + tag.height() - vp.height() + 2)
+    # (the tag and its box at the bottom of the view: the next setting is under them, out of sight. The box is the
+    # taller one: until 1.7.14 the row of the custom values above went with the last custom value, which moved the
+    # box up into sight)
+    low = max(w.mapTo(area.widget(), QPoint(0, 0)).y() + w.height() for w in (tag, field.box))
+    bar.setValue(low - vp.height() + 2)
     qt.pump(100)
     at, had, said, shown = bar.value(), QApplication.focusWidget() is tag, tag.text(), field.box.text()
     try:
@@ -58,7 +61,7 @@ def test_custom_tag_with_the_keyboard_keeps_the_page(eq_screen, check):
         check("settings: Space on a setting's “custom ↺” tag makes the value automatic, the page stays where it "
               "is, and the focus goes to the value's box beside the tag, in sight (the page scrolled to the next "
               "setting, 121 px)",
-              had and said == "custom ↺" and tag.text() == "automatic" and bar.value() == at
+              had and said == "custom ↺" and tag.text() == "default" and bar.value() == at
               and f is field.box and seen,
               (path, had, said, tag.text(), at, bar.value(), type(f).__name__ if f else None, f is field.box, seen))
         check("settings: the box of a value made automatic with the keyboard shows the automatic value (a box with "
@@ -90,7 +93,7 @@ def test_the_box_shows_new_values_only_until_the_focus_goes(eq_screen, check):
     from ui.forms import Fold, number_text
     page = eq_screen.page
     st = page.settings
-    fold = st.auto_on.parentWidget()
+    fold = st.form.parentWidget()
     while fold is not None and not isinstance(fold, Fold):
         fold = fold.parentWidget()
     fold.btn.setChecked(True)  # (Settings open)

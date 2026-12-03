@@ -18,7 +18,7 @@ STEP_FEATURES = {"Adjust the target (optional)": ("adjust",),
                  "More than one measurement of the same model?": ("other_meas",),
                  "Automatic or manual": ("manual",), "Or make it manually": ("manual",),
                  "Select an EQ method": ("website",),
-                 "Automatic settings": ("settings",), "Custom values": ("settings",),
+                 "Default values": ("settings",), "Custom values": ("settings",),
                  "Start from your filters": ("settings",), "Settings": ("settings",),
                  "Edit on the EQ graph": ("handles",), "Compare by ear": ("hide_names", "two_ears"),
                  "Presets": ("presets",), "History": ("history",),
@@ -289,6 +289,16 @@ def eq_steps(page):
         api.stage(page.mode_hint.text, page.mode_hint.setText, MODE_HINT.get(to, ""))
         yield from api.at(page.mode_hint, 0.5, 0.5, 1300, say="The ⓘ after its label: its function")
 
+    def values_open():
+        """Settings open, and Revert to defaults usable for the step: with no custom value it is gray, and the
+        step's second line points at it."""
+        auto_fold_open()
+        st.revert_btn.setEnabled(True)
+
+    def values_close():
+        st.refresh()  # (the button as the settings have it)
+        auto_fold_close()
+
     def your_value_demo(api):
         """A value of your own typed into the method's first box: it's marked “custom ↺” (shown, not kept)."""
         f = _first_box()
@@ -306,9 +316,9 @@ def eq_steps(page):
         yield from api.key("Enter", 700)
         old = f.tag.text() if f.tag.isVisible() else None
         f.set_tag("yours")
-        # (the tag's words: "custom ↺" for "yours", "automatic" for "auto")
+        # (the tag's words: "custom ↺" for "yours", "default" for "auto")
         api.undo(lambda: f.set_tag(None if old is None else "yours" if old.startswith("custom") else "auto"))
-        api.say("It shows “custom ↺”. Click it to make it automatic again")
+        api.say("It shows “custom ↺”. Click it to make it default again")
         yield from api.at(f.tag, 0.5, 0.5, 1400)
 
     def _first_box():
@@ -774,30 +784,27 @@ def eq_steps(page):
                  "apps and devices. The website methods give the values to type in the AutoEQ of your "
                  "measurement's graph website.",
          "demo": [{"click": lambda: page.mode_combo, "say": "Click the method", "then": mode_demo}]},
-        # (About these settings is hidden while Automatic settings is off: then the step lights the rest, "alt")
-        {"chapter": "2 · Settings", "title": "Automatic settings",
-         "target": lambda: [st.fold.btn, st.fold.summary, st.auto_on, st.why_fold.btn] if st.auto_on.isChecked()
-         else None,
-         "alt": lambda: [st.fold.btn, st.fold.summary, st.auto_on], "before": auto_about_open,
+        # (About these settings is hidden while the automatic settings are off, which only the code and the tests
+        # can do: then the step lights the rest, "alt")
+        {"chapter": "2 · Settings", "title": "Default values",
+         "target": lambda: [st.fold.btn, st.why_fold.btn] if page.S["auto"]["enabled"] else None,
+         "alt": lambda: [st.fold.btn], "before": auto_about_open,
          "after": auto_about_close,
-         "text": "Settings (above Calculate) has the settings that you can change: the automatic settings, the "
-                 "filters, and Error and selection. About these settings tells you how each value was set; "
-                 "More settings has the rest. In a number box that you clicked, ↑ ↓ or the mouse wheel change "
-                 "the value by one step.",
-         "alt_text": "Settings (above Calculate) has the settings that you can change: the automatic settings, "
-                     "the filters, and Error and selection. With Automatic settings on, About these settings "
-                     "tells how each value was set; More settings has the rest. In a number box that you clicked, "
-                     "↑ ↓ or the mouse wheel change the value by one step.",
+         "text": "Settings (above Calculate) has the settings that you can change: the filters, and Error and "
+                 "selection. The app sets their default values for your files, and About these settings tells "
+                 "you how each value was set. More settings has the rest. In a number box that you clicked, "
+                 "↑ ↓ or the mouse wheel change the value by one step.",
+         "alt_text": "Settings (above Calculate) has the settings that you can change: the filters, and Error "
+                     "and selection. More settings has the rest. In a number box that you clicked, ↑ ↓ or the "
+                     "mouse wheel change the value by one step.",
          "demo": [{"at": lambda: st.fold.btn, "x": 0.1, "say": "Settings: the settings that you can change"},
-                  {"at": lambda: st.auto_on, "x": 0.1,
-                   "say": "They change with the measurement and the target that you selected"},
+                  {"at": lambda: st.form.fields["scoring.band_hz.1"].tag, "x": 0.5,
+                   "say": "Their default values change with the measurement and the target that you selected"},
                   {"at": lambda: st.form.fields["scoring.band_hz.0"].box, "x": 0.5,
                    "say": "A number box: ↑ ↓ or the mouse wheel, one step"},
                   {"at": lambda: st.why, "x": 0.3, "y": 0.3,
                    "say": "About these settings tells you how the app adjusts each value"}],
          "alt_demo": [{"at": lambda: st.fold.btn, "x": 0.1, "say": "Settings: the settings that you can change"},
-                      {"at": lambda: st.auto_on, "x": 0.1,
-                       "say": "They change with the measurement and the target that you selected"},
                       {"at": lambda: st.form.fields["scoring.band_hz.0"].box, "x": 0.5,
                        "say": "A number box: ↑ ↓ or the mouse wheel, one step"}]},
         {"chapter": "2 · Settings", "title": "The settings that the app tries", "target": lambda: [page.sa],
@@ -808,11 +815,11 @@ def eq_steps(page):
          "demo": [{"at": lambda: page.estimate, "x": 0.2, "say": "The number of EQs, and how long the app calculates"},
                   {"at": lambda: page.estimate, "x": 0.6, "say": "Its tooltip gives the settings that the app tries"}]},
         {"chapter": "2 · Settings", "title": "Custom values", "target": lambda: [st.form],
-         "before": auto_fold_open, "after": auto_fold_close,
+         "before": values_open, "after": values_close,
          "text": "If you change a setting, it shows “custom”, and new files don't change it. Click “custom ↺” "
-                 "to make it automatic again, or turn off Automatic settings.",
+                 "to make it default again, or Revert to defaults for all your values.",
          "demo": [{"run": your_value_demo, "say": "Type your value. Press Enter"},
-                  {"at": lambda: st.auto_on, "x": 0.1, "say": "Or disable Automatic settings"}]},
+                  {"at": lambda: st.revert_btn, "x": 0.5, "say": "Or Revert to defaults for all your values"}]},
         {"chapter": "2 · Settings", "title": "Start from your filters",
          "target": lambda: st.adv_form.fields["best_fit.start_filters"] if st.adv_form.fields["best_fit.start_filters"].isVisible() else None,
          "alt": lambda: page.mode_combo, "before": auto_settings_open, "after": auto_settings_close,

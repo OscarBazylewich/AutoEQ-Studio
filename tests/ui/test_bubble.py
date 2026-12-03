@@ -185,3 +185,17 @@ def test_a_control_scrolled_out_of_view(win, check):
     check("bubble: an ⓘ bubble closes when its control is scrolled out of view (it went over the top bar); a message "
           "goes to the window's bottom", out_first and in_view and showing and closed and near and bottom,
           (out_first, in_view, showing, closed, near, bottom))
+
+
+def test_a_bubble_is_an_announcement_not_an_alert(win, check, monkeypatch):
+    # (the user, 2026-12-03: for an alert, Qt plays Windows' sound "Asterisk" at each bubble, which was too loud)
+    from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent
+    from ui import bubble
+    sent = []
+    monkeypatch.setattr(bubble.QAccessible, "updateAccessibility", staticmethod(sent.append))
+    bubble.tell(win.nav["settings"], "Do this first.")
+    qt.pump(3)
+    kinds = [(type(e).__name__, e.type() == QAccessible.Alert) for e in sent]
+    check("bubble: a bubble's words go to a screen reader as an announcement, and no alert is sent (the alert "
+          "plays Windows' sound)", bool(sent) and all(isinstance(e, QAccessibleAnnouncementEvent) for e in sent)
+          and not any(alert for _n, alert in kinds), kinds)

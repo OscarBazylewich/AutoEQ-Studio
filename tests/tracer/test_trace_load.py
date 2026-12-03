@@ -80,7 +80,7 @@ def test_large_picture_loads_in_a_thread(eq_screen, monkeypatch, check):
     monkeypatch.setattr(tw, "read_labels", lambda: None)  # (its answer would change the axes: not this test's)
     # (the user's own settings go to the thread's Tracer: "Follow all grid lines" off and the automatic settings off)
     tw.every.setChecked(False)
-    tw.auto_on.setChecked(False)
+    tw.t.ta["enabled"] = False  # (the code's switch: no control has it)
     img = _large()
     tw.load_image(img, "Large graph")
     during = (tw.loading, tw.status.text(), tw.stage.isEnabled(), tw.side_scroll.isEnabled(),
@@ -107,7 +107,7 @@ def test_large_picture_loads_in_a_thread(eq_screen, monkeypatch, check):
     same = got == want
     settings = (tw.t.v["every"], tw.t.ta["enabled"])
     tw.every.setChecked(True)  # (back to the defaults: the screen is the file's)
-    tw.auto_on.setChecked(True)
+    tw.t.ta["enabled"] = True
     tw.close()
     slow = ("rgb_of", "picture_mark", "stage_image", "Tracer.load")
     check("tracer: the slow steps of the load of a large picture (the scale, the mark, the stage's picture, "

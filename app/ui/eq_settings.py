@@ -3,8 +3,9 @@ rows that open in the EQ method card, above Calculate and Start (the UI audit, 2
 settings that it uses, and the result 2,000 px below it).
 
 Settings (the ones used most):
-- Automatic settings: on or off; "Custom values" (each one made automatic again with "custom ↺", or all with Make all
-  automatic); About these settings (n), a row that opens (closed at the start, kept as you left it): each value and
+- The automatic settings: Revert to defaults, gray with no custom value (each one is made default again with
+  its "custom ↺", all with this button; no tick box "Automatic settings" and no line of the custom values since
+  1.7.15: the user, 2026-12-03); About these settings (n), a row that opens (closed at the start, kept as you left it): each value and
   the fact about your files it comes from
 - the method's own values: Website AutoEQ's seven; the website sweep's filter rows and the summary of its ranges;
   Best fit's filter counts and shelves
@@ -20,7 +21,7 @@ page's graph shows each change, and while it is out of sight or under the window
 Measurement card, under the Target's rows: it changes the target on the graph at once.
 
 A value the automatic settings fill in becomes "yours" once you change it (kept through new files
-until made automatic again); with them off nothing changes by itself. Settings that change the curves (target adjustments,
+until made default again); with them off nothing changes by itself. Settings that change the curves (target adjustments,
 the scored range, the website's levelling, the rig conversion) draw the graph again.
 
 EqSettings(page) keeps what the settings need; build_parts(slot, above, target_row, target_under, rig_slot) makes
@@ -31,7 +32,7 @@ between): Adjust… (its button on the Target row) with Rig change, the Settings
 not in the build: it was most of the build's "adjust" step (34 ms, now under 1 ms, offscreen, 2026-11-10).
 """
 from PySide6.QtCore import QEvent, QObject, QTimer, Qt
-from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QMessageBox,
+from PySide6.QtWidgets import (QDialog, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QMessageBox,
                                QPushButton, QVBoxLayout, QWidget)
 
 from ui import features, help_window, icons, placed, theme
@@ -199,7 +200,18 @@ class EqSettings:
 
         # ---------------------------------------------------------------- Settings (a row that opens, in EQ method)
         self.fold = Fold("Settings", sub=True)
-        self.fold.add(self._auto_box())
+        # (Revert to defaults in the Settings row after its summary, in sight while Settings is open; About these
+        # settings under the fields, above More settings: the user, 2026-12-03)
+        self.revert_btn = QPushButton("Revert to defaults")
+        self.revert_btn.clicked.connect(lambda: self.make_auto(None))
+        help_window.tag(self.revert_btn, "#auto-on")
+        self.fold.add_to_head(self.revert_btn)
+        self.revert_btn.setVisible(self.fold.btn.isChecked())
+        self.fold.toggled.connect(self.revert_btn.setVisible)
+        # (the row's fit range only while Settings is closed: open, the Fit range boxes under it say it (the user,
+        # 2026-12-03))
+        self.fold.summary.setVisible(not self.fold.btn.isChecked())
+        self.fold.toggled.connect(lambda on: self.fold.summary.setVisible(not on))
         self.sweep_note = QLabel()
         self.sweep_note.setWordWrap(True)
         theme.mark(self.sweep_note, role="muted")
@@ -232,6 +244,7 @@ class EqSettings:
 ]),
         ], self.limits, get, changed, make_auto, say, key_steps=KEY_STEPS)
         self.fold.add(self.form)
+        self.fold.add(self._about_box())
         self._label_checks()
         slot.addWidget(self.fold)
         features.gate(self.fold, "settings")
@@ -528,24 +541,7 @@ class EqSettings:
         label_checks(form or self.form)
 
     # ---------------------------------------------------------------- the automatic settings' box
-    def _auto_box(self):
-        w = QWidget()
-        v = QVBoxLayout(w)
-        v.setContentsMargins(0, 0, 0, 0)
-        self.auto_on = QCheckBox("Automatic settings")
-        self.auto_on.toggled.connect(self.auto_switched)
-        help_window.tag(self.auto_on, "#auto-on")
-        v.addWidget(self.auto_on)
-        self.mine_box = QWidget()
-        mb = QHBoxLayout(self.mine_box)
-        mb.setContentsMargins(0, 0, 0, 0)
-        self.mine_text = QLabel()
-        self.mine_text.setWordWrap(True)
-        mb.addWidget(self.mine_text, 1)
-        all_back = QPushButton("Make all automatic")
-        all_back.clicked.connect(lambda: self.make_auto(None))
-        mb.addWidget(all_back)
-        v.addWidget(self.mine_box)
+    def _about_box(self):
         # About these settings: a row that opens, closed at the start (the UI audit, 2026-11-08: its list was between
         # the tick box and the settings; as the tracer's, UI-RULES 12); kept open or closed for the next start
         sw = self.page.sw
@@ -558,8 +554,7 @@ class EqSettings:
         self.why_fold.add(self.why)
         self.why_fold.toggled.connect(lambda on: sw is not None and sw.s.get("about_settings_open") != on
                                       and sw.set("about_settings_open", on, tell=False))
-        v.addWidget(self.why_fold)
-        return w
+        return self.why_fold
 
     # ---------------------------------------------------------------- reading and changing
     def get(self, path):
@@ -603,10 +598,12 @@ class EqSettings:
         self.refresh()
 
     def auto_switched(self, on):
+        """The automatic settings on or off. No control does this since 1.7.15 (the tick box went: the user,
+        2026-12-03), and settings that you load have them on: for the code and the tests."""
         self.page.S["auto"]["enabled"] = bool(on)
         # (the curves again: the Website values are filled in, or stay, only with the automatic settings on)
         self.page.changed(curves=True)
-        self.refresh()  # (no message: the tick box and the Settings row's summary show the change, the text survey)
+        self.refresh()
 
     def load_your_filters(self):
         f, _ = QFileDialog.getOpenFileName(self.fold, "Load an EQ file", "", "EQ files (*.txt *.cfg *.csv);;All files (*)")
@@ -714,10 +711,9 @@ class EqSettings:
     # ---------------------------------------------------------------- showing
     def refresh(self):
         S, a = self.page.S, self.page.auto or {}
+        # (no control turns the automatic settings off: settings that you load have them on, eq.settings.load. The
+        # code and the tests can have them off)
         on = bool(S["auto"]["enabled"])
-        self.auto_on.blockSignals(True)
-        self.auto_on.setChecked(on)
-        self.auto_on.blockSignals(False)
         mine = [p for p in self.your_values() if self.is_auto_path(p)]
         notes = (a.get("notes") or []) if on else []
         hand = self.method() == "manual"
@@ -733,25 +729,22 @@ class EqSettings:
                 # (a note that is a sentence, as the limits of an EQ app, loses its last period here: "(overridden)"
                 # follows it as the last word of the line)
                 text = text[:-1] if text.endswith(".") and not text.endswith("..") else text
-                items.append(f"<li><span style='color:{t['accent_text']}'>custom</span> · Automatic: {text} "
+                items.append(f"<li><span style='color:{t['accent_text']}'>custom</span> · Default: {text} "
                              "(overridden)</li>")
             else:
                 items.append(f"<li>{text}</li>")
         self.why.setText("<ul style='margin-left:-20px'>" + "".join(items) + "</ul>" if items else
-                         ("Select a target and measurement to enable automatic settings." if on else ""))
+                         ("Select a target and measurement to set the default values" if on else ""))
         self.why_head.setText(f"About these settings ({len(notes)})" if notes else "About these settings")
-        # (hidden while Automatic settings is off: it has nothing to tell then, and an empty row that opens would stay)
+        # (hidden while the automatic settings are off: it has nothing to tell then)
         self.why_fold.setVisible(on)
         # (only the custom values whose boxes show now: one of another method, or AutoEQ TrebleStartFrom with Best
         # fit, was named with no box in sight to reset it. One with a box in no form (best_fit.high_shelf) is named
-        # too: Make automatic resets it)
+        # too: Revert to defaults resets it)
         forms = self.forms()
         seen = [p for p in mine if any(f.applies(p) for f in forms)
                 or not hand and not any(p in f.fields for f in forms)]
-        self.mine_box.setVisible(on and bool(seen))
-        # (eq.settings' names for these settings: the automatic notes that name a setting use them too)
-        self.mine_text.setText("Custom values: " + ", ".join(self.eq_settings.AUTO_NAMES.get(p, p) for p in seen)
-                               + " (click “custom ↺” to reset)")
+        self.revert_btn.setEnabled(on and bool(seen))
         tags = {p: ("yours" if p in mine else "auto") for p in self.auto_paths} if on else {}
         if S["site"].get("profile") == "custom":  # (Other: the app fills none of the Website values)
             tags = {p: t for p, t in tags.items() if not p.startswith("site.")}
@@ -783,8 +776,7 @@ class EqSettings:
                  if s.strip() and not s.strip().lower().startswith(("#", ";", "//", "preamp")) and ": off" not in s.lower()])
         self.mine_note.setText(f"{n} starting filter{'s' if n != 1 else ''}" if n else "")
         hz = lambda v: f"{v / 1000:g} kHz" if v >= 1000 else f"{v:g} Hz"
-        self.fold.summary.setText(f"{'automatic' if on else 'manual'} · fit range "
-                                  f"{hz(S['scoring']['band_hz'][0])}–{hz(S['scoring']['band_hz'][1])}")
+        self.fold.summary.setText(f"Fit range {hz(S['scoring']['band_hz'][0])}–{hz(S['scoring']['band_hz'][1])}")
         # (only what the method in use has in More settings: the layout and the limits are Best fit's, the search
         # ranges are Website AutoEQ: find the best settings', CPU cores both's; the first item with a capital letter)
         own = {"best_fit": "layout, limits, CPU, ", "site_sweep": "search ranges, CPU, "}.get(self.method(), "")

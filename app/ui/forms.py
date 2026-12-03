@@ -8,8 +8,8 @@ a wrong one turns the box red with the reason (and isn't used); leaving a box wi
 the limit and says so. A box's tooltip is its Help line and its limits (help_texts.HELP; a "to" box shares its "from"
 box's). The rows of ranges take only valid values instead: no red box and no message (the owner, 2026-11-25).
 
-The automatic settings: a box they fill in has a tag beside it, "automatic", or "custom ↺" once you've changed it
-(the tag hands it back). A Form is a list of rows in sections; show(predicate) hides a row when it doesn't apply.
+The automatic settings: a box they fill in has a tag beside it, "default" ("automatic" until 1.7.14; the user,
+2026-12-03), or "custom ↺" once you've changed it (the tag hands it back). A Form is a list of rows in sections; show(predicate) hides a row when it doesn't apply.
 
 The layout (the UI audit, 2026-11-08, the user's selections): each setting is a cell with its label above its box
 (+ its tag), and the cells go side by side in columns of one width (CELL), as many as the width holds (FlowLayout):
@@ -741,7 +741,7 @@ class Field(QWidget):
         was, self._state = self._state, state
         # (your value made automatic: the box shows the value in use, also with the caret in it. A click on the tag
         # with the mouse leaves the focus in the box (a tag takes none on a click), so the box kept your value under
-        # "automatic", and your next key made the whole of it yours again: the critique of feature 4, 2026-11-24)
+        # "default", and your next key made the whole of it yours again: the critique of feature 4, 2026-11-24)
         if was == "yours" and state != "yours":
             if self.editing():
                 self._focus_from_tag = True  # (it shows the automatic value that comes later too)
@@ -755,15 +755,15 @@ class Field(QWidget):
             self.box.setFocus(Qt.OtherFocusReason)
         self.tag.setVisible(bool(state))
         if state:
-            self.tag.setText("custom ↺" if state == "yours" else "automatic")
-            self.tag.setToolTip("Click to reset to automatic" if state == "yours" else "Edit to make it custom")
+            self.tag.setText("custom ↺" if state == "yours" else "default")
+            self.tag.setToolTip("Click to revert to default" if state == "yours" else "Edit to make it custom")
             self.tag.setEnabled(state == "yours")
         if self._pair is not None:
             self._pair_tags()
 
     def _pair_tags(self):
-        """A pair with both values automatic shows one "automatic" for the two (the second box's), not "automatic
-        automatic" (Gemini's finding 7, 2026-11-27). With one value custom, each box keeps its own tag, so "custom ↺"
+        """A pair with both values automatic shows one "default" for the two (the second box's), not "default
+        default" (Gemini's finding 7, 2026-11-27). With one value custom, each box keeps its own tag, so "custom ↺"
         still resets only its own box."""
         first, second = self._pair
         first.tag.setVisible(bool(first._state) and not (first._state == second._state == "auto"))
@@ -1131,7 +1131,7 @@ class Fold(QFrame):
             theme.mark(self, card=True)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(*((0, 0, 0, 0) if sub else (4, 2, 4, 4)))
-        head = placed(lay, QHBoxLayout())
+        head = self.head = placed(lay, QHBoxLayout())
         self.btn = QToolButton()
         self.btn.setText(title)
         self.btn.setCheckable(True)
@@ -1156,4 +1156,13 @@ class Fold(QFrame):
 
     def add(self, w):
         self.body_lay.addWidget(w)
+        return w
+
+    def add_to_head(self, w):
+        """A control in the title's row, after the title and its summary (Revert to defaults: at the left, the
+        user, 2026-12-03; alone at the row's right end it looked out of place)."""
+        self.head.setStretchFactor(self.summary, 0)
+        self.head.addSpacing(8)
+        self.head.addWidget(w)
+        self.head.addStretch(1)
         return w

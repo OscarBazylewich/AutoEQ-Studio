@@ -217,23 +217,23 @@ def test_chosen_rows_buttons_pointed_at(eq_screen, check):
 
 
 def test_cards_content_at_one_inset(eq_screen, check):
-    # (2026-10-23: the Automatic settings card, a card frame, kept Qt's own 9 px layout margin on top of the card's
+    # (2026-10-23: the card of About these settings (then Automatic settings), a card frame, kept Qt's own 9 px layout margin on top of the card's
     # padding: its heading, its fold and its words started 5 px further in than the numbered cards' under it)
     from PySide6.QtCore import QPoint
     from ui import theme_sheet
     tw = _new(eq_screen)
-    auto, axes = tw.auto_on.parentWidget(), tw.boxes["d1"].parentWidget()
+    auto, axes = tw.why.parentWidget(), tw.boxes["d1"].parentWidget()
     red = next(lab for lab in axes.findChildren(QLabel) if lab.text() == "Red lines (dB)")
 
     def sides(w, card):  # (how far in from the card's left edge, and from its right edge)
         at = w.mapTo(card, QPoint(0, 0)).x()
         return at, card.width() - at - w.width()
-    got = {"Automatic settings": sides(tw.auto_on, auto)[0], "Why these settings": sides(tw.why, auto)[0],
-           "the card's right": sides(tw.auto_state, auto)[1], "1 Axes": sides(red, axes)[0],
+    got = {"About these settings": sides(tw.why, auto)[0],
+           "the card's right": sides(tw.why, auto)[1], "1 Axes": sides(red, axes)[0],
            "1 Axes' right": sides(tw.boxes["d2"], axes)[1]}
     qt.close(tw)
     inset = theme_sheet.CARD + 1  # (inside its 1 px border)
-    check("tracer: the Automatic settings card's content starts and ends at a card's inset, as the numbered cards' "
+    check("tracer: the content of the card of About these settings starts and ends at a card's inset, as the numbered cards' "
           "under it", set(got.values()) == {inset}, (got, inset))
 
 
@@ -389,7 +389,7 @@ def test_one_step_at_a_time(eq_screen, check):
     for i in range(3):
         tw.show_tab(i)
         qt.pump(30)
-        shown.append([w.isVisible() for w in (tw.boxes["d1"], tw.auto_btn, tw.save_btn)] + [tw.auto_on.isVisible()])
+        shown.append([w.isVisible() for w in (tw.boxes["d1"], tw.auto_btn, tw.save_btn)] + [tw.why.btn.isVisible()])
     tw.show_tab(0)
     tw.activateWindow()
     tw.keyPressEvent(QKeyEvent(QEvent.KeyPress, Qt.Key_T, Qt.NoModifier))

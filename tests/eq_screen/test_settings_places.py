@@ -40,20 +40,22 @@ def test_treble_start_from_only_with_the_website_methods(places, check):
     page.S["auto"]["enabled"] = True
     st.changed("site.treble_start_from", 9000)
     try:
-        with_bf = (not st.mine_box.isHidden(), st.mine_text.text())
+        with_bf = (not st.revert_btn.isHidden(), st.revert_btn.isEnabled())
         _mode(places, "site_single")
-        with_site = (not st.mine_box.isHidden(), st.mine_text.text())
+        with_site = (not st.revert_btn.isHidden(), st.revert_btn.isEnabled())
     finally:
         st.make_auto("site.treble_start_from")
         _mode(places, "best_fit")
     # (Custom values named AutoEQ TrebleStartFrom with Best fit, with no box in sight to reset it)
-    check("settings: Custom values names AutoEQ TrebleStartFrom only while its box shows (a Website method)",
-          not with_bf[0] and with_site[0] and "AutoEQ TrebleStartFrom" in with_site[1], (with_bf, with_site))
+    check("settings: Revert to defaults can be used for a custom AutoEQ TrebleStartFrom only while its box shows (a "
+          "Website method); with Best fit the button is gray",
+          not with_bf[1] and with_site[1], (with_bf, with_site))
 
 
 def test_custom_value_with_no_box_named(places, check):
     # (a review of 2026-11-27: a custom value whose setting has a box in no form (High shelf, kept from older settings)
-    # was no longer named, so Custom values stayed hidden and Make all automatic could not reset it)
+    # was no longer named, so Custom values stayed hidden and Make all automatic, now Revert to defaults, could not
+    # reset it)
     from eq import settings
     page, st = places.page, places.page.settings
     path = "best_fit.high_shelf"
@@ -62,11 +64,14 @@ def test_custom_value_with_no_box_named(places, check):
     st.your_values().append(path)
     try:
         st.refresh()
-        shown = (not st.mine_box.isHidden(), st.mine_text.text())
+        shown = (st.revert_btn.text(), st.revert_btn.isEnabled())
+        st.revert_btn.click()
+        after = (path in st.your_values(), st.revert_btn.isEnabled())
     finally:
         st.make_auto(None)
-    check("settings: Custom values names a custom value whose setting has a box in no form, so Make all automatic "
-          "can reset it", not has_box and shown[0] and settings.AUTO_NAMES[path] in shown[1], (has_box, shown))
+    check("settings: Revert to defaults can be used for a custom value whose setting has a box in no form, and "
+          "resets it: gray again", not has_box and path in settings.AUTO_NAMES
+          and shown == ("Revert to defaults", True) and after == (False, False), (has_box, shown, after))
 
 
 def test_filter_rows_to_try_in_settings(places, check):
@@ -219,7 +224,7 @@ def test_manually_shows_only_a_manual_eqs_settings(places, check):
         seen[name] = ("".join("y" if _applies(st, p) else "-" for p in rows), tabs,
                       "best_fit.filter_counts" in notes, "site_single.rows" in notes, page.S["mode"])
         shown[name] = (st.why.text().count("<li>"), st.why_head.text(), st.adv.summary.text(),
-                       st.fold.summary.text().split(" · ")[1][:9])
+                       st.fold.summary.text()[:9])
     try:
         _mode(places, "site_single")
         look("Automatic")
@@ -248,7 +253,7 @@ def test_manually_shows_only_a_manual_eqs_settings(places, check):
     check("settings: on Manual, About these settings lists only the settings in sight (the fit range's line), "
           "and More settings' summary names only the saved files",
           1 <= m[0] < b[0] and m[1] == f"About these settings ({m[0]})" and m[2] == "Saved files"
-          and b[2].startswith("Layout, limits, CPU") and m[3] == "fit range" and shown["Manual"] ==
+          and b[2].startswith("Layout, limits, CPU") and m[3] == "Fit range" and shown["Manual"] ==
           shown["Manual, from Best fit"], shown)
 
 

@@ -23,11 +23,12 @@ HELP_TRACE = {'#tr-auto-on': ['', 'automatic-settings'],
 
 SETTINGS_TRACE = [{'title': 'Trace a graph image',
                    'items': [{'key': '#tr-auto-on',
-                              'title': 'Automatic settings (tracer)',
-                              'body': ["The app adjusts the tracer's settings for the image. These are color "
-                                       'tolerance, points per octave, the range to save and dashed lines. If you '
-                                       'change a setting, it shows “custom”. The app keeps your value until you click '
-                                       '↺ or open a new image.',
+                              'title': 'Default values (tracer)',
+                              'body': ["The app sets the default values of the tracer's settings for the image. "
+                                       'These are color tolerance, points per octave, the range to save and dashed '
+                                       'lines. If you change a setting, it shows “custom”. The app keeps your value '
+                                       'until you click ↺ or open a new image. “Revert to defaults” makes all your '
+                                       'values default again.',
                                        'The app always works carefully. It makes the labels larger before it reads them, '
                                        'and tries again if necessary. It puts the traced line between pixels. A traced '
                                        'line can stop before the end of the curve. Then it tries again as a dashed '

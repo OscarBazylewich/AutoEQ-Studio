@@ -70,7 +70,7 @@ def test_the_database_of_the_measurement(web, check):
     texts = {k: (b.currentData() if hasattr(b, "currentData") else b.text()) for k, b in boxes.items()}
     check("website values: the 7 boxes show HBB's values, each “automatic”; the settings keep the app's own (never "
           "the database's)", all(str(texts[k]) == str(v) for k, v in hbb.items())
-          and page.site_now() == dict(page.S["site"], **hbb) and set(tags.values()) == {"automatic"}
+          and page.site_now() == dict(page.S["site"], **hbb) and set(tags.values()) == {"default"}
           and all(page.S["site"][k] == v for k, v in site_values.APP_VALUES.items()), (texts, page.S["site"], tags))
     b = _boxes(st)
     check("website values: Gain from/to and Q from/to are off, show HBB's fixed values, no tag, the reason in their "
@@ -129,7 +129,7 @@ def test_a_value_of_your_own(web, check):
     back = (page.S["site"]["smooth_level"], f.box.text(), f.tag.text())
     check("website values: a value typed is yours (custom ↺) and stays through new curves; its tag shows the "
           "database's value again and puts the app's own back in the settings",
-          yours == (2, "2", "custom ↺") and back == (3, "5", "automatic"), (yours, back))
+          yours == (2, "2", "custom ↺") and back == (3, "5", "default"), (yours, back))
 
 
 def test_other(web, check):
@@ -225,11 +225,11 @@ def test_after_show_the_values_are_not_automatic_and_a_run_uses_them(web, check,
         _reload(web)
     check("website values: after History's Show, the 7 boxes show the entry's values, none “automatic”; the choice in "
           "the list stays; a run is asked with the same values as the graph (site_as_is)",
-          not any(t == "automatic" for t in tags.values()) and shown == {"smooth_level": "4", "norm_hz": "800"}
+          not any(t == "default" for t in tags.values()) and shown == {"smooth_level": "4", "norm_hz": "800"}
           and state == (True, "auto", "Showing the values of the EQ from History")
           and runs and all(b.get("site_as_is") is True for b in runs), (tags, shown, state, [b.get("site_as_is") for b in runs]))
     check("website values: once the curves change, the values are the database's again, automatic",
-          not page.site_as_is and st.adv_form.fields["site.smooth_level"].tag.text() == "automatic"
+          not page.site_as_is and st.adv_form.fields["site.smooth_level"].tag.text() == "default"
           and st.adv_form.fields["site.smooth_level"].box.text() == "5")
 
 

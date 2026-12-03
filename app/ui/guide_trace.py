@@ -58,10 +58,11 @@ def trace_steps(tw):
          "demo": [{"at": lambda: tw.stage, "x": 0.5, "y": 0.5, "say": "Drag, paste or open an image here"},
                   {"drag": lambda: tw.stage, "from": (0.35, 0.6), "to": (0.55, 0.45),
                    "say": "The right mouse button (or Space) moves the image. The mouse wheel zooms in and out."}]},
-        {"chapter": "Image", "title": "Automatic settings", "target": lambda: tw.auto_on.parentWidget(),
-         "text": "These settings adjust to the image: color tolerance, points per octave, the range to save "
-                 "and dashed lines. If a traced line stops before the end of the curve, it is traced again. A "
-                 "setting that you change shows “custom” until you click ↺ or open a new image."},
+        {"chapter": "Image", "title": "Default values", "target": lambda: tw.why.parentWidget(),
+         "text": "The default values of these settings are set for the image: color tolerance, points per octave, "
+                 "the range to save and dashed lines. If a traced line stops before the end of the curve, it is "
+                 "traced again. A setting that you change shows “custom” until you click ↺ or open a new image. "
+                 "Revert to defaults makes all your values default again."},
         {"chapter": "1 · Axes", "title": "Check the axes", "target": lambda: tw.boxes["d1"].parentWidget(),
          "before": tab(0),
          "text": "The red lines mark two dB grid lines, and the blue lines two frequency grid lines. Drag a wrong "
@@ -107,8 +108,8 @@ def trace_steps(tw):
         {"chapter": "2 · Trace", "title": "Line settings", "target": lambda: [tw.tol, tw.dashed], "before": tab(1),
          "text": "These two settings are for Trace automatically and Click curve. Color tolerance is how different "
                  "a color can be and stay part of the curve. With Dashed or dotted line, the traced line continues "
-                 "across the spaces in the curve. If a traced line stops at spaces, the automatic settings select "
-                 "this tick box.",
+                 "across the spaces in the curve. If a traced line stops at spaces, the app selects this tick "
+                 "box.",
          "demo": [{"at": lambda: tw.tol, "say": "Higher follows weaker colors"},
                   {"at": lambda: tw.dashed, "say": "For a dashed or dotted curve"}]},
         {"chapter": "3 · Save", "title": "The graph shows",

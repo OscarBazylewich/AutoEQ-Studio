@@ -358,9 +358,9 @@ def test_a_pair_both_automatic_shows_one_tag(qapp, check):
         # (Gemini's finding 7, 2026-11-27: Gain from (dB) showed "automatic automatic")
         check("settings boxes: a pair with both values automatic shows one “automatic”; with one value custom, each "
               "box keeps its own tag, so “custom ↺” resets only its box",
-              seen == {"both auto": ["automatic"], "from custom": ["custom ↺", "automatic"],
-                       "to custom": ["automatic", "custom ↺"], "both custom": ["custom ↺", "custom ↺"],
-                       "only to": ["automatic"], "both auto again": ["automatic"]}, seen)
+              seen == {"both auto": ["default"], "from custom": ["custom ↺", "default"],
+                       "to custom": ["default", "custom ↺"], "both custom": ["custom ↺", "custom ↺"],
+                       "only to": ["default"], "both auto again": ["default"]}, seen)
     finally:
         qt.close(dlg)
 
@@ -425,7 +425,7 @@ THREE = [[-12, 6], [-12, 9], [-16, 16]]  # (eq.settings' default)
 class _Ranges:
     """Gain ranges between two other settings (a list box and a number box), in a form with eq.settings' limits, in
     a dialog of its own, shown and active. Like the page: a value set is stored and the form refreshed with its tag
-    "custom ↺"; a click on the tag stores the automatic value again, the tag "automatic"."""
+    "custom ↺"; a click on the tag stores the automatic value again, the tag "default"."""
 
     def __init__(self, value, auto=None, key_steps=None):
         from PySide6.QtWidgets import QDialog, QVBoxLayout
@@ -646,11 +646,11 @@ def test_custom_tag_clicked_with_the_caret_in_the_box(ranges, check):
     qt.pump(20)
     box = (r.S["best_fit.filter_counts"], one.box.text(), one.tag.text(), one.box.hasFocus())
     # (the critique of feature 4, 2026-11-24: the tag takes no focus on a click, and the box kept your value under
-    # "automatic", so your next key made it yours again)
+    # "default", so your next key made it yours again)
     check("gain ranges: a mouse click on “custom ↺” with the caret in a box shows the automatic rows (their number "
-          "too)", before[0] == "custom ↺" and rows == ([[-12, 6]], [["-12", "6"]], "automatic", True), (before, rows))
+          "too)", before[0] == "custom ↺" and rows == ([[-12, 6]], [["-12", "6"]], "default", True), (before, rows))
     check("settings boxes: a mouse click on “custom ↺” with the caret in a list's box shows the automatic value in "
-          "the box", box == ([1, 2, 3], "1-3", "automatic", True), box)
+          "the box", box == ([1, 2, 3], "1-3", "default", True), box)
 
 
 def test_custom_tag_clicked_in_a_number_box(qapp, check):
@@ -680,7 +680,7 @@ def test_custom_tag_clicked_in_a_number_box(qapp, check):
         qt.pump(20)
         got = (S["site.norm_hz"], f.box.text(), f.tag.text(), f.box.hasFocus())
         check("settings boxes: a mouse click on “custom ↺” with the caret in a number box shows the automatic value",
-              got == (500, "500", "automatic", True), got)
+              got == (500, "500", "default", True), got)
     finally:
         qt.close(dlg)
 
@@ -766,7 +766,7 @@ def test_a_box_fixed_shows_the_value_off_with_its_reason(ranges, check):
           "setting's own value stays; without the lock the boxes are as before",
           fixed == ([["-12", "12"]], False, False, "Fixed on HBB (no gain boxes on its AutoEQ panel)", False, "0.5",
                     False, "Fixed on HBB (no Q boxes on its AutoEQ panel)", [[-12, 6], [-12, 9]])
-          and free == ([["-12", "6"], ["-12", "9"]], True, True, True, True, "automatic"), (fixed, free))
+          and free == ([["-12", "6"], ["-12", "9"]], True, True, True, True, "default"), (fixed, free))
 
 
 def _wheel(box, delta):

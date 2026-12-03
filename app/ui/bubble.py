@@ -11,7 +11,8 @@ stops all work until OK.
   shows). A window of its own keeps its message line in its footer (UI-RULES 1).
 - InfoMark(text): the ⓘ symbol after a label (the gray notes under the boxes, now behind it): its tooltip has the
   words; a click, Space or Enter shows them in a bubble, where links work.
-A screen reader hears a bubble as an alert. last(kind) gives the bubble shown last of a kind (for the tests).
+A screen reader hears a bubble's words as an announcement (not as an alert: for an alert, Qt plays Windows'
+sound "Asterisk" at each bubble, too loud for the user, 2026-12-03). last(kind) gives the bubble shown last of a kind (for the tests).
 """
 from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QAccessible, QColor, QKeySequence, QPainter, QPainterPath, QPen, QShortcut
@@ -121,10 +122,9 @@ class Bubble(QFrame):
         else:
             self._timer.stop()
         _last[self.kind] = self
-        ev = QAccessible.updateAccessibility
         try:
-            from PySide6.QtGui import QAccessibleEvent
-            ev(QAccessibleEvent(self, QAccessible.Alert))
+            from PySide6.QtGui import QAccessibleAnnouncementEvent
+            QAccessible.updateAccessibility(QAccessibleAnnouncementEvent(self, words))
         except (ImportError, RuntimeError, TypeError):  # (no screen reader support in this Qt)
             pass
 

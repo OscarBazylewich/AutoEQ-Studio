@@ -105,7 +105,7 @@ class EqKept:
         for p, v in (was.get("values") or {}).items():
             if p in paths:
                 es.set_path(S, p, copy.deepcopy(v))
-        S["auto"] = dict(S["auto"], enabled=bool(was.get("enabled", True)),
+        S["auto"] = dict(S["auto"], enabled=True,  # (values put aside by 1.7.14 or older may have them off)
                          manual=[p for p in was.get("manual") or [] if p in paths])
         self._kept_dirty = True
 
