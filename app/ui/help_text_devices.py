@@ -95,10 +95,10 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                 'body': ['Selects how much of the app shows. Simple shows the usual steps: select '
                                          'the files, calculate, save or use the EQ, and listen. Advanced shows all '
                                          'the features. Custom shows the features that you selected.',
-                                         'Simple uses the default values of the features that it hides. For '
-                                         'example, a target has no adjustments. Your values come back with Advanced '
-                                         'or Custom. For Custom, a tick box in the window of “Select features…” '
-                                         'selects this.']},
+                                         'At the start, a hidden feature works with its default values. For '
+                                         'example, a target has no adjustments. Your values come back when the '
+                                         'feature shows again. A tick box in the window of “Select features…” '
+                                         'changes this.']},
                                {'key': '#features-defaults',
                                 'title': 'Hidden features use their default values',
                                 'body': ['Ticked: a feature that you hide works with its default values. For '
@@ -106,9 +106,8 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'values come back when you show the feature again, or clear this box.',
                                          'Not ticked: a feature that you hide keeps its values. They stay in use, '
                                          'and you change them when the feature shows.',
-                                         'The box is for Custom, your own selection. At the start it is not '
-                                         'ticked. With Simple, the window shows it ticked: Simple always '
-                                         'uses the default values of the features that it hides.']},
+                                         'The box is for Simple and for Custom. At the start it is ticked. '
+                                         'With Advanced you cannot change it: Advanced hides no feature.']},
                                {'key': '#features-select',
                                 'title': 'Select features…',
                                 'body': ['Opens a window with a tick box for each feature, in the parts of the '

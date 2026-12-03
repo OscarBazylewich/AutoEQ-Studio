@@ -2,17 +2,17 @@
 calculate, save or use, listen); Advanced shows every part; Custom is your own selection, a tick for each feature
 (the user, 2026-12-02: "2 versions of the app", and a way to show any part you want). The split is in FEATURES.
 
-Kept in the settings as "features": {"mode": "simple" | "advanced" | "custom", "on": [keys], "defaults": {"simple":
-bool, "custom": bool}} ("on" is read for Custom only). With no such setting the app shows every part (Advanced):
-the settings of an earlier version, and the tests. The first start of a new install writes Simple (first_start).
+Kept in the settings as "features": {"mode": "simple" | "advanced" | "custom", "on": [keys], "defaults": bool}
+("on" is read for Custom only). With no such setting the app shows every part (Advanced): the settings of an
+earlier version, and the tests. The first start of a new install writes Simple (first_start).
 
 "defaults" is the tick box "Hidden features use their default values" of Select features…'s window (the user,
-2026-12-02: a value set in Advanced stayed in use on Simple, with no control to change it). Simple always uses the
-defaults of the features that it hides. The box is Custom's: in Settings, a box for each selection was not clear,
-and the window is where Custom is made. Ticked: a hidden feature's own values are put aside in the settings'
-"features_kept" and come back when the feature shows again, or the box is cleared. Not ticked: a hidden feature
-keeps the values it has. At the start it is not ticked ("simple" in the settings is always true: 1.7.11 and 1.7.12
-kept a tick for Simple too, which is no longer read).
+2026-12-02: a value set in Advanced stayed in use on Simple, with no control to change it). It is one tick for
+Simple and Custom, to use with either (the user, 2026-12-03; a tick for each was not clear, and one for Custom
+only was gray with Simple), and gray with Advanced, which hides nothing. Ticked, as at the start: a hidden feature's own values are put aside
+in the settings' "features_kept" and come back when the feature shows again, or the box is cleared. Not ticked: a
+hidden feature keeps the values it has. 1.7.11 to 1.7.13 kept {"simple": bool, "custom": bool}: read as Custom's
+tick when Custom is the selection, else as ticked.
 
 - gate(widget, key): the widget shows only while its feature does. Its own showing and hiding go on as before (the
   page shows and hides many of its controls itself): the gate remembers what the page last asked for.
@@ -53,9 +53,9 @@ FEATURES = (
 KEYS = tuple(k for k, _n, _g in FEATURES)
 MODES = (("simple", "Simple"), ("advanced", "Advanced"), ("custom", "Custom"))
 
-DEFAULTS_AT_START = {"simple": True, "custom": False}
+DEFAULTS_AT_START = True
 
-_state = {"mode": "advanced", "on": frozenset(), "defaults": dict(DEFAULTS_AT_START), "sw": None}
+_state = {"mode": "advanced", "on": frozenset(), "defaults": DEFAULTS_AT_START, "sw": None}
 _gates = []    # [_Gate]
 _watchers = []  # [fn or weak method]
 _holders = {}  # {name: (key, weak take, weak give)}: the values of keep()
@@ -72,13 +72,15 @@ def read(settings):
 
 
 def read_defaults(settings):
-    """{"simple": True, "custom": bool}: do hidden features use their default values, for each selection (Simple
-    always; Custom as its tick box says)."""
+    """Do hidden features use their default values: the tick kept in the settings (an older version's pair: see
+    the top)."""
     f = settings.get("features") if isinstance(settings, dict) else None
     d = f.get("defaults") if isinstance(f, dict) else None
-    d = d if isinstance(d, dict) else {}
-    custom = d["custom"] if isinstance(d.get("custom"), bool) else DEFAULTS_AT_START["custom"]
-    return {"simple": True, "custom": custom}
+    if isinstance(d, bool):
+        return d
+    if isinstance(d, dict) and f.get("mode") == "custom" and isinstance(d.get("custom"), bool):
+        return d["custom"]
+    return DEFAULTS_AT_START
 
 
 def load(settings, sw=None):
@@ -94,7 +96,7 @@ def load(settings, sw=None):
 def first_start(settings):
     """A new install: Simple, unless the settings have a selection."""
     if isinstance(settings, dict) and "features" not in settings:
-        settings["features"] = {"mode": "simple", "on": [], "defaults": dict(DEFAULTS_AT_START)}
+        settings["features"] = {"mode": "simple", "on": [], "defaults": DEFAULTS_AT_START}
 
 
 def mode():
@@ -113,25 +115,22 @@ def shown(key):
 
 
 def defaults():
-    """Do hidden features use their default values now (Advanced hides none)."""
-    return _state["defaults"].get(_state["mode"], False)
+    """Do hidden features use their default values (the tick; Advanced hides none)."""
+    return _state["defaults"]
 
 
 def set_defaults(sw, on):
-    """Custom's "Hidden features use their default values" ticked or cleared: kept, and every kept value follows
-    (at once when Custom is in use)."""
+    """"Hidden features use their default values" ticked or cleared: kept, and every kept value follows at once."""
     mode_now, keys = read(sw.s)
-    d = read_defaults(sw.s)
-    d["custom"] = bool(on)
-    sw.s["features"] = {"mode": mode_now, "on": sorted(keys), "defaults": d}
-    _state["sw"], _state["defaults"] = sw, d
+    sw.s["features"] = {"mode": mode_now, "on": sorted(keys), "defaults": bool(on)}
+    _state["sw"], _state["defaults"] = sw, bool(on)
     _use(_state["mode"], _state["on"])
     sw.save()
 
 
 def choose(sw, new_mode, on=None, defaults=None):
     """You selected Simple, Advanced or Custom (on: Custom's ticks; None keeps the ones it had, and a first Custom
-    starts from what was in sight; defaults: Custom's "Hidden features use their default values", None keeps it).
+    starts from what was in sight; defaults: the tick of "Hidden features use their default values", None keeps it).
     Kept, and every gated part follows at once."""
     if on is not None:
         on = frozenset(on) & frozenset(KEYS)
@@ -139,11 +138,9 @@ def choose(sw, new_mode, on=None, defaults=None):
         on = read(sw.s)[1]
         if new_mode == "custom" and not on:
             on = keys_on()
-    d = read_defaults(sw.s)
-    if defaults is not None:
-        d["custom"] = bool(defaults)
+    d = read_defaults(sw.s) if defaults is None else bool(defaults)
     sw.s["features"] = {"mode": new_mode, "on": sorted(on), "defaults": d}
-    _state["sw"], _state["defaults"] = sw, sw.s["features"]["defaults"]
+    _state["sw"], _state["defaults"] = sw, d
     _use(new_mode, on)
     sw.save()
 

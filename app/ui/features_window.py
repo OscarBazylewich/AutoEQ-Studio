@@ -3,7 +3,9 @@
 (ui\\features.py's FEATURES) in the parts of the app, and in its last row "Hidden features use their default values"
 (ui\\features.py's "defaults"), then Close. With Custom, a tick shows or hides its feature at once. With Simple or
 Advanced the window shows what that selection does, and no box can be used (the user, 2026-12-02: a tick there
-made the selection Custom, which was not clear): the line after the list says to select Custom."""
+made the selection Custom, which was not clear): the line after the list says to select Custom. The last row's
+box can be used with Simple and with Custom (the user, 2026-12-03: one tick for the two; some want Simple with
+their own values kept). With Advanced it is gray: Advanced hides no feature."""
 from PySide6.QtWidgets import QCheckBox, QDialog, QGroupBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
 from ui import features, help_window, placed
@@ -54,10 +56,8 @@ class FeaturesWindow(QDialog):
         for col in columns:
             col.addStretch(1)
         foot = placed(v, QHBoxLayout())
-        # (the user, 2026-12-02: here, not in Settings. It is Custom's. With Simple it shows what Simple does:
-        # ticked)
         self.chk_defaults = QCheckBox("Hidden features use their default values")
-        self.chk_defaults.toggled.connect(self.ticked)
+        self.chk_defaults.toggled.connect(self.defaults_ticked)
         help_window.tag(self.chk_defaults, "#features-defaults")
         foot.addWidget(self.chk_defaults)
         foot.addStretch(1)
@@ -79,7 +79,7 @@ class FeaturesWindow(QDialog):
                 c.setChecked(key in on)
                 c.setEnabled(custom)
             self.chk_defaults.setChecked(features.defaults())
-            self.chk_defaults.setEnabled(custom)
+            self.chk_defaults.setEnabled(mode != "advanced")
         finally:
             self._showing = False
         self.words.setText("Tick the features to show" if custom else
@@ -88,5 +88,8 @@ class FeaturesWindow(QDialog):
     def ticked(self):
         if self._showing or features.mode() != "custom":  # (with Simple or Advanced its boxes can't be used)
             return
-        features.choose(self.sw, "custom", [k for k, c in self.boxes.items() if c.isChecked()],
-                        defaults=self.chk_defaults.isChecked())
+        features.choose(self.sw, "custom", [k for k, c in self.boxes.items() if c.isChecked()])
+
+    def defaults_ticked(self, on):
+        if not self._showing:
+            features.set_defaults(self.sw, on)
