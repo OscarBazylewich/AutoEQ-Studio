@@ -1,6 +1,6 @@
-"""Make an EQ's values of the features that Simple hides (Settings › Features, ui\\features.py's keep): on Simple
-their values are the defaults, and yours are put aside until Advanced or Custom (the user, 2026-12-02: values set
-in Advanced stayed in use on Simple, with no control to change them).
+"""Make an EQ's values of hidden features (Settings › Features, ui\\features.py's keep): with "Hidden features use
+their default values" ticked their values are the defaults, and yours are put aside until the feature shows again
+(the user, 2026-12-02: values set in Advanced stayed in use on Simple, with no control to change them).
 
 - Adjust…: the target adjustments.
 - Settings and More settings: every value of their two forms, the automatic settings' tick box and your own values

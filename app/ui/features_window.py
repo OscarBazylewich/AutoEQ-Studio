@@ -18,7 +18,9 @@ class FeaturesWindow(QDialog):
         v = QVBoxLayout(self)
         v.setContentsMargins(CARD, CARD, CARD, CARD)
         v.setSpacing(12)
-        words = muted("Tick the features to show. Hidden features keep their values.")
+        # (what a hidden feature's values do: as Settings' tick box "Hidden features use their default values" says)
+        words = muted("Tick the features to show. " + ("Hidden features use their default values."
+                                                        if features.defaults() else "Hidden features keep their values."))
         words.setWordWrap(True)
         v.addWidget(words)
         cols = placed(v, QHBoxLayout())

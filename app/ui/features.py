@@ -2,20 +2,22 @@
 calculate, save or use, listen); Advanced shows every part; Custom is your own selection, a tick for each feature
 (the user, 2026-12-02: "2 versions of the app", and a way to show any part you want). The split is in FEATURES.
 
-Kept in the settings as "features": {"mode": "simple" | "advanced" | "custom", "on": [keys]} ("on" is read for
-Custom only). With no such setting the app shows every part (Advanced): the settings of an earlier version, and the
-tests. The first start of a new install writes Simple (first_start).
+Kept in the settings as "features": {"mode": "simple" | "advanced" | "custom", "on": [keys], "defaults": {"simple":
+bool, "custom": bool}} ("on" is read for Custom only). With no such setting the app shows every part (Advanced):
+the settings of an earlier version, and the tests. The first start of a new install writes Simple (first_start).
 
-On Simple a hidden feature works with its defaults (the user, 2026-12-02: a value set in Advanced stayed in use on
-Simple, with no control to change it). Its own values are put aside in the settings' "features_kept" and come back
-with Advanced or Custom. With Custom a hidden feature keeps the values it has (the user, 2026-12-02): it is only
-out of sight.
+"defaults" is Settings' tick box "Hidden features use their default values" (the user, 2026-12-02: a value set in
+Advanced stayed in use on Simple, with no control to change it; then a tick box in place of a rule for each
+selection that nothing showed; Simple and Custom each keep their own tick, so that Simple can use the defaults
+while Custom keeps the values). Ticked: a hidden feature's own values are put aside in the settings'
+"features_kept" and come back when the feature shows again, or the box is cleared. Not ticked: a hidden feature
+keeps the values it has. At the start (DEFAULTS_AT_START, as 1.7.10 did): ticked for Simple, not for Custom.
 
 - gate(widget, key): the widget shows only while its feature does. Its own showing and hiding go on as before (the
   page shows and hides many of its controls itself): the gate remembers what the page last asked for.
 - watch(fn): fn() after each change, for the parts that are not one widget (a tab, a list's items, a menu's rows).
-- keep(name, key, take, give): a value of the feature, for Simple. take() puts the default in use and returns
-  yours (None: it was the default); give(yours) puts yours back.
+- keep(name, key, take, give): a value of the feature. take() puts the default in use and returns yours (None: it
+  was the default); give(yours) puts yours back.
 - shown(key): is the feature in sight now.
 """
 import weakref
@@ -50,7 +52,9 @@ FEATURES = (
 KEYS = tuple(k for k, _n, _g in FEATURES)
 MODES = (("simple", "Simple"), ("advanced", "Advanced"), ("custom", "Custom"))
 
-_state = {"mode": "advanced", "on": frozenset(), "sw": None}
+DEFAULTS_AT_START = {"simple": True, "custom": False}
+
+_state = {"mode": "advanced", "on": frozenset(), "defaults": dict(DEFAULTS_AT_START), "sw": None}
 _gates = []    # [_Gate]
 _watchers = []  # [fn or weak method]
 _holders = {}  # {name: (key, weak take, weak give)}: the values of keep()
@@ -66,19 +70,28 @@ def read(settings):
     return mode, frozenset(k for k in on if k in KEYS)
 
 
+def read_defaults(settings):
+    """{"simple": bool, "custom": bool}: do hidden features use their default values, for each selection."""
+    f = settings.get("features") if isinstance(settings, dict) else None
+    d = f.get("defaults") if isinstance(f, dict) else None
+    d = d if isinstance(d, dict) else {}
+    return {m: d[m] if isinstance(d.get(m), bool) else at_start for m, at_start in DEFAULTS_AT_START.items()}
+
+
 def load(settings, sw=None):
     """The settings' selection becomes the one in use (the window, as it starts; sw: the switcher that keeps the
     values put aside)."""
     if sw is not None:
         _state["sw"] = sw
     mode, on = read(settings)
+    _state["defaults"] = read_defaults(settings)
     _use(mode, on)
 
 
 def first_start(settings):
     """A new install: Simple, unless the settings have a selection."""
     if isinstance(settings, dict) and "features" not in settings:
-        settings["features"] = {"mode": "simple", "on": []}
+        settings["features"] = {"mode": "simple", "on": [], "defaults": dict(DEFAULTS_AT_START)}
 
 
 def mode():
@@ -96,6 +109,24 @@ def shown(key):
     return key in keys_on()
 
 
+def defaults():
+    """Do hidden features use their default values now (Advanced hides none)."""
+    return _state["defaults"].get(_state["mode"], False)
+
+
+def set_defaults(sw, on):
+    """You ticked or cleared "Hidden features use their default values": kept for the selection in use (Simple or
+    Custom), and every kept value follows."""
+    mode_now, keys = read(sw.s)
+    d = read_defaults(sw.s)
+    if mode_now in d:
+        d[mode_now] = bool(on)
+    sw.s["features"] = {"mode": mode_now, "on": sorted(keys), "defaults": d}
+    _state["sw"], _state["defaults"] = sw, d
+    _use(_state["mode"], _state["on"])
+    sw.save()
+
+
 def choose(sw, new_mode, on=None):
     """You selected Simple, Advanced or Custom (on: Custom's ticks; None keeps the ones it had, and a first Custom
     starts from what was in sight). Kept, and every gated part follows at once."""
@@ -105,8 +136,8 @@ def choose(sw, new_mode, on=None):
         on = read(sw.s)[1]
         if new_mode == "custom" and not on:
             on = keys_on()
-    sw.s["features"] = {"mode": new_mode, "on": sorted(on)}
-    _state["sw"] = sw
+    sw.s["features"] = {"mode": new_mode, "on": sorted(on), "defaults": read_defaults(sw.s)}
+    _state["sw"], _state["defaults"] = sw, sw.s["features"]["defaults"]
     _use(new_mode, on)
     sw.save()
 
@@ -197,9 +228,9 @@ def keep(name, key, take, give):
 
 
 def settle(names=None, save=True):
-    """Each kept value follows the selection: on Simple, the default in use and yours put aside (the first ones
-    put aside stay, if a hidden value changed again out of sight); with Advanced or Custom, yours back, also for a
-    feature that Custom hides. The names that changed."""
+    """Each kept value follows the selection: hidden, with "Hidden features use their default values" ticked, the
+    default in use and yours put aside (the first ones put aside stay, if a hidden value changed again out of
+    sight); shown again, or the box cleared, yours back. The names that changed."""
     kept, changed = _kept(), []
     for name in list(names or _holders):
         key, take, give = _holders.get(name) or (None, None, None)
@@ -208,7 +239,7 @@ def settle(names=None, save=True):
             _holders.pop(name, None)
             continue
         try:
-            if _state["mode"] == "simple" and not shown(key):
+            if defaults() and not shown(key):
                 mine = take()
                 if mine is not None:
                     kept.setdefault(name, mine)

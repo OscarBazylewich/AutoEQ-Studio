@@ -94,10 +94,17 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                 'body': ['Selects how much of the app shows. Simple shows the usual steps: select '
                                          'the files, calculate, save or use the EQ, and listen. Advanced shows all '
                                          'the features. Custom shows the features that you selected.',
-                                         'Simple uses the default values of the features that it hides. For example, '
-                                         'a target has no adjustments. Your values come back with Advanced or '
-                                         'Custom.',
-                                         'With Custom, a feature that you hide keeps its values.']},
+                                         '“Hidden features use their default values” selects what the values of a '
+                                         'hidden feature do.']},
+                               {'key': '#features-defaults',
+                                'title': 'Hidden features use their default values',
+                                'body': ['Ticked: a feature that you hide works with its default values. For '
+                                         'example, a target has no adjustments while Adjust… does not show. Your '
+                                         'values come back when you show the feature again, or clear this box.',
+                                         'Not ticked: a feature that you hide keeps its values. They stay in use, '
+                                         'and you change them when the feature shows.',
+                                         'Simple and Custom each keep their own tick. At the start it is ticked '
+                                         'for Simple and not ticked for Custom. Advanced hides no feature.']},
                                {'key': '#features-select',
                                 'title': 'Select features…',
                                 'body': ['Opens a window with a tick box for each feature, in the parts of the '
