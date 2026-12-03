@@ -115,10 +115,11 @@ def test_a_hidden_features_values_are_the_defaults(eq_screen, check):
         check("hidden values: nothing more is put aside while they stay hidden (the automatic values are not yours)",
               set(kept()) == {"eq adjust", "eq settings", "eq method", "eq graph", "listen ears"}
               and kept()["eq settings"]["values"].get("best_fit.q_min") == 0.7, kept().get("eq settings"))
-        features.set_defaults(sw, False)
+        features.choose(sw, "custom", [])
         qt.pump(200)
         same = {k: S[k] == mine[k] for k in ("target_adjust", "scoring", "mode")}
-        check("hidden values: the box cleared brings your values back, with the features still hidden", all(same.values())
+        check("hidden values: Custom, its box not ticked, brings your values back, with every feature hidden",
+              all(same.values())
               and S["best_fit"]["q_min"] == 0.7 and S["best_fit"]["filter_counts"] == [3, 4]
               and "best_fit.filter_counts" in S["auto"]["manual"] and kept() == {}
               and (page.sw.s["graph"].get("view"), page.sw.s["graph"].get("y")) == ("rel", "40")

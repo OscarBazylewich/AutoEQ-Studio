@@ -40,11 +40,11 @@ def test_the_settings_selection(check):
           "stays", new == {"features": {"mode": "simple", "on": [], "defaults": {"simple": True, "custom": False}}}
           and old["features"]["mode"] == "custom", (new, old))
     start = {"simple": True, "custom": False}
-    check("features: with no choice kept for the values of hidden features, Simple uses the defaults and Custom "
-          "keeps them (1.7.10's settings); a kept choice is read as it is, each selection its own",
+    check("features: with no choice kept for the values of hidden features, Custom keeps them; Custom's kept choice "
+          "is read as it is, and Simple always uses the defaults (a tick kept for Simple by 1.7.12 is not read)",
           features.read_defaults({}) == start and features.read_defaults({"features": {"defaults": True}}) == start
           and features.read_defaults({"features": {"defaults": {"simple": False, "custom": True, "x": 1}}})
-          == {"simple": False, "custom": True}
+          == {"simple": True, "custom": True}
           and features.read_defaults({"features": {"defaults": {"custom": "yes"}}}) == start, "")
     names = [n for _k, n, _g in features.FEATURES]
     check("features: each feature has a key and a name of its own",
@@ -127,7 +127,7 @@ def test_a_hidden_features_value_is_its_default(check):
     check("kept values: Custom, not ticked at the start, brings your value back, also for a feature that it hides",
           a.v == 7 and sw.s["features_kept"] == {} and not features.defaults(), sw.s)
     features.set_defaults(sw, True)
-    check("kept values: Custom ticked puts the value of a feature that it hides aside; Simple's tick is its own",
+    check("kept values: Custom ticked puts the value of a feature that it hides aside",
           a.v == 0 and sw.s["features_kept"] == {"test a": 7}
           and sw.s["features"]["defaults"] == {"simple": True, "custom": True}, sw.s)
     features.set_defaults(sw, False)
@@ -137,13 +137,10 @@ def test_a_hidden_features_value_is_its_default(check):
     features.choose(sw, "simple")
     check("kept values: Simple still uses the defaults, with Custom's box cleared",
           a.v == 0 and sw.s["features_kept"] == {"test a": 3} and features.defaults(), sw.s)
-    features.set_defaults(sw, False)
-    features.choose(sw, "custom")
-    features.choose(sw, "simple")
-    check("kept values: Simple's cleared box is kept through another selection, and a hidden feature keeps the value "
-          "it has", a.v == 3 and sw.s["features_kept"] == {} and not features.defaults()
-          and sw.s["features"]["defaults"] == {"simple": False, "custom": False}, sw.s)
     features.set_defaults(sw, True)
+    check("kept values: Custom's box ticked while Simple is in use changes nothing on Simple",
+          a.v == 0 and sw.s["features_kept"] == {"test a": 3}
+          and sw.s["features"]["defaults"] == {"simple": True, "custom": True}, sw.s)
     late = _Value(0)
     features.keep("test a", "history", late.take, late.give)  # (the page made again, at the next start)
     features.choose(sw, "advanced")
@@ -185,48 +182,80 @@ def test_the_settings_row_and_the_window(devices_window, qapp, check):
               set(dlg.boxes) == set(features.KEYS) and not any(c.isChecked() for c in dlg.boxes.values())
               and all(c.isVisible() and c.height() >= c.sizeHint().height() for c in dlg.boxes.values()),
               [k for k, c in dlg.boxes.items() if c.height() < c.sizeHint().height()])
+        words = [x.text() for x in dlg.findChildren(QLabel) if "Custom" in x.text()]
+        dlg.boxes["match_loudness"].setChecked(True)  # (as code: a click does nothing on a box that is off)
+        qapp.processEvents()
+        check("select features: on Simple no box can be used, a tick changes nothing, and the first line says to "
+              "select Custom", not any(c.isEnabled() for c in dlg.boxes.values()) and not dlg.chk_defaults.isEnabled()
+              and dlg.chk_defaults.isChecked() and features.mode() == "simple"
+              and words == ["Simple shows these features. To select your own, select Custom."]
+              and dlg.combo.currentData() == "simple", words)
+        dlg.combo.setCurrentIndex(dlg.combo.findData("custom"))
+        dlg.combo.activated.emit(dlg.combo.currentIndex())
+        qapp.processEvents()
+        check("select features: Custom selected in the window's own Features list: every box can be used at once, "
+              "Settings' list follows; a first Custom starts from what Simple showed, \"Hidden features use their "
+              "default values\" not ticked",
+              all(c.isEnabled() and not c.isChecked() for c in dlg.boxes.values()) and dlg.chk_defaults.isEnabled()
+              and not dlg.chk_defaults.isChecked() and combo.currentData() == "custom" and features.mode() == "custom"
+              and dlg.words.text() == "Tick the features to show", (sw.s.get("features"), dlg.words.text()))
         dlg.boxes["match_loudness"].setChecked(True)
         qapp.processEvents()
-        check("select features: a tick shows its feature at once, and Features reads Custom",
+        check("select features: with Custom a tick shows its feature at once",
               not win.chk_matched.parentWidget().isHidden() and not win.chk_profiles.parentWidget().isHidden()
               and combo.currentData() == "custom"
               and sw.s["features"] == {"mode": "custom", "on": ["match_loudness"], "defaults": START},
               sw.s.get("features"))
+        dlg.combo.setCurrentIndex(dlg.combo.findData("advanced"))
+        dlg.combo.activated.emit(dlg.combo.currentIndex())
+        qapp.processEvents()
+        seen = (all(c.isChecked() and not c.isEnabled() for c in dlg.boxes.values()), dlg.words.text(),
+                features.mode(), sw.s["features"]["on"])
+        dlg.combo.setCurrentIndex(dlg.combo.findData("custom"))
+        dlg.combo.activated.emit(dlg.combo.currentIndex())
+        qapp.processEvents()
+        back = [k for k, c in dlg.boxes.items() if c.isChecked()]
+        check("select features: Advanced selected in the window shows every feature ticked, none to use; Custom "
+              "again has its own ticks",
+              seen == (True, "Advanced shows these features. To select your own, select Custom.", "advanced",
+                       ["match_loudness"]) and back == ["match_loudness"] and features.mode() == "custom", (seen, back))
         dlg.close()
         dlg.deleteLater()
         features.choose(sw, "advanced")
         was = sw.s.get("onoff_matched", True), bool(sw.s.get("profiles_matched"))
         sw.set("onoff_matched", False)
         sw.set_profiles_matched(True)
-        box = win.chk_defaults
-        check("settings: on Advanced the tick box for hidden features can't be used (nothing is hidden)",
-              not box.isEnabled() and not box.isChecked(), (box.isEnabled(), box.isChecked()))
+        check("settings: the tick box for hidden features is not in Settings (Select features…'s window has it)",
+              not hasattr(win, "chk_defaults"), "")
         features.choose(sw, "simple")
         qapp.processEvents()
-        check("settings: on Simple the tick box can be used, ticked at the start, and a hidden setting is its default",
-              box.isEnabled() and box.isChecked() and sw.s["onoff_matched"] is True, (box.isEnabled(), box.isChecked()))
-
-        def said():
-            dlg = FeaturesWindow(win, sw)
-            words = [x.text() for x in dlg.findChildren(QLabel) if "Hidden features" in x.text()]
-            dlg.deleteLater()
-            return words[0] if words else ""
-        box.setChecked(False)
-        qapp.processEvents()
-        check("settings: the box cleared is kept for Simple, your setting is back, and Select features…'s window says "
-              "what hidden features do", sw.s["features"]["defaults"] == {"simple": False, "custom": False}
-              and sw.s["onoff_matched"] is False and said().endswith("Hidden features keep their values."), said())
-        box.setChecked(True)
+        check("settings: on Simple a hidden setting is its default", sw.s["onoff_matched"] is True, sw.s["onoff_matched"])
         features.choose(sw, "custom", [])
         qapp.processEvents()
-        check("settings: Custom has a tick of its own: not ticked while Simple's is, and a hidden setting keeps its "
-              "value", box.isEnabled() and not box.isChecked() and sw.s["onoff_matched"] is False
-              and sw.s["features"]["defaults"] == START, sw.s["features"])
+        check("settings: Custom, its box not ticked, brings your hidden setting back", sw.s["onoff_matched"] is False,
+              sw.s["onoff_matched"])
+        dlg = FeaturesWindow(win, sw)
+        box = dlg.chk_defaults
+        box.setChecked(True)
+        qapp.processEvents()
+        check("select features: \"Hidden features use their default values\" ticked with Custom is kept, and a hidden "
+              "setting is its default", box.text() == "Hidden features use their default values"
+              and features.mode() == "custom" and sw.s["features"]["defaults"] == {"simple": True, "custom": True}
+              and sw.s["onoff_matched"] is True, sw.s["features"])
+        box.setChecked(False)
+        qapp.processEvents()
+        check("select features: the box cleared brings your setting back",
+              sw.s["features"]["defaults"] == START and sw.s["onoff_matched"] is False, sw.s["features"])
+        dlg.deleteLater()
+        features.choose(sw, "advanced")
+        dlg = FeaturesWindow(win, sw)
+        check("select features: on Advanced every feature shows ticked and no box can be used",
+              all(c.isChecked() and not c.isEnabled() for c in dlg.boxes.values())
+              and not dlg.chk_defaults.isEnabled() and not dlg.chk_defaults.isChecked(), "")
+        dlg.deleteLater()
         features.choose(sw, "simple")
         qapp.processEvents()
-        check("settings: Simple again shows its tick, and the window says so",
-              box.isChecked() and said().endswith("Hidden features use their default values."), said())
-        check("settings: ticked, Match loudness's two settings are as at the start (the hotkey's on, the profiles' "
+        check("settings: Simple again: Match loudness's two settings are as at the start (the hotkey's on, the profiles' "
               "off), and yours aside", sw.s["onoff_matched"] is True and sw.s["profiles_matched"] is False
               and sw.s["features_kept"].get("match loudness") == {"onoff_matched": False, "profiles_matched": True},
               sw.s.get("features_kept"))

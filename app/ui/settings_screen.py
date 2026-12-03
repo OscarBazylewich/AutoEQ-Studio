@@ -70,10 +70,6 @@ class SettingsScreen:
         """Features shows the selection in use (also after Select features…'s ticks made it Custom)."""
         c = self.features_combo
         c.setCurrentIndex(max(0, c.findData(features.mode())))
-        self.chk_defaults.blockSignals(True)
-        self.chk_defaults.setChecked(features.defaults())
-        self.chk_defaults.blockSignals(False)
-        self.chk_defaults.setEnabled(features.mode() != "advanced")  # (Advanced hides nothing)
 
     def _take_matched(self):
         """Match loudness hidden: its two settings as at the start (the on/off hotkey's on, the profiles' off)."""
@@ -135,12 +131,6 @@ class SettingsScreen:
         help_window.tag(self.features_btn, "#features-select")
         row.addWidget(self.features_btn)
         row.addStretch(1)
-        # (the user, 2026-12-02: a tick box says what a hidden feature's values do; Simple and Custom each keep
-        # their own tick)
-        self.chk_defaults = QCheckBox("Hidden features use their default values")
-        self.chk_defaults.toggled.connect(lambda on: features.set_defaults(self.sw, on))
-        help_window.tag(self.chk_defaults, "#features-defaults")
-        bl.addWidget(self.chk_defaults)
         features.watch(self._show_features)
         self._show_features()
         lay.addWidget(box)

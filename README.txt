@@ -408,10 +408,11 @@ change. One profile with a large negative pre-amp decreases the volume of all th
 
 Features (Settings): how much of the app shows. Simple shows the usual steps: select the files, calculate, save or
 use the EQ, and listen. Advanced shows all the features. Custom shows the features that you tick in "Select
-features…". With "Hidden features use their default values" ticked, a feature that you hide works with its default
-values, and your values come back when you show it again or clear the box. Not ticked, a feature that you hide
-keeps its values. Simple and Custom each keep their own tick: at the start it is ticked for Simple and not ticked
-for Custom. A new installation starts with Simple. An installation that you had before shows all the features.
+features…". Simple always uses the default values of the features that it hides, and your values come back with
+Advanced or Custom. For Custom, the window of "Select features…" has the tick box "Hidden features use their default
+values". Ticked, a feature that you hide works with its default values, and your values come back when you show it
+again or clear the box. Not ticked, a feature that you hide keeps its values. A new installation starts with
+Simple. An installation that you had before shows all the features.
 
 Start with Windows (Settings): the app starts in the tray when Windows starts. Startup apps in Task Manager shows it
 as "AutoEQ Studio" (a copy of pythonw.exe of Python with that name, in the .venv\Scripts folder). An item with the
