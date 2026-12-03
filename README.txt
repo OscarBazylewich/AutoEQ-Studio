@@ -135,9 +135,9 @@ One column, from the top to the bottom:
   "Other measurements of this model…" sorts all the measurements of your IEM for the target (Which measurement to
   use).
   Adjust… (on the Target row) opens a window: tilt, bass, half-tilt, ear gain, treble and air, one row for each.
-  Value: − and + (or ↑ ↓ and the mouse wheel in the box), and the graph shows each change. If you cannot see the
-  graph, a copy of it shows on the page. Then Hz and Q (gray while the value is 0). Below the Target row, the app
-  shows the adjustments that you made.
+  Value: the two arrows beside the box (or ↑ ↓ and the mouse wheel in the box), and the graph shows each change. If
+  you cannot see the graph, a copy of it shows on the page. Then Hz and Q (gray while the value is 0). Below the
+  Target row, the app shows the adjustments that you made.
   "Clear adjustments" changes them to 0. "Save as a target…" saves the adjusted target as your target and uses
   it. The adjustments go to 0, because they are in the new target. Undo, at the bottom of the window, gives you all
   of this again.

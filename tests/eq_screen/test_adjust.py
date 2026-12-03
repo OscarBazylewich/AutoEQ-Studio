@@ -21,6 +21,10 @@ def test_adjust_on_the_target_card(eq_screen, check):
     QApplication.processEvents()
     tilt = st.adjust_form.fields["target_adjust.tilt"]
     opened = dlg.isVisible() and tilt.box.isVisibleTo(dlg) and tilt.plus.isVisibleTo(dlg)
+    from PySide6.QtCore import QPoint
+    at = lambda w: (w.mapTo(dlg, QPoint(0, 0)).x(), w.mapTo(dlg, QPoint(0, 0)).y(), w.width(), w.height())
+    box_at, up_at, down_at = at(tilt.box), at(tilt.plus), at(tilt.minus)
+    size = (dlg.width(), dlg.height(), dlg.minimumSizeHint().width(), dlg.minimumSizeHint().height())
     wait_for(lambda: page.curves is not None, 30)
     before = np.asarray(page.curves["target"]).copy()
     tilt.plus.click()
@@ -50,6 +54,12 @@ def test_adjust_on_the_target_card(eq_screen, check):
           on_card and opened and hz_greyed and hz_usable and stepped == 0.1 and redrawn and keyed == (0.2, "0.2")
           and "tilt +0.2" in summary and shown and reset == (0.0, "0", False) and undone == 0.2 and drawn,
           (on_card, opened, hz_greyed, hz_usable, stepped, redrawn, keyed, summary, shown, reset, undone, drawn))
+    # (the user, 2026-12-02: a − and a + button of 30 px each after every value, in a window of 560 x 380)
+    check("target: a value's two small arrows are at its box's right, up over down, together as high as the box; "
+          "Adjust…'s window opens no wider or taller than its parts need",
+          0 <= up_at[0] - (box_at[0] + box_at[2]) <= 4 and up_at[0] == down_at[0] and up_at[1] == box_at[1]
+          and down_at[1] == up_at[1] + up_at[3] and up_at[3] + down_at[3] == box_at[3] and up_at[2] <= 20
+          and size[0] <= size[2] + 8 and size[1] <= size[3] + 8 and size[0] <= 430, (box_at, up_at, down_at, size))
     page.S["target_adjust"] = was
     page.changed(curves=True)
     dlg.close()

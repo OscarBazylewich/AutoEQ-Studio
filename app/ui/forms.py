@@ -25,8 +25,8 @@ import math
 import re
 import types
 
-from PySide6.QtCore import QEvent, QRect, QSize, Qt, Signal
-from PySide6.QtGui import QValidator
+from PySide6.QtCore import QEvent, QPointF, QRect, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF, QValidator
 from PySide6.QtWidgets import (QApplication, QCheckBox, QFrame, QHBoxLayout, QLabel, QLayout, QLineEdit,
                                QPlainTextEdit, QPushButton, QToolButton, QVBoxLayout, QWidget)
 
@@ -146,7 +146,8 @@ PAIR_BOX = (LONG - PAIR_TO - 2 * PAIR_GAP) // 2  # (px: a pair's first box; the 
 LISTS = ("intlist", "numlist")  # (the kinds of a box of several values: a pair's "to" list)
 
 
-RANGE_X = 30  # (px: a range row's ✕, as wide as a number box's − and +)
+RANGE_X = 30  # (px: a range row's ✕)
+STEP_W = 18   # (px: a number box's two small arrows, one over the other at its right)
 RANGE_BOX = (LONG - PAIR_TO - RANGE_X - 3 * PAIR_GAP) // 2  # (px: a range row's first box; the second has the rest)
 # (what Add a range puts in its new row: the first of these that the list doesn't have, else a copy of the last row.
 # The defaults of eq.settings, then the two widest usual ranges)
@@ -459,6 +460,37 @@ class RangeRows(QWidget):
 
 
 # ---------------------------------------------------------------- one box
+class _Step(QToolButton):
+    """One of a number box's two small arrows (up over down at its right, as a Windows number box's: the user,
+    2026-12-02, in place of a − and a + button of 30 px each), drawn in the theme's colours."""
+
+    def __init__(self, up, height):
+        super().__init__()
+        self.up = up
+        self.setAttribute(Qt.WA_Hover)
+        self.setFixedSize(STEP_W, height)
+        self.setAutoRepeat(True)
+        self.setFocusPolicy(Qt.NoFocus)  # (Tab goes box to box; ↑ ↓ in the box do the same)
+
+    def paintEvent(self, _e):
+        t = theme.tokens()
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        if self.isEnabled() and (self.isDown() or self.underMouse()):
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(t["strong" if self.isDown() else "track"]))
+            p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 3, 3)
+        pen = QPen(QColor(t["ink" if self.isEnabled() else "disabled"]), 1.4)
+        pen.setCapStyle(Qt.RoundCap)
+        pen.setJoinStyle(Qt.RoundJoin)
+        p.setPen(pen)
+        p.setBrush(Qt.NoBrush)
+        cx, cy, s = self.width() / 2, self.height() / 2, -1 if self.up else 1
+        p.drawPolyline(QPolygonF([QPointF(cx - 3.5, cy - s * 1.75), QPointF(cx, cy + s * 1.75),
+                                  QPointF(cx + 3.5, cy - s * 1.75)]))
+        p.end()
+
+
 class Field(QWidget):
     """One setting's box (and, when the automatic settings fill it, its tag)."""
     committed = Signal(str, object)   # (path, value): a valid value the user set
@@ -507,17 +539,23 @@ class Field(QWidget):
         buttons = bool(self.step)
         if kind == "num" and not self.step:  # (↑ ↓ and the wheel only, no − and +: every settings number box, T44)
             self.step = (form.key_steps or {}).get(path)
-        if buttons:  # (− and +, and ↑ ↓ or the wheel in the box: a step down or up, as AutoEQ Local's number boxes)
-            for sign, text, tip in ((-1, "−", "Decrease (or press ↓)"), (1, "+", "Increase (or press ↑)")):
-                b = QToolButton()
-                b.setText(text)
+        if buttons:  # (two small arrows at the box's right, and ↑ ↓ or the wheel in the box: a step up or down)
+            lay.removeWidget(self.box)
+            close = placed(lay, QHBoxLayout())  # (the arrows right beside their box: 2 px, not the row's 6)
+            close.setSpacing(2)
+            close.addWidget(self.box)
+            pair = QWidget()
+            pv = QVBoxLayout(pair)
+            pv.setContentsMargins(0, 0, 0, 0)
+            pv.setSpacing(0)
+            h = self.box.sizeHint().height()
+            for sign, high, tip in ((1, h // 2, "Increase (or press ↑)"), (-1, h - h // 2, "Decrease (or press ↓)")):
+                b = _Step(sign > 0, high)
                 b.setToolTip(tip)
-                b.setAutoRepeat(True)
-                b.setFixedWidth(30)
-                b.setFocusPolicy(Qt.NoFocus)  # (Tab goes box to box; ↑ ↓ in the box do the same)
                 b.clicked.connect(lambda _=False, sign=sign: self.step_by(sign))
-                lay.addWidget(b)
+                pv.addWidget(b)
                 setattr(self, "minus" if sign < 0 else "plus", b)
+            close.addWidget(pair)
         if self.step:
             self.box.installEventFilter(self)
         self.tag = QToolButton()
@@ -863,7 +901,7 @@ class Form(QWidget):
     "follows" (section titles) puts the cell in the first of those sections that shows (one box for a setting that two
     methods' tabs share: refresh moves it);
     two specs in a row are a "from … to …" pair. changed(path, value) is called with each valid value set;
-    make_auto(path) for "custom ↺"; steps {path: step} gives a number box − and + (and ↑ ↓); key_steps {path: step}
+    make_auto(path) for "custom ↺"; steps {path: step} gives a number box its two small arrows (and ↑ ↓); key_steps {path: step}
     gives one ↑ ↓ and the wheel (while it has the focus) only, and a list of ranges' boxes a step of 1. Each row is a
     cell, its label above its box, the cells in columns (FlowLayout); a widget as the label is a note across the form; a
     (None, widget) row goes under the box above it (a button that fills it: UI-RULES 27). tabs: a tab for each

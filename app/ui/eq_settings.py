@@ -13,8 +13,8 @@ More settings, a tab for each section (less height; a method's tab only with its
 bands, shelves, limits, penalties, and your own filters to start from), Website best settings, Website, Saved files. CPU
 cores is last in the tab of the method shown (Best fit's or Website best settings').
 The Target's Adjust… (AutoEQ Local's Adjust): a window with tilt, bass, half-tilt, ear gain, treble and air, each
-with − and +, Clear adjustments and Save as a target… (the UI audit: in the page, the graph was out of view while
-you adjusted). The window has no graph of its own (the user, 2026-12-02: it had a small one of the target): the
+with two small arrows (the user, 2026-12-02: less room than − and +), Clear adjustments and Save as a target…
+(the UI audit: in the page, the graph was out of view while you adjusted). The window has no graph of its own (the user, 2026-12-02: it had a small one of the target): the
 page's graph shows each change, and while it is out of sight or under the window, its floating copy
 (ui/eq_page_live.py; _AdjustWatch tells the page when the window shows, goes or moves). Rig change (the rig conversion) is a row of the Target and
 Measurement card, under the Target's rows: it changes the target on the graph at once.
@@ -40,7 +40,8 @@ from ui.eq_page_parts import tab_order
 from ui.forms import Field, Fold, Form, Limits, fmt_list, help_of
 
 ADJUST_GAINS = ("tilt", "bass_gain", "halftilt_gain", "ear_gain", "treble_gain", "air_gain")  # (eq.service's)
-ADJUST_SIZE = (560, 380)  # (Adjust…'s window as it opens: its six rows, its two buttons and its message line)
+ADJUST_SIZE = (410, 365)  # (Adjust…'s window as it opens, no wider or taller than its six rows, its two buttons
+#                           and its message line need: the user, 2026-12-02; it was 560 x 380)
 CURVE_KEYS = ("target_adjust.","site.", "scoring.band_hz", "files.", "rig_convert.")  # (settings.js)
 FORMATS = [("apo", "Equalizer APO / squig.link filters (.txt)"), ("graphic", "GraphicEQ for Wavelet (.txt)"),
            ("poweramp", "Poweramp / Poweramp Equalizer preset (.json)"),
@@ -391,12 +392,12 @@ class EqSettings:
         out = types.SimpleNamespace(dlg=dlg)
         dlg.setWindowTitle("Adjust the target")
         dlg.setModal(False)
-        fit_to_screen(dlg, ADJUST_SIZE, (460, None))
+        fit_to_screen(dlg, ADJUST_SIZE, (ADJUST_SIZE[0], None))
         v = QVBoxLayout(dlg)
         v.setContentsMargins(16, 16, 16, 16)  # (a card's room around it, as Windows 11's own windows have)
-        out.footer = Footer(dlg)
-        say = out.footer.say  # (what its boxes say, in its own message line: UI-RULES 7)
-        # a table: one row each, Value (with − and +), Hz and Q always in their columns (gray while the value is 0),
+        say = lambda *a, **k: out.footer.say(*a, **k)  # (what its boxes say, in its own message line: UI-RULES 7)
+        # a table: one row each, Value (with its two small arrows), Hz and Q always in their columns (gray while the
+        # value is 0),
         # so nothing appears or moves as you type
         out.form = form = Form([], self.limits, get, changed, make_auto, say,
                                steps={"target_adjust.tilt": 0.1, **{f"target_adjust.{k}": 0.5 for k in ADJUST_GAINS[1:]}})
@@ -426,7 +427,7 @@ class EqSettings:
             else:
                 g.addWidget(h, 0, col)
 
-        def field(path, kind, options=None, width=64):
+        def field(path, kind, options=None, width=56):
             f = Field(form, path, kind, options)
             f.committed.connect(changed)
             f.make_auto_clicked.connect(make_auto)
@@ -473,10 +474,13 @@ class EqSettings:
         out.save_btn.setToolTip("Save and select as a new target, resetting adjustments to 0")
         out.save_btn.clicked.connect(self.page.save_adjusted_target)
         help_window.tag(out.save_btn, "#target-save")
+        # (their own row: in the last row with Close, the message between them had room for a few letters; the
+        # user chose two rows, 2026-12-02)
         b = placed(v, QHBoxLayout())
         b.addWidget(out.reset_btn)
         b.addWidget(out.save_btn)
         b.addStretch(1)
+        out.footer = Footer(dlg)
         v.addStretch(1)
         v.addWidget(out.footer)
         return out
@@ -486,7 +490,7 @@ class EqSettings:
         dlg = self.adjust_window
         if not dlg.isVisible():
             from ui.window_parts import fit_to_screen
-            fit_to_screen(dlg, ADJUST_SIZE, (460, None))
+            fit_to_screen(dlg, ADJUST_SIZE, (ADJUST_SIZE[0], None))
         dlg.show()
         dlg.raise_()
         dlg.activateWindow()

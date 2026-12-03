@@ -898,8 +898,9 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'change. If you cannot see the graph, a copy of it shows on the page. The '
                                     'adjustments are tilt, bass, half-tilt, ear gain, treble and air, each on one row. '
                                     'They are the Custom DF of listener800. Value: how much (+ increases, − '
-                                    'decreases). For the tilt, − gives more bass and + gives more treble. Its − and + '
-                                    'change it one step at a time, and so do ↑ ↓ and the mouse wheel in the box. The '
+                                    'decreases). For the tilt, − gives more bass and + gives more treble. The two '
+                                    'arrows beside the box change it one step at a time, and so do ↑ ↓ and the mouse '
+                                    'wheel in the box. The '
                                     'graph changes with it. Hz: where a shelf starts, or the center of the half-tilt and '
                                     'the ear gain. Q: the slope of a shelf, or the width of the ear gain.',
                                     'Hz and Q are gray while the value is 0, because they have no effect then. Below the '
