@@ -3,8 +3,9 @@
 Table: per filter on/off, type (Peak, Low shelf, High shelf), frequency, gain and Q (checked as typed against the EQ
 part's limits for edits: edit.freq, edit.gain, edit.q; red and not used when wrong, moved to the limit on leaving),
 and ✕ to delete it; Tab goes through each row's controls, then to the control after the table. Sliders: one per
-filter: its gain by dragging, arrow keys or the wheel (0.1 dB steps), double-click for 0 dB; its frequency and Q under
-it; the pre-amp in its own column (set for you).
+filter: its gain by dragging, arrow keys or the wheel (0.1 dB steps), double-click for 0 dB; under it a knob for its
+frequency and one for its Q (the user, 2026-12-02: after three ways drawn), each with its box for an exact value; the
+pre-amp in its own column (set for you).
 changed is emitted after every edit (the caller works out the error, pre-amp and graph again); the caller calls
 rebuild() after it changes the list itself (adds or sorts filters; delete() rebuilds by itself, and says it with Undo
 through say(text, undo=…));
@@ -13,15 +14,17 @@ filter dragged on the EQ graph, ui/eq_page_handles.py). The editor is as tall as
 no empty band under it).
 Its look is the theme's (ui\\theme_sheet.py's eq_windows, by the object names eqw…): the table's boxes a little apart
 without grid lines, Type's heading at the left over its drop-downs' words (the numbers' headings centred over them),
-✕ as Windows 11's subtle buttons. The Sliders view is a graphic EQ's (2026-10-27): its sliders (_Slider), the
-pre-amp's bar (_Meter), the dB scale (_Scale) and the lines across them (_SliderGrid) draw themselves in the theme's
-colours, as the app's own sliders look; each filter's number as its handle on the EQ graph has it.
+✕ as Windows 11's subtle buttons. The Sliders view is a graphic EQ's (2026-10-27): its sliders (_Slider), knobs
+(_Knob), the pre-amp's bar (_Meter), the dB scale (_Scale) and the lines across them (_SliderGrid) draw themselves in
+the theme's colours, as the app's own sliders look; each filter's number as its handle on the EQ graph has it.
 """
-from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, QTimer, Qt, Signal
+import math
+
+from PySide6.QtCore import QEvent, QPointF, QRectF, QSignalBlocker, QSize, QTimer, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPen
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
-                               QLineEdit, QScrollArea, QSlider, QStackedWidget, QStyle, QTableWidget, QToolButton,
-                               QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QAbstractSlider, QCheckBox, QGridLayout, QHBoxLayout, QHeaderView,
+                               QLabel, QLineEdit, QScrollArea, QSlider, QStackedWidget, QStyle, QTableWidget,
+                               QToolButton, QVBoxLayout, QWidget)
 
 from ui import theme
 from ui.eq_page_parts import tab_order
@@ -29,7 +32,7 @@ from ui.forms import Limits, number_text
 from ui.search_combo import SearchCombo
 
 TYPES = [("PK", "Peak"), ("LSQ", "Low shelf"), ("HSQ", "High shelf")]
-SLIDERS_HEIGHT = 460  # (the Sliders view at most, with its sideways scroll bar: never one up and down)
+SLIDERS_HEIGHT = 500  # (the Sliders view at most, with its sideways scroll bar: never one up and down)
 TYPE_W, NUMBER_W = 130, 100  # (px: the table's Type column and each number column)
 TABLE_MOST = 560  # (px: the table at most; more rows scroll in it)
 EMPTY = "No filters. Click Add filter."  # (the gray line of both views with no filters, UI-RULES 21)
@@ -312,11 +315,24 @@ class FilterEditor(QWidget):
         box.setText(number_text(f[key]))
         self._mark(box, None)
 
+    def knobs(self):
+        """The Sliders view's knobs, filter after filter: its frequency's, then its Q's."""
+        return [k for pair in getattr(self, "_knobs", []) for k in pair.values()]
+
+    def _turned(self, f, key, box, knob):
+        """A knob of the Sliders view turned: its filter's value, shown in its box."""
+        v = knob.number()
+        f[key] = int(v) if key == "freq" and v == int(v) else v
+        box.setText(number_text(f[key]))
+        self._mark(box, None)
+        self._edited()
+
     # ---------------------------------------------------------------- the sliders
     def _build_sliders(self):
         """The Sliders view, as a graphic EQ (the user's ask, 2026-10-27: more polished): the dB at the left and a line
         across at each, every filter a column (its number as on the EQ graph, its gain, its slider filled from 0 dB,
-        its frequency, Q, type, on and ✕), the pre-amp's column first (set for you)."""
+        a knob and a box for its frequency and for its Q, its type, on and ✕), the pre-amp's column first (set for
+        you)."""
         holder = _SliderGrid()
         g = QGridLayout(holder)
         g.setContentsMargins(4, 6, 12, 6)
@@ -326,8 +342,9 @@ class FilterEditor(QWidget):
         top = max(12.0, *(abs(f["gain"]) * 1.2 for f in self.filters)) if self.filters else 12.0
         top = float(min(top, max(abs(lim["min"]), lim["max"])))
         top = max(6.0, (int(top + 5.999) // 6) * 6)  # (a whole number of the scale's steps: its lines at the ends)
-        # rows: 0 the numbers, 1 the gain, 2 the sliders (the scale at their left), 3 frequency, 4 Q, 5 type, 6 on and ✕
-        for row, name in ((1, "Gain (dB)"), (3, "Frequency (Hz)"), (4, "Q"), (5, "Type"), (6, "On")):
+        # rows: 0 the numbers, 1 the gain, 2 the sliders (the scale at their left), 3 the knobs of frequency and Q
+        # (each names itself: "Hz", "Q") with their boxes, 4 type, 5 on and ✕
+        for row, name in ((1, "Gain (dB)"), (4, "Type"), (5, "On")):
             lab = QLabel(name)
             theme.mark(lab, role="muted")
             g.addWidget(lab, row, 0, Qt.AlignRight | Qt.AlignVCenter)
@@ -351,6 +368,7 @@ class FilterEditor(QWidget):
         holder.apart = 1
         self.slider_vals = []
         self._slider_rows = []  # (per filter: its gain's words, its slider, its frequency and Q boxes: show_values)
+        self._knobs = []        # (per filter: {"freq": its knob, "q": its knob})
         eq = theme.graph_colours()["eq"]
         for i, f in enumerate(self.filters):
             col = i + 2
@@ -381,23 +399,48 @@ class FilterEditor(QWidget):
                                                              val.setText(f"{v / 10:+.1f}"), self._edited()))
             g.addWidget(s, 2, col, Qt.AlignHCenter)
             holder.last = s
-            # (frequency, Q and type typed or chosen as in the table, with the same limits)
-            boxes = {}
-            for row, key in ((3, "freq"), (4, "q")):
+            # (frequency and Q: a knob each, side by side, and under it its box, typed in as in the table, with the
+            # same limits. The two knobs are made first: Tab goes through them, then through the boxes)
+            part = QWidget()
+            kg = QGridLayout(part)
+            kg.setContentsMargins(0, 0, 0, 0)
+            kg.setHorizontalSpacing(6)
+            kg.setVerticalSpacing(2)
+            knobs, boxes = {}, {}
+            for c, (key, unit, what) in enumerate((("freq", "Hz", "frequency"), ("q", "Q", "Q"))):
+                lab = QLabel(unit)
+                theme.mark(lab, role="muted")
+                kg.addWidget(lab, 0, c, Qt.AlignHCenter)
+                span = self.limits.of("edit." + key) or KNOB_SPAN[key]
+                knob = _Knob(span["min"], span["max"])
+                knob.set_number(f[key])
+                knob.setAccessibleName(f"Filter {i + 1} {what} knob")
+                knob.setToolTip(f"Filter {i + 1} {what} · drag up or down · arrow keys: 1 step")
+                knob.setEnabled(on)
+                kg.addWidget(knob, 1, c, Qt.AlignHCenter)
+                knobs[key] = knob
+            for c, key in enumerate(("freq", "q")):
                 box = QLineEdit(number_text(f[key]))
                 box.setAccessibleName(f"Filter {i + 1} " + ("frequency (Hz)" if key == "freq" else "Q"))
                 box.setAlignment(Qt.AlignCenter)
-                box.setFixedWidth(64)
+                box.setFixedWidth(KNOB_BOX_W)
                 lim_text = self.limits.text("edit." + key)
                 # (the unit is in the limits: "Filter 2 frequency (20 to 20000 Hz)")
                 box.setToolTip(f"Filter {i + 1} {'frequency' if key == 'freq' else 'Q'}"
                                + (f" ({lim_text})" if lim_text else ""))
                 box.textEdited.connect(lambda text, f=f, key=key, box=box: self._typed(f, key, box))
                 box.editingFinished.connect(lambda f=f, key=key, box=box: self._edit_finished(f, key, box))
-                box.setEnabled(f.get("enabled", True) is not False)
-                g.addWidget(box, row, col, Qt.AlignHCenter)
+                box.setEnabled(on)
+                kg.addWidget(box, 2, c, Qt.AlignHCenter)
                 boxes[key] = box
+                knob = knobs[key]
+                knob.valueChanged.connect(lambda _v, f=f, key=key, box=box, knob=knob: self._turned(f, key, box, knob))
+                # (after the two above: the knob follows a value typed)
+                box.textEdited.connect(lambda _t, f=f, key=key, knob=knob: knob.set_number(f[key]))
+                box.editingFinished.connect(lambda f=f, key=key, knob=knob: knob.set_number(f[key]))
+            g.addWidget(part, 3, col, Qt.AlignHCenter)
             self._slider_rows.append((val, s, boxes["freq"], boxes["q"]))
+            self._knobs.append(knobs)
             typ = _TypeBox()
             for k, name in TYPES:
                 typ.addItem(name, k)
@@ -408,7 +451,7 @@ class FilterEditor(QWidget):
             typ.setAccessibleName(f"Filter {i + 1} type")
             typ.activated.connect(lambda _x, f=f, typ=typ: (f.__setitem__("type", typ.currentData()), self._edited()))
             typ.setEnabled(on)
-            g.addWidget(typ, 5, col, Qt.AlignHCenter)
+            g.addWidget(typ, 4, col, Qt.AlignHCenter)
             foot = QWidget()
             fl = QHBoxLayout(foot)
             fl.setContentsMargins(0, 0, 0, 0)
@@ -425,13 +468,13 @@ class FilterEditor(QWidget):
             x.setAccessibleName(f"Remove filter {i + 1}")
             x.clicked.connect(lambda _=False, i=i: self.delete(i))
             fl.addWidget(x)
-            g.addWidget(foot, 6, col, Qt.AlignHCenter)
+            g.addWidget(foot, 5, col, Qt.AlignHCenter)
             g.setColumnStretch(col, 1)  # (the columns share the width when they fit, as a graphic EQ's across the card)
         self.sliders_empty = None
         if not self.filters:  # (the table's gray line, in the room right of the pre-amp: the view was blank there)
             from ui.window_parts import EmptyText
             room = QWidget()
-            g.addWidget(room, 0, 2, 7, 1)
+            g.addWidget(room, 0, 2, 6, 1)
             g.setColumnStretch(2, 1)
             self.sliders_empty = EmptyText(room, EMPTY, count=lambda: len(self.filters))
         self.sliders_scroll.setWidget(holder)
@@ -466,8 +509,10 @@ class FilterEditor(QWidget):
     def show_values(self):
         """Every filter's values shown again where they are (a filter dragged on the EQ graph): nothing made again and
         no edit said (a box being typed in is left as it is)."""
-        from PySide6.QtCore import QSignalBlocker
         if self.view() == "sliders":
+            for f, knobs in zip(self.filters, getattr(self, "_knobs", [])):
+                for key, knob in knobs.items():
+                    knob.set_number(f[key])
             for f, (val, s, fbox, qbox) in zip(self.filters, getattr(self, "_slider_rows", [])):
                 with QSignalBlocker(s):
                     if s.minimum() <= round(f["gain"] * 10) <= s.maximum():
@@ -610,6 +655,117 @@ class _Slider(QSlider):
 
     def mouseDoubleClickEvent(self, e):
         self.setValue(0)
+
+
+KNOB_D = 52        # (px: a knob's part, with room round its arc for the thumb and the ring of its keyboard focus)
+KNOB_PAD = 9
+KNOB_THUMB = 6     # (the thumb's radius: smaller than a slider's, on an arc 34 px across)
+KNOB_STEPS = 600   # (a knob's whole turn; an arrow key goes one: 1.2 % of a frequency)
+KNOB_DRAG = 2      # (steps for each px dragged up or down: the whole turn in 300 px)
+KNOB_BOX_W = 62    # (px: the box under a knob; "20000" shows whole)
+KNOB_SPAN = {"freq": {"min": 20, "max": 20000}, "q": {"min": 0.03, "max": 27}}  # (with no limits given: the app's)
+
+
+class _Knob(QAbstractSlider):
+    """A filter's frequency or Q as a knob, in the look of the gain's slider: an arc of three quarters of a circle,
+    filled from its lowest value to the thumb. Its values are spaced evenly in ratio (each step the same per cent, as
+    a frequency axis), with 3 significant digits. Drag it up or down (not round: a short arc is hard to follow with
+    the mouse); the wheel and the arrow keys as any slider's. Its keyboard focus: a ring round the thumb."""
+
+    def __init__(self, lo, hi):
+        super().__init__()
+        self.lo, self.hi = float(lo), float(hi)
+        self.setRange(0, KNOB_STEPS)
+        self.setSingleStep(1)
+        self.setPageStep(20)
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.setAttribute(Qt.WA_Hover)
+        self.setFixedSize(KNOB_D, KNOB_D)
+        self.setProperty("ownFocus", True)  # (the ring round its thumb, as _Slider's)
+        self._from = None
+        self._keys = False
+
+    def number(self):
+        """The value it shows."""
+        v = float(f"{self.lo * (self.hi / self.lo) ** (self.value() / KNOB_STEPS):.3g}")
+        return min(self.hi, max(self.lo, v))
+
+    def set_number(self, v):
+        """Shows v (a value typed, or dragged on the EQ graph): the nearest step, with nothing said. A value that its
+        step shows already leaves it there: a step back and forth through 3 digits could land beside it."""
+        if v != self.number():
+            frac = math.log(min(self.hi, max(self.lo, float(v))) / self.lo) / math.log(self.hi / self.lo)
+            with QSignalBlocker(self):
+                self.setValue(int(round(frac * KNOB_STEPS)))
+        self.update()
+
+    def paintEvent(self, _e):
+        t = theme.tokens()
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        on = self.isEnabled()
+        cx, cy, r = self.width() / 2, self.height() / 2, self.width() / 2 - KNOB_PAD
+        arc = QRectF(cx - r, cy - r, 2 * r, 2 * r)
+        frac = self.value() / KNOB_STEPS
+        pen = QPen(QColor(t["strong"] if on else t["track"]), 4)
+        pen.setCapStyle(Qt.RoundCap)
+        p.setBrush(Qt.NoBrush)
+        p.setPen(pen)
+        p.drawArc(arc, 225 * 16, -270 * 16)  # (from the lower left, over the top, to the lower right)
+        if on and frac > 0:
+            pen.setColor(QColor(t["accent"]))
+            p.setPen(pen)
+            p.drawArc(arc, 225 * 16, int(round(-270 * 16 * frac)))
+        a = math.radians(225 - 270 * frac)
+        at = QPointF(cx + r * math.cos(a), cy - r * math.sin(a))
+        p.setPen(QPen(QColor(t["stroke"]), 1))
+        p.setBrush(QColor(t["thumb"]))
+        p.drawEllipse(at, KNOB_THUMB, KNOB_THUMB)
+        inner = 2.5 if self.isSliderDown() else 4 if on and self.underMouse() else 3.2
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(t["accent"] if on else t["disabled"]))
+        p.drawEllipse(at, inner, inner)
+        if self.hasFocus() and self._keys:
+            p.setPen(QPen(QColor(t["ink"]), 1.5))
+            p.setBrush(Qt.NoBrush)
+            p.drawEllipse(at, KNOB_THUMB + 3, KNOB_THUMB + 3)
+        p.end()
+
+    def focusInEvent(self, e):
+        self._keys = e.reason() in (Qt.TabFocusReason, Qt.BacktabFocusReason)
+        super().focusInEvent(e)
+
+    def keyPressEvent(self, e):
+        self._keys = True
+        super().keyPressEvent(e)
+
+    def mousePressEvent(self, e):
+        if e.button() != Qt.LeftButton:
+            super().mousePressEvent(e)
+            return
+        self._from = (e.position().y(), self.value())
+        self._keys = False
+        self.setFocus(Qt.MouseFocusReason)
+        self.setSliderDown(True)
+        self.update()
+        e.accept()
+
+    def mouseMoveEvent(self, e):
+        if self._from is None:
+            super().mouseMoveEvent(e)
+            return
+        y0, v0 = self._from
+        self.setValue(int(round(v0 + (y0 - e.position().y()) * KNOB_DRAG)))
+        e.accept()
+
+    def mouseReleaseEvent(self, e):
+        if self._from is None:
+            super().mouseReleaseEvent(e)
+            return
+        self._from = None
+        self.setSliderDown(False)
+        self.update()
+        e.accept()
 
 
 class _TypeBox(SearchCombo):

@@ -418,6 +418,10 @@ def eq_steps(page):
         api.undo(lambda: page.set_view(was, remember=False))
         api.spot_on(page.editor)
         yield 1500
+        knobs = page.editor.knobs()
+        if knobs:
+            yield from api.at(knobs[0], 0.5, 0.5, 1600,
+                              say="Under each slider, a knob for the frequency and a knob for the Q: drag one up or down")
 
     def save_demo(api):
         api.say("Type a name (or keep the automatic name)")

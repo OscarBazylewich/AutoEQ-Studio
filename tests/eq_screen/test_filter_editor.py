@@ -533,6 +533,64 @@ def test_slider_moves_where_it_is_clicked_and_dragged(own_editor, check):
           left_down == Qt.NoButton, left_down)
 
 
+def test_knobs_set_frequency_and_q(own_editor, check):
+    # (the user, 2026-12-02: the Sliders view had a slider for the gain only; frequency and Q were boxes)
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication, QLineEdit
+    ed = own_editor
+    said = []
+    ed.changed.connect(lambda *a: said.append(1))
+    try:
+        _sliders(ed)
+        knobs = ed.knobs()
+        names = [k.accessibleName() for k in knobs]
+        tip = knobs[0].toolTip()
+        holder = ed.sliders_scroll.widget()
+        box = lambda name: next(w for w in holder.findChildren(QLineEdit) if w.accessibleName() == name)
+        up_scroll = ed.sliders_scroll.verticalScrollBar().maximum()
+        f1, q1, f2 = knobs[0], knobs[1], knobs[2]
+        start = (f1.number(), q1.number(), f2.isEnabled())
+        QTest.keyClick(f1, Qt.Key_Up)
+        key = (ed.filters[0]["freq"], box("Filter 1 frequency (Hz)").text(), len(said))
+        QTest.mousePress(q1, Qt.LeftButton, Qt.NoModifier, QPoint(10, 40))
+        QTest.mouseMove(q1, QPoint(10, -10))  # (50 px up: 100 of its 600 steps)
+        QTest.mouseRelease(q1, Qt.LeftButton, Qt.NoModifier, QPoint(10, -10))
+        drag = (ed.filters[0]["q"], box("Filter 1 Q").text(), len(said))
+        left_down = QApplication.mouseButtons()
+        b = box("Filter 3 frequency (Hz)")
+        b.setText("2000")
+        b.textEdited.emit(b.text())
+        typed = (ed.filters[2]["freq"], knobs[4].number())
+        ed.filters[2]["q"] = 5.0
+        ed.show_values()  # (a filter dragged on the EQ graph)
+        followed = (knobs[5].number(), box("Filter 3 Q").text())
+        f1.setValue(f1.maximum())
+        top = ed.filters[0]["freq"]
+        f1.setValue(f1.minimum())
+        ends = (top, ed.filters[0]["freq"])
+        lim = {k: ed.limits.of("edit." + k) for k in ("freq", "q")}
+    finally:
+        ed.set_view("table")
+    check("knobs: each filter of the Sliders view has a knob for its frequency and one for its Q, named for a screen "
+          "reader, with what to do as its tooltip; a switched-off filter's can't be turned; the view has no scroll "
+          "bar up and down",
+          names == [f"Filter {i} {what} knob" for i in (1, 2, 3) for what in ("frequency", "Q")]
+          and tip == "Filter 1 frequency · drag up or down · arrow keys: 1 step" and abs(start[0] / 105 - 1) < 0.012 and abs(start[1] / 0.7 - 1) < 0.012 and start[2] is False
+          and up_scroll == 0, (names, tip, start, up_scroll))
+    check("knobs: an arrow key turns a frequency one step (about 1.2 %): the filter, its box and the page follow",
+          105 < key[0] <= 105 * 1.02 and key[1] == str(key[0]) and key[2] == 1, key)
+    check("knobs: dragged 50 px up, a Q is a sixth of its turn higher (in ratio); the filter and its box follow, and "
+          "no mouse button is left down",
+          drag[0] > 0.7 and abs(drag[0] / (0.7 * (lim["q"]["max"] / lim["q"]["min"]) ** (1 / 6)) - 1) < 0.02
+          and drag[1] == str(drag[0]) and drag[2] > key[2] and left_down == Qt.NoButton, (drag, left_down))
+    check("knobs: a knob follows a value typed in its box and one changed elsewhere, and the typed value stays exact",
+          typed[0] == 2000 and abs(typed[1] / 2000 - 1) < 0.012 and abs(followed[0] / 5 - 1) < 0.012
+          and followed[1] == "5", (typed, followed))
+    check("knobs: a knob's ends are the limits of an edit", ends == (lim["freq"]["max"], lim["freq"]["min"]),
+          (ends, lim))
+
+
 def test_table_has_room_for_its_columns_and_scroll_bar(eq_screen, check):
     # (a code review, 2026-11-10: the table's width was read before Qt had sized its columns, and had no room for the
     # scroll bar up and down: a scroll bar across showed and the ✕ column was cut; the corner between the two bars was
