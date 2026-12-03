@@ -392,7 +392,7 @@ TERMS = [{'title': 'Curves and sound',
                      'see': ['own-filters']},
                     {'id': 'by-hand',
                      'title': 'A manual EQ',
-                     'body': ['An EQ that you make (Make the EQ › Manually). Add filter starts an empty one, and '
+                     'body': ['An EQ that you make (EQ method › Manual). Add filter starts an empty one, and '
                               'Import an EQ file… reads a file. Start reads the lines pasted in the Filters box. You '
                               'add the filters. Then you set the frequency, gain and Q of each filter, in the table or '
                               'with the sliders. You can start from an EQ file, pasted lines or a profile. The app '

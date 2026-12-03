@@ -7,7 +7,7 @@ from ui.theme_sheet import CARD
 from ui.window_parts import muted
 
 # (the parts in three columns of about the same height: in two, the window was higher than a laptop's screen)
-COLUMNS = (("Target and Measurement", "Graph", "Profiles"), ("Make the EQ", "Listen", "Settings"), ("Your result",))
+COLUMNS = (("Target and Measurement", "Graph", "Profiles"), ("EQ method", "Listen", "Settings"), ("Your result",))
 
 
 class FeaturesWindow(QDialog):

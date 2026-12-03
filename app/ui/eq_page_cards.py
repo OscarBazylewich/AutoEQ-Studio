@@ -1,7 +1,7 @@
 """Make an EQ's cards (a part of EqPage, ui/eq_page.py): the page laid out once the EQ part has opened, top to
 bottom (the UI audit, 2026-11-08): Target and Measurement in one card (a row each, Find…, Add…, the Target's
-Adjust…), the graph (its title, Trace a graph image…, History…, View, Y range, Channels, Hide previews), Make the EQ
-(Your EQ app, then the tabs Automatically and Manually: Method and Settings to try, or Start from, with Name and
+Adjust…), the graph (its title, Trace a graph image…, History…, View, Y range, Channels, Hide previews), EQ method
+(Your EQ app, then the tabs Automatic and Manual: Method and Settings to try, or Start from, with Name and
 Filters for Pasted filters; then the rows that open, Settings and More settings (ui/eq_settings.py); then Calculate,
 or Start (Import an EQ file… for An EQ file) and, for An empty EQ, Add filter), Your result (its numbers, the
 filters, File name, Save filters, Use on device) and Listen (ui/listen.py). This is the file to restyle Make an EQ in.
@@ -42,7 +42,7 @@ from ui.search_combo import SearchCombo
 # "bands" (a graphic EQ's result, eq_page_parts.count_words), not "filters": in Segoe UI 9 pt "00 bands" is 47 px
 # and "00 filters" 44 px (measured with QFontMetrics, 2026-11-24)
 COUNT_LONGEST = "00 bands  ·  00.00 dB  ✓ recommended"
-# (px: the height of Manually's Filters box, as the height of the box of Best fit's Start from your filters, the same
+# (px: the height of Manual's Filters box, as the height of the box of Best fit's Start from your filters, the same
 # kind of box: forms.Field's "block")
 BLOCK_H = 110
 
@@ -73,10 +73,10 @@ class EqCards:
         col.addWidget(self._graph_card())
         yield "the graph"
         col.addWidget(self._eq_card())
-        yield "Make the EQ"
+        yield "EQ method"
         from ui.eq_settings import EqSettings
         settings = EqSettings(self)
-        # (Adjust… onto the Target row; Settings and More settings, rows that open in Make the EQ, in their place,
+        # (Adjust… onto the Target row; Settings and More settings, rows that open in EQ method, in their place,
         # under the way's own steps: in the Tab sequence too)
         yield from settings.build_parts(self.settings_slot, self.way_stack, self.target_row, self.target_under,
                                         self.rig_slot)
@@ -84,7 +84,7 @@ class EqCards:
         self.measurement_pad.follow(settings.adjust_btn)  # (the two drop-downs end at one x: Adjust… is the Target's)
         col.addWidget(self._result_card())
         # (the settings shown again now the result card is there: its line under File name, "Will save: …",
-        # was made after Make the EQ first showed them, and stayed empty until a setting changed, 2026-10-23)
+        # was made after EQ method first showed them, and stayed empty until a setting changed, 2026-10-23)
         self.show_settings()
         yield "the result"
         from ui.listen import Listen
@@ -230,7 +230,7 @@ class EqCards:
 
     def _select_card(self):
         """Target and Measurement, the 2 inputs of the EQ, in one card (the UI audit, 2026-11-08: two cards used
-        approximately 90 px more): a row each, their labels in a column at the left, as Make the EQ's. Under a row, its
+        approximately 90 px more): a row each, their labels in a column at the left, as EQ method's. Under a row, its
         information (a note; the Target's adjustments; Other measurements of this model… and History's line)."""
         card = QFrame()
         theme.mark(card, card=True)
@@ -314,14 +314,14 @@ class EqCards:
         return box
 
     def _eq_card(self):
-        """Make the EQ (the UI audit, 2026-11-08): Your EQ app first, as it is for the 2 ways; then the tabs
-        Automatically and Manually (their words lined up with the labels; the card as high with either tab: nothing
-        under it moves, but for Manually with Pasted filters, whose Name and Filters boxes are in the card); then only
+        """EQ method (the UI audit, 2026-11-08): Your EQ app first, as it is for the 2 ways; then the tabs
+        Automatic and Manual (their words lined up with the labels; the card as high with either tab: nothing
+        under it moves, but for Manual with Pasted filters, whose Name and Filters boxes are in the card); then only
         that way's steps (Method and Settings to try, or Start from); then the rows that open, Settings and More
         settings (eq_settings: for the 2 ways, above the button that uses them); then the way's main button (Calculate
         with Queue…, or Start with Add filter), so the result card comes directly after it. The gray notes are
         behind an ⓘ after their labels (bubble.InfoMark). Its grids keep one label column (_line_up_ways)."""
-        self.eq_box = box = QGroupBox("Make the EQ")
+        self.eq_box = box = QGroupBox("EQ method")
         v = QVBoxLayout(box)
         v.setSpacing(8)
 
@@ -368,14 +368,14 @@ class EqCards:
         tabs = placed(v, QHBoxLayout())
         tabs.setSpacing(20)
         self.way_btns = {}
-        for key, words in (("auto", "Automatically"), ("hand", "Manually")):
+        for key, words in (("auto", "Automatic"), ("hand", "Manual")):
             b = QPushButton(words)
             b.setCheckable(True)
             theme.mark(b, nav=True, flush=True)  # (its words start at the labels' left edge: the UI audit)
             b.clicked.connect(lambda _=False, key=key: self.set_way(key))
             help_window.tag(b, "#make-way" if key == "auto" else "#by-hand")  # (F1: the entry named as it reads)
             tabs.addWidget(b)
-            features.gate(b, "manual")  # (with Manually hidden there is one way: no tabs)
+            features.gate(b, "manual")  # (with Manual hidden there is one way: no tabs)
             self.way_btns[key] = b
         tabs.addStretch(1)
         features.watch(self.features_changed)
@@ -423,8 +423,8 @@ class EqCards:
         help_window.tag(self.hand_source, "#by-hand")
         g.addWidget(self.hand_source, 0, 1, 1, 3, Qt.AlignLeft)
         # Pasted filters: the name and the lines in the card (they were in a window of their own, Paste filters, which
-        # Listen still has). Shown only on Manually with Pasted filters (show_hand_rows): hidden, a row takes no
-        # height, so the card keeps its height on Automatically and with the other items
+        # Listen still has). Shown only on Manual with Pasted filters (show_hand_rows): hidden, a row takes no
+        # height, so the card keeps its height on Automatic and with the other items
         name_lab = name("Name")
         g.addWidget(name_lab, 1, 0)
         # (no gray example: a screen reader reads a box's gray text as its description, and the line a screen reader
@@ -490,7 +490,7 @@ class EqCards:
         gh.setContentsMargins(0, 4, 0, 0)
         gh.setSpacing(10)
         self.hand_start = QPushButton("Start")
-        theme.mark(self.hand_start, primary=True)  # (Manually's main action, as Calculate is Automatically's)
+        theme.mark(self.hand_start, primary=True)  # (Manual's main action, as Calculate is Automatic's)
         icons.put(self.hand_start, "edit")
         self.hand_start.setMinimumWidth(120)
         self.hand_start.clicked.connect(self.start_from_source)
@@ -503,7 +503,7 @@ class EqCards:
         self.hand_add.clicked.connect(self.add_filter_here)
         help_window.tag(self.hand_add, "#hand-add")
         gh.addWidget(self.hand_add, 0, Qt.AlignTop)
-        # (Cancel of a calculation that goes on while Manually shows: begun on Automatically, then a manual EQ begun,
+        # (Cancel of a calculation that goes on while Manual shows: begun on Automatic, then a manual EQ begun,
         # as Profiles' Edit in Make an EQ does. At the row's end, as Calculate's own, UI-RULES 13)
         self.hand_cancel = QPushButton("Cancel", go_hand)
         icons.put(self.hand_cancel, "cancel")

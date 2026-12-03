@@ -367,7 +367,7 @@ def test_menus_notes_and_chevrons(check, shapes):
               for k in ("Add a profile", "Retry from these filters")) for m in seen), d or out.stderr[-300:])
 
 
-# A card (a QGroupBox, as Make the EQ: a label and a button on it) beside a fold's title size, dark and light: its
+# A card (a QGroupBox, as EQ method: a label and a button on it) beside a fold's title size, dark and light: its
 # title's size as drawn and where its title and content start
 CARDS = r'''
 import json, sys
@@ -384,7 +384,7 @@ for dark in (True, False):
     theme.apply(qapp, dark=dark, contrast=False)
     holder = QWidget()
     lay = QVBoxLayout(holder)
-    box = QGroupBox("Make the EQ")
+    box = QGroupBox("EQ method")
     v = QVBoxLayout(box)
     words = QLabel("Your EQ app")
     run = QPushButton("Run")
@@ -404,7 +404,7 @@ for dark in (True, False):
     sizes = {}
     for pt in (10.5, 12):
         f.setPointSizeF(pt)
-        sizes[str(pt)] = QFontMetrics(f).horizontalAdvance("Make the EQ")
+        sizes[str(pt)] = QFontMetrics(f).horizontalAdvance("EQ method")
     out["dark" if dark else "light"] = {
         "box_pt": box.font().pointSizeF(), "words_pt": words.font().pointSizeF(), "run_pt": run.font().pointSizeF(),
         "title_width": title and title[2] - title[0] + 1, "widths": sizes, "title_x": title and title[0],
@@ -421,7 +421,7 @@ def test_cards_titles_and_insets(check, shapes):
     out = subproc.run_python(CARDS.replace("{shapes}", shapes), session.SESSION.app)
     d = out.data or {}
     seen = [d.get(m) or {} for m in ("dark", "light")]
-    # (2026-10-23: Qt ignores a size on QGroupBox::title, which takes the box's own font: Make the EQ's title was
+    # (2026-10-23: Qt ignores a size on QGroupBox::title, which takes the box's own font: EQ method's title was
     # drawn at 10.5 pt beside Settings' 11 pt; the UI audit, 2026-11-08: one height for each type of title, 16 px)
     check("cards: a card's title in a fold's title size (12 pt, 16 px: Qt draws it in the card's own size), what's on "
           "the card still in 10.5 pt; light and dark",

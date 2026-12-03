@@ -544,7 +544,7 @@ def flush_tabs(outer_c, inner_c):
     first = QPushButton("First")
     row.addWidget(first)
     tabs = {}
-    for name, gap in (("Automatically", 30), ("Manually", 20), ("Table", 30), ("Sliders", 6)):
+    for name, gap in (("Automatic", 30), ("Manual", 20), ("Table", 30), ("Sliders", 6)):
         b = tabs[name] = QPushButton(name)
         b.setCheckable(True)
         theme.mark(b, nav=True, flush=True)
@@ -700,13 +700,13 @@ def test_no_control_changes(seen, check):
 
 
 def test_a_tab_with_no_padding_at_its_sides(seen, check):
-    # (2026-11-17: the tabs of a card, as Automatically and Manually, have no padding at their sides, so that their
+    # (2026-11-17: the tabs of a card, as Automatic and Manual, have no padding at their sides, so that their
     # words start at the left edge of the labels under them. With the frame 3 px out, its lines touched the words)
     tabs, err = _both(seen, "tabs with no padding at their sides")
     far = {"out": [8, 3, 8, 3], "lines": True, "pixels between the lines and the tab": 10,
            "changed between the lines and the tab": 0, "changed in the tab": 0}
     near = dict(far, out=[4, 3, 4, 3], **{"pixels between the lines and the tab": 2})
-    want = {"Automatically": far, "Manually": far, "Table": near, "Sliders": near, "places kept": True}
+    want = {"Automatic": far, "Manual": far, "Table": near, "Sliders": near, "places kept": True}
     check("focus frame: the frame of a tab with no padding at its sides is 8 px out at its left and right, with 5 "
           "clear pixels between its lines and the tab, and 3 px out above and below; when the next tab of the row "
           "is 6 px away, it is 4 px out at the two sides, 2 px from that tab; each tab keeps its place, its size and "

@@ -12,7 +12,7 @@ from helpers import eqpage, qt
 # later is added here, and a line that becomes empty by accident fails test_controls_without_a_tooltip.
 NO_TOOLTIP = {"#opt-view", "#target-save", "#compare-results", "#make-way", "#by-hand", "#hand-start",
               "#use-device", "#use-try", "#use-update",
-              # (2026-11-25: Manually's Name and Filters boxes; their labels say what they take, the ⓘ the formats)
+              # (2026-11-25: Manual's Name and Filters boxes; their labels say what they take, the ⓘ the formats)
               "#hand-paste",
               # (area 13 of the survey: the row Settings to try, and 10 settings boxes of Make an EQ)
               "sa", "best_fit.filter_counts", "best_fit.freq_range", "best_fit.gain_min", "best_fit.gain_max",
@@ -152,7 +152,7 @@ def test_controls_without_a_tooltip(eq_screen, check):
     check("help: View, Start from, Start and Use on device show no tooltip, and keep their name for a screen reader "
           "and their tag for F1",
           got == {"View": ("", "View", "", "#opt-view"), "Start from": ("", "Start from", "", "#by-hand"),
-                  "Start": ("", "Start (Manually)", "", "#hand-start"),
+                  "Start": ("", "Start (Manual)", "", "#hand-start"),
                   "Use on device": ("", "Use on device (Make an EQ)", "", "#use-device")}, got)
     # (from test_use_on_device_has_its_own_help, the test audit of 2026-11-25: its tag and its empty tooltip are in the
     # check above, its entry's title and links are only here. 2026-11-11: the button had the tag of Use for 5 minutes
@@ -166,13 +166,13 @@ def test_controls_without_a_tooltip(eq_screen, check):
           btn.property("help_key") == "#use-device" and entry == "set-use-device" and btn.toolTip() == ""
           and e.get("title") == "Use on device (Make an EQ)" and e.get("see") == ["set-use-update", "set-use-try"],
           (btn.property("help_key"), entry, btn.toolTip(), e.get("title"), e.get("see")))
-    own = {"Compare…": page.cmp_btn, "Automatically": page.way_btns["auto"], "Manually": page.way_btns["hand"]}
+    own = {"Compare…": page.cmp_btn, "Automatic": page.way_btns["auto"], "Manual": page.way_btns["hand"]}
     got = {n: (w.toolTip(), bool(w.accessibleName()), qt.description(w)) for n, w in own.items()}
     # (2026-11-27: the tabs' own tooltips removed, both AIs' text audits)
     check("help: Compare… keeps the tooltip of its own, which a screen reader reads after its name (no line of Help); "
-          "the tabs Automatically and Manually show no tooltip and keep their name",
+          "the tabs Automatic and Manual show no tooltip and keep their name",
           got["Compare…"][0] and got["Compare…"][1] and got["Compare…"][2] == got["Compare…"][0]
-          and got["Automatically"] == ("", True, "") and got["Manually"] == ("", True, ""), got)
+          and got["Automatic"] == ("", True, "") and got["Manual"] == ("", True, ""), got)
     from PySide6.QtWidgets import QPushButton
     adj = page.settings.adjust()
     edit = [b for b in page.findChildren(QPushButton) if b.text() == "Edit as a table…"]

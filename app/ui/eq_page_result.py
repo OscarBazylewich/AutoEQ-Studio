@@ -1,9 +1,9 @@
 """Make an EQ's run and result (a part of EqPage, ui/eq_page.py): Calculate (Calculate from these filters, Cancel) and
-its progress, the result shown (its numbers, Number of filters, All results…, Compare…; Queue… on Make the EQ), the
+its progress, the result shown (its numbers, Number of filters, All results…, Compare…; Queue… on EQ method), the
 EQs that you made, the filters being edited (Table, Sliders, Add filter, Sort, Undo all), Save filters, Report, and
 Use on device (a new profile of a device; Update a profile: into a profile you have, with Undo; or Use for 5 minutes
 on).
-Manually (Make the EQ's second way, set_way: its tab beside Automatically): an EQ of your own, begun empty, from an EQ
+Manual (EQ method's second way, set_way: its tab beside Automatic): an EQ of your own, begun empty, from an EQ
 file (Equalizer APO's lines, a Room EQ Wizard export, a Peace preset: read as Equalizer APO plays them,
 eq\\eqtext.py), from lines pasted in the card's Filters box, from a device's profile or as a copy of the EQ shown
 (Start from, then Start; for an EQ file, Import an EQ file…; for an empty EQ, also Add filter). It's a run of its own
@@ -25,7 +25,7 @@ from ui.eq_page_parts import (MESSAGE_NAMES, MODE_SHORT, and_list, count_words, 
                               row_name, skipped_words, update_row_words, use_menu_order)
 from ui.search_combo import natural_key
 
-# Manually's Start from: an EQ's sources in the order every such list has (.claude/notes/UI-RULES.md 16), each with the
+# Manual's Start from: an EQ's sources in the order every such list has (.claude/notes/UI-RULES.md 16), each with the
 # whole note behind the ⓘ; then each device's profile ("profile:<id>"; "profile:" when there's none yet)
 HAND_SOURCES = (("empty", "An empty EQ", "Double-click the graph or click Add filter to add bands"),
                 ("copy", "A copy of the selected EQ", "Edits a copy of the current result; the original stays "
@@ -79,7 +79,7 @@ class EqResult:
             return
         if self.S["auto"]["enabled"]:
             self.refresh_auto()  # (the values for exactly these settings)
-        # (its progress and Cancel are Automatically's: Calculate from these filters on an EQ made by hand)
+        # (its progress and Cancel are Automatic's: Calculate from these filters on an EQ made by hand)
         self.set_way("auto", remember=False)
         # (site_as_is: an EQ from History shown with its own Website values: the run fits the curves the graph shows)
         body = {"settings": self.S, "mode": "best_fit" if retry else self.S["mode"], "analysis": self.analysis,
@@ -630,14 +630,14 @@ class EqResult:
         return res.get("path")
 
     # ---------------------------------------------------------------- an EQ made by hand
-    # ---------------------------------------------------------------- Make the EQ's two ways
+    # ---------------------------------------------------------------- EQ method's two ways
     def set_way(self, way, remember=True):
-        """Make the EQ's way: "auto" (Automatically: Method, Settings to try, Calculate) or "hand" (Manually: Start
+        """EQ method's way: "auto" (Automatic: Method, Settings to try, Calculate) or "hand" (Manual: Start
         from, Start), its tab marked and only its steps shown. remember: kept for the next start (a tab you click; not
         a switch the app makes as it shows what you did: an EQ by hand begun elsewhere, a run started from the result
         card)."""
         way = way if way in ("auto", "hand") else "auto"
-        if way == "hand" and not features.shown("manual"):  # (Manually is hidden: your choice kept for when it shows)
+        if way == "hand" and not features.shown("manual"):  # (Manual is hidden: your choice kept for when it shows)
             way, remember = "auto", False
         self.way = way
         for key, b in self.way_btns.items():
@@ -652,7 +652,7 @@ class EqResult:
             self.sw.set("make_way", way, tell=False)
 
     def fill_manual_sources(self):
-        """Manually's Start from: HAND_SOURCES, then each device's profile, A to Z, with the devices that have it (one
+        """Manual's Start from: HAND_SOURCES, then each device's profile, A to Z, with the devices that have it (one
         line saying there's none yet when there isn't). The choice stays when it's still there."""
         c = self.hand_source
         keep = c.currentData()
@@ -691,15 +691,15 @@ class EqResult:
         words = "Import an EQ file…" if key == "file" else "Start"
         self.hand_start.setText(words)
         icons.put(self.hand_start, "import" if key == "file" else "edit")
-        self.hand_start.setAccessibleName(f"{words} (Manually)")
+        self.hand_start.setAccessibleName(f"{words} (Manual)")
         self.show_hand_rows()
 
     def show_hand_rows(self):
-        """Manually's parts for the chosen source: the Name and Filters rows only on Manually with Pasted filters (a
-        hidden row takes no height: the card keeps its height on Automatically and with the other sources), Add filter
+        """Manual's parts for the chosen source: the Name and Filters rows only on Manual with Pasted filters (a
+        hidden row takes no height: the card keeps its height on Automatic and with the other sources), Add filter
         only with An empty EQ. A control with the focus that goes is first replaced by the one beside it (UI-RULES 30,
         as forms.RangeRows does: hidden first, Qt gave the focus to the next control of the page).
-        hand_rows_held (the Guide's demo of Manually, while it plays): the Name and Filters rows stay as they are, so
+        hand_rows_held (the Guide's demo of Manual, while it plays): the Name and Filters rows stay as they are, so
         the card keeps its height and the Guide's markers their places."""
         key = self.hand_source.currentData() or "empty"
         hand = getattr(self, "way", "auto") == "hand"  # (fill_manual_sources runs before set_way's first call)
@@ -711,7 +711,7 @@ class EqResult:
             if any(w.isHidden() == paste for w in self.hand_paste_rows):
                 for w in self.hand_paste_rows:
                     w.setVisible(paste)
-                # (on Automatically the Manually page is hidden, and Qt doesn't work out a hidden page's height again
+                # (on Automatic the Manual page is hidden, and Qt doesn't work out a hidden page's height again
                 # by itself: the stack, as high as its highest page, kept the rows' height, 126 px, measured)
                 self.hand_w.layout().invalidate()
                 self.way_stack.layout().invalidate()
@@ -740,7 +740,7 @@ class EqResult:
             self.manual_from_profile(key.split(":", 1)[1], at=self.hand_start)
 
     def start_from_source(self):
-        """Start (Manually): an EQ by hand from the source chosen in Start from. What's needed first is said in a
+        """Start (Manual): an EQ by hand from the source chosen in Start from. What's needed first is said in a
         bubble at Start (UI-RULES 25: no EQ on the result card to copy, no profile yet)."""
         key = self.hand_source.currentData() or "empty"
         if key == "empty":
@@ -796,7 +796,7 @@ class EqResult:
     def _follow_result(self):
         """A run done (UI-RULES 30) or an EQ by hand begun (start_manual): the result card into sight, as much of it
         as the view holds, but never past its top or past the control with the focus when that control is in sight
-        (Calculate, Calculate from these filters, or Manually's Start). _scroll_to put the center of a card higher
+        (Calculate, Calculate from these filters, or Manual's Start). _scroll_to put the center of a card higher
         than the view at the view's center: the card's top (its title and error) and Calculate, with the focus, out of
         sight in a view of 768 px or less (Calculate at -71 px at 768 px, at -130 px at 650 px; the card 665 to 704 px
         high: measured by the verifier, 2026-11-15).
@@ -845,7 +845,7 @@ class EqResult:
         try:
             text = textfile.read(f)
         except OSError as e:  # (no rights, an offline OneDrive file, one another program holds)
-            QMessageBox.warning(self, "Manually", f"Couldn't read the file: {e}")
+            QMessageBox.warning(self, "Manual", f"Couldn't read the file: {e}")
             return
         self._manual_from_text(text, f"from {os.path.basename(f)}", os.path.splitext(os.path.basename(f))[0],
                                at=self.hand_start)
@@ -867,7 +867,7 @@ class EqResult:
             self.hand_paste.setFocus(Qt.OtherFocusReason)
 
     def add_filter_here(self):
-        """Add filter in Make the EQ (Manually, An empty EQ): a filter (1 kHz, 0 dB, Q 1) in the manual EQ on the
+        """Add filter in EQ method (Manual, An empty EQ): a filter (1 kHz, 0 dB, Q 1) in the manual EQ on the
         result card; with none there, a manual EQ begun empty first (as Start), then the filter. A calculated EQ shown
         with edits is never replaced: its edits are only in the filters shown (live_update keeps a manual EQ's
         filters only), so nothing starts and a bubble says why. The page follows as after Start (_follow_result): the
@@ -891,7 +891,7 @@ class EqResult:
         try:
             text = textfile.read(os.path.join(self.sw.apo.profiles, p["file"]))
         except OSError as e:
-            QMessageBox.warning(self, "Manually", f"Couldn't read the profile file: {e}")
+            QMessageBox.warning(self, "Manual", f"Couldn't read the profile file: {e}")
             return
         self._manual_from_text(text, f"from “{p['name']}”", p["name"], profile=pid, at=at)
 
@@ -911,7 +911,7 @@ class EqResult:
         is said."""
         r = self.svc.call("/api/filters/read", {"text": text, "settings": self.S})
         if r.get("error"):
-            QMessageBox.warning(self, "Manually", r["error"])
+            QMessageBox.warning(self, "Manual", r["error"])
             return False
         left = r.get("left_out") or []
         if not r.get("filters"):
@@ -931,7 +931,7 @@ class EqResult:
             return False
         self.start_manual(r["filters"], source, name, profile, left)
         if left:
-            QMessageBox.information(self, "Manually", skipped_words(name, left))
+            QMessageBox.information(self, "Manual", skipped_words(name, left))
         else:
             n = len(r["filters"])
             self.status(f"Loaded “{name}” ({n} filter{'' if n == 1 else 's'}) and calculated pre-amp for "

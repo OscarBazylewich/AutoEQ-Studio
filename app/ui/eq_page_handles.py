@@ -240,8 +240,8 @@ class EqHandles:
         """A double-click on the EQ graph where there's no handle: a new peak there."""
         if not ev.double() or ev.button() != Qt.LeftButton or ev.isAccepted():
             return
-        # (a hidden feature does nothing by accident: no manual EQ begun with Manually hidden, and no filter added
-        # to an EQ with the handles and Manually both hidden; the graph's words promise it while Manually shows)
+        # (a hidden feature does nothing by accident: no manual EQ begun with Manual hidden, and no filter added
+        # to an EQ with the handles and Manual both hidden; the graph's words promise it while Manual shows)
         if not features.shown("manual") and not (self.current()[1] and features.shown("handles")):
             return
         vb = self.eqplot.getPlotItem().vb

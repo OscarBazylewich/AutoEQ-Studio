@@ -77,7 +77,7 @@ def test_manual_demo_keeps_the_card_height_and_puts_back(eq_screen, check, key):
     page.hand_paste.clear()
     page.set_way(was[0], remember=False)
     c.setCurrentIndex(was[1])
-    check(f"guide: the demo of “Or make it manually” (Start from on {key}) plays to its end, and the Make the EQ card "
+    check(f"guide: the demo of “Or make it manually” (Start from on {key}) plays to its end, and the EQ method card "
           "keeps one height while it plays", ended and not errors and heights == {h}, (ended, errors, h, heights))
     check(f"guide: after the demo of “Or make it manually” (Start from on {key}), Start from, its rows, Add filter, "
           "the button's words, the pasted text and the page's runs are as before", after == before, (before, after))

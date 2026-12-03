@@ -390,8 +390,8 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
             self.status(f"Unticked {words} in More settings › Saved files")
 
     def refresh_auto(self):
-        """The automatic settings (EqGraph's). On Manually they are Best fit's, whatever the method chosen on
-        Automatically: Calculate from these filters runs Best fit with them (the control audit's item E, 2026-11-27;
+        """The automatic settings (EqGraph's). On Manual they are Best fit's, whatever the method chosen on
+        Automatic: Calculate from these filters runs Best fit with them (the control audit's item E, 2026-11-27;
         Settings shows only the fit range there, and its line in About these settings). The method chosen stays."""
         if getattr(self, "way", "auto") != "hand" or self.S["mode"] == "best_fit":
             EqGraph.refresh_auto(self)

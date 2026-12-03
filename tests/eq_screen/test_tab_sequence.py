@@ -36,7 +36,7 @@ def _name(w):
 
 
 def _open(eq_screen):
-    """The page with Automatically shown, its window active (a key goes to an active window only)."""
+    """The page with Automatic shown, its window active (a key goes to an active window only)."""
     page = eq_screen.page
     page.choose_app("apo")
     page.set_way("auto", remember=False)
@@ -193,7 +193,7 @@ def test_tab_sequence_with_no_result(eq_screen, check):
     try:
         fold.setChecked(False)
         more.setChecked(False)
-        measure("Automatically")
+        measure("Automatic")
         fold.setChecked(True)
         measure("Settings open")
         more.setChecked(True)
@@ -211,7 +211,7 @@ def test_tab_sequence_with_no_result(eq_screen, check):
         typed = block.toPlainText()
         more.setChecked(False)
         page.set_way("hand", remember=False)
-        measure("Manually")
+        measure("Manual")
     finally:
         if block.toPlainText() != text:  # (the setting as it was)
             block.setPlainText(text)
@@ -220,8 +220,8 @@ def test_tab_sequence_with_no_result(eq_screen, check):
         more.setChecked(was[1])
         form.show_tab(was[2])
     check("eq page: with no result, the Tab sequence goes down the page (never back up, nor back to the left in a "
-          "row), stops at every control that shows, and Shift+Tab goes the opposite way: Automatically, Settings "
-          "open, More settings open on each of its tabs, and Manually", not wrong and len(tabs) >= 3, (wrong, tabs))
+          "row), stops at every control that shows, and Shift+Tab goes the opposite way: Automatic, Settings "
+          "open, More settings open on each of its tabs, and Manual", not wrong and len(tabs) >= 3, (wrong, tabs))
     check("eq page: in More settings, Tab goes from More settings through the tabs' buttons, then to the settings of "
           "the tab shown (each button came after its own tab's settings)",
           tab_row == [f"QPushButton {words!r}" for words in tabs], (tab_row, list(tabs)))
@@ -232,7 +232,7 @@ def test_tab_sequence_with_no_result(eq_screen, check):
 
 
 def test_tab_sequence_with_pasted_filters(eq_screen, check):
-    # (2026-11-25: Manually's Name and Filters boxes, in the card with Pasted filters, and Add filter beside Start)
+    # (2026-11-25: Manual's Name and Filters boxes, in the card with Pasted filters, and Add filter beside Start)
     page = _open(eq_screen)
     c = page.hand_source
     was = c.currentIndex()
@@ -258,11 +258,11 @@ def test_tab_sequence_with_pasted_filters(eq_screen, check):
         page.hand_paste.clear()
         c.setCurrentIndex(was)
         page.set_way("auto", remember=False)
-    check("eq page: on Manually with Pasted filters and with An empty EQ, the Tab sequence goes down the page, stops at "
+    check("eq page: on Manual with Pasted filters and with An empty EQ, the Tab sequence goes down the page, stops at "
           "every control that shows, and Shift+Tab goes the opposite way: Start from, Name, then Filters; Add filter "
           "right after Start", not wrong and -1 not in order and order == sorted(order) and add_after_start,
           (wrong, order, add_after_start))
-    check("eq page: Tab in Manually's Filters box goes to the next control and does not change the text (no tab "
+    check("eq page: Tab in Manual's Filters box goes to the next control and does not change the text (no tab "
           "character)", typed == "Filter 1: ON PK Fc 100 Hz Gain 3 dB Q 1" and after is not page.hand_paste
           and under, (repr(typed), _name(after)))
 

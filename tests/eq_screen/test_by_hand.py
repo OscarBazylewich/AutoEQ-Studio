@@ -22,7 +22,7 @@ Filter  3: ON  LP       Fc   18000 Hz
 
 
 def _start(page, what):
-    """By hand (Make the EQ's tab), as you'd use it: `what` chosen in Start from (empty, copy, file or paste; else a
+    """By hand (EQ method's tab), as you'd use it: `what` chosen in Start from (empty, copy, file or paste; else a
     profile's name), then Start."""
     page.set_way("hand", remember=False)
     page.fill_manual_sources()
@@ -50,7 +50,7 @@ def test_start_empty_and_add_a_filter(eq_screen, check):
     page.add_filter()
     check("by hand: Start empty puts an EQ of your own on the result card (titled By hand, no filter counts to choose "
           "from, a line saying how to add one, Listen there); Add filter adds one, the numbers and the name following",
-          empty[0] == "manual" and empty[1] == "Manually" and not empty[2] and not empty[3] and empty[4].startswith("No filters yet. Double-click the EQ graph or click Add filter.")
+          empty[0] == "manual" and empty[1] == "Manual" and not empty[2] and not empty[3] and empty[4].startswith("No filters yet. Double-click the EQ graph or click Add filter.")
           and empty[5] == [] and empty[6] and empty[7] and len(page.EDIT) == 1 and page.chips["error"].text().startswith("Error")
           and page.name_edit.text().endswith(" - manual 1f") and "edited" in page.res_title.text(),
           (empty, page.chips["error"].text(), page.name_edit.text()))
@@ -170,7 +170,7 @@ def test_add_filter_in_the_card(eq_screen, check):
              page.res_sub.text())
     page.hand_add.click()
     second = (len(page.EDIT), len(page.session_runs), page.res_sub.text())
-    check("by hand: Add filter in Make the EQ with no EQ shown starts a manual EQ with its first filter (a peak at "
+    check("by hand: Add filter in EQ method with no EQ shown starts a manual EQ with its first filter (a peak at "
           "1 kHz, 0 dB, Q 1); a second click adds one more to the same EQ",
           first[:4] == ("manual", "from scratch", [{"enabled": True, "type": "PK", "freq": 1000, "gain": 0.0, "q": 1.0}], 1)
           and second[:2] == (2, 1), (first, second))
@@ -199,11 +199,11 @@ def test_add_filter_in_the_card_keeps_a_calculated_eq(eq_screen, dialogs, check)
     page.hand_add.click()
     told = dialogs.asked[n:]
     page.set_way("hand", remember=False)
-    check("by hand: Add filter in Make the EQ with a calculated EQ shown starts a new manual EQ and leaves the "
+    check("by hand: Add filter in EQ method with a calculated EQ shown starts a new manual EQ and leaves the "
           "calculated one as it was, in this session's runs",
           new[:4] == (True, "manual", 1, True) and new[4] == was
           and shown_again, (new[:4], shown_again))
-    check("by hand: Add filter in Make the EQ with a calculated EQ that has edits starts nothing and says why in a "
+    check("by hand: Add filter in EQ method with a calculated EQ that has edits starts nothing and says why in a "
           "bubble at the button: the edits are still on the result card",
           told == [("bubble", EDITS_SHOWN)] and page.run_result is calc and page.EDIT == edited
           and len(page.session_runs) == runs and page.edited(), (told, page.EDIT == edited))
@@ -252,7 +252,7 @@ def test_saved_and_kept_as_a_result(eq_screen, check):
     entry = eqpage.save_result(eq_screen, "By hand check")
     runs = [page.runs_combo.itemText(i) for i in range(page.runs_combo.count())]
     check("by hand: Save filters writes it and keeps it in History (By hand); this session's runs list it",
-          entry["mode"] == "manual" and entry["label"] == "from pasted filters · 1 filter" and any("Manually" in t for t in runs)
+          entry["mode"] == "manual" and entry["label"] == "from pasted filters · 1 filter" and any("Manual" in t for t in runs)
           and eq_screen.said[-1].startswith("Saved "), (entry.get("label"), runs, eq_screen.said[-1:]))
 
 
@@ -353,5 +353,5 @@ def test_close_on_pasted_filters_offers_undo(eq_screen, check):
     page.show_run(None)
     check("by hand: Close on an EQ by hand as it began (pasted) takes it off this session's runs with Undo in the "
           "window's line, and Undo brings it back as it was; an empty one goes without a word",
-          empty == [] and offered[0] and offered[1].startswith("Closed “#") and offered[1].endswith("Manually”") and not offered[2]
+          empty == [] and offered[0] and offered[1].startswith("Closed “#") and offered[1].endswith("Manual”") and not offered[2]
           and back == (True, True, 1), (empty, offered, back))

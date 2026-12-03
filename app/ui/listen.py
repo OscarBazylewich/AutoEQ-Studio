@@ -206,7 +206,6 @@ class Listen(QGroupBox):
         self.src.setCurrentIndex(max(0, self.src.findData(st.get("src", "music") if st.get("src") != "file" else "music")))
         self.src.activated.connect(lambda _i: self.source_changed())
         row.addWidget(self.src)
-        features.gate(self.src, "sounds")
         row.addWidget(QLabel("Volume"))
         self.vol = QSlider(Qt.Horizontal)
         self.vol.setAccessibleName("Volume")
@@ -330,7 +329,7 @@ class Listen(QGroupBox):
         add = placed(v, QHBoxLayout())
         # (the add symbol, as every other Add; each one's screen-reader name starts with "Add": the symbol is read as
         # nothing)
-        # (an EQ's sources in the order of Manually's Start from: UI-RULES 16)
+        # (an EQ's sources in the order of Manual's Start from: UI-RULES 16)
         self.add_btns = {}
         for text, name, fn in (("The selected EQ", "Add the selected EQ", self.add_selected),
                                ("From an EQ file…", "Add from an EQ file…", self.add_file),
@@ -574,21 +573,8 @@ class Listen(QGroupBox):
     # ---------------------------------------------------------------- Settings › Features: a hidden feature's
     # choice is its default, and yours comes back when the feature shows (ui\features.py's keep)
     def keep_values(self):
-        features.keep("listen sound", "sounds", self._take_sound, self._give_sound)
         features.keep("listen ears", "two_ears", self._take_ears, self._give_ears)
         features.keep("listen names", "hide_names", self._take_names, self._give_names)
-
-    def _take_sound(self):
-        kind = self.src.currentData()
-        if kind == "music":
-            return None
-        self._give_sound("music")
-        return kind if kind != "file" else None  # (your audio file is for this opening of the app: not kept)
-
-    def _give_sound(self, kind):
-        if self.src.findData(kind) >= 0:
-            self.src.setCurrentIndex(self.src.findData(kind))
-            self.source_changed()
 
     def _take_ears(self):
         if self.ears.currentData() != "split":
@@ -1110,7 +1096,7 @@ class Listen(QGroupBox):
                  f"error {st['rms']:.2f} dB" if st["rms"] is not None else "", engine=r.get("engine"))
 
     def add_file(self):
-        """From an EQ file…: as Manually's An EQ file (its files, from your Saved EQs folder, read the same way)."""
+        """From an EQ file…: as Manual's An EQ file (its files, from your Saved EQs folder, read the same way)."""
         import paths
         start = paths.SAVED_EQS if os.path.isdir(paths.SAVED_EQS) else os.path.expanduser("~")
         f, _ = QFileDialog.getOpenFileName(self, "An EQ file", start, "EQ files (*.txt *.peace *.cfg *.csv);;All files (*)")
@@ -1131,7 +1117,7 @@ class Listen(QGroupBox):
             self._add_text(got[1], got[0] or "Pasted EQ", "pasted", at=self.add_btns.get("Paste filters…"))
 
     def _add_text(self, text, name, note, at=None):
-        """An EQ file's or pasted text read as Manually's Start from reads it (eq\\eqtext.py: Equalizer APO's lines, a
+        """An EQ file's or pasted text read as Manual's Start from reads it (eq\\eqtext.py: Equalizer APO's lines, a
         Room EQ Wizard export, a Peace preset, as Equalizer APO plays them); what an EQ here can't have is said. at:
         the button that asked (From an EQ file…, Paste filters…), where a refusal's bubble points."""
         r = self.page.svc.call("/api/filters/read", {"text": text, "settings": self.page.S})

@@ -1,5 +1,5 @@
 """The Make an EQ screen's two folds of settings (AutoEQ Local's Settings fold and Settings › Advanced, natively): two
-rows that open in the Make the EQ card, above Calculate and Start (the UI audit, 2026-11-08: Calculate was above the
+rows that open in the EQ method card, above Calculate and Start (the UI audit, 2026-11-08: Calculate was above the
 settings that it uses, and the result 2,000 px below it).
 
 Settings (the ones used most):
@@ -163,15 +163,15 @@ class EqSettings:
     def build_parts(self, slot, above, target_row, target_under, rig_slot):
         """The settings made in four parts, each put in its place in the same step (yield: the step ends there):
         Adjust… on the Target row (target_row; its summary in target_under, its window) and Rig change's tick box
-        under it (rig_slot: its row in the Target and Measurement card), the Settings fold into slot (the Make the EQ
+        under it (rig_slot: its row in the Target and Measurement card), the Settings fold into slot (the EQ method
         card's), More settings' first half into slot, its second half into More settings' form.
         above: the part of the card directly above slot (Tab goes from its last control to Settings)."""
         page, m = self.page, self.page.meta
         C = self.eq_settings.CHOICES
         S = lambda: page.S
-        # (the method whose rows show: on Manually none, method())
+        # (the method whose rows show: on Manual none, method())
         mode = lambda *ms: lambda: self.method() in ms
-        calc = lambda: self.method() != "manual"  # (a row that only Automatically shows)
+        calc = lambda: self.method() != "manual"  # (a row that only Automatic shows)
         lay = lambda: next((l for l in m.get("layouts", []) if l["key"] == S()["best_fit"]["layout"]), {})
         fixed = lambda: self.method() == "best_fit" and bool(lay().get("fixed"))
         free = lambda: self.method() == "best_fit" and not lay().get("fixed")
@@ -196,7 +196,7 @@ class EqSettings:
         tab_order(target_row.parentWidget(), self.rig_form)  # (after Adjust…, before the Measurement row)
         yield "adjust"
 
-        # ---------------------------------------------------------------- Settings (a row that opens, in Make the EQ)
+        # ---------------------------------------------------------------- Settings (a row that opens, in EQ method)
         self.fold = Fold("Settings", sub=True)
         self.fold.add(self._auto_box())
         self.sweep_note = QLabel()
@@ -234,7 +234,7 @@ class EqSettings:
         self._label_checks()
         slot.addWidget(self.fold)
         features.gate(self.fold, "settings")
-        # (the rows and the automatic values follow the tab Automatically or Manually: method())
+        # (the rows and the automatic values follow the tab Automatic or Manual: method())
         above.currentChanged.connect(lambda _i: self.way_changed())
         tab_order(above, self.fold)  # (before Calculate, Queue… and Start, which are under it: it came after them)
         yield "settings"
@@ -788,7 +788,7 @@ class EqSettings:
         self.adv.summary.setText(words[0].upper() + words[1:])
 
     def method(self):
-        """The method whose settings show: the one chosen on Automatically; on Manually "manual", no method: only
+        """The method whose settings show: the one chosen on Automatic; on Manual "manual", no method: only
         the settings that an EQ made by hand uses show there (the fit range of its error, Saved files). Best fit's
         rows showed there, as Calculate from these filters runs Best fit with them (the control audit's item E,
         2026-11-27): settings of a calculation beside an EQ that you edit yourself (the user, 2026-12-02). Calculate
@@ -797,7 +797,7 @@ class EqSettings:
         return "manual" if getattr(self.page, "way", "auto") == "hand" else self.page.S["mode"]
 
     def way_changed(self):
-        """Automatically or Manually shown: the rows of its method, and their automatic values (page.refresh_auto)
+        """Automatic or Manual shown: the rows of its method, and their automatic values (page.refresh_auto)
         when the method changes with it."""
         if self.page.S["auto"]["enabled"] and getattr(self.page, "curves", None) and self.page.S["mode"] != "best_fit":
             self.page.refresh_auto()

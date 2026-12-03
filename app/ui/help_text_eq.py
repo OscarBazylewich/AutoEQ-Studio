@@ -163,15 +163,15 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'files (left, right, seatings). “Other measurements of this model” sorts the '
                                     'measurements of one model.']},
                           {'key': '#make-way',
-                           'title': 'Automatically or Manually (Make the EQ)',
-                           'body': ['The first selection in Make the EQ, as two tabs. Automatically: AutoEQ adjusts '
+                           'title': 'Automatic or Manual (EQ method)',
+                           'body': ['The first selection in EQ method, as two tabs. Automatic: AutoEQ adjusts '
                                     'the filters to the target for your EQ app. You select the method and click '
-                                    'Calculate (or Queue… for many EQs). Manually: you set the filters. You select the '
+                                    'Calculate (or Queue… for many EQs). Manual: you set the filters. You select the '
                                     'start (Start from) and click Start (Import an EQ file… for an EQ file). Then you '
                                     'change the filters on the EQ graph or in the table.',
                                     'Your EQ app, above the tabs, is for the two tabs. The EQ stays in its limits, and '
                                     'Save filters writes its file. The card opens on the tab that you selected last. A '
-                                    'manual EQ from Profiles shows Manually, and Calculate shows Automatically.']},
+                                    'manual EQ from Profiles shows Manual, and Calculate shows Automatic.']},
                           {'key': 'eq_app',
                            'title': 'Your EQ app',
                            'body': ['The app or device that will use the EQ. The EQ stays in its limits. These are the '
@@ -483,8 +483,8 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'device (Use on device › Use for 5 minutes on). Then it changes there too, in all '
                                     'apps. The table and the sliders do the same with the keyboard.']},
                           {'key': '#by-hand',
-                           'title': 'Manually',
-                           'body': ['The Manually tab of Make the EQ: an EQ that you make. Your result shows it as '
+                           'title': 'Manual',
+                           'body': ['The Manual tab of EQ method: an EQ that you make. Your result shows it as '
                                     'a result. So, Save filters, Copy, Use on device, Listen and the other controls '
                                     'operate as for all results.',
                                     'You start from an empty EQ, a copy of the selected EQ, or an EQ that you have. '
@@ -504,14 +504,14 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'A calculation in progress continues when you start a manual EQ: its progress '
                                     'and Cancel stay in the card. When it ends, the manual EQ stays in Your result. '
                                     'The calculated EQ is in “EQs that you made”.',
-                                    'On Manually, Settings has only the fit range, and More settings has only '
+                                    'On Manual, Settings has only the fit range, and More settings has only '
                                     'Saved files: a manual EQ has no other setting. The Website values stay as '
-                                    'they are: change them on Automatically. Calculate from these filters uses '
-                                    "Best fit's settings. They show on Automatically, with Best fit as the "
+                                    'they are: change them on Automatic. Calculate from these filters uses '
+                                    "Best fit's settings. They show on Automatic, with Best fit as the "
                                     'method.']},
                           {'key': '#hand-start',
-                           'title': 'Start and Import an EQ file… (Manually)',
-                           'body': ['Below Start from on the Manually tab. It starts a manual EQ from the item in '
+                           'title': 'Start and Import an EQ file… (Manual)',
+                           'body': ['Below Start from on the Manual tab. It starts a manual EQ from the item in '
                                     'Start from, and Your result shows it. For an EQ file, the button is Import '
                                     'an EQ file…: you select the file, and the EQ starts.',
                                     "A copy of the selected EQ or a device's profile starts when you select it. "
@@ -522,8 +522,8 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'original EQ. Pasted filters: paste the lines in the Filters box first. A '
                                     "device's profile: Use on device › Update saves your changes into it."]},
                           {'key': '#hand-add',
-                           'title': 'Add filter (Manually)',
-                           'body': ['Beside Start on the Manually tab, with An empty EQ in Start from. It adds a '
+                           'title': 'Add filter (Manual)',
+                           'body': ['Beside Start on the Manual tab, with An empty EQ in Start from. It adds a '
                                     'filter (1 kHz, 0 dB, Q 1) to the manual EQ in Your result. With no manual EQ '
                                     'there, it starts an empty one first. A calculated EQ shown stays in EQs that you '
                                     'made.',
@@ -532,7 +532,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'Your result adds a filter to the EQ shown.']},
                           {'key': '#hand-paste',
                            'title': 'Name and Filters (Pasted filters)',
-                           'body': ['Under Start from on the Manually tab, with Pasted filters. Paste the lines in '
+                           'body': ['Under Start from on the Manual tab, with Pasted filters. Paste the lines in '
                                     'Filters. They can be Equalizer APO lines or Room EQ Wizard filters. Or they can '
                                     'have one filter on each line as frequency, gain and Q. Name is the name of the EQ '
                                     '(empty: “Pasted EQ”). Then click Start.',
@@ -698,7 +698,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     '(keys 1–9). If Graph is on, it is also a curve on the graph.',
                                     'You can add the EQ in Your result (Keep to compare, or “The selected EQ” '
                                     'below the list). You can also add an EQ from History (Keep to compare). You can '
-                                    'also add an EQ file or pasted filters. The app reads an EQ file as the Manually '
+                                    'also add an EQ file or pasted filters. The app reads an EQ file as the Manual '
                                     'tab does: Equalizer APO, Room EQ Wizard, Peace. To rename an EQ, edit its name. '
                                     'Each measurement has its list (up to 12 EQs), also after you close the app.']}]},
                {'title': 'Find curves, and History',

@@ -235,18 +235,18 @@ def test_each_part_placed_in_the_step_that_makes_it(ahead, check):
              for p in ("best_fit.layout", "site.profile", "export.extra_headroom", "performance.cores")}
     seen = {"cards in order": cards == want, "a stretch last": bool(parts) and parts[-1] is None,
             "Adjust… last on the Target row": target_last is page.settings.adjust_btn,
-            "Settings and More settings in Make the EQ": slot == [page.settings.fold, page.settings.adv],
+            "Settings and More settings in EQ method": slot == [page.settings.fold, page.settings.adv],
             "Settings' sections": headings(form), "More settings' tabs": [b.text() for b in adv.tab_btns.values()],
             "a label above its box": above, "names": names,
             "shown": [a.isVisibleTo(page) for a in _content(page)], "opening shown": page.loading.isVisibleTo(page)}
     # (the UI audit, 2026-11-08: Target and Measurement in one card above the graph; Settings and More settings rows
-    # in Make the EQ; labels above the boxes; a tab for each part of More settings)
+    # in EQ method; labels above the boxes; a tab for each part of More settings)
     check("eq page: the finished page's parts are where they were: the cards in order (Target and Measurement, the "
-          "graph, Make the EQ with Settings and More settings in it, Your result, Listen), Adjust… last on the Target "
+          "graph, EQ method with Settings and More settings in it, Your result, Listen), Adjust… last on the Target "
           "row, every section of Settings, a tab for each part of More settings (its two halves one form, a label "
           "above its box, its boxes named for a screen reader)",
           seen["cards in order"] and seen["a stretch last"] and seen["Adjust… last on the Target row"]
-          and seen["Settings and More settings in Make the EQ"]
+          and seen["Settings and More settings in EQ method"]
           and seen["Settings' sections"] == ["Website AutoEQ: one set", "Website AutoEQ: find the best settings",
                                              "Best fit", "Error and selection"]
           and seen["More settings' tabs"] == ["Best fit", "Website best settings", "Website", "Saved files"]

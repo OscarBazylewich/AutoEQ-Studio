@@ -524,7 +524,7 @@ def _many(n, word):
 
 
 def describe_short(cfg, mode=None):
-    """What a run with these settings will try, in a few words (Make the EQ's Settings to try: "36 EQs, 1 to 32
+    """What a run with these settings will try, in a few words (EQ method's Settings to try: "36 EQs, 1 to 32
     filters"); describe() has the whole text."""
     from . import engines
     mode = mode or cfg["mode"]

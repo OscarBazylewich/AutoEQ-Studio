@@ -16,7 +16,7 @@ from ui.guide_demos import (adjust_demo, button, choose_row, point_at_menu_row, 
 # (Settings › Features: a step that is all about one feature, by its title; it's left out while the feature is hidden)
 STEP_FEATURES = {"Adjust the target (optional)": ("adjust",),
                  "More than one measurement of the same model?": ("other_meas",),
-                 "Automatically or manually": ("manual",), "Or make it manually": ("manual",),
+                 "Automatic or manual": ("manual",), "Or make it manually": ("manual",),
                  "Select an EQ method": ("website",),
                  "Automatic settings": ("settings",), "Custom values": ("settings",),
                  "Start from your filters": ("settings",), "Settings": ("settings",),
@@ -92,7 +92,7 @@ def eq_steps(page):
         was_tab["i"] = st.adv_form.pages.currentIndex()
         tab_named("Website")()
     auto_on, auto_off = way_before_after(page, "auto")
-    # (the steps that show a method's settings: on Automatically, as Manually shows no method's rows)
+    # (the steps that show a method's settings: on Automatic, as Manual shows no method's rows)
     auto_about_open, auto_about_close = way_before_after(page, "auto",
                                                          (about_open, lambda: (about_close(), settings_close())))
     auto_fold_open, auto_fold_close = way_before_after(page, "auto", (settings_open, settings_close))
@@ -516,7 +516,7 @@ def eq_steps(page):
     def way_demo(api):
         was = getattr(page, "way", "auto")
         api.undo(lambda: page.set_way(was, remember=False))
-        for key, say in (("hand", "Manually: Start from, then Start"), ("auto", "Automatically: the method, then Calculate")):
+        for key, say in (("hand", "Manual: Start from, then Start"), ("auto", "Automatic: the method, then Calculate")):
             api.say(say)
             yield from api.click(page.way_btns[key])
             page.set_way(key, remember=False)
@@ -554,7 +554,7 @@ def eq_steps(page):
         page.editor.rebuild()
         page.live_update()
         # (the page laid out for the result card now, as _follow_result does: drawn before that, the page still had
-        # its height without the card, and Make the EQ with Pasted filters was 64 px shorter for a moment)
+        # its height without the card, and EQ method with Pasted filters was 64 px shorter for a moment)
         for _ in range(6):
             QApplication.sendPostedEvents(None, QEvent.LayoutRequest)
         yield from api.at(page.editor.table, 0.5, 0.75, 1500, say="The new filter (1 kHz, 0 dB) is in the table of "
@@ -567,11 +567,9 @@ def eq_steps(page):
     def listen_demo(api):
         L = page.listen
         api.undo(L.render_versions)  # (put back last: the version buttons as the choice is again)
-        if features.shown("sounds"):
-            api.say("Music, noise, a sweep, a tone or your audio file")
-            k = next((n for n in range(L.src.count()) if "pink" in L.src.itemText(n).lower()),
-                     min(1, L.src.count() - 1))
-            yield from mock_combo(api, L.src, k)
+        api.say("Music, noise, a sweep, a tone or your audio file")
+        k = next((n for n in range(L.src.count()) if "pink" in L.src.itemText(n).lower()), min(1, L.src.count() - 1))
+        yield from mock_combo(api, L.src, k)
         api.say("Play (the demo makes no sound)")
         yield from api.click(L.play_btn)
         api.stage_text(L.play_btn, "Stop")
@@ -750,8 +748,8 @@ def eq_steps(page):
                           [{"at": lambda: page.measurement_note, "x": 0.3, "hold": 1500,
                             "say": "The rig of the measurement"}])
          + [{"at": lambda: st.rig_box, "x": 0.1, "say": "Rig change: on or off, below the Target row"}]},
-        {"chapter": "2 · Settings", "title": "Automatically or manually", "target": lambda: list(page.way_btns.values()),
-         "text": "Make the EQ has two tabs below Your EQ app: Automatically calculates the filters, Manually "
+        {"chapter": "2 · Settings", "title": "Automatic or manual", "target": lambda: list(page.way_btns.values()),
+         "text": "EQ method has two tabs below Your EQ app: Automatic calculates the filters, Manual "
                  "lets you set them. The card shows the steps of the tab and opens on the tab you used last. "
                  "Settings and More settings are for both tabs.",
          "demo": [{"run": way_demo, "say": "Each tab shows its steps"}]},
@@ -838,12 +836,12 @@ def eq_steps(page):
          "target": lambda: [page.way_btns["hand"], page.hand_source, page.hand_start]
          + ([page.hand_add] if page.hand_add.isVisible() else []),
          "before": hand_on, "after": hand_off,
-         "text": "Click Manually, next to Automatically, and choose in Start from what your EQ starts from. "
+         "text": "Click Manual, next to Automatic, and choose in Start from what your EQ starts from. "
                  "Add filter starts an empty EQ, Import an EQ file… reads a file, and Start begins pasted "
                  "filters. A profile or a copy starts when you select it. The EQ shows as a result, and Close shows "
-                 "the previous EQ again. On Manually, Settings has only the fit range. A calculation in progress "
+                 "the previous EQ again. On Manual, Settings has only the fit range. A calculation in progress "
                  "continues, and its EQ is then in “EQs that you made”.",
-         "demo": [{"click": lambda: page.way_btns["hand"], "say": "Click Manually", "then": manual_demo}]},
+         "demo": [{"click": lambda: page.way_btns["hand"], "say": "Click Manual", "then": manual_demo}]},
         {"chapter": "3 · Calculate and check", "title": "Check it on the graph", "target": lambda: page.plot,
          "ready": has_curves,
          "text": "Orange is your measurement, dashed the target, blue with the EQ, and pink below it the EQ itself. "

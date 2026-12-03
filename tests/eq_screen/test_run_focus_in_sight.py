@@ -5,7 +5,7 @@ top were out of sight (a view of 768 px: Calculate at -71 px; 650 px: -130 px, t
 Now the page goes down as far as the card needs, but never past the card's top or past the control with the focus,
 when that control is in sight. Round 3 (2026-11-15): the page's last layout before the scroll, the room above a card
 higher than the view, a card all in sight that keeps the page where it is, and By hand's Start, which follows the same
-rule, as Manually's Add filter does (2026-11-25), at each click. One page for the file (the eq_screen fixture)."""
+rule, as Manual's Add filter does (2026-11-25), at each click. One page for the file (the eq_screen fixture)."""
 from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
@@ -193,7 +193,7 @@ def test_by_hand_keeps_start_and_the_cards_top_in_sight(eq_screen, check):
 
 
 def test_add_filter_keeps_itself_and_the_cards_top_in_sight(eq_screen, check):
-    # (2026-11-25: Manually's Add filter, clicked again and again, as its first click starts a manual EQ the way Start
+    # (2026-11-25: Manual's Add filter, clicked again and again, as its first click starts a manual EQ the way Start
     # does; each later click scrolls the same way, so the new rows come into sight as far as the button allows)
     page = eq_screen.page
     area = page.page_area
@@ -228,6 +228,6 @@ def test_add_filter_keeps_itself_and_the_cards_top_in_sight(eq_screen, check):
         page.resize(1000, 900)
         qt.pump(200)
     bad = {k: v for k, v in seen.items() if not all(v.values())}
-    check("eq page: Manually's Add filter, clicked 8 times, adds a filter to one manual EQ each time, and keeps itself, "
+    check("eq page: Manual's Add filter, clicked 8 times, adds a filter to one manual EQ each time, and keeps itself, "
           "with the focus, and the result card's top in sight, in views of 768 and 650 px", not bad and len(seen) == 16,
           bad or len(seen))

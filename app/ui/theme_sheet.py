@@ -261,7 +261,7 @@ def settings_boxes(t, img):
     """Settings boxes: a value that isn't one (bad=true), the many-line text box, a setting's “automatic” / “custom ↺”
     tag (tag=true: “automatic” is gray words with no edge, as it can't be clicked; “custom ↺” a button), section
     headings (in line with the labels under them: no indent of Qt's own), folds (fold=true: ui\\forms.py's Fold,
-    e.g. Make the EQ's Settings; sub=true: a fold inside a card; Windows 11's chevron, right when closed and down when
+    e.g. EQ method's Settings; sub=true: a fold inside a card; Windows 11's chevron, right when closed and down when
     open, its place starting where the button does, so in line with the card's content, and a fill when pointed at,
     as Windows 11's expanders)."""
     return f"""

@@ -222,34 +222,34 @@ def test_manually_shows_only_a_manual_eqs_settings(places, check):
                        st.fold.summary.text().split(" · ")[1][:9])
     try:
         _mode(places, "site_single")
-        look("Automatically")
+        look("Automatic")
         page.set_way("hand", remember=False)
-        look("Manually")
+        look("Manual")
         page.set_way("auto", remember=False)
-        look("Automatically again")
+        look("Automatic again")
         _mode(places, "best_fit")
         look("Best fit")
         page.set_way("hand", remember=False)
-        look("Manually, from Best fit")
+        look("Manual, from Best fit")
     finally:
         page.set_way("auto", remember=False)
         _mode(places, "best_fit")
     hand = ("------y-y", ["Saved files"], True, False)
     site = ("---y--yyy", ["Website", "Saved files"], False, True, "site_single")
     best = ("yyy-yyyyy", ["Best fit", "Website", "Saved files"], True, False, "best_fit")
-    # (the user, 2026-12-02: Best fit's rows on Manually, the control audit's item E, were settings of a calculation
+    # (the user, 2026-12-02: Best fit's rows on Manual, the control audit's item E, were settings of a calculation
     # beside an EQ that you edit yourself. Calculate from these filters still runs Best fit with its automatic values)
     # (the user, 2026-12-02: no Website tab there either)
-    check("settings: on Manually, Settings shows only the fit range and More settings only Saved files, whatever the "
-          "method chosen on Automatically, which stays; the automatic values are Best fit's there",
-          seen == {"Automatically": site, "Manually": hand + ("site_single",), "Automatically again": site,
-                   "Best fit": best, "Manually, from Best fit": hand + ("best_fit",)}, seen)
-    m, b = shown["Manually"], shown["Best fit"]
-    check("settings: on Manually, About these settings lists only the settings in sight (the fit range's line), "
+    check("settings: on Manual, Settings shows only the fit range and More settings only Saved files, whatever the "
+          "method chosen on Automatic, which stays; the automatic values are Best fit's there",
+          seen == {"Automatic": site, "Manual": hand + ("site_single",), "Automatic again": site,
+                   "Best fit": best, "Manual, from Best fit": hand + ("best_fit",)}, seen)
+    m, b = shown["Manual"], shown["Best fit"]
+    check("settings: on Manual, About these settings lists only the settings in sight (the fit range's line), "
           "and More settings' summary names only the saved files",
           1 <= m[0] < b[0] and m[1] == f"About these settings ({m[0]})" and m[2] == "Saved files"
-          and b[2].startswith("Layout, limits, CPU") and m[3] == "fit range" and shown["Manually"] ==
-          shown["Manually, from Best fit"], shown)
+          and b[2].startswith("Layout, limits, CPU") and m[3] == "fit range" and shown["Manual"] ==
+          shown["Manual, from Best fit"], shown)
 
 
 def test_rig_change_in_the_target_card(places, check):

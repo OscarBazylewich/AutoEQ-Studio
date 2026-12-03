@@ -158,7 +158,7 @@ def test_cancel_gives_the_focus_back_to_calculate(eq_screen, check):
 
 def test_a_manual_eq_begun_during_a_run_keeps_both(eq_screen, check):
     # (the user, 2026-12-02: a calculation started, then Profiles' Edit in Make an EQ: the progress and Cancel went
-    # out of sight with Automatically, and the result took the manual EQ's place on the card)
+    # out of sight with Automatic, and the result took the manual EQ's place on the card)
     page = eq_screen.page
     _quick(page, counts=(4, 6, 8, 10))
     said = []
@@ -187,7 +187,7 @@ def test_a_manual_eq_begun_during_a_run_keeps_both(eq_screen, check):
     finally:
         page.status = was_status
         page.set_way("auto", remember=False)
-    check("eq page: a manual EQ begun while a calculation goes on: Manually shows, with the calculation's progress "
+    check("eq page: a manual EQ begun while a calculation goes on: Manual shows, with the calculation's progress "
           "line under it and Cancel in its row",
           during == ("hand", 1, True, True, "Cancel", True), during)
     check("eq page: the calculation ended, the manual EQ stays on the card as it was, the calculated EQ is in EQs "

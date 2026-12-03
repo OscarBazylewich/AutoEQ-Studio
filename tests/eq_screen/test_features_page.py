@@ -30,9 +30,9 @@ def _gated(page):
     return {"Trace a graph image…": page.trace_btn, "History…": page.hist_btn, "View": page.view_combo,
             "Y range": page.yrange_combo, "Queue…": page.queue_btn, "All results…": page.all_btn,
             "Compare…": page.cmp_btn, "Calculate from these filters": page.retry_btn, "Settings": st.fold,
-            "More settings": st.adv, "Adjust…": st.adjust_btn, "Automatically": page.way_btns["auto"],
-            "Manually": page.way_btns["hand"], "Method": page.mode_combo, "Table": page.view_btns["table"],
-            "Sliders": page.view_btns["sliders"], "the sounds": L.src, "the ears": L.ears,
+            "More settings": st.adv, "Adjust…": st.adjust_btn, "Automatic": page.way_btns["auto"],
+            "Manual": page.way_btns["hand"], "Method": page.mode_combo, "Table": page.view_btns["table"],
+            "Sliders": page.view_btns["sliders"], "the ears": L.ears,
             "Hide the names": L.blind, "ABX test": L.abx_row}
 
 
@@ -51,13 +51,14 @@ def test_simple_hides_the_less_used_parts_and_advanced_shows_them(eq_screen, che
     left = [n for n, w in parts.items() if w.isVisible()]
     check("features: Simple hides each of them", left == [], left)
     check("features: Simple leaves the straight way (the files, Calculate, the name, Save filters, Use on device, "
-          "Play)", all(w.isVisible() for w in (page.target_combo, page.measurement_combo, page.run_btn,
-                                                page.name_edit, page.use_btn, page.listen.play_btn)), "")
+          "Play, the sounds)", all(w.isVisible() for w in (page.target_combo, page.measurement_combo, page.run_btn,
+                                                            page.name_edit, page.use_btn, page.listen.play_btn,
+                                                            page.listen.src)), "")
     check("features: Simple shows no handle on the EQ graph, and the EQ stays", handles > 0 and page._handles == []
           and page.current()[1] is not None, (handles, len(page._handles)))
     page.set_view("sliders")
     page.set_way("hand")
-    check("features: a hidden tab is not gone to (the table and Automatically stay)",
+    check("features: a hidden tab is not gone to (the table and Automatic stay)",
           page.view_btns["table"].isChecked() and page.way == "auto", page.way)
     page._fill_use_menu()
     rows = [a.text() for a in page.use_menu.actions()] + [a.menu().title() for a in page.use_menu.actions()
