@@ -25,14 +25,14 @@ import weakref
 
 # (key, the name in Custom's window, its part of the app). All of these show in Advanced, none in Simple.
 FEATURES = (
-    ("adjust", "Adjust… (the target adjustments)", "Target and Measurement"),
+    ("adjust", "Adjust…", "Target and Measurement"),
     ("other_meas", "Other measurements of this model…", "Target and Measurement"),
     ("sources", "Sources… (in Find…)", "Target and Measurement"),
     ("graph_views", "View, Y range, Channels and Files", "Graph"),
     ("history", "History…", "Graph"),
     ("trace", "Trace a graph image…", "Graph"),
-    ("manual", "Manual (make the EQ yourself)", "EQ method"),
-    ("website", "Website AutoEQ (the two Website methods)", "EQ method"),
+    ("manual", "Manual", "EQ method"),
+    ("website", "Website AutoEQ", "EQ method"),
     ("settings", "Settings and More settings", "EQ method"),
     ("queue", "Queue…", "EQ method"),
     ("presets", "Presets", "EQ method"),
