@@ -18,7 +18,8 @@ HELP_DEVICES = {'#dev-check': ['', 'q-applies'],
  '#onoff-matched': ['', 'match-loudness'],
  '#profiles-matched': ['', 'match-loudness'],
  '#features': 'Shows the basic steps, all features, or your selection',
- '#features-select': 'Shows or hides each feature'}
+ '#features-select': 'Shows or hides each feature',
+ '#features-defaults': 'Hidden features work with their default values, and your values come back when they show'}
 
 SETTINGS_DEVICES = [{'title': 'Devices',
                      'items': [{'key': '#dev-check',
