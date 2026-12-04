@@ -190,16 +190,6 @@ class EqGraph:
             if hasattr(self, "settings"):
                 self.settings.refresh()
 
-    def your_filters(self):
-        """Best fit's “Start from your filters”, read (for the graph's “With your filters”): [] when none."""
-        if not self.S["best_fit"].get("start_filters", "").strip():
-            return []
-        text = self.S["best_fit"]["start_filters"]
-        if getattr(self, "_own", (None,))[0] != text:
-            r = self.svc.call("/api/filters/parse", {"text": text})
-            self._own = (text, [x for x in r.get("filters") or [] if x.get("enabled", True) is not False])
-        return self._own[1]
-
     def current(self):
         """The result shown: (its run, the result) or (None, None)."""
         if not self.run_result or self.sel is None:
@@ -400,11 +390,6 @@ class EqGraph:
                                           self.S["site"]["sample_rate"])
                     curve(f"pin:{pin['name']}", pin["name"], sub(meas + pg_),
                           pg.mkPen(t[COLOURS[pin.get("color", i) % len(COLOURS)]], width=1.6, style=Qt.DashLine))
-        mine = self.your_filters()
-        if mine:
-            from eq import engines
-            curve("mine", "With your filters", sub(meas + engines.eq_gain(f, mine, self.S["site"]["sample_rate"])),
-                  pg.mkPen(col["with_eq"], width=1.8, style=Qt.DashDotLine))
         self.marker = pg.InfiniteLine(angle=90, movable=False, pen=pg.mkPen(t["c4"], width=1.5))
         self.marker.hide()
         self.plot.addItem(self.marker)

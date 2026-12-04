@@ -199,12 +199,12 @@ def test_device_layout_kept(sample_curves, check):
 
 
 def test_progress_counts_the_fits(sample_curves, check):
-    # the fits' count shown is the real one (your own filters' fit is one more); a pool of worker processes
+    # the fits' count shown is the real one (each count fitted on its own: "scratch"); a pool of worker processes
     curves, mt, tt = sample_curves
     said = []
     cm = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "best_fit": {
-        "filter_counts": [2, 3], "gain_max": [6], "q_max": [2], "random_starts": 1, "seed_with_site": False,
-        "start_filters": "1000 2 1", "start_keep": False, "fight_penalty": [0.01]}})
+        "filter_counts": [2, 3, 4], "gain_max": [6], "q_max": [2], "fight_penalty": [0.01]}})
+    cm["best_fit"]["build"] = "scratch"
     rs = pipeline.run_mode("best_fit", cm, curves, mt, tt, progress=lambda d, t, m="": said.append((t, m)))["results"]
     totals = {t for t, m in said if m.startswith("Calculated EQs") or m.endswith("EQs to calculate")}
     # was eq_checks.py:262
@@ -326,35 +326,6 @@ def test_falloff_at_20k_followed(sample_curves, eq_cfg, check):
     # was eq_checks.py:452
     check("methods: Best fit scored to 20 kHz follows a fall-off there (the grid's point past 20 kHz isn't guarded)",
           r["rms"] < 0.15 and not any(f["freq"] > 19500 and f["gain"] < 0 for f in r["filters"]), (r["rms"], r["filters"]))
-
-
-def test_your_filters_kept_and_added_to(sample_curves, check):
-    # Best fit from your own filters: kept exactly, filters added, and yours alone among the results; a pool
-    curves, mt, tt = sample_curves
-    cb = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "scoring": {"pick": "lowest"},
-                             "best_fit": dict(SMALL, start_keep=True)})
-    out = pipeline.run_mode("best_fit", cb, curves, mt, tt)
-    rows = sorted(r["rows"] for r in out["results"])
-    # was eq_checks.py:464
-    check("methods: Best fit keeps your filters exactly and adds to them (and scores yours alone)",
-          rows == [0, 2, 4] and all(r["filters"][:2] == KEPT and len(r["filters"]) >= 2 + (r["rows"] > 0) for r in out["results"])
-          and min(r["rms"] for r in out["results"] if r["rows"]) < min(r["rms"] for r in out["results"] if not r["rows"]),
-          [(r["rows"], r["rms"], r["filters"][:3]) for r in out["results"]])
-
-
-def test_your_filters_adjusted_when_asked(sample_curves, eq_cfg, check):
-    # a pool of worker processes
-    curves, mt, tt = sample_curves
-    cfg = eq_cfg
-    cb = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "best_fit": dict(SMALL, start_keep=False)})
-    out = pipeline.run_mode("best_fit", cb, curves, mt, tt)
-    alone = [r for r in out["results"] if not r["rows"]]
-    # was eq_checks.py:471
-    check("methods: Best fit may adjust your filters when asked (yours alone, adjusted, score better than as typed)",
-          alone and alone[0]["filters"] != KEPT
-          and alone[0]["rms"] < engines.score_result({"filters": KEPT}, curves, cfg["scoring"]["band_hz"],
-                                                     cfg["site"]["sample_rate"])["rms"],
-          [(r["rows"], r["rms"]) for r in out["results"]])
 
 
 def test_absurd_db_values_said(sample_curves, eq_cfg, check):

@@ -101,7 +101,7 @@ class FilterEditor(QWidget):
         self.sliders_scroll.setWidgetResizable(True)
         self.sliders_scroll.setFixedHeight(SLIDERS_HEIGHT)
         self.stack.addWidget(self.sliders_scroll)
-        lay.addWidget(self.stack, 0, Qt.AlignTop)  # (in a taller window, Your filters: at the top)
+        lay.addWidget(self.stack, 0, Qt.AlignTop)  # (in a taller window: at the top)
 
     # ---------------------------------------------------------------- the list
     def set_filters(self, filters, preamp_text="0.0"):

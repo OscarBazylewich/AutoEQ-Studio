@@ -17,7 +17,7 @@ STEP_FEATURES = {"Adjust the target (optional)": ("adjust",),
                  "More than one measurement of the same model?": ("other_meas",),
                  "Automatic or manual": ("manual",), "Or make it manually": ("manual",),
                  "Default values": ("settings",), "Custom values": ("settings",),
-                 "Start from your filters": ("settings",), "Settings": ("settings",),
+                 "Settings": ("settings",),
                  "Edit on the EQ graph": ("handles",), "Compare by ear": ("hide_names", "two_ears"),
                  "History": ("history",),
                  "Do you have only an image of a graph?": ("trace",)}
@@ -66,7 +66,7 @@ def eq_steps(page):
 
     was_tab = {}
 
-    def best_fit_tab():  # (More settings, open on its Best fit tab: Start from your filters is there)
+    def best_fit_tab():  # (More settings, open on its Best fit tab)
         more_open()
         was_tab["i"] = st.adv_form.pages.currentIndex()
         st.adv_form.show_tab(0)
@@ -762,17 +762,6 @@ def eq_steps(page):
                  "to make it default again, or Revert to defaults for all your values.",
          "demo": [{"run": your_value_demo, "say": "Type your value. Press Enter"},
                   {"at": lambda: st.revert_btn, "x": 0.5, "say": "Or Revert to defaults for all your values"}]},
-        {"chapter": "2 · Settings", "title": "Start from your filters",
-         "target": lambda: st.adv_form.fields["best_fit.start_filters"],
-         "before": auto_settings_open, "after": auto_settings_close,
-         "text": "More settings › Best fit: Best fit can start from an EQ that you have. Type its filters, edit them as "
-                 "a table, or load its file. It adds filters to your filters, and it can also adjust them.",
-         "demo": [{"type": lambda: st.adv_form.fields["best_fit.start_filters"].box,
-                   "text": "Filter 1: ON PK Fc 1000 Hz Gain 3 dB Q 1", "keep": True, "hold": 300,
-                   "say": "Type them as Equalizer APO lines…"},
-                  {"at": lambda: button(st.adv, "Edit as a table…"), "say": "…or edit them as a table or sliders"},
-                  {"at": lambda: button(st.adv, "Load an EQ file…"), "say": "Or load an EQ file. If you do not select "
-                   "“Keep them as they are”, Best fit also adjusts them"}]},
         {"chapter": "3 · Calculate and check", "title": "Calculate",
          "target": lambda: [page.run_btn, page.estimate],
          "before": auto_on, "after": auto_off,
@@ -831,17 +820,15 @@ def eq_steps(page):
                           {"run": result_demo, "say": "The best result for each number of filters"},
                           {"at": lambda: page.cmp_btn, "say": "Compare…: two EQs at the same time"}]},
         {"chapter": "3 · Calculate and check", "title": "Edit the filters",
-         "target": lambda: [page.editor, page.live_check, page.retry_btn],
+         "target": lambda: [page.editor, page.live_check],
          "before": result_before, "after": result_after, "ready": has_curves,
          "text": lambda: "Change a filter in the table or with the sliders: the numbers and the graph follow. "
                          "“Show the graph while you edit” shows a copy of the graph when it is out of sight. "
                          "Drag the copy to move it, and drag its edge to change its size. Undo all "
-                         "shows the calculated filters again, and Calculate from these filters starts Best "
-                         "fit from yours." + example(),
+                         "shows the calculated filters again." + example(),
          "demo": [{"run": edit_demo, "say": "Change a value: the numbers and the graph change with it"},
                   {"at": lambda: page.editor.table.cellWidget(0, 6) or page.editor,
-                   "say": "✕ removes a filter, with Undo in the message"},
-                  {"at": lambda: page.retry_btn, "say": "Calculate from these filters: Best fit again, from your filters"}]},
+                   "say": "✕ removes a filter, with Undo in the message"}]},
         {"chapter": "3 · Calculate and check", "title": "Edit on the EQ graph", "target": lambda: page.eqplot,
          "before": result_before, "after": result_after, "ready": has_curves,
          "text": lambda: "Each filter has a numbered handle on the EQ graph, below the graph: drag it for frequency "

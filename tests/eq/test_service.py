@@ -1,5 +1,5 @@
 """The EQ part's requests (eq\\service.py) as Make an EQ's window makes them: the files, the curves, the automatic
-settings, runs (retried from your filters, a second one refused, cancelled), EQ files saved, EQs to
+settings, runs (a second one refused, cancelled), EQ files saved, EQs to
 compare, files added, moved and removed, and wrong requests answered with plain messages, never opening
 anything. Also a few of the service's answers called directly (Undo after averaging, "use" refusing what it doesn't
 know, a run checking the page's analysis is of its curves, History's answer to a Save, a dropped file losing an old
@@ -27,9 +27,6 @@ COVERS_FILES = ("samples/**",)  # (every request here works on the sample target
 
 CURVE = "".join(f"{20 * 1.1 ** i:.2f}\t{80 + i % 5}\n" for i in range(80))  # (eq_checks.py line 151)
 FL = [{"type": "PK", "freq": 1000, "gain": -2, "q": 1}]  # (line 633)
-# your own filters, the third switched off (lines 1121-1122)
-MINE = [{"type": "PK", "freq": 150, "gain": 3, "q": 1}, {"type": "PK", "freq": 3000, "gain": -2, "q": 2},
-        {"type": "PK", "freq": 8000, "gain": 1, "q": 1, "enabled": False}]
 F = [{"type": "PK", "freq": 1000, "gain": -2, "q": 1}, {"type": "PK", "freq": 3000, "gain": 3, "q": 2}]  # (line 1153)
 FORMATS = ("apo", "graphic", "poweramp", "uapp", "soundsource", "voicemeeter", "rockbox", "convolution")  # (exports.FORMATS)
 
@@ -45,10 +42,10 @@ def _ask(api, path, body=None):
     return 200, r
 
 
-def _run(api, mode, cfg, retry=None):
+def _run(api, mode, cfg):
     """A run as the page started it and waited for it (eq_checks.py's run(), lines 1088-1096): its body through JSON,
     then /api/job asked until the run has ended (up to 300 s, as before), its end acknowledged; the job as it ended."""
-    body = {"mode": mode, "settings": cfg, **({"retry": retry} if retry else {})}
+    body = {"mode": mode, "settings": cfg}
     return json.loads(json.dumps(api.run_and_wait("/api/run", json.loads(json.dumps(body)), timeout=300)))
 
 
@@ -251,91 +248,6 @@ def test_result_names_what_it_was_made_for(chain, check):
     check("requests: a run's result names the IEM, target and files it was made for (the page may show another by then)",
           res.get("device") == c.get("name") and res.get("target_name") == c.get("target_name") and res.get("meas_files")
           and res.get("target_file"), {k: res.get(k) for k in ("device", "target_name", "meas_files", "target_file")})
-
-
-def test_retry_fine_tune(api, chain, check):
-    # Retry from these filters: Best fit from the result card's filters, this run only (the settings stay)
-    j = _run(api, "best_fit", _small(chain["S"]), {"filters": MINE, "add": False})
-    res = j.get("result") or {}
-    rs = res.get("results") or [{}]
-    # was eq_checks.py:1126
-    check("requests: retry, fine-tune: only your (switched-on) filters, fitted again; settings kept",
-          j.get("status") == "done" and all(r.get("rows") == 0 and r.get("yours") == 2 and r.get("n_filters", 9) <= 2 for r in rs)
-          and _ask(api, "/api/state")[1]["settings"]["best_fit"]["start_filters"] == "", (j.get("message"), rs[:1]))
-
-
-def test_retry_add(api, chain, check):
-    j = _run(api, "best_fit", _small(chain["S"]), {"filters": MINE[:2], "add": True})
-    res = j.get("result") or {}
-    pick = (res.get("results") or [{}])[res.get("pick", 0)] if res.get("results") else {}
-    # was eq_checks.py:1132
-    check("requests: retry, add: your filters kept exactly, filters added",
-          j.get("status") == "done" and [(f["freq"], f["gain"], f["q"]) for f in pick.get("filters", [])[:2]] == [(150, 3, 1), (3000, -2, 2)]
-          and pick.get("n_filters", 0) > 2, (j.get("message"), pick.get("filters")))
-
-
-def test_retry_of_a_band_count_keeps_that_count(api, chain, check):
-    # "Calculate from these filters" on the card of a 10-band FxSound result: only that band count is fitted again
-    # (with FxSound's other counts the 10-band card became the selected 31-band result)
-    S = json.loads(json.dumps(_small(chain["S"])))
-    S["best_fit"]["layout"] = "app:fxsound"
-    # (the card of a result of n bands, as the page sends it: "filters" the active ones, "card" all of them. A
-    # frequency as the filter table shows it after an edit, 115.7 for 115.734, is still that band)
-    from eq import eq_apps
-    card = lambda n: [{"type": "PK", "freq": round(f, 1), "gain": 1, "q": eq_apps.band_sets("fxsound")[n][1]}
-                      for f in eq_apps.band_sets("fxsound")[n][0]]
-    other = lambda n: [{"type": "PK", "freq": 100 + 100 * i, "gain": 1, "q": 1.6} for i in range(n)]
-    retry = lambda fl: {"filters": [f for f in fl if f.get("enabled", True)], "card": fl, "add": False}
-    off_5 = [dict(f, enabled=i >= 5) for i, f in enumerate(card(10))]
-    every = [5, 10, 15, 20, 31]
-    try:
-        plain = _run(api, "best_fit", S).get("result") or {}
-        ten = _run(api, "best_fit", S, retry(card(10))).get("result") or {}
-        # (a request with no "card": its filters, one switched off, are the card)
-        off = _run(api, "best_fit", S, {"filters": [dict(f, enabled=i > 0) for i, f in enumerate(card(10))],
-                                        "add": False}).get("result") or {}
-        half = _run(api, "best_fit", S, retry(off_5)).get("result") or {}
-        thirty_one = _run(api, "best_fit", S, retry([dict(f, enabled=i >= 11) for i, f in enumerate(card(31))])).get("result") or {}
-        added = _run(api, "best_fit", S, retry([*card(15), *other(5)])).get("result") or {}
-        ten_others = _run(api, "best_fit", S, retry(other(10))).get("result") or {}
-        eight = _run(api, "best_fit", S, retry(other(8))).get("result") or {}
-        # (the automatic settings on: a run applies them again; they have no value for the band counts)
-        auto = json.loads(json.dumps(S))
-        auto["auto"].update(enabled=True, manual=[])
-        auto_plain = _run(api, "best_fit", auto).get("result") or {}
-        auto_ten = _run(api, "best_fit", auto, retry(card(10))).get("result") or {}
-        rows = lambda res: [r.get("rows") for r in res.get("results") or []]
-        saved = _ask(api, "/api/state")[1]["settings"]
-        check("requests: FxSound: a run gives one result for each of its 5 band counts, with Automatic settings off "
-              "and on", rows(plain) == every == rows(auto_plain), (rows(plain), rows(auto_plain), plain.get("error")))
-        check("requests: retry from a 10-band FxSound result gives only a 10-band result, at the bands of FxSound, "
-              "also with Automatic settings on",
-              rows(ten) == [10] == rows(off) == rows(auto_ten) and ten["results"][0]["engine"] == "graphic"
-              and ten["results"][0]["filters"][0]["freq"] == 62.5, (rows(ten), rows(off), rows(auto_ten)))
-        # (the band count is that of the card's bands, not the number of active filters: 5 active of 10 bands gave
-        # the 5-band EQ, 20 active of 31 the 20-band EQ, and 15 bands with 5 filters added the 20-band EQ)
-        check("requests: retry from a 10-band FxSound card with 5 bands switched off gives a 10-band result, and from "
-              "a 31-band card with 11 switched off a 31-band result",
-              rows(half) == [10] and rows(thirty_one) == [31], (rows(half), rows(thirty_one)))
-        check("requests: retry from a 15-band FxSound card with 5 filters added, from 10 filters that are not the "
-              "bands of FxSound, and from 8 filters, fits every band count",
-              rows(added) == every == rows(ten_others) == rows(eight), (rows(added), rows(ten_others), rows(eight)))
-        # (the count of a retry is a parameter of that run: no setting holds band counts)
-        check("requests: the retry of a band count marks no band setting as the user's value in the saved settings",
-              not [p for p in saved["auto"]["manual"] if "band" in p], saved["auto"])
-    finally:
-        _no_run_left()
-        _ask(api, "/api/settings", {"settings": chain["S"]})  # (the later requests' settings saved again)
-
-
-def test_retry_with_no_filters_on_refused(api, chain, check):
-    try:
-        code, r = _ask(api, "/api/run", {"mode": "best_fit", "settings": _small(chain["S"]),
-                                         "retry": {"filters": [dict(MINE[2])], "add": False}})
-        # was eq_checks.py:1136
-        check("requests: retry with no filters switched on is refused with a message", code == 400 and r.get("error") == "No active filters to start from. Add or enable at least one filter.", r)
-    finally:
-        _no_run_left()  # (had it started, the next test's first run would be refused)
 
 
 def test_second_run_refused_and_cancel(api, chain, check):

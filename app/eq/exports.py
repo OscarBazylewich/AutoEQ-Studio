@@ -127,15 +127,6 @@ def parse_filters(text, fs=eqtext.FS):
         raise ValueError(f"Your filters: {e}") from None
 
 
-def filters_text(filters):
-    """Filters as Equalizer APO lines exactly as they are (none of an app's rounding: apo_text rounds Q to the Q
-    decimals setting and gains to 0.1 dB), for Best fit's own filters (Calculate from these filters)."""
-    num = lambda v: f"{float(v):.6f}".rstrip("0").rstrip(".")
-    kind = {"PK": "PK", "LSQ": "LSC", "HSQ": "HSC"}
-    return "\n".join(f"Filter {i}: {'ON' if f.get('enabled', True) else 'OFF'} {kind[f.get('type', 'PK')]} Fc {num(f['freq'])} Hz "
-                     f"Gain {num(f['gain'])} dB Q {num(f['q'])}" for i, f in enumerate(filters, 1))
-
-
 def clean_preamp(preamp):
     try:
         p = float(preamp)

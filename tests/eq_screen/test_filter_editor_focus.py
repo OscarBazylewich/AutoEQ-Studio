@@ -84,39 +84,6 @@ def test_sliders_on_and_x_keep_the_focus(hand, check):
           [on, x])
 
 
-def test_your_filters_window_gives_the_focus_to_add_filter(eq_screen, check, monkeypatch):
-    # (Best fit's Your filters window has the same editor, and its own Add filter)
-    from PySide6.QtWidgets import QDialog
-    from ui.filter_editor import FilterEditor
-    page = eq_screen.page
-    seen = {}
-
-    def shown(dlg):
-        dlg.show()
-        dlg.activateWindow()
-        qt.pump(200)
-        ed = dlg.findChild(FilterEditor)
-        x = next(w for w in ed.findChildren(QWidget) if w.accessibleName() == "Remove filter 1" and w.isVisible())
-        x.setFocus(Qt.TabFocusReason)
-        x.click()
-        qt.pump(100)
-        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
-        qt.pump(30)
-        seen["focus"] = _said(QApplication.focusWidget())
-        seen["filters"] = len(ed.filters)
-        dlg.hide()
-        return QDialog.Rejected  # (Cancel: your own filters stay as they were)
-    kept = page.S["best_fit"]["start_filters"]
-    monkeypatch.setattr(QDialog, "exec", shown)
-    try:
-        page.S["best_fit"]["start_filters"] = "Filter 1: ON PK Fc 1000 Hz Gain 2 dB Q 1"
-        page.settings.edit_your_filters()
-    finally:
-        page.S["best_fit"]["start_filters"] = kept
-    check("filters: in Your filters, ✕ of the only filter gives the focus to the window's Add filter (it went to no "
-          "control)", seen == {"focus": ("QPushButton", "Add filter", True), "filters": 0}, seen)
-
-
 def test_a_focus_out_of_the_editor_stays_there(hand, check):
     # (2026-11-15, the verifier: the editor gives the focus again only when one of its own controls had it. A
     # double-click on the EQ graph adds a filter and makes the rows again while the graph, out of the editor, has the

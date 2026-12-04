@@ -2,7 +2,7 @@
 windows (All results, Compare, Run several, History, Find…, Sources) has a name a screen reader reads, and Tab
 reaches it; the tracer's buttons stay out of the Tab order on purpose (Space is the picture's), so there only the
 names. Moved from eq_checks.py's a11y_checks (lines 2540-2584), on a page opened as the old checks opened it (the
-eq_screen fixture), with the result the old checks had on the card by then (a run, Retry, saved as "UI check" and
+eq_screen fixture), with the result the old checks had on the card by then (two runs, saved as "UI check" and
 brought back with History's Show: lines 1528-1587; All results reads the result shown), offline. Since 2026-10-23 an
 EQ to compare is kept on Listen's card first, so its row (the name box, Graph, ✕) is looked at too: a screen reader
 read its name box as nothing, and no check had one there to see it."""
@@ -13,23 +13,13 @@ from helpers import eqpage, qt
 COVERS = ("a11y",)  # (app\tools\a11y.py, imported through helpers.paths.import_tool: no import statement shows it)
 
 
-def _retry(s):
-    """Retry from these filters: Best fit again from them (fine-tune), with the page's own Retry (line 1564), waited
-    for (180 s)."""
-    page = s.page
-    run = page.run_result
-    page.run(retry={"filters": page.enabled_filters(), "add": False})
-    if not s.wait_for(lambda: page.run_btn.isEnabled() and page.run_result is not run, 180):
-        raise RuntimeError(f"Retry made no result: {page.progress_text.text()!r}")
-
-
 @pytest.fixture(scope="module")
 def as_old(eq_screen):
     """The result card and History as the old checks had them from line 1528 on: Best fit's Run (3 and 5 filters),
-    Retry from its filters, saved as "UI check" (a saved EQ in History), brought back with History's Show (lines
-    1528-1587): three runs this session. The saved EQ's History entry."""
+    run again, saved as "UI check" (a saved EQ in History), brought back with History's Show (lines 1528-1587):
+    three runs this session. The saved EQ's History entry."""
     eqpage.quick_run(eq_screen)
-    _retry(eq_screen)
+    eqpage.quick_run(eq_screen)  # (a second run: two runs this session)
     entry = eqpage.save_result(eq_screen)
     eqpage.show_from_history(eq_screen, entry)
     return entry

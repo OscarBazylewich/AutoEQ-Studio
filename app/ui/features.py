@@ -35,7 +35,6 @@ FEATURES = (
     ("settings", "Settings and More settings", "EQ method"),
     ("sliders", "Sliders", "Your result"),
     ("handles", "The handles on the EQ graph", "Your result"),
-    ("retry", "Calculate from these filters", "Your result"),
     ("all_results", "All results…", "Your result"),
     ("compare", "Compare… and Keep to compare", "Your result"),
     ("use_5_min", "Use for 5 minutes on", "Your result"),

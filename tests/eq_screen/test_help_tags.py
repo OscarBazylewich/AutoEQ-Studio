@@ -16,11 +16,9 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#compare-results", "#make-way", "#by
               "#hand-paste",
               # (area 13 of the survey: the row Settings to try, and 10 settings boxes of Make an EQ)
               "sa", "best_fit.filter_counts", "best_fit.freq_range", "best_fit.gain_min", "best_fit.gain_max",
-              "best_fit.q_min", "best_fit.q_max", "best_fit.low_shelf_freq", "best_fit.start_filters",
-              "best_fit.layout", "scoring.pick",
-              # (area 14: the 4 numbers of Your result, Number of filters, Calculate from these filters, 8 file
-              # formats, Sample rate and CPU cores)
-              "res.error", "res.preamp", "res.maxq", "res.boost", "fcounts", "f_retry",
+              "best_fit.q_min", "best_fit.q_max", "best_fit.low_shelf_freq", "best_fit.layout", "scoring.pick",
+              # (area 14: the 4 numbers of Your result, Number of filters, 8 file formats, Sample rate and CPU cores)
+              "res.error", "res.preamp", "res.maxq", "res.boost", "fcounts",
               "export.apo", "export.graphic", "export.poweramp", "export.uapp", "export.soundsource",
               "export.voicemeeter", "export.rockbox", "export.convolution", "site.sample_rate",
               "performance.cores",
@@ -155,17 +153,13 @@ def test_controls_without_a_tooltip(eq_screen, check):
           "the tabs Automatic and Manual show no tooltip and keep their name",
           got["Compare…"][0] and got["Compare…"][1] and got["Compare…"][2] == got["Compare…"][0]
           and got["Automatic"] == ("", True, "") and got["Manual"] == ("", True, ""), got)
-    from PySide6.QtWidgets import QPushButton
     adj = page.settings.adjust()
-    edit = [b for b in page.findChildren(QPushButton) if b.text() == "Edit as a table…"]
     plain = {"Trace a graph image…": page.trace_btn, "History…": page.hist_btn, "Hide previews": page.clear_prev_btn,
              "Show in History…": page.eqd_show, "Clear adjustments": adj.reset_btn}
-    if edit:
-        plain["Edit as a table…"] = edit[0]
     got = {n: (w.toolTip(), w.text()) for n, w in plain.items()}
-    check("help: Trace a graph image…, History…, Hide previews, Show in History…, Clear the adjustments and Edit as a "
-          "table… show no tooltip; their words name them (2026-11-27)",
-          len(edit) == 1 and got == {n: ("", n) for n in plain}, got)
+    check("help: Trace a graph image…, History…, Hide previews, Show in History… and Clear the adjustments show no "
+          "tooltip; their words name them (2026-11-27)",
+          got == {n: ("", n) for n in plain}, got)
 
 
 def test_find_which_measurement_history_and_sources_lines(eq_screen, check):
@@ -246,15 +240,15 @@ def test_settings_boxes_without_a_help_line(eq_screen, check):
     got = {p: fields[p].box.toolTip() for p in limits}
     check("help: a settings box whose Help line is removed shows only its limits, on one line",
           all(t.startswith("Allowed: ") and "\n" not in t for t in got.values()), got)
-    got = {p: fields[p].box.toolTip() for p in ("best_fit.start_filters", "best_fit.layout", "scoring.pick")}
-    check("help: Start from your filters, Layout and Best result (no limits) show no tooltip",
+    got = {p: fields[p].box.toolTip() for p in ("best_fit.layout", "scoring.pick")}
+    check("help: Layout and Best result (no limits) show no tooltip",
           set(got.values()) == {""}, got)
     labels = {p: label(p) for p in limits + list(got) if not p.endswith(".1")}
     got = {p: (w.text(), w.toolTip()) if w is not None else None for p, w in labels.items()}
     check("help: the label of each of these boxes shows no tooltip",
           all(v and v[0] and v[1] == "" for v in got.values()), got)
     got = {p: (fields[p].box.property("help_key"), help_window.entry_for(p), bool(fields[p].box.accessibleName()))
-           for p in limits + ["best_fit.start_filters", "best_fit.layout", "scoring.pick"]}
+           for p in limits + ["best_fit.layout", "scoring.pick"]}
     check("help: each of these boxes keeps its tag for F1, its entry in Help and its name for a screen reader",
           all(k == p and e and named for p, (k, e, named) in got.items()), got)
     got = (page.sa.toolTip(), page.sa.accessibleName(), qt.description(page.sa), bool(page.estimate.toolTip()))
@@ -286,8 +280,7 @@ def test_settings_boxes_without_a_help_line(eq_screen, check):
 
 def test_more_settings_without_a_help_line(eq_screen, check):
     # (2026-11-24, the text survey, area 14: 22 more lines removed. A number box shows only its limits; a list, a
-    # tick box of a file format and Number of filters show no tooltip; Calculate from these filters keeps the tooltip
-    # that the page gives it, and a screen reader reads that one)
+    # tick box of a file format and Number of filters show no tooltip)
     from ui import help_window
     from ui.help_texts import HELP
     page, st = eq_screen.page, eq_screen.page.settings
@@ -308,13 +301,10 @@ def test_more_settings_without_a_help_line(eq_screen, check):
            for p in limits + formats + ["site.sample_rate"]}
     check("help: each of these boxes keeps its tag for F1, its entry in Help and its name for a screen reader",
           all(k == p and e and named for p, (k, e, named) in got.items()), got)
-    combo, retry = page.count_combo, page.retry_btn
-    got = (combo.toolTip(), combo.accessibleName(), qt.description(combo), combo.property("help_key"),
-           retry.toolTip(), qt.description(retry), retry.property("help_key"))
-    check("help: Number of filters shows no tooltip; Calculate from these filters keeps the tooltip of its own, which "
-          "a screen reader reads (no line of Help for them)",
-          got == ("", "Number of filters", "", "fcounts", "Recalculate Best fit starting from these filters",
-                  "Recalculate Best fit starting from these filters", "f_retry"), got)
+    combo = page.count_combo
+    got = (combo.toolTip(), combo.accessibleName(), qt.description(combo), combo.property("help_key"))
+    check("help: Number of filters shows no tooltip (no line of Help for it)",
+          got == ("", "Number of filters", "", "fcounts"), got)
     # (the lines that the survey changed: on the box with its limits after it, and on a list alone)
     got = {p: fields[p].box.toolTip().split("\n") for p in ("export.extra_headroom",)}
     check("help: a number box whose line the survey changed shows the new line, then its limits",
@@ -328,8 +318,8 @@ def test_more_settings_without_a_help_line(eq_screen, check):
 
 
 def test_buttons_named_in_help_as_they_read(eq_screen, check):
-    # (2026-10-23, the restyle's checkers: Help's entry for Retry from these filters was titled “↻ Retry from these
-    # filters”, the button's words before the restyle; F1 opens that entry, and a screen reader names the button by it)
+    # (2026-10-23, the restyle's checkers: a button's Help entry was titled with the button's words before the
+    # restyle, a symbol before them; F1 opens that entry, and a screen reader names the button by it)
     from PySide6.QtWidgets import QAbstractButton, QCheckBox, QRadioButton
     from ui import help_text_eq, help_window
     page = eq_screen.page
@@ -343,8 +333,8 @@ def test_buttons_named_in_help_as_they_read(eq_screen, check):
         if key in titles and not isinstance(b, (QCheckBox, QRadioButton)) and b.property("help_key") not in parts:
             named[b.text()] = titles[key]
     wrong = {words: title for words, title in named.items() if not title.startswith(words)}
-    check("help: each button on Make an EQ that F1 explains has its entry in Help named as the button reads (“↻ Retry "
-          "from these filters” kept a symbol the button no longer has)", len(named) >= 5 and not wrong, (named, wrong))
+    check("help: each button on Make an EQ that F1 explains has its entry in Help named as the button reads (an "
+          "entry kept a symbol the button no longer had)", len(named) >= 5 and not wrong, (named, wrong))
 
 
 def test_handle_tooltip_names_its_menu(check):

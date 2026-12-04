@@ -54,28 +54,19 @@ def test_notes_say_which_limit_lowered_the_gain_and_q(check):
 
 
 def test_no_note_for_what_the_eq_app_cannot_take(check):
-    # (the text survey, 2026-11-23: with your own filters in every filter of the EQ app, the list said "Maximum 1
-    # filter" though no filter is added; and "Low shelf on" for an app with no shelves, or with no free filter)
+    # (the text survey, 2026-11-23: the list said "Low shelf on" for an app with no shelves)
     low = {"bass_step": -4}  # (the bass 4 dB above the target: Low shelf on)
-    full9 = "\n".join(f"Filter {i}: ON PK Fc {100 * i} Hz Gain 2 dB Q 1" for i in range(1, 10))
-    full10 = full9 + "\nFilter 10: ON PK Fc 5000 Hz Gain 2 dB Q 1"
     free = _notes({"mode": "best_fit"}, **low)
     no_shelves = _notes({"mode": "best_fit", "best_fit": {"layout": "app:moondrop_free_dsp"}}, **low)
-    filled = _notes({"mode": "best_fit", "best_fit": {"layout": "app:moondrop_free_dsp", "start_filters": full9}}, **low)
     shelves = _notes({"mode": "best_fit", "best_fit": {"layout": "app:minidsp_2x4hd"}}, **low)
-    no_room = _notes({"mode": "best_fit", "best_fit": {"layout": "app:minidsp_2x4hd", "start_filters": full10}}, **low)
     found = {"free": (free.get("best_fit.filter_counts"), free.get("best_fit.low_shelf")),
              "no shelves": (no_shelves.get("best_fit.filter_counts"), no_shelves.get("best_fit.low_shelf")),
-             "filled": (filled.get("best_fit.filter_counts"), filled.get("best_fit.low_shelf")),
-             "shelves": (shelves.get("best_fit.filter_counts"), shelves.get("best_fit.low_shelf")),
-             "no room": (no_room.get("best_fit.filter_counts"), no_room.get("best_fit.low_shelf"))}
+             "shelves": (shelves.get("best_fit.filter_counts"), shelves.get("best_fit.low_shelf"))}
     shelf = "Low shelf on: bass is 4.0 dB above target"
-    check("automatic settings: no “Maximum … filters” note when your filters use every filter of the EQ app, and no "
-          "“Low shelf on” note when the EQ app has no shelves or no free filter (the two notes stay in other cases)",
+    check("automatic settings: no “Low shelf on” note when the EQ app has no shelves (the note stays in other cases)",
           found == {"free": ("Maximum 32 filters: 12 peaks/dips to correct", shelf),
-                    "no shelves": ("Maximum 9 filters: 12 peaks/dips to correct", None), "filled": (None, None),
-                    "shelves": ("Maximum 9 filters: 12 peaks/dips to correct", shelf), "no room": (None, None)}
-          and "best_fit.gain_max" in filled and "best_fit.layout" in filled, (found, sorted(filled)))
+                    "no shelves": ("Maximum 9 filters: 12 peaks/dips to correct", None),
+                    "shelves": ("Maximum 9 filters: 12 peaks/dips to correct", shelf)}, found)
 
 
 def test_graphic_eq_has_only_the_range_note(check):
@@ -203,14 +194,6 @@ def test_analysis_key_follows_the_curves(sample_curves, eq_cfg, check):
 
 
 # ---------------------------------------------------------------- Best fit's plans (grown one filter at a time)
-def test_your_filters_adjusted_counts_stay_sparse(check):
-    adjusted = autoset.plan(settings.with_auto({"mode": "best_fit", "auto": {"level": 0}, "best_fit": {
-        "start_filters": "1000 2 1", "start_keep": False}}), dict(GROW_AN))["values"]["best_fit.filter_counts"]
-    # was eq_checks.py:2234
-    check("Best fit: your own filters adjusted (each count on its own): Quick's counts stay sparse",
-          len(adjusted) < 32, adjusted)
-
-
 def test_grows_by_default_every_count_at_every_search(check):
     d = settings.DEFAULTS["best_fit"]
     plans = [autoset.plan(settings.with_auto({"mode": "best_fit", "auto": {"level": lv}}), dict(GROW_AN))["values"]
@@ -232,20 +215,6 @@ def _short_cfg(**bf):
     return cfg
 
 
-MINE = "Filter 1: ON PK Fc 100 Hz Gain 2 dB Q 1"
-
-
-def test_short_text_counts_your_filters_kept(check):
-    # (a code review: with your own filters kept as they are, a growing run makes one EQ more, theirs alone, as
-    # engines.fit_count counts it; the short text said one too few)
-    from eq import engines
-    cfg = _short_cfg(filter_counts=[2, 3], start_filters=MINE, start_keep=True)
-    bf = autoset.device_settings(cfg["best_fit"])
-    short, real = autoset.describe_short(cfg), engines.fit_count(bf, 1)
-    check("automatic settings: the short text of a run counts the EQ of your own filters kept as they are (one too "
-          "few before)", engines.grows(bf, 1) and real == 2 and short == "2 EQs, 1 to 3 filters", (short, real))
-
-
 def test_short_text_says_one_without_s(check):
     def scratch(counts):  # (each count fitted on its own: the benchmarks' way, so one EQ for one count and limit)
         cfg = _short_cfg(filter_counts=counts)
@@ -253,13 +222,10 @@ def test_short_text_says_one_without_s(check):
         return cfg
     found = {"one growing EQ": autoset.describe_short(_short_cfg(filter_counts=[4])),
              "one EQ of 4": autoset.describe_short(scratch([4])),
-             "one EQ of 1": autoset.describe_short(scratch([1])),
-             "your one filter": autoset.describe_short(_short_cfg(start_filters=MINE, start_add=False))}
-    check("automatic settings: the short text says “1 EQ”, “1 filter”, “your 1 filter” (it said "
-          "“1 EQs”, “your 1 filters”)",
+             "one EQ of 1": autoset.describe_short(scratch([1]))}
+    check("automatic settings: the short text says “1 EQ”, “1 filter” (it said “1 EQs”)",
           found == {"one growing EQ": "1 EQ, 1 to 4 filters",
-                    "one EQ of 4": "1 EQ, 4 filters", "one EQ of 1": "1 EQ, 1 filter",
-                    "your one filter": "your 1 filter"}, found)
+                    "one EQ of 4": "1 EQ, 4 filters", "one EQ of 1": "1 EQ, 1 filter"}, found)
 
 
 def test_short_text_with_no_filter_counts(check):
@@ -273,62 +239,47 @@ def test_short_text_with_no_filter_counts(check):
 
 
 def test_whole_text_says_one_without_s(check):
-    # (a code review, 2026-11-10: describe() said "1 filter rows", "1 gain limits × 1 Q limits", "your 1 filters";
+    # (a code review, 2026-11-10: describe() said "1 filter rows", "1 gain limits × 1 Q limits";
     # it now counts with _many, as describe_short does)
     def scratch(counts):
         cfg = _short_cfg(filter_counts=counts)
         cfg["best_fit"]["build"] = "scratch"
         return cfg
     found = {"one growing EQ": autoset.describe(_short_cfg(filter_counts=[4])),
-             "one EQ of 1": autoset.describe(scratch([1])),
-             "your one filter": autoset.describe(_short_cfg(start_filters=MINE, start_add=False)),
-             # (2026-11-24: the layout "any" has the name "Parametric filters": the text said "filters filters")
-             "your one, adjusted, any": autoset.describe(_short_cfg(start_filters=MINE, start_add=False,
-                                                                    start_keep=False))}
+             "one EQ of 1": autoset.describe(scratch([1]))}
     found["up to one"] = autoset.describe(_short_cfg(filter_counts=[1]))
-    found["your one, adjusted"] = autoset.describe(_short_cfg(start_filters=MINE, start_add=False, start_keep=False,
-                                                              layout="app:moondrop_free_dsp"))
     # (the words of the text survey, 2026-11-23: "1 gain × 1 Q" has no word to count any more)
-    wrong = [w for w in ("1 filters", "1 filter rows", "1 filter counts", "1 EQs", "1 random starts", "they use")
+    wrong = [w for w in ("1 filters", "1 filter rows", "1 filter counts", "1 EQs", "1 random starts")
              if any(w in t for t in found.values())]
-    check("automatic settings: the whole text says “1 filter count”, “1 EQ”, “up to 1 filter”, "
-          "“your 1 filter” and “it uses” (it said “your 1 filters”)",
+    check("automatic settings: the whole text says “1 filter count”, “1 EQ”, “up to 1 filter”",
           not wrong
           and found["one growing EQ"] == "1 EQ (1 gain × 1 Q): adds up to 4 filters one by one, stopping once it "
                                          "matches the target"
           and found["up to one"].startswith("1 EQ (1 gain × 1 Q): adds up to 1 filter one by one")
-          and found["one EQ of 1"].startswith("1 EQ (1 filter count × 1 gain × 1 Q), ")
-          and found["your one filter"] == "Evaluates the error of your 1 filter"
-          # (2026-11-24: no period at the end: the tooltip of Settings to try showed "filters. · Est. time: ~3 s")
-          and found["your one, adjusted"] == "Your 1 filter, adjusted once per limit set (1 gain × 1 Q); it uses all "
-                                             "Moondrop Free DSP filters"
-          and found["your one, adjusted, any"].endswith("; it uses all Parametric filters"), (wrong, found))
+          and found["one EQ of 1"].startswith("1 EQ (1 filter count × 1 gain × 1 Q), "), (wrong, found))
 
 
 def test_whole_text_of_each_kind_of_run(check):
     # (the words of the text survey, 2026-11-23, with each part that shows only in some condition)
-    two = MINE + "\n" + MINE.replace("100 Hz", "200 Hz")
-    grown = _short_cfg(filter_counts=[2, 3], start_filters=two, layout="app:moondrop_free_dsp",
-                       fight_penalty=[0.003, 0.01])
+    grown = _short_cfg(filter_counts=[2, 3], layout="app:moondrop_free_dsp", fight_penalty=[0.003, 0.01])
     lowest = dict(grown, scoring=dict(grown["scoring"], pick="lowest"))
-    alone = _short_cfg(filter_counts=[2, 3], start_filters=two, start_keep=False, layout="app:moondrop_free_dsp")
+    alone = _short_cfg(filter_counts=[2, 3], layout="app:moondrop_free_dsp")
     alone["best_fit"]["build"] = "scratch"
     fixed = _short_cfg(layout="graphic_10")
     found = {"grown": autoset.describe(grown), "lowest": autoset.describe(lowest), "alone": autoset.describe(alone),
              "fixed": autoset.describe(fixed)}
     from eq import engines, layouts
     lo, hi, step = layouts.sliders(fixed["best_fit"])
-    check("automatic settings: the whole text of a run: EQs that add filters one by one (with 2 penalties, your "
-          "filters and the limits of an EQ app; with and without the stop at the target), EQs from random starts, "
+    check("automatic settings: the whole text of a run: EQs that add filters one by one (with 2 penalties "
+          "and the limits of an EQ app; with and without the stop at the target), EQs from random starts, "
           "and the band gains of a graphic EQ",
           found == {"grown": "2 EQs (1 gain × 1 Q × 2 opposite-filter penalties): adds up to 3 filters one by one, "
-                             "stopping once it matches the target, on top of your 2 filters, within Moondrop Free "
-                             "DSP limits",
+                             "stopping once it matches the target, within Moondrop Free DSP limits",
                     "lowest": "2 EQs (1 gain × 1 Q × 2 opposite-filter penalties): adds up to 3 filters one by one, "
-                              "on top of your 2 filters, within Moondrop Free DSP limits",
-                    "alone": f"{engines.fit_count(autoset.device_settings(alone['best_fit']), 2)} EQs (2 filter counts "
-                             f"× 1 gain × 1 Q), {engines.RANDOM_STARTS} random starts each, on top of your 2 filters "
-                             "(Best fit can adjust them), within Moondrop Free DSP limits",
+                              "within Moondrop Free DSP limits",
+                    "alone": f"{engines.fit_count(autoset.device_settings(alone['best_fit']))} EQs (2 filter counts "
+                             f"× 1 gain × 1 Q), {engines.RANDOM_STARTS} random starts each, within Moondrop Free DSP "
+                             "limits",
                     "fixed": f"10-band graphic EQ: 10 band gains, {lo:g} to {hi:g} dB ({step:g} dB steps)"}, found)
 
 

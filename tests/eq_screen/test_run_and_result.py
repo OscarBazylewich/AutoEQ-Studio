@@ -1,10 +1,10 @@
 """Make an EQ's result (ui\\eq_page.py): the Run button's result (its numbers, its filters, the best for each filter
-count), Retry from these filters, the result's automatic file name, Runs this session, Max Q and the Sliders view, a
-website method's line with Use in single run, and the line on how a result sounds. Moved from eq_checks.py's
-ui_checks, review_checks, review_low_checks and pick_note_checks.
+count), the result's automatic file name, Runs this session, Max Q and the Sliders view, a website method's line
+with Use in single run, and the line on how a result sounds. Moved from eq_checks.py's ui_checks, review_checks,
+review_low_checks and pick_note_checks.
 
 One page for the file (the eq_screen fixture) and one chain of results, in the old order: the Run button's result,
-then the Retry's (two runs this session), then the first one chosen again. The old checks also had a History EQ and
+then a second run (two runs this session), then the first one chosen again. The old checks also had a History EQ and
 Run several's runs in Runs this session by then; the checks here need only what they name (two runs or more, a
 result on the card)."""
 import pytest
@@ -38,21 +38,9 @@ def test_run_button_makes_a_result(eq_screen, chain, check):
           and page.result_box.isVisible() and "dB" in page.chips["error"].text(), page.progress_text.text())
 
 
-def test_retry_from_these_filters(eq_screen, chain, check):
-    page, run = eq_screen.page, chain["run"]
-    page.set_view("table")  # (lines 1562-1563: the Table view and the run's own filters, as the old checks left them)
-    page.undo_all()
-    page.run(retry={"filters": page.enabled_filters(), "add": False})
-    retried = eq_screen.wait_for(lambda: page.run_btn.isEnabled() and page.run_result is not run, 180)
-    # was eq_checks.py:1566
-    check("ui: Retry from these filters: Best fit again from them (fine-tune)",
-          retried and page.current()[1] is not None and page.run_result["mode"] == "best_fit", page.progress_text.text())
-    chain["run"], chain["r"] = page.current()
-
-
 def test_file_name_is_autoeq_locals(eq_screen, chain, check):
     page = eq_screen.page
-    run, r = chain["run"], chain["r"]  # (the Retry's result, line 1568)
+    run, r = chain["run"], chain["r"]  # (the Run button's result)
     # was eq_checks.py:1569
     check("ui: the result's file name is AutoEQ Local's (<IEM> to <target> - <method> <n>f)",
           page.name_edit.text() == file_base_name(run["device"], run["target_name"], "", run["mode"], r["n_filters"])
@@ -62,7 +50,8 @@ def test_file_name_is_autoeq_locals(eq_screen, chain, check):
 
 def test_runs_this_session_chosen_again(eq_screen, chain, check):
     page = eq_screen.page
-    # (the Run button's run and the Retry's are this session's runs; the Retry's is shown)
+    # (the Run button's run and a second run are this session's runs; the second is shown)
+    eqpage.quick_run(eq_screen)
     runs = list(page.session_runs)
     other = runs[0] if runs and runs[0] is not page.run_result else None
     if other:

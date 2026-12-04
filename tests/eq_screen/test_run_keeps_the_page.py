@@ -1,8 +1,8 @@
 """Make an EQ's page while a run goes on (ui\\eq_page_result.py's run and _poll_job; the user's find, 2026-11-13: a
 click on Calculate took the page to its top). A click on Calculate gives it the focus, as Space does. The run turns
-Calculate and Calculate from these filters off, and Qt gave the focus of a button that it turns off to the next
-control in the page's order: the Target row's Adjust…, at the page's top. The page's scroll area then scrolled to that
-control (597 px to 0, measured). Cancel, hidden with the focus at the end of a run, did the same. Now Cancel gets the
+Calculate off, and Qt gave the focus of a button that it turns off to the next control in the page's order: the
+Target row's Adjust…, at the page's top. The page's scroll area then scrolled to that control (597 px to 0,
+measured). Cancel, hidden with the focus at the end of a run, did the same. Now Cancel gets the
 focus while the run goes on, and the button that the run began from gets it back at the end; the page stays where it
 is, and the result card is scrolled into sight at the end as before (UI-RULES 30). One page for the file (the
 eq_screen fixture)."""
@@ -200,33 +200,6 @@ def test_a_manual_eq_begun_during_a_run_keeps_both(eq_screen, check):
           picked == (True, False, "best_fit"), picked)
 
 
-def test_calculate_from_these_filters_gives_the_focus_to_cancel(eq_screen, check):
-    page = eq_screen.page
-    _quick(page)
-    if page.current()[1] is None:
-        QTest.mouseClick(page.run_btn, Qt.LeftButton, Qt.NoModifier, QPoint(10, 10))
-        _done(eq_screen)
-        qt.pump(150)
-    page.activateWindow()
-    page.page_area.ensureWidgetVisible(page.retry_btn, 0, 200)
-    qt.pump(60)
-    # (the button's menu closed, the focus is on the button again when its action starts the run: Qt's menu)
-    page.retry_btn.setFocus(Qt.MouseFocusReason)
-    adjust = page.retry_btn.menu().actions()[0]
-    adjust.trigger()
-    qt.pump(100)
-    focus = QApplication.focusWidget()
-    cancel_seen = _in_sight(page, page.cancel_btn)
-    done = _done(eq_screen)
-    qt.pump(150)
-    end_focus = QApplication.focusWidget()
-    check("eq page: Calculate from these filters gives the focus to Cancel, in sight with the run's progress (it went "
-          "to the filters' table), and back to Calculate from these filters at the end",
-          adjust.text() == "Adjust them" and focus is page.cancel_btn and cancel_seen and done
-          and end_focus is page.retry_btn,
-          (adjust.text(), _name(focus), cancel_seen, _name(end_focus)))
-
-
 def test_a_focus_moved_during_the_run_stays_there(eq_screen, check):
     # (2026-11-15, the verifier: the focus goes back to the button of the run only when Cancel still has it. A keyboard
     # user who goes on to a different control while the app calculates keeps the focus there at the end)
@@ -248,36 +221,3 @@ def test_a_focus_moved_during_the_run_stays_there(eq_screen, check):
           "that control when the run is done",
           on_cancel and done and moved_to not in (None, page.cancel_btn, page.run_btn) and end_focus is moved_to,
           (on_cancel, done, _name(moved_to), _name(end_focus)))
-
-
-def test_a_run_whose_button_went_gives_the_focus_to_calculate(eq_screen, check):
-    # (2026-11-15, the verifier: at the end the focus goes back to the button of the run only when it shows and is on.
-    # The result card can go while the run goes on, its EQ removed from EQs that you made: Calculate from these
-    # filters is hidden then, and a hidden control with the focus is a keyboard user's place lost)
-    page = eq_screen.page
-    _quick(page, counts=(4, 6, 8, 10))
-    if page.current()[1] is None:
-        QTest.mouseClick(page.run_btn, Qt.LeftButton, Qt.NoModifier, QPoint(10, 10))
-        _done(eq_screen)
-        qt.pump(150)
-    page.activateWindow()
-    page.page_area.ensureWidgetVisible(page.retry_btn, 0, 200)
-    qt.pump(60)
-    page.retry_btn.setFocus(Qt.MouseFocusReason)  # (its menu closed: the focus on the button again, Qt's menu)
-    page.retry_btn.menu().actions()[0].trigger()
-    page._poll.stop()  # (the run kept going on until the card has gone: read when its timer starts)
-    qt.pump(50)
-    on_cancel = QApplication.focusWidget() is page.cancel_btn
-    while page.session_runs:  # (Remove on the result card until no EQ is left: the card goes)
-        page.remove_run()
-    qt.pump(50)
-    gone = not page.retry_btn.isVisible() and QApplication.focusWidget() is page.cancel_btn
-    QTest.keyClick(page.cancel_btn, Qt.Key_Space)  # (the run stopped with the keyboard)
-    page._poll.start()
-    done = _done(eq_screen)
-    qt.pump(150)
-    end_focus = QApplication.focusWidget()
-    check("eq page: a run from Calculate from these filters whose result card went meanwhile gives the focus to "
-          "Calculate at the end, in sight (not to the hidden Calculate from these filters)",
-          on_cancel and gone and done and end_focus is page.run_btn and _in_sight(page, page.run_btn),
-          (on_cancel, gone, done, _name(end_focus), end_focus is not None and end_focus.isVisible()))

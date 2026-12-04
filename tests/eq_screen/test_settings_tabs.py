@@ -66,10 +66,11 @@ def test_tick_boxes_say_their_words(one_set, check):
                 iface = QAccessible.queryAccessibleInterface(f.box)
                 names[path] = (iface.text(QAccessible.Name) if iface is not None else "", f.box.text())
     wrong = {p: n for p, n in names.items() if n[0] != n[1] or not n[0]}
-    # (2026-11-10: "export.apo", "best_fit.start_keep" and "history.eqd_before" were what a screen reader said)
+    # (2026-11-10: a setting's path, as "export.apo", was what a screen reader said)
     check("more settings: a screen reader says each tick box's own words (never a setting's path or its tooltip)",
-          # (10: History's tick box went to the History window, 2026-11-27; "An HTML report" went, 2026-12-03)
-          len(names) >= 10 and not wrong, wrong or len(names))
+          # (9: History's tick box went to the History window, 2026-11-27; "An HTML report" went, 2026-12-03; the
+          # tick box of Start from your filters went, 2026-12-04)
+          len(names) >= 9 and not wrong, wrong or len(names))
 
 
 def test_layout_list_rows_are_short(one_set, check):

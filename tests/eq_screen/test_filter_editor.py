@@ -3,10 +3,9 @@ error, the title, the file name and the line on how it sounds at once; a value p
 used; Revert gives the run's filters back and Sort alone isn't an edit; the Sliders view edits the same filters.
 Moved from eq_checks.py's ui_checks: one page for the file (the eq_screen fixture), a quick run of its own (the
 result the old checks edited), then the edits one after another in the old order. Then the editor's look
-(Windows 11's, 2026-10-23) on an editor of its own in a window, as Your own filters has it: as tall as the view
-shown, its colours the theme's, light and dark (read from what's drawn), and its table's headings over their words
-(Type's at the left); and Your own filters itself (Settings › Edit as a table…), its Sliders view whole as the window
-opens and at its smallest."""
+(Windows 11's, 2026-10-23) on an editor of its own in a window taller than it: as tall as the view shown, its colours
+the theme's, light and dark (read from what's drawn), and its table's headings over their words (Type's at the
+left)."""
 import pytest
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QSlider
@@ -152,8 +151,8 @@ def _near(a, b, by=8):
 
 @pytest.fixture
 def own_editor(eq_screen):
-    """A filter editor of its own (three filters, the second switched off) in a window taller than it, as Your own
-    filters has it; closed after."""
+    """A filter editor of its own (three filters, the second switched off) in a window taller than it; closed
+    after."""
     from PySide6.QtWidgets import QDialog, QVBoxLayout
     from ui.filter_editor import FilterEditor
     dlg = QDialog(eq_screen.page)
@@ -295,7 +294,7 @@ def _ink_span(img, rect):
 
 def test_editor_headings_over_their_words(own_editor, check):
     # (2026-10-23, the restyle's recheck: the table's headings were all centred, so “Type” sat in the middle of its
-    # column while its drop-downs' words start at their left; the result card and Your own filters both show it)
+    # column while its drop-downs' words start at their left; the result card shows it)
     from PySide6.QtCore import QPoint, QRect
     t = own_editor.table
     h = t.horizontalHeader()
@@ -311,150 +310,10 @@ def test_editor_headings_over_their_words(own_editor, check):
     whole = all(a is not None and b is not None for a, b in spans.values())
     middle = lambda s: (s[0] + s[1]) / 2
     check("filters: the table's Type heading starts at the left, over its drop-downs' words (it sat in the middle of "
-          "its column); the other headings stay centred over their values and ticks (the result card's and Your own "
-          "filters' table)",
+          "its column); the other headings stay centred over their values and ticks (the result card's table)",
           whole and abs(spans["Type"][0][0] - spans["Type"][1][0]) <= 2
           and all(abs(middle(spans[k][0]) - middle(spans[k][1])) <= 3
                   for k in ("On", "Frequency (Hz)", "Gain (dB)", "Q")), spans)
-
-
-def test_own_filters_sliders_whole(eq_screen, check, monkeypatch):
-    # (found by the restyle's checkers, 2026-10-23: Your own filters with ten filters opened at its smallest height,
-    # 820 x 573, and its Sliders view, 440 px tall, got 421: Qt works out a window's smallest height with the note's
-    # wrapped second line counted as none, so the editor lost that line. Its bottom, the sideways scroll bar, was
-    # under OK and Cancel, and the filters past the fifth couldn't be reached)
-    from PySide6.QtCore import QPoint
-    from PySide6.QtWidgets import QDialog, QPushButton
-    from ui.filter_editor import FilterEditor
-    from ui.window_parts import Footer
-    page = eq_screen.page
-    ten = "\n".join(f"Filter {i}: ON PK Fc {100 * i} Hz Gain 1 dB Q 1" for i in range(1, 11))
-    seen = {}
-
-    def where(dlg):
-        """The sliders' scroll bar (its top, its bottom, shown, how far it scrolls), the editor's bottom and the
-        buttons' top, in the window, as it is now."""
-        ed = dlg.findChild(FilterEditor)
-        bar = ed.sliders_scroll.horizontalScrollBar()
-        top = bar.mapTo(dlg, QPoint(0, 0)).y()
-        return {"window": (dlg.width(), dlg.height()), "bar": (top, top + bar.height(), bar.isVisible(), bar.maximum()),
-                "editor ends": ed.mapTo(dlg, QPoint(0, ed.height())).y(),
-                "buttons start": dlg.findChild(Footer).geometry().y()}
-
-    def shown(dlg):  # (the window's exec: shown as it opens, its Sliders view chosen, then made as small as it goes)
-        dlg.show()
-        qt.pump(200)
-        next(b for b in dlg.findChildren(QPushButton) if b.text() == "Sliders").click()
-        qt.pump(200)
-        seen["as it opens"] = where(dlg)
-        dlg.resize(dlg.minimumSize())
-        qt.pump(200)
-        seen["at its smallest"] = where(dlg)
-        dlg.hide()
-        return QDialog.Rejected  # (Cancel: your own filters stay as they were)
-    kept = page.S["best_fit"]["start_filters"]
-    monkeypatch.setattr(QDialog, "exec", shown)
-    try:
-        page.S["best_fit"]["start_filters"] = ten
-        page.settings.edit_your_filters()
-    finally:
-        page.S["best_fit"]["start_filters"] = kept
-    whole = lambda s: s["bar"][2] and s["bar"][3] > 0 and s["bar"][1] <= s["editor ends"] <= s["buttons start"]
-    check("filters: Your own filters' Sliders view is whole, its sideways scroll bar in sight above OK and Cancel, as "
-          "the window opens and at its smallest (the window's smallest height counted the note's second line as none: "
-          "the bar was under the buttons, the filters past the fifth out of reach)",
-          len(seen) == 2 and all(whole(s) for s in seen.values()), seen)
-
-
-def test_own_filters_one_filter_says_filter(eq_screen, check, monkeypatch, tmp_path):
-    # (2026-11-10: Best fit's line said "starts from 1 filters" after Load a file… or OK in Your own filters)
-    from PySide6.QtWidgets import QDialog, QFileDialog
-    page = eq_screen.page
-    said = []
-    monkeypatch.setattr(page, "status", lambda text, *a, **k: said.append(text))
-    monkeypatch.setattr(QDialog, "exec", lambda dlg, *a: QDialog.Accepted)
-    kept = page.S["best_fit"]["start_filters"]
-    one, two = tmp_path / "one.txt", tmp_path / "two.txt"
-    one.write_text("Filter 1: ON PK Fc 1000 Hz Gain 2 dB Q 1\n", encoding="utf-8")
-    two.write_text("Filter 1: ON PK Fc 1000 Hz Gain 2 dB Q 1\nFilter 2: ON PK Fc 3000 Hz Gain -2 dB Q 2\n",
-                   encoding="utf-8")
-    try:
-        for path in (one, two):
-            monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, p=path, **k: (str(p), ""))
-            page.settings.load_your_filters()
-        page.S["best_fit"]["start_filters"] = "Filter 1: ON PK Fc 1000 Hz Gain 2 dB Q 1"
-        page.settings.edit_your_filters()
-    finally:
-        page.S["best_fit"]["start_filters"] = kept
-        page.changed()
-    said = [s for s in said if s.startswith(("Loaded ", "Best fit starts"))]
-    check("filters: Best fit's line says “1 filter” for one of your own filters (from a file, or OK in Your own "
-          "filters; it said “1 filters”), and “2 filters” for two",
-          said[:3] == ["Loaded 1 starting filter for Best fit.", "Loaded 2 starting filters for Best fit.",
-                       "Best fit starts from 1 filter."], said)
-
-
-def test_own_filters_ok_with_no_filter_never_says_0_filters(eq_screen, check, monkeypatch):
-    # (the text survey, 2026-11-23: OK in Your filters with no filter on said "Best fit starts from 0 filters.")
-    from PySide6.QtWidgets import QDialog
-    page = eq_screen.page
-    said = []
-    monkeypatch.setattr(page, "status", lambda text, *a, **k: said.append(text))
-    monkeypatch.setattr(QDialog, "exec", lambda dlg, *a: QDialog.Accepted)
-    kept = page.S["best_fit"]["start_filters"]
-    try:
-        page.S["best_fit"]["start_filters"] = "Preamp: -3 dB"  # (text, but no filter: OK empties the box)
-        page.settings.edit_your_filters()
-        emptied = (list(said), page.S["best_fit"]["start_filters"])
-        del said[:]
-        page.settings.edit_your_filters()  # (an empty box that stays empty)
-        empty = list(said)
-    finally:
-        page.S["best_fit"]["start_filters"] = kept
-        page.changed()
-    check("filters: OK in Your filters with no filter says that the starting filters are cleared (it said “0 filters”); "
-          "with an empty box it says nothing",
-          emptied == (["Cleared starting filters for Best fit."], "") and empty == [], (emptied, empty))
-
-
-def test_own_filters_window_ends_as_every_window(eq_screen, check, monkeypatch):
-    # (2026-10-27, the rules' review: Enter in one of its boxes pressed OK and closed the window, and what the editor
-    # changed ("Changed to …") was said in the main window's line, behind it)
-    from PySide6.QtCore import QEvent, Qt
-    from PySide6.QtGui import QKeyEvent
-    from PySide6.QtWidgets import QApplication, QDialog, QLineEdit, QPushButton
-    from ui.filter_editor import FilterEditor
-    from ui.window_parts import Footer
-    page = eq_screen.page
-    seen = {}
-
-    def shown(dlg):
-        dlg.show()
-        qt.pump(200)
-        box = next(b for b in dlg.findChild(FilterEditor).findChildren(QLineEdit) if b.isVisible())  # (a cell)
-        box.setFocus()
-        qt.pump(50)
-        QApplication.sendEvent(box, QKeyEvent(QEvent.KeyPress, Qt.Key_Return, Qt.NoModifier))
-        qt.pump(50)
-        seen["open after Enter in a box"] = dlg.isVisible()
-        dlg.findChild(FilterEditor).say("Changed to 20000 Hz.")
-        footer = dlg.findChild(Footer)
-        seen["said"] = (footer.line.text.text() if footer else None, page.window_status_said[-1:]
-                        if hasattr(page, "window_status_said") else [])
-        seen["buttons"] = [b.text() for b in footer.findChildren(QPushButton) if b.isVisible()] if footer else None
-        dlg.hide()
-        return QDialog.Rejected
-    kept = page.S["best_fit"]["start_filters"]
-    monkeypatch.setattr(QDialog, "exec", shown)
-    try:
-        page.S["best_fit"]["start_filters"] = "Filter 1: ON PK Fc 1000 Hz Gain 2 dB Q 1"
-        page.settings.edit_your_filters()
-    finally:
-        page.S["best_fit"]["start_filters"] = kept
-    check("filters: Your own filters ends as every window: Enter in one of its boxes stays the box's (the window stays "
-          "open), what the editor changed is said in its own line, then OK and Cancel",
-          seen.get("open after Enter in a box") is True and (seen.get("said") or (None,))[0] == "Changed to 20000 Hz."
-          and seen.get("buttons") == ["OK", "Cancel"], seen)
 
 
 # ---------------------------------------------------------------- the Sliders view as a graphic EQ (2026-10-27)

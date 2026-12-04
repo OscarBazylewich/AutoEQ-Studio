@@ -3,8 +3,8 @@
 click on Calculate had). Qt puts a new control at the end of its window's Tab sequence, wherever it is on the page.
 The page makes Adjust…, Settings and More settings after the cards under them, and it makes the filters' rows, the
 versions' buttons and the rows of the EQs to compare again with each change: each came after the controls under it.
-In two more places the keys stopped: Qt's own Tab in the filters' table went from cell to cell and never left the
-table, and Tab in Start from your filters wrote a tab character.
+In one more place the keys stopped: Qt's own Tab in the filters' table went from cell to cell and never left the
+table.
 What's checked, in each state of the page that a person can get: real Tab keys go down the page (never back up, nor
 back to the left in a row), stop at every control that shows, leave the page after its last control, and Shift+Tab
 goes the opposite way.
@@ -180,8 +180,6 @@ def test_tab_sequence_with_no_result(eq_screen, check):
     page = _open(eq_screen)
     fold, more, form = page.settings.fold.btn, page.settings.adv.btn, page.settings.adv_form
     was = (fold.isChecked(), more.isChecked(), form.pages.currentIndex())
-    block = form.fields["best_fit.start_filters"].box
-    text = block.toPlainText()
     wrong = {}
 
     def measure(state):
@@ -206,14 +204,10 @@ def test_tab_sequence_with_no_result(eq_screen, check):
         # (the tabs' buttons before the settings of the tab shown: each came after its own tab's settings)
         names = [_name(w) for w in seq]
         tab_row = names[names.index(_name(more)) + 1:][:len(tabs)]
-        after_block = _tab(page, block)[0]
-        typed = block.toPlainText()
         more.setChecked(False)
         page.set_way("hand", remember=False)
         measure("Manual")
     finally:
-        if block.toPlainText() != text:  # (the setting as it was)
-            block.setPlainText(text)
         page.set_way("auto", remember=False)
         fold.setChecked(was[0])
         more.setChecked(was[1])
@@ -224,10 +218,6 @@ def test_tab_sequence_with_no_result(eq_screen, check):
     check("eq page: in More settings, Tab goes from More settings through the tabs' buttons, then to the settings of "
           "the tab shown (each button came after its own tab's settings)",
           tab_row == [f"QPushButton {words!r}" for words in tabs], (tab_row, list(tabs)))
-    check("eq page: Tab in Start from your filters (More settings) goes to the next control and does not change the "
-          "text (it wrote a tab character into the setting, and the focus stayed in the box)",
-          typed == text and after_block is not block and _under(page, block, after_block),
-          (repr(text), repr(typed), _name(after_block)))
 
 
 def test_tab_sequence_with_pasted_filters(eq_screen, check):
@@ -314,7 +304,7 @@ def _rows(n):
             for part in ("on", "type", "frequency (Hz)", "gain (dB)", "Q", "x")]
 
 
-@pytest.mark.timeout(900)  # (the result made first, and Calculate from these filters: each run allowed 180 s)
+@pytest.mark.timeout(900)  # (the result made first, and a second run: each run allowed 180 s)
 def test_tab_sequence_with_a_result(eq_screen, result, check):
     page = result
     lis = page.listen
@@ -353,9 +343,9 @@ def test_tab_sequence_with_a_result(eq_screen, result, check):
                     f is not None and view.rect().contains(_box(f, view)))
         page.undo_all()
         run = page.run_result
-        page.run(retry={"filters": page.enabled_filters(), "add": False})
+        page.run()
         again = eq_screen.wait_for(lambda: page.run_btn.isEnabled() and page.run_result is not run, 180)
-        measure("after Calculate from these filters")
+        measure("after a second run")
         lis.add_selected()
         measure("an EQ to compare on Listen's card")
         # (a click on a version's button makes the buttons again; Graph of an EQ to compare makes its rows again)
@@ -383,8 +373,8 @@ def test_tab_sequence_with_a_result(eq_screen, result, check):
           and last_x == f"Remove filter {filters}", (filters, in_table[:8], _name(after_table), last_x))
     check("eq page: with a result, the Tab sequence goes down the page, stops at every control that shows, and "
           "Shift+Tab goes the opposite way: the filters as a table and as sliders, 20 filters in the table, after "
-          "Calculate from these filters, an EQ to compare on Listen's card, the versions' buttons and the rows of "
-          "the EQs to compare made again, and Hide the names", again and not wrong, (again, wrong))
+          "a second run, an EQ to compare on Listen's card, the versions' buttons and the rows of the EQs to compare "
+          "made again, and Hide the names", again and not wrong, (again, wrong))
     check("eq page: in a table with more filters than it shows, Tab to a filter out of the table's sight brings its "
           "On box into sight (the focus was on a box that did not show)",
           all(in_sight), in_sight)

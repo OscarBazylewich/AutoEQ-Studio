@@ -1,4 +1,4 @@
-"""Make an EQ's run and result (a part of EqPage, ui/eq_page.py): Calculate (Calculate from these filters, Cancel) and
+"""Make an EQ's run and result (a part of EqPage, ui/eq_page.py): Calculate (Cancel) and
 its progress, the result shown (its numbers, Number of filters, All results…, Compare…), the
 EQs that you made, the filters being edited (Table, Sliders, Add filter, Sort, Undo all), Save filters, and
 Use on device (a new profile of a device; Update a profile: into a profile you have, with Undo; or Use for 5 minutes
@@ -64,24 +64,15 @@ def saved_line(written, notes=()):
 
 class EqResult:
     # ---------------------------------------------------------------- running
-    def run(self, retry=None):
-        """Calculate with the settings; retry: retry_from_card's {"filters", "add", "card"} (Best fit from the filters
-        shown, this run only)."""
+    def run(self):
+        """Calculate with the settings."""
         if not self.curves:
             bubble.tell(None, self.no_curves_words(), near=self.run_btn)
             return
-        if retry is not None and not retry["filters"]:
-            bubble.tell(None, "No active filters to start from. Add or enable at least one filter.",
-                        near=self.retry_btn)
-            return
         if self.S["auto"]["enabled"]:
             self.refresh_auto()  # (the values for exactly these settings)
-        # (its progress and Cancel are Automatic's: Calculate from these filters on an EQ made by hand)
-        self.set_way("auto", remember=False)
-        body = {"settings": self.S, "mode": "best_fit", "analysis": self.analysis}
-        if retry:
-            body["retry"] = retry
-        r = self.svc.call("/api/run", body)
+        self.set_way("auto", remember=False)  # (its progress and Cancel are Automatic's)
+        r = self.svc.call("/api/run", {"settings": self.S, "mode": "best_fit", "analysis": self.analysis})
         if r.get("error"):
             QMessageBox.warning(self, "Calculate", r["error"])
             return
@@ -91,18 +82,13 @@ class EqResult:
         self.cancel_btn.show()
         self.hand_cancel.show()
         had = self.window().focusWidget()
-        self._run_focus = had if any(had is b for b in (self.run_btn, self.retry_btn)) else None
+        self._run_focus = had if had is self.run_btn else None
         if self._run_focus is not None:
             self.cancel_btn.setFocus(Qt.OtherFocusReason)
         self.run_btn.setEnabled(False)
-        self.retry_btn.setEnabled(False)
         self.progress.setValue(0)
         self.progress.show()
         self.say_progress("In progress…")
-        # (the page follows the job, UI-RULES 30: Calculate from these filters is on the result card, its progress
-        # under Calculate)
-        if retry:
-            self._scroll_to(self.progress)
         self._run_view = self._scroll_value()  # (moved from here meanwhile: the result isn't scrolled to after)
         QTimer.singleShot(0, self, self.live_graph_as_a_job_starts)  # (the floating graph never over Cancel)
         self._poll.start()
@@ -131,7 +117,6 @@ class EqResult:
         self._poll.stop()
         self.svc.call("/api/job", {"ack": True})
         self.run_btn.setEnabled(True)
-        self.retry_btn.setEnabled(True)
         if self.window().focusWidget() is self.cancel_btn:  # (the focus back before Cancel goes, as in run(): hidden
             back = getattr(self, "_run_focus", None)  # with the focus, Cancel gave it to Adjust… at the page's top)
             usable = back is not None and back.isVisible() and back.isEnabled()
@@ -357,14 +342,6 @@ class EqResult:
         """The filters switched on, as the run, Save and Use take them."""
         return [{"type": f.get("type", "PK"), "freq": f["freq"], "gain": f["gain"], "q": f["q"]}
                 for f in self.EDIT if f.get("enabled", True) is not False]
-
-    def retry_from_card(self, add):
-        """What "Calculate from these filters" sends: the filters switched on (the run starts from them) and "card",
-        every filter of the card with its switch. By the frequencies of all of them the run knows the band count of
-        a graphic EQ's card (FxSound), also when some bands are switched off."""
-        return {"filters": self.enabled_filters(), "add": add,
-                "card": [{"type": f.get("type", "PK"), "freq": f["freq"], "gain": f["gain"], "q": f["q"],
-                          "enabled": f.get("enabled", True) is not False} for f in self.EDIT]}
 
     def edited(self):
         key = lambda fl: sorted((f.get("enabled", True) is not False, f.get("type", "PK"), float(f["freq"]),
@@ -701,7 +678,7 @@ class EqResult:
     def _follow_result(self):
         """A run done (UI-RULES 30) or an EQ by hand begun (start_manual): the result card into sight, as much of it
         as the view holds, but never past its top or past the control with the focus when that control is in sight
-        (Calculate, Calculate from these filters, or Manual's Start). _scroll_to put the center of a card higher
+        (Calculate or Manual's Start). _scroll_to put the center of a card higher
         than the view at the view's center: the card's top (its title and error) and Calculate, with the focus, out of
         sight in a view of 768 px or less (Calculate at -71 px at 768 px, at -130 px at 650 px; the card 665 to 704 px
         high: measured by the verifier, 2026-11-15).

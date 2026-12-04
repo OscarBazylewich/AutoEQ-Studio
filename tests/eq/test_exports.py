@@ -197,15 +197,6 @@ def test_long_names_keep_the_method(check):
     check("formats: long file names keep the method", len(b) <= exports.NAME_MAX and b.endswith(" - best fit 10f"), b)
 
 
-def test_retry_filters_written_as_they_are(check):
-    # Retry from these filters keeps them exactly (they were written like a saved file: Q to the Q decimals, gain 0.1 dB)
-    own = [{"type": "PK", "freq": 105.5, "gain": 3.25, "q": 1.26, "enabled": True},
-           {"type": "LSQ", "freq": 80, "gain": -1.05, "q": 0.707, "enabled": True}]
-    # was eq_checks.py:253
-    check("retry: your filters written as they are (Q 1.26 stays 1.26 with Q decimals 1)",
-          exports.parse_filters(exports.filters_text(own)) == [dict(f) for f in own], exports.filters_text(own))
-
-
 def test_uapp_preamp_too_low_said(check):
     notes = []
     exports.uapp_xml([{"type": "PK", "freq": 100, "gain": 15, "q": 1}, {"type": "PK", "freq": 120, "gain": 12, "q": 1}],

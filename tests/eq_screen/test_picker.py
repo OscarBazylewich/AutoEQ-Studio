@@ -12,7 +12,7 @@ order_checks (2324-2380), on one page (the eq_screen fixture), offline throughou
 - The first eight are one chain, as there: one Find… window (the `find` fixture), its rows for "gate" made by the
   fixture for all of them (each passes alone and in any sequence; Use has a window of its own). Its This PC rows are
   the studio's samples (This PC's search is set to them): the old run found the user's own files there too.
-- The old checks from line 1528 on had a result on the card and a saved EQ in History (a run, Retry, Save, History's
+- The old checks from line 1528 on had a result on the card and a saved EQ in History (two runs, Save, History's
   Show), and by the A to Z check the page also owned windows earlier checks had left there (Which measurement,
   Sources, the tracer, Compare…), whose drop-downs its sweep of every drop-down went through. Both are built here
   before those checks (the `as_old` fixture, and _windows_as_old)."""
@@ -198,23 +198,13 @@ def test_use_from_this_pc(eq_screen, find, check):
           page.measurement_combo.currentText() if pc_row is not None else "no This PC row for “gate”")
 
 
-def _retry(s):
-    """Retry from these filters: Best fit again from them (fine-tune), with the page's own Retry (line 1564), waited
-    for (180 s)."""
-    page = s.page
-    run = page.run_result
-    page.run(retry={"filters": page.enabled_filters(), "add": False})
-    if not s.wait_for(lambda: page.run_btn.isEnabled() and page.run_result is not run, 180):
-        raise RuntimeError(f"Retry made no result: {page.progress_text.text()!r}")
-
-
 @pytest.fixture(scope="module")
 def as_old(eq_screen):
     """The result card and History as the old checks had them from line 1528 on: Best fit's Run (3 and 5 filters),
-    Retry from its filters, saved as "UI check" (a saved EQ in History), brought back with History's Show (lines
+    run again, saved as "UI check" (a saved EQ in History), brought back with History's Show (lines
     1528-1587): three runs this session. The saved EQ's History entry."""
     eqpage.quick_run(eq_screen)
-    _retry(eq_screen)
+    eqpage.quick_run(eq_screen)  # (a second run: two runs this session)
     entry = eqpage.save_result(eq_screen)
     eqpage.show_from_history(eq_screen, entry)
     return entry

@@ -189,7 +189,7 @@ def test_manually_shows_only_a_manual_eqs_settings(places, check):
     hand = ("-----y-y", ["Saved files"], True, "best_fit")
     best = ("yyyyyyyy", ["Best fit", "Saved files"], True, "best_fit")
     # (the user, 2026-12-02: Best fit's rows on Manual, the control audit's item E, were settings of a calculation
-    # beside an EQ that you edit yourself. Calculate from these filters still runs Best fit with its automatic values)
+    # beside an EQ that you edit yourself)
     check("settings: on Manual, Settings shows only the fit range and More settings only Saved files (no Sample "
           "rate, no CPU cores); Automatic shows them again; the automatic values are Best fit's on both",
           seen == {"Best fit": best, "Manual": hand, "Automatic again": best}, seen)

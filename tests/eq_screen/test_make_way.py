@@ -84,8 +84,7 @@ def test_a_run_shows_automatically(eq_screen, check):
         way = page.way
     finally:
         page.set_way(was, remember=False)
-    check("make the EQ: a run (Run, or Retry from the result card) shows Automatic, where its progress and Cancel "
-          "are", way == "auto", way)
+    check("make the EQ: a run (Run) shows Automatic, where its progress and Cancel are", way == "auto", way)
 
 
 def test_start_says_what_it_asks_and_what_it_needs(eq_screen, dialogs, check):

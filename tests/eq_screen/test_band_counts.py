@@ -1,8 +1,8 @@
 """FxSound's band counts in Make an EQ: a run fits each of its counts (5, 10, 15, 20, 31) and Best result selects
 one; the user selects another in Number of filters. No box of Settings holds the counts (the user, 2026-11-24: no
 new control), with Automatic settings on or off. The items of Number of filters, All results (no grid),
-Compare and History say "bands"; Calculate from these filters keeps the card's band count. Peace is as
-before (no box of its own). One page for the file (the eq_screen fixture: Automatic settings off at its start)."""
+Compare and History say "bands". Peace is as before (no box of its own). One page for the file (the eq_screen
+fixture: Automatic settings off at its start)."""
 import html
 
 import pytest
@@ -170,29 +170,3 @@ def test_compare_and_history_say_bands(eq_screen, five_counts, check):
     check("history: Keep to compare names the EQ of a graphic result “Best fit, N bands (day time)” and "
           "gives Listen its engine",
           len(kept) == 1 and kept[0][0].startswith(f"Best fit, {n} bands (") and kept[0][1] == "graphic", kept)
-
-
-@pytest.mark.timeout(600)
-def test_calculate_from_a_card_with_bands_switched_off_keeps_its_band_count(eq_screen, five_counts, check):
-    # (the band count of the card was taken from the number of filters switched on: the 10-band card with 5 bands
-    # off gave the 5-band EQ, at other frequencies than the card)
-    page, run = eq_screen.page, five_counts
-    page.run_result = run
-    ten = next(r for r in run["results"] if r["n_filters"] == 10)
-    page.show_result(ten["id"])
-    for f in page.EDIT[:5]:
-        f["enabled"] = False
-    sent = page.retry_from_card(False)
-    try:
-        page.retry_btn.menu().actions()[0].trigger()  # (Adjust them)
-        eq_screen.wait_for(lambda: page.run_btn.isEnabled() and page.run_result is not run, 180)
-        again = page.run_result
-        rows = [r.get("rows") for r in (again or {}).get("results") or []] if again is not run else None
-        freqs = [f["freq"] for f in again["results"][0]["filters"]] if rows else None
-    finally:
-        page.run_result = run
-        page.show_result(run["pick"])
-    check("band counts: Calculate from these filters on the 10-band FxSound card with 5 bands switched off sends the "
-          "whole card, and the new result has the 10 bands of the card",
-          len(sent["filters"]) == 5 and len(sent["card"]) == 10 and rows == [10]
-          and freqs == [f["freq"] for f in ten["filters"]], (len(sent["filters"]), len(sent["card"]), rows, freqs))

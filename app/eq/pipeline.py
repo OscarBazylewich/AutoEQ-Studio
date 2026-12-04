@@ -12,7 +12,6 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from . import engines
-from . import exports
 from . import inputs
 from . import layouts
 from . import rigconv
@@ -114,16 +113,9 @@ def check_run(mode, cfg, curves):
     if mode != "best_fit":
         return
     bf = cfg["best_fit"]
-    n_mine = len(exports.parse_filters(bf.get("start_filters", "")))  # (says which line it can't read)
-    if engines.fit_count(bf, n_mine) > engines.MAX_FITS:
-        raise ValueError(f"Too many Best fit EQs to calculate: {engines.fit_count(bf, n_mine):,} (max "
+    if engines.fit_count(bf) > engines.MAX_FITS:
+        raise ValueError(f"Too many Best fit EQs to calculate: {engines.fit_count(bf):,} (max "
                          f"{engines.MAX_FITS:,}). Reduce the number of values in More settings › Best fit.")
-    room = layouts.capacity(bf["layout"])
-    if room is not None and n_mine > room:  # (more than the device holds whatever is added)
-        raise ValueError(f"You have {n_mine} filter{'' if n_mine == 1 else 's'}, but {layouts.name(bf['layout'])} allows at "
-                         f"most {room}. Remove extra filters in “Start from your filters” (More settings › Best fit) "
-                         f"or in Your result.")
-
 
 def run_mode(mode, cfg, curves, meas_texts, target_text, progress=None, cancel=None, seeds=(), counts=None):
     """Run one EQ method. progress(done, total, message) reports as it goes; cancel (an Event) stops it (raises
@@ -140,8 +132,7 @@ def run_mode(mode, cfg, curves, meas_texts, target_text, progress=None, cancel=N
     elif mode == "best_fit":
         cfg = copy.deepcopy(cfg)  # (a device layout: Best fit's settings within the device's)
         bf = cfg["best_fit"]
-        # (your own filters, kept or adjusted, are in every result: they take room from the device's)
-        cfg["best_fit"] = layouts.device_settings(bf, len(exports.parse_filters(bf.get("start_filters", ""))))
+        cfg["best_fit"] = layouts.device_settings(bf, 0)
         results = _best_fit(cfg, curves, say, cancel, seeds)
     else:
         raise ValueError(f"Unknown EQ method: {mode}")

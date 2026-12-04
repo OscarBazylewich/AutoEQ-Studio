@@ -12,7 +12,7 @@ window's frame growing when its parts come to need more room.
 
 Moved from eq_checks.py's guide_checks (lines 2625-2760), review_checks (1764-1780) and review_low_checks (1946-1948),
 on a page opened as the old checks opened it (the eq_screen fixture) with the result they had on the card by then (a
-run, Retry, saved, brought back with History's Show), 1100x900 as guide_checks made it (line 2632, kept for the
+run, a second run, saved, brought back with History's Show), 1100x900 as guide_checks made it (line 2632, kept for the
 later checks there), offline throughout: the old checks were online here and the demos' Find… then refreshed every
 database list from the internet, which nothing here needs.
 
@@ -40,24 +40,14 @@ def glide():
         yield
 
 
-def _retry(s):
-    """Retry from these filters: Best fit again from them (fine-tune), with the page's own Retry (line 1564), waited
-    for (180 s)."""
-    page = s.page
-    run = page.run_result
-    page.run(retry={"filters": page.enabled_filters(), "add": False})
-    if not s.wait_for(lambda: page.run_btn.isEnabled() and page.run_result is not run, 180):
-        raise RuntimeError(f"Retry made no result: {page.progress_text.text()!r}")
-
-
 @pytest.fixture(scope="module")
 def s(eq_screen):
     """The page as guide_checks found it: the result the old checks had on the card by then (Best fit's Run with 3
-    and 5 filters, Retry from its filters, saved as "UI check", brought back with History's Show: lines 1528-1587),
+    and 5 filters, run again, saved as "UI check", brought back with History's Show: lines 1528-1587),
     so the page runs on below the Run button as it did there (the wheel's check scrolls it); then 1100x900, as
     guide_checks made it first (line 2632)."""
     eqpage.quick_run(eq_screen)
-    _retry(eq_screen)
+    eqpage.quick_run(eq_screen)  # (a second run: two runs this session)
     eqpage.show_from_history(eq_screen, eqpage.save_result(eq_screen))
     eq_screen.page.resize(1100, 900)
     return eq_screen
@@ -959,32 +949,6 @@ def test_the_card_top_and_the_step_list(s, check):
           "as a drag's value, in place of the action's own); no box follows the pointer",
           lines == {"the action's own": (True, False, True), "a moment's": (True, False, True), "no box": True},
           lines)
-
-
-def test_start_from_your_filters_puts_your_tab_back(s, check):
-    # (2026-11-10, the code's review: the step showed More settings' Best fit tab and left it there)
-    page = s.page
-    form = page.settings.adv_form
-    page.settings.adv.btn.setChecked(True)
-    s.qapp.processEvents()
-    yours = next((i for i, b in form.tab_btns.items() if i != 0 and b.isVisibleTo(form)), None)
-    page.settings.adv.btn.setChecked(False)
-    if yours is None:
-        check.skipped("More settings shows one tab only", "guide: the step “Start from your filters” shows More "
-                      "settings' Best fit tab, and your tab comes back when you leave the step or close the Guide")
-        return
-    form.show_tab(yours)
-    t = _on_step(page, "Start from your filters")
-    during = form.pages.currentIndex()
-    t.go_to_step(t.i + 1)
-    left = form.pages.currentIndex()
-    t.go_to_step(t.i - 1)
-    again = form.pages.currentIndex()
-    t.end()
-    closed = form.pages.currentIndex()
-    check("guide: the step “Start from your filters” shows More settings' Best fit tab, and your tab comes back when "
-          "you leave the step or close the Guide", (during, left, again, closed) == (0, yours, 0, yours),
-          (during, left, again, closed, yours))
 
 
 def test_typed_value_goes_with_the_graph(s, check):

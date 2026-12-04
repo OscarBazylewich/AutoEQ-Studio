@@ -9,8 +9,8 @@ Settings (the ones used most):
   the fact about your files it comes from
 - Best fit's filter counts and shelves
 - Error and selection: the range the match is judged over, how a result is picked
-More settings, a tab for each section (less height): Best fit (its layout, bands, shelves, limits, penalties, your
-own filters to start from, the sample rate, CPU cores; not on Manual), Saved files.
+More settings, a tab for each section (less height): Best fit (its layout, bands, shelves, limits, penalties,
+the sample rate, CPU cores; not on Manual), Saved files.
 The Target's Adjust… (AutoEQ Local's Adjust): a window with tilt, bass, half-tilt, ear gain, treble and air, each
 with two small arrows (the user, 2026-12-02: less room than − and +), Clear adjustments and Save as a target…
 (the UI audit: in the page, the graph was out of view while you adjusted). The window has no graph of its own (the user, 2026-12-02: it had a small one of the target): the
@@ -30,8 +30,7 @@ between): Adjust… (its button on the Target row) with Rig change, the Settings
 not in the build: it was most of the build's "adjust" step (34 ms, now under 1 ms, offscreen, 2026-11-10).
 """
 from PySide6.QtCore import QEvent, QObject, QTimer, Qt
-from PySide6.QtWidgets import (QDialog, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QMessageBox,
-                               QPushButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget)
 
 from ui import features, help_window, icons, placed, theme
 from ui.bubble import InfoMark
@@ -54,7 +53,6 @@ HISTORY_KEEPS = [("saved", "Saved or copied EQs"),
                  ("all", "The result of every run, and the EQs that you save")]
 # (a tick box's words: beside it, in its box)
 CHECK_WORDS = {"best_fit.low_shelf": "Low shelf",
-               "best_fit.start_keep": "Keep them as they are",
                "rig_convert.enabled": "Change the target for the measurement's rig",
                "history.eqd_before": "Show “Previously EQ'd” below Measurement",
                **{"export." + k: n for k, n in FORMATS}}
@@ -91,22 +89,6 @@ def _section_label(text):
 
 def _opts(values, names=None):
     return [(v, (names or {}).get(v, f"{v:g}" if isinstance(v, float) else str(v))) for v in values]
-
-
-class OwnFiltersWindow(QDialog):
-    """The Your filters window: never shorter than its words and the view shown need at its width. Qt works out a
-    window's smallest height with a wrapped line of words counted as one line, so the note's second line came out of
-    the filter editor under it: in the Sliders view its bottom, the sideways scroll bar, was under OK and Cancel and
-    filters past the fifth couldn't be reached (2026-10-23). The smallest height is worked out again as the view
-    changes (the editor's height follows it) and as the window is made wider or narrower (the note wraps again)."""
-
-    def event(self, e):
-        done = super().event(e)
-        if e.type() in (QEvent.LayoutRequest, QEvent.Resize) and self.layout() is not None:
-            need = self.layout().totalMinimumHeightForWidth(self.width())
-            if need > 0 and need != self.minimumHeight():
-                self.setMinimumHeight(need)  # (made taller at once when it's shorter than that)
-        return done
 
 
 def layout_words(layout):
@@ -239,18 +221,6 @@ class EqSettings:
         self.adv_words, self.adv_open = "", False
         self.adv.toggled.connect(self.show_adv_words)
         layouts = [(l["key"], layout_words(l)) for l in m.get("layouts", [])]
-        load_mine = QPushButton("Load an EQ file…")
-        load_mine.clicked.connect(self.load_your_filters)
-        self.mine_note = QLabel()
-        theme.mark(self.mine_note, role="muted")
-        mine_row = QWidget()
-        mr = QHBoxLayout(mine_row)
-        mr.setContentsMargins(0, 0, 0, 0)
-        mr.addWidget(load_mine)
-        edit_mine = QPushButton("Edit as a table…")
-        edit_mine.clicked.connect(self.edit_your_filters)
-        mr.addWidget(edit_mine)
-        mr.addWidget(self.mine_note, 1)
         sections = [
             ("Best fit", [
                 ("Layout", [("best_fit.layout", "choice", layouts)], mode("best_fit")),
@@ -266,13 +236,6 @@ class EqSettings:
                 ("Gain from (dB)", [("best_fit.gain_min", "num"), ("best_fit.gain_max", "numlist")], free),
                 ("Q from", [("best_fit.q_min", "num"), ("best_fit.q_max", "numlist")], free),
                 ("Penalties for opposite filters", [("best_fit.fight_penalty", "numlist")], free),
-                # (your own filters to start from: here, not in Settings, as they are used less: the UI audit)
-                ("Start from your filters", [("best_fit.start_filters", "block", None,
-                                              "Equalizer APO lines e.g.\nFilter: ON PK Fc 1000 Hz Gain -3 dB Q 1")],
-                 mode("best_fit")),
-                (None, mine_row, mode("best_fit")),  # (under the box that it fills: UI-RULES 27)
-                ("", [("best_fit.start_keep", "check")],
-                 lambda: self.method() == "best_fit" and S()["best_fit"]["start_filters"].strip()),
                 # (the rate of the device that plays the EQ: a narrow filter near 10 kHz has another shape at another
                 # rate, BENCHMARKS.md, the curve values, 2026-12-04. It was in the Website tab, which went in 1.7.16
                 # with the five values that changed nothing for Best fit: the user, 2026-12-04)
@@ -296,9 +259,6 @@ class EqSettings:
         # (a tick box's words in the step that makes it: a screen reader's name is its words, and a box without words
         # when Qt first draws it is named by its tooltip, theme._Names)
         self._label_checks(self.adv_form)
-        # (Tab leaves this box as it leaves the form's other boxes: Qt's Tab in a box of more than one line wrote a
-        # tab character into the setting, and the focus stayed in the box, 2026-11-16)
-        self.adv_form.fields["best_fit.start_filters"].box.setTabChangesFocus(True)
         self.adv.add(self.adv_form)
         # (below the tabs: it resets every setting, not one tab's. It was the last row of the top bar's Presets menu,
         # which went in 1.7.16: the user, 2026-12-04)
@@ -560,109 +520,6 @@ class EqSettings:
         self.page.changed(curves=True)
         self.refresh()
 
-    def load_your_filters(self):
-        f, _ = QFileDialog.getOpenFileName(self.fold, "Load an EQ file", "", "EQ files (*.txt *.cfg *.csv);;All files (*)")
-        if not f:
-            return
-        import textfile
-        r = self.page.svc.call("/api/filters/parse", {"text": textfile.read(f)})
-        if r.get("error") or not r.get("filters"):
-            self.page.status(r.get("error") or f"No filters found in “{f}”.", 8000)
-            return
-        lines = self._apo_lines(r["filters"])
-        self.changed("best_fit.start_filters", "\n".join(lines))
-        self.page.status(f"Loaded {len(lines)} starting filter{'' if len(lines) == 1 else 's'} for Best fit.", 5000)
-
-    @staticmethod
-    def _apo_lines(filters):
-        """Filters as Equalizer APO lines (how "Start from your filters" keeps them); switched-off ones left out."""
-        return [f"Filter {i}: ON {({'PK': 'PK', 'LSQ': 'LSC', 'HSQ': 'HSC'}).get(x.get('type', 'PK'), 'PK')} "
-                f"Fc {x['freq']:g} Hz Gain {x['gain']:g} dB Q {x['q']:g}"
-                for i, x in enumerate([x for x in filters if x.get("enabled", True) is not False], 1)]
-
-    def edit_your_filters(self):
-        """The Your filters window, with the filter editor (as AutoEQ Local's own-filters table and sliders): OK writes
-        them back.
-        It ends as every window does (.claude/notes/UI-RULES.md 1, 4, 6, 7): its own message line (what the editor
-        changed: it was said in the main window's, behind it), OK (Enter's, in the accent; Enter in a box being typed in
-        is the box's: it pressed OK and closed the window) and Cancel; it opens within the screen."""
-        from ui.filter_editor import FilterEditor
-        from ui.window_parts import Footer, enter_presses, fit_to_screen
-        text = self.page.S["best_fit"].get("start_filters", "")
-        r = self.page.svc.call("/api/filters/parse", {"text": text}) if text.strip() else {"filters": []}
-        if r.get("error"):  # (an empty table, and OK then wiped your text: review 2)
-            QMessageBox.warning(self.fold, "Your filters", f"{r['error']}\n\nFix the text and click Edit as a table… "
-                                "again.")
-            return
-        filters = [{"enabled": True, "type": x.get("type", "PK"), "freq": x["freq"], "gain": x["gain"], "q": x["q"]}
-                   for x in r.get("filters") or []]
-        dlg = OwnFiltersWindow(self.fold)
-        dlg.setWindowTitle("Your filters")
-        # (at least 640 wide: it went down to 280, the table's boxes squeezed, one slider in sight)
-        fit_to_screen(dlg, (820, 560), (640, None))
-        v = QVBoxLayout(dlg)
-        v.setContentsMargins(16, 16, 16, 16)  # (a card's room around it, as Windows 11's own windows have)
-        others = len([ln for ln in text.splitlines() if ln.strip()]) > len(filters)
-        note = QLabel("Best fit starts from enabled filters and adds more, adjusting them unless “Keep them as they are” "
-                      "is checked."
-                      + (" OK clears non-filter lines, Preamp lines, and disabled filters from “Start from your filters”."
-                         if others else ""))
-        note.setWordWrap(True)
-        theme.mark(note, role="muted")
-        v.addWidget(note)
-        ok_btn, cancel = QPushButton("OK"), QPushButton("Cancel")
-        theme.mark(ok_btn, primary=True)  # (the window's main action: the accent)
-        ok_btn.clicked.connect(dlg.accept)
-        cancel.clicked.connect(dlg.reject)
-        footer = Footer(dlg, close=False, main=[ok_btn, cancel])
-        ed = FilterEditor(self.page.meta.get("limits", {}), footer.say)
-        ed.set_filters(filters)
-        ed.set_view("table")
-        row = placed(v, QHBoxLayout())
-        views = {}
-
-        def show(view):  # (as the result card's Table and Sliders: tabs, the one shown marked)
-            for k, b in views.items():
-                b.setChecked(k == view)
-            ed.set_view(view)
-        for name, view in (("Table", "table"), ("Sliders", "sliders")):
-            b = views[view] = QPushButton(name)
-            b.setCheckable(True)
-            b.setChecked(view == "table")
-            theme.mark(b, nav=True, flush=True)
-            b.clicked.connect(lambda _=False, view=view: show(view))
-            # (8 px more between the two tabs: 14 px apart, as on the result card. At 6 px apart the focus frame,
-            # which keeps clear of the next tab, was 1 px from their words: the user, 2026-11-17)
-            if view == "sliders":
-                row.addSpacing(8)
-            row.addWidget(b)
-        row.addSpacing(12)
-        add = QPushButton("Add filter")
-        icons.put(add, "add")
-        add.clicked.connect(lambda: (filters.append({"enabled": True, "type": "PK", "freq": 1000, "gain": 0, "q": 1}),
-                                     ed.rebuild()))
-        ed.empty_focus = add  # (the last filter's ✕ pressed: the focus on Add filter, as on the result card)
-        row.addWidget(add)
-        sort = QPushButton("Sort")  # (the result card's commands: UI-RULES 19, the UI audit, 2026-11-08)
-        icons.put(sort, "sort")
-        sort.setToolTip("Sort filters by frequency")
-        sort.clicked.connect(lambda: (filters.sort(key=lambda x: x["freq"]), ed.rebuild()))
-        row.addWidget(sort)
-        row.addStretch(1)
-        v.addWidget(ed, 1)
-        v.addWidget(footer)
-        enter_presses(dlg, ok_btn)
-        ok = dlg.exec()
-        dlg.deleteLater()  # (each opening made a window of its own, kept hidden under the Settings fold)
-        if ok:
-            self.changed("best_fit.start_filters", "\n".join(self._apo_lines(filters)))
-            n = sum(f.get('enabled', True) is not False for f in filters)
-            if n:
-                self.page.status(f"Best fit starts from {n} filter{'' if n == 1 else 's'}.", 5000)
-            elif text.strip():  # (never "0 filters": the box had text and OK emptied it; an empty box that stays
-                # empty has nothing to tell)
-                self.page.status("Cleared starting filters for Best fit.", 5000)
-
     # ---------------------------------------------------------------- showing
     def refresh(self):
         S, a = self.page.S, self.page.auto or {}
@@ -709,10 +566,6 @@ class EqSettings:
         lay = next((l for l in self.page.meta.get("layouts", []) if l["key"] == S["best_fit"]["layout"]), {})
         self.fixed_note.setText(f"{lay.get('name', '')}: Best fit adjusts band gains only. Edit range and step in "
                                 "More settings › Best fit." if lay.get("fixed") else "")
-        # (settings.js mineCount: the lines the run reads)
-        n = len([s for s in (S["best_fit"].get("start_filters") or "").splitlines()
-                 if s.strip() and not s.strip().lower().startswith(("#", ";", "//", "preamp")) and ": off" not in s.lower()])
-        self.mine_note.setText(f"{n} starting filter{'s' if n != 1 else ''}" if n else "")
         hz = lambda v: f"{v / 1000:g} kHz" if v >= 1000 else f"{v:g} Hz"
         self.fold.summary.setText(f"Fit range {hz(S['scoring']['band_hz'][0])}–{hz(S['scoring']['band_hz'][1])}")
         # (only what the tab in use has in More settings: Manual has no Best fit tab)
@@ -727,9 +580,8 @@ class EqSettings:
     def method(self):
         """The method whose settings show: the one chosen on Automatic; on Manual "manual", no method: only
         the settings that an EQ made by hand uses show there (the fit range of its error, Saved files). Best fit's
-        rows showed there, as Calculate from these filters runs Best fit with them (the control audit's item E,
-        2026-11-27): settings of a calculation beside an EQ that you edit yourself (the user, 2026-12-02). Calculate
-        from these filters uses them as they are."""
+        rows showed there (the control audit's item E, 2026-11-27): settings of a calculation beside an EQ that
+        you edit yourself (the user, 2026-12-02)."""
         return "manual" if getattr(self.page, "way", "auto") == "hand" else self.page.S["mode"]
 
     def way_changed(self):

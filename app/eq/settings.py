@@ -48,10 +48,6 @@ DEFAULTS = {
                  # each value is tried with every boost and Q limit (2026-10-13: the two penalties found the fewest
                  # filters for different IEMs: BENCHMARKS.md, the combined search)
                  "fight_penalty": [0.003, 0.01],
-                 # your own filters to start from (text: Equalizer APO lines or "freq gain Q" lines); keep: they stay
-                 # as they are and the fit adds filters on top; else the fit may adjust them too; add: off = no
-                 # filters added, only yours fine-tuned (the result card's "Calculate from these filters")
-                 "start_filters": "", "start_keep": True, "start_add": True,
                  # what the filters are for (layouts.py): "any" (a parametric EQ), fixed bands (a graphic EQ: only the
                  # gains are fitted, within its sliders' range and step; "bands": your own frequencies and Q) or a
                  # device (its number of filters and ranges)
@@ -244,7 +240,10 @@ def clamp(cfg):
     cfg.pop("app", None)  # (AutoEQ Local's browser and window: not used here; settings taken out in 1.0.9)
     for k in ("site_single", "site_sweep", "panel"):  # (the two Website AutoEQ methods' settings: out in 1.7.16)
         cfg.pop(k, None)
-    for sec, keys in (("best_fit", ("build", "random_starts", "seed_with_site")), ("scoring", ("tolerance_db",))):
+    # (start_filters, start_keep, start_add: "Start from your filters", out in 1.7.16. Dropped, not only unused: the
+    # fit still starts from a start_filters that it is given)
+    own = ("start_filters", "start_keep", "start_add")
+    for sec, keys in (("best_fit", ("build", "random_starts", "seed_with_site", *own)), ("scoring", ("tolerance_db",))):
         if isinstance(cfg.get(sec), dict):
             for k in keys:
                 cfg[sec].pop(k, None)

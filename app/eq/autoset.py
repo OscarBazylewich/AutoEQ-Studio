@@ -420,32 +420,18 @@ def describe(cfg, mode=None):
                     _many(len(layouts.bands(bf)[0]), "band gain"))
             return f"{layouts.name(bf['layout'])}: {what}, {lo:g} to {hi:g} dB ({step:g} dB steps)"
         bf = device_settings(bf)
-        nfit = engines.fit_count(bf, _count_mine(bf))  # (with your own filters: theirs too)
+        nfit = engines.fit_count(bf)
         fp = len(engines.fight_penalties(bf))
         times = f" × {fp} opposite-filter penalties" if fp > 1 else ""
         limits_text = f"{len(bf['gain_max'])} gain × {len(bf['q_max'])} Q{times}"
-        n_mine = _count_mine(bf)
-        if n_mine and bf.get("start_add") is False:  # (your filters fill the device: nothing is added)
-            they = "it uses" if n_mine == 1 else "they use"
-            if bf.get("start_keep", True):
-                return f"Evaluates the error of your {_many(n_mine, 'filter')}"
-            # (no period at the end, as the other texts here: the tooltip of Settings to try puts " · Est. time"
-            # after this text. The layout "any" has the name "Parametric filters": no second "filters" after it)
-            whose = layouts.name(bf["layout"])
-            return (f"Your {_many(n_mine, 'filter')}, adjusted once per limit set ({limits_text}); {they} all "
-                    + (whose if whose.endswith(" filters") else f"{whose} filters"))
-        mine = f", on top of your {_many(n_mine, 'filter')}" if n_mine else ""
         limits_of = f", within {layouts.name(bf['layout'])} limits" if bf["layout"] in layouts.DEVICES else ""
-        if engines.grows(bf, n_mine):
+        if engines.grows(bf):
             limits = len(bf["gain_max"]) * len(bf["q_max"]) * fp
             stops = cfg["scoring"].get("pick") == "audible"
             return (f"{_many(limits, 'EQ')} ({limits_text}): adds up to {_many(max(bf['filter_counts']), 'filter')} "
-                    "one by one" + (", stopping once it matches the target" if stops else "") + mine + limits_of)
+                    "one by one" + (", stopping once it matches the target" if stops else "") + limits_of)
         return (f"{_many(nfit, 'EQ')} ({_many(len(bf['filter_counts']), 'filter count')} × {limits_text}), "
-                f"{_many(engines.RANDOM_STARTS, 'random start')} each"
-                + (mine + ("" if bf.get("start_keep", True) else
-                          f" (Best fit can adjust {'it' if n_mine == 1 else 'them'})") if n_mine else "")
-                + limits_of)
+                f"{_many(engines.RANDOM_STARTS, 'random start')} each" + limits_of)
     return mode
 
 
@@ -467,31 +453,18 @@ def describe_short(cfg, mode=None):
                 return f"{_many(len(tried), 'EQ')}, {tried[0]} to {tried[-1]} bands"
             return _many(len(layouts.bands(bf)[0]), "band")
         bf = device_settings(bf)
-        n_mine = _count_mine(bf)
-        if n_mine and bf.get("start_add") is False:
-            return f"your {_many(n_mine, 'filter')}"
-        # (fit_count as the run counts them: growing, your own filters kept as they are are one EQ more)
-        n = engines.fit_count(bf, n_mine)
+        n = engines.fit_count(bf)
         counts = bf["filter_counts"]
         if not counts:  # (settings that were not checked: no filter counts to say)
             return _many(n, "EQ")
-        lo, hi = (1, max(counts)) if engines.grows(bf, n_mine) else (min(counts), max(counts))
+        lo, hi = (1, max(counts)) if engines.grows(bf) else (min(counts), max(counts))
         return f"{_many(n, 'EQ')}, {lo} to {hi} filters" if lo != hi else f"{_many(n, 'EQ')}, {_many(lo, 'filter')}"
     return mode
 
 
 def device_settings(bf):
-    """Best fit's settings kept within its device layout's (your own filters, kept or adjusted, take some of its)."""
-    return layouts.device_settings(bf, _count_mine(bf))
-
-
-def _count_mine(bf):
-    """How many filters of your own Best fit starts from (0 while the box can't be read: the run says why)."""
-    from . import exports
-    try:
-        return len(exports.parse_filters(bf.get("start_filters", "")))
-    except ValueError:
-        return 0
+    """Best fit's settings kept within its device layout's."""
+    return layouts.device_settings(bf, 0)
 
 
 def apply(cfg, values):
@@ -540,8 +513,7 @@ def _fit_key(cfg, mode):
     """Which factor turns the fitting work into seconds: growing's own (its work is counted differently)."""
     from . import engines
     bf = cfg["best_fit"]
-    # (within the device's limits, as the run: a device your filters fill adds nothing, so nothing grows)
-    grown = mode == "best_fit" and not layouts.is_fixed(bf["layout"]) and engines.grows(device_settings(bf), _count_mine(bf))
+    grown = mode == "best_fit" and not layouts.is_fixed(bf["layout"]) and engines.grows(device_settings(bf))
     return "grow_k" if grown else "fit_k"
 
 
@@ -563,16 +535,11 @@ def _work_of_run(cfg, mode):
         # each)
         return 0.6 + 0.05 * len(layouts.counts(cfg["best_fit"]["layout"])), 0.0
     bf = device_settings(cfg["best_fit"])
-    # (your own filters, when the fit may adjust them, are that many more filters in every fit)
-    shelves = bool(bf.get("low_shelf")) + bool(bf.get("high_shelf")) + (0 if bf.get("start_keep", True) else _count_mine(bf))
+    shelves = bool(bf.get("low_shelf")) + bool(bf.get("high_shelf"))
     # measured per start: 0.15 s at 10 filters, 0.2 s at 12, 0.4 s at 14-16 (a few starts take many more steps)
     tasks = [0.0015 * n ** 2 + (engines.RANDOM_STARTS + 1) * (0.02 + 0.012 * (n + shelves) + 0.00003 * (n + shelves) ** 3)
              for n in bf["filter_counts"]]
-    n_mine, limits = _count_mine(bf), len(bf["q_max"]) * len(bf["gain_max"])
-    if n_mine and not bf.get("start_add", True):
-        tasks = []
-    if n_mine and not bf.get("start_keep", True):  # (yours alone, adjusted, once per limit: one start each)
-        tasks += [0.02 + 0.012 * n_mine + 0.00003 * n_mine ** 3]  # (times the limits below)
+    limits = len(bf["q_max"]) * len(bf["gain_max"])
     fits = sum(tasks) * limits * sum(_penalty_slowdown(x) for x in engines.fight_penalties(bf))
     fit = max(fits / w * 1.15, max(tasks) if tasks else 0)
     return 1.2, fit

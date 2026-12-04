@@ -285,7 +285,7 @@ def test_icons_beside_the_words(check):
 
 
 # A menu as the app's (a note that can't be chosen, an item, a submenu) and two buttons with a menu (one with a symbol,
-# as Add a profile, one without, as Retry from these filters), dark and light, read back from their pictures
+# as Add a profile, one without, as the graph's Files), dark and light, read back from their pictures
 MENUS = r'''
 import json, sys
 sys.path.insert(0, sys.argv[1])
@@ -317,7 +317,7 @@ for dark in (True, False):
     res = out["dark" if dark else "light"] = {"note": round(theme_tokens.contrast(text.name(), bg.name()), 2),
                                               "submenu": open_side(img, arrow, bg, "right")}
     buttons = []
-    for words, symbol in (("Add a profile", "add"), ("Retry from these filters", None)):
+    for words, symbol in (("Add a profile", "add"), ("Files", None)):
         b = QPushButton(words)
         if symbol:
             icons.put(b, symbol)
@@ -357,14 +357,14 @@ def test_menus_notes_and_chevrons(check, shapes):
           "first”, the tray's device playing) is readable, 4.5:1 on the menu, light and dark",
           len(seen) == 2 and all((m.get("note") or 0) >= 4.5 for m in seen),
           [m.get("note") for m in seen] if d else out.stderr[-300:])
-    # (Qt's small filled triangles were on Use on device, Retry from these filters and the submenu; Add a profile had
-    # a rule of its own)
-    check("menus: a button with a menu (Add a profile, Use on device, Retry from these filters) shows Windows 11's "
+    # (Qt's small filled triangles were on the buttons with a menu and on the submenu; Add a profile had a rule of
+    # its own)
+    check("menus: a button with a menu (Add a profile, Use on device, Files) shows Windows 11's "
           "chevron, clear of its words and its edge, and a menu's submenu Windows 11's chevron pointing right; light "
           "and dark",
           len(seen) == 2 and all(m.get("submenu") is True and all(
               isinstance(m.get(k), dict) and m[k]["chevron"] is True and m[k]["gap"] >= 5 and m[k]["after"] >= 10
-              for k in ("Add a profile", "Retry from these filters")) for m in seen), d or out.stderr[-300:])
+              for k in ("Add a profile", "Files")) for m in seen), d or out.stderr[-300:])
 
 
 # A card (a QGroupBox, as EQ method: a label and a button on it) beside a fold's title size, dark and light: its

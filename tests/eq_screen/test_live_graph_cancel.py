@@ -2,7 +2,7 @@
 and _poll_job; the verifier's find, 2026-11-16). The graph floats at the top of the page's view, at its right, 560 px
 wide. In the window's smallest width (841 px: a view of 829 px) that place was over Cancel, which a job shows after
 Calculate: over all 90 px of it (measured), so no click could stop a job begun while the graph showed (an
-edit of the filters, then Calculate from these filters or Calculate). Now the graph makes way for Cancel: it goes
+edit of the filters, then Calculate). Now the graph makes way for Cancel: it goes
 while a job runs and its place is over Cancel, and it is back in its place when the job ends. Where its place is
 beside Cancel, it stays. Since 2026-12-03 (no Queue… before Cancel) Cancel ends 6 px before that place in the smallest
 width too: the first test makes Cancel wide (WIDE_CANCEL), as a larger text would. One page for the file (the
@@ -100,10 +100,7 @@ def test_the_floating_graph_makes_way_for_a_cancel_in_its_place(eq_screen, check
     try:
         page.cancel_btn.setMinimumWidth(WIDE_CANCEL)
         lg, floated = _edited(eq_screen, NARROW)
-        # (the button's menu closed, the focus is on the button again when its action starts the run: Qt's menu)
-        page.retry_btn.setFocus(Qt.MouseFocusReason)
-        add_more = page.retry_btn.menu().actions()[1]
-        add_more.trigger()
+        QTest.mouseClick(page.run_btn, Qt.LeftButton, Qt.NoModifier, QPoint(10, 10))
         page._poll.stop()  # (Cancel kept in sight until it is clicked, however soon the job ends: read when it starts)
         seen = _while_it_runs(page, lg)
         target = seen["on top"]
@@ -118,12 +115,12 @@ def test_the_floating_graph_makes_way_for_a_cancel_in_its_place(eq_screen, check
         page.cancel_btn.clicked.disconnect(count)
         _tidy(page)
     check("live graph: in the window's smallest width (841 px), with a Cancel that reaches into the graph's place, a "
-          "job begun with Calculate from these filters while the graph floats over the page shows Cancel clear of it "
-          "(the graph goes while the job runs), and a click at Cancel's middle goes to Cancel",
-          add_more.text() == "Keep them and add filters" and floated is not None and seen["Cancel shows"]
+          "job begun with Calculate while the graph floats over the page shows Cancel clear of it (the graph goes "
+          "while the job runs), and a click at Cancel's middle goes to Cancel",
+          floated is not None and seen["Cancel shows"]
           and floated.intersects(seen["Cancel"]) and seen["graph"] is None and target is page.cancel_btn
           and clicks == [1],
-          (add_more.text(), floated and _box(floated), _told(seen), clicks, words))
+          (floated and _box(floated), _told(seen), clicks, words))
     check("live graph: when the job has stopped, the graph floats over the page again",
           stopped and back, (stopped, back, words))
 
@@ -156,8 +153,7 @@ def test_the_floating_graph_stays_beside_cancel_in_a_wide_window(eq_screen, chec
     page = eq_screen.page
     try:
         lg, floated = _edited(eq_screen, WIDE)
-        page.retry_btn.setFocus(Qt.MouseFocusReason)
-        page.retry_btn.menu().actions()[1].trigger()
+        QTest.mouseClick(page.run_btn, Qt.LeftButton, Qt.NoModifier, QPoint(10, 10))
         page._poll.stop()  # (the page kept as it is while the job runs, however soon the job ends)
         seen = _while_it_runs(page, lg)
     finally:

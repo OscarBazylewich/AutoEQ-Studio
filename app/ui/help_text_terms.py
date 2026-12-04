@@ -338,23 +338,6 @@ TERMS = [{'title': 'Curves and sound',
                               'For example, take the maximum gain of Best fit (+35 dB) '
                               'and its maximum Q (27). They are enough for 99.9% of 3,000 measurements.'],
                      'see': []},
-                    {'id': 'own-filters',
-                     'title': 'Start from your filters',
-                     'body': ['Best fit can start from an EQ that you have (More settings › Best fit). You can type '
-                              'filter lines, or use a table or sliders (Edit as a table…). You can also load an EQ '
-                              'file (Load an EQ file…). With “Keep them as they are”, Best fit adds filters to your '
-                              'filters. Without it, Best fit can also change your filters. One more result shows only '
-                              'your filters, to compare.',
-                              'While you edit them, the graph shows the measurement with your filters as “With your '
-                              'filters”.'],
-                     'see': ['retry', 'best-fit']},
-                    {'id': 'retry',
-                     'title': 'Calculate from these filters',
-                     'body': ['You find it in Your result, after you edit the filters. Best fit starts again from the '
-                              'filters that you see, for this time only. “Adjust them” moves each filter a small '
-                              'distance, to be closer to the target. “Keep them and add filters” keeps your '
-                              'filters as they are and adds filters.'],
-                     'see': ['own-filters']},
                     {'id': 'by-hand',
                      'title': 'A manual EQ',
                      'body': ['An EQ that you make (EQ method › Manual). Add filter starts an empty one, and '
@@ -555,11 +538,10 @@ QUESTIONS = [{'id': 'q-error',
               'see': ['automatic-settings', 'speed-accuracy', 'simplest', 'treble-limit']},
              {'id': 'q-have-eq',
               'q': 'You have an EQ. Can the app make it better?',
-              'body': ['Yes. Use “Start from your filters” (More settings › Best fit: type them, or use Load an EQ '
-                       'file…). Or '
-                       'edit the filters of a result and use Calculate from these filters. Best fit adjusts your filters '
-                       'or adds filters to them.'],
-              'see': ['own-filters', 'retry']},
+              'body': ['Yes, manually. On the Manual tab, Start › Import an EQ file… loads its filters. Then '
+                       'change them in the table or with the sliders: the graph and the error change with them. '
+                       'A calculation does not start from your EQ.'],
+              'see': ['by-hand']},
              {'id': 'q-load',
               'q': 'How do you put the EQ into your app?',
               'body': ['Select it as Your EQ app. '

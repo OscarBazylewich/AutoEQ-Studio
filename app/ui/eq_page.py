@@ -310,7 +310,7 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         if self.current()[1]:
             self.live_update()  # (e.g. the pre-amp's rounding and headroom: the result's numbers follow at once)
         elif self.curves and not curves:
-            self.draw()  # (e.g. your own filters, drawn as “With your filters”)
+            self.draw()
 
     def show_settings(self):
         S = self.S

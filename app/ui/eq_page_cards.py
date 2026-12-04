@@ -42,8 +42,7 @@ from ui.search_combo import SearchCombo
 # "bands" (a graphic EQ's result, eq_page_parts.count_words), not "filters": in Segoe UI 9 pt "00 bands" is 47 px
 # and "00 filters" 44 px (measured with QFontMetrics, 2026-11-24)
 COUNT_LONGEST = "00 bands  ·  00.00 dB  ✓ recommended"
-# (px: the height of Manual's Filters box, as the height of the box of Best fit's Start from your filters, the same
-# kind of box: forms.Field's "block")
+# (px: the height of Manual's Filters box)
 BLOCK_H = 110
 
 
@@ -428,8 +427,8 @@ class EqCards:
         self.hand_paste = QPlainTextEdit(self.hand_w)
         self.hand_paste.setPlaceholderText("e.g., Filter 1: ON PK Fc 100 Hz Gain 3 dB Q 1")
         self.hand_paste.setAccessibleName("Filters")
-        self.hand_paste.setTabChangesFocus(True)  # (Tab goes on to the next control, as in Start from your filters)
-        self.hand_paste.setFixedSize(LONG, BLOCK_H)  # (as Best fit's Start from your filters: UI-RULES 26)
+        self.hand_paste.setTabChangesFocus(True)  # (Tab goes on to the next control)
+        self.hand_paste.setFixedSize(LONG, BLOCK_H)
         help_window.tag(self.hand_paste, "#hand-paste")
         g.addWidget(self.hand_paste, 2, 1, 1, 3, Qt.AlignLeft)
         self.hand_paste_rows = (name_lab, self.hand_paste_name, filters_lab, self.hand_paste)
@@ -454,7 +453,7 @@ class EqCards:
         theme.mark(self.run_btn, primary=True)
         icons.put(self.run_btn, "run")
         self.run_btn.setMinimumWidth(120)
-        self.run_btn.clicked.connect(lambda: self.run())  # (not self.run: Qt hands it the click's checked=False as retry)
+        self.run_btn.clicked.connect(lambda: self.run())
         # (Cancel after Calculate while a run goes on: in Calculate's place a double-click on Calculate cancelled
         # the run it started, UI-RULES 13)
         self.cancel_btn = QPushButton("Cancel")
@@ -605,9 +604,8 @@ class EqCards:
         pick.addWidget(self.cmp_btn)
         features.gate(self.cmp_btn, "compare")
         pick.addStretch(1)
-        # (the filters' tools, the card's widest row: on one line from 931 px; in a narrower window the tick box and
-        # Calculate from these filters on a second line, the tick box at its left end and the button at the card's right
-        # end still; in a plain row they made the page scroll sideways)
+        # (the filters' tools, the card's widest row: in a narrower window the tick box on a second line; in a plain
+        # row they made the page scroll sideways)
         tools = placed(v, WrapRow())
         self.view_btns = {}
         for key, name in (("table", "Table"), ("sliders", "Sliders")):
@@ -642,17 +640,6 @@ class EqCards:
         self.live_check.toggled.connect(self.set_live_graph_on)
         help_window.tag(self.live_check, "#live-graph")  # (its tooltip is the line of its Help entry: no words here)
         tools.addWidget(self.live_check)
-        tools.to_the_end()
-        self.retry_btn = QPushButton("Calculate from these filters")
-        icons.put(self.retry_btn, "refresh")  # (every button in the row with its symbol, UI-RULES 9)
-        help_window.tag(self.retry_btn, "f_retry")
-        self.retry_btn.setToolTip("Recalculate Best fit starting from these filters")
-        retry_menu = QMenu(self.retry_btn)
-        retry_menu.addAction("Adjust them", lambda: self.run(retry=self.retry_from_card(False)))
-        retry_menu.addAction("Keep them and add filters", lambda: self.run(retry=self.retry_from_card(True)))
-        self.retry_btn.setMenu(retry_menu)
-        tools.addWidget(self.retry_btn)
-        features.gate(self.retry_btn, "retry")
         from ui.filter_editor import FilterEditor
         self.editor = FilterEditor(self.meta.get("limits", {}), lambda t, undo=None: self.status(t, 6000, undo))
         self.editor.empty_focus = add_btn  # (the last filter's ✕ pressed: the focus on Add filter, in sight above it)

@@ -1,5 +1,4 @@
 """Loading the curves and running the EQ methods (eq\\pipeline.py): the sample curves loaded, averaged and finite;
-what a run refuses before it starts (more of your filters than the device holds, your filters that can't be read);
 the time estimate's question "was this sweep run just now?" answered without reading the files again; and Best fit
 grown one filter at a time (every count a result, the progress, the audible pick where the growing stops). Moved from
 eq_checks.py's module_checks (and grow_checks, which it ran).
@@ -15,11 +14,10 @@ from eq import engines, pipeline, settings
 from helpers import studio
 from helpers.checks import raises  # (eq_checks.py's raises, line 50: the message of a ValueError, or None)
 
-# your own filters for Best fit to start from and the small run around them (eq_checks.py lines 455-458)
-MINE = "Filter 1: ON PK Fc 1000 Hz Gain -2 dB Q 1.5\n120 3 0.8"
+# a small run (eq_checks.py lines 455-458)
 SMALL = {"filter_counts": [2, 4], "gain_max": [6], "q_max": [3], "random_starts": 2, "seed_with_site": False,
          "fight_penalty": [0.01],
-         "low_shelf": False, "high_shelf": False, "start_filters": MINE}
+         "low_shelf": False, "high_shelf": False}
 
 
 def test_curves_loaded_averaged_finite(sample_curves, check):
@@ -29,19 +27,6 @@ def test_curves_loaded_averaged_finite(sample_curves, check):
     finite = all(map(lambda a: np.isfinite(a).all(), (curves["f"], curves["meas"], curves["target"])))
     # was eq_checks.py:228
     check("curves: loaded, averaged, finite", finite and len(curves["channels"]) == len(meas))
-
-
-def test_more_of_your_filters_than_the_device_holds(sample_curves, check):
-    curves = sample_curves[0]
-    c7 = settings.with_auto({"mode": "best_fit", "best_fit": {"layout": "app:voicemeeter",
-                                                             "start_filters": "\n".join(f"{100 * 2 ** i} 1 1" for i in range(7))}})
-    try:
-        pipeline.check_run("best_fit", c7, curves)
-        msg7 = ""
-    except ValueError as err:
-        msg7 = str(err)
-    # was eq_checks.py:289
-    check("devices: more filters of yours than the device holds is said before the run", "but Voicemeeter (Banana, Potato) allows at most" in msg7, msg7)
 
 
 @pytest.mark.parametrize("pick", ["audible", "lowest"])
@@ -67,14 +52,6 @@ def test_fxsound_band_counts_one_run(pick, sample_curves, check):
     one = pipeline.run_mode("best_fit", cfg, curves, mt, tt, counts=[20])
     check(f"FxSound: a run asked for the band count 20 only gives one result of 20 bands, which is its pick ({pick})",
           [r["rows"] for r in one["results"]] == [20] and one["pick"]["rows"] == 20, [r["rows"] for r in one["results"]])
-
-
-def test_unreadable_filters_named_before_the_run(sample_curves, check):
-    curves, mt, tt = sample_curves
-    cb = settings.with_auto({"mode": "best_fit", "best_fit": dict(SMALL, start_filters="Filter 1: ON PK Fc 100 Hz Gain 3 dB\nhello")})
-    # was eq_checks.py:475
-    check("methods: your filters that can't be read are named before the run",
-          (raises(pipeline.run_mode, "best_fit", cb, curves, mt, tt) or "").startswith("Your filters, line 1"))
 
 
 # ---------------------------------------------------------------- Best fit grown one filter at a time

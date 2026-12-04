@@ -192,8 +192,7 @@ One column, from the top to the bottom:
   defaults" does this for all your values. More settings has two tabs: Best fit and Saved files. In a number box
   that you clicked, ↑ ↓ or the mouse wheel change the value by one step.
   All lists are from A to Z (numbers in their sequence). A list with more than 15 items (More settings › Layout, the
-  Source list of Find…, …) opens with a search box at the top. Best fit can start from your filters (More settings ›
-  Best fit). Type them, or use "Edit as a table…" or "Load an EQ file…". The graph shows them as "With your filters".
+  Source list of Find…, …) opens with a search box at the top.
   More settings › Best fit › Sample rate: select the rate of the device that plays the EQ (48000 at first). It
   changes only the highest treble.
 - Your result:
@@ -205,7 +204,7 @@ One column, from the top to the bottom:
       time. The second EQ has a different number of filters, or it is from a different # or from History.
     - The filters, to edit: a table, or Sliders (a graphic EQ). Each slider shows the gain of its filter from 0 dB, on
       a dB scale. Under each slider, a knob sets the frequency and a knob sets the Q: drag it up or down, or type the
-      number in the box under it. It also has Undo all and Calculate from these filters. ✕ removes a filter (Undo is
+      number in the box under it. It also has Undo all. ✕ removes a filter (Undo is
       in the message). When the filters are on the screen and the graph is not, a copy of the graph is above the page.
       The copy is not on the control that you change. If you clear "Show the graph while you edit", the copy does
       not show. The ✕ of the copy clears it too (Undo is in the message). Drag the copy to move it, and drag its

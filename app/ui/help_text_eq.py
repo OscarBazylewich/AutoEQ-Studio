@@ -42,8 +42,6 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  'best_fit.q_max': ['', 'q', 'unit-variation'],
  'best_fit.low_shelf_freq': ['', 'shelf'],
  'best_fit.fight_penalty': ['Penalizes overlapping boost and cut filters (0 = off)', 'penalties'],
- 'best_fit.start_keep': ['On: Best fit adds filters around them. Off: it may change them too.', 'own-filters'],
- 'best_fit.start_filters': ['', 'own-filters', 'q-have-eq'],
  'best_fit.layout': ['', 'layout', 'fixed-bands'],
  'best_fit.bands.freqs': ['', 'fixed-bands'],
  'best_fit.bands.q': ['', 'q', 'fixed-bands'],
@@ -58,7 +56,6 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  'res.maxq': ['', 'q'],
  'res.boost': ['', 'preamp'],
  'fcounts': ['', 'simplest', 'q-filters'],
- 'f_retry': ['', 'retry'],
  'x_name': ['', 'file-formats'],
  'export.apo': ['', 'file-formats'],
  'export.graphic': ['', 'file-formats'],
@@ -166,8 +163,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['The settings that Calculate tries, and the time that is necessary on this PC. '
                                     'Best fit adds filters one at a time, until the EQ has the same sound as the '
                                     'target. It does this for each maximum gain and Q limit that agrees with your '
-                                    'curves. Each is tried with two penalties for opposite filters (one when Best fit adjusts '
-                                    'your filters). For most IEMs and headphones, '
+                                    'curves. Each is tried with two penalties for opposite filters. For most IEMs and headphones, '
                                     'this is some seconds. If no EQ can have the same sound as the target, it is up to '
                                     'about 90 seconds.']},
                           {'key': '#auto-on',
@@ -244,7 +240,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['How many peaking filters to try, for example 1-10 or 4, 6, 8. Each count gives a '
                                     'result (the app adds one filter at a time, to the maximum). Then Error and '
                                     'selection selects the minimum number of filters for the same sound as the target. '
-                                    'If you keep your filters: how many filters to add. Automatic settings stop where '
+                                    'Automatic settings stop where '
                                     'more filters do not make the result better.']},
                           {'key': 'best_fit.low_shelf',
                            'title': 'Low shelf',
@@ -280,14 +276,8 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['The penalty makes the error larger for a result with opposite filters. That is a '
                                     'filter with + gain on a filter with − gain. These filters make the EQ more '
                                     'sensitive, not more accurate. 0 = off. The app tries each value in the list with '
-                                    'each maximum gain and Q limit (automatic: 0.003 and 0.01, or 0.01 when Best fit adjusts your '
-                                    'filters). For most IEMs and headphones, but not all, a smaller penalty '
+                                    'each maximum gain and Q limit (automatic: 0.003 and 0.01). For most IEMs and headphones, but not all, a smaller penalty '
                                     'gave a smaller number of filters.']},
-                          {'key': 'best_fit.start_keep',
-                           'title': 'Keep them as they are (your filters)',
-                           'body': ['On: your filters do not change, and Best fit adds filters to them. Off: Best fit '
-                                    'starts from your filters, and it can move them. In the two conditions, one more '
-                                    'result shows only your filters.']},
                           {'key': 'site.sample_rate',
                            'title': 'Sample rate',
                            'body': ['The sample rate that the app uses to calculate the filters. Select the rate '
@@ -379,12 +369,6 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'number of filters (easier to enter) or a closer result. Some graphic EQ apps have '
                                     'more than one band count (FxSound). For these, the list has the best result for '
                                     'each band count.']},
-                          {'key': 'f_retry',
-                           'title': 'Calculate from these filters',
-                           'body': ['Calculates again with Best fit, from the filters in Your result, for this '
-                                    'result only. Adjust them: each filter moves a small distance, closer to the '
-                                    'target. Keep them and add filters: your filters do not change, and Best fit adds '
-                                    'more filters.']},
                           {'key': '#live-graph',
                            'title': 'Show the graph while you edit',
                            'body': ['This tick box is adjacent to the tools of the filters (on at the start). If you '
@@ -441,8 +425,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'and Cancel stay in the card. When it ends, the manual EQ stays in Your result. '
                                     'The calculated EQ is in “EQs that you made”.',
                                     'On Manual, Settings has only the fit range, and More settings has only '
-                                    'Saved files: a manual EQ has no other setting. Calculate from these filters uses '
-                                    "Best fit's settings. They show on Automatic."]},
+                                    'Saved files: a manual EQ has no other setting.']},
                           {'key': '#hand-start',
                            'title': 'Start and Import an EQ file… (Manual)',
                            'body': ['Below Start from on the Manual tab. It starts a manual EQ from the item in '
