@@ -52,7 +52,7 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#compare-results", "#make-way", "#by
 
 @pytest.mark.timeout(600)  # (the tracer's labels read and three Auto traces first)
 def test_every_tagged_control_has_help(eq_screen, check):
-    from PySide6.QtWidgets import QAbstractButton, QLineEdit, QWidget
+    from PySide6.QtWidgets import QLineEdit, QWidget
     from ui import help_window
     page = eq_screen.page
     eqpage.open_traced_sample(eq_screen)  # (page.tracer, as trace_checks left it: line 2772)
@@ -70,11 +70,9 @@ def test_every_tagged_control_has_help(eq_screen, check):
     def line(key):
         h = HELP[help_window.help_key(key)]
         return h[0] if isinstance(h, list) else h
-    # (Add a range of Gain ranges has the setting's tag for F1 and no tooltip: its words name it, 2026-11-27)
     silent = sorted({w.property("help_key") for root in (page, page.tracer) for w in root.findChildren(QWidget)
                      if w.property("help_key") and help_window.help_key(w.property("help_key"))
-                     and line(w.property("help_key")) and not w.toolTip()
-                     and not (isinstance(w, QAbstractButton) and w.text() == "Add a range")})
+                     and line(w.property("help_key")) and not w.toolTip()})
     check("help: every tagged control whose Help line has words shows a tooltip", not silent, silent)
     # (the owner's rule of 2026-11-24: the line a screen reader reads after a control's name is its tooltip. A review
     # of the text survey found help_window.tag giving the Help line as the description, which stayed when the
@@ -333,12 +331,9 @@ def test_buttons_named_in_help_as_they_read(eq_screen, check):
     page = eq_screen.page
     titles = {it["key"]: it["title"] for section in help_text_eq.SETTINGS_EQ for it in section["items"]}
     named = {}
-    # (a button that is a part of a setting's own control, Gain ranges' Add a range and ✕: F1 explains the setting, its
-    # entry named as the setting's label)
-    parts = {p for form in (page.settings.form, page.settings.adv_form) for p in form.fields}
     for b in page.findChildren(QAbstractButton):
         key = help_window.help_key(b.property("help_key") or "")
-        if key in titles and not isinstance(b, (QCheckBox, QRadioButton)) and b.property("help_key") not in parts:
+        if key in titles and not isinstance(b, (QCheckBox, QRadioButton)):
             named[b.text()] = titles[key]
     wrong = {words: title for words, title in named.items() if not title.startswith(words)}
     check("help: each button on Make an EQ that F1 explains has its entry in Help named as the button reads (“↻ Retry "

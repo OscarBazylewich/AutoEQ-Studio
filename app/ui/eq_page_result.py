@@ -602,8 +602,8 @@ class EqResult:
     def show_hand_rows(self):
         """Manual's parts for the chosen source: the Name and Filters rows only on Manual with Pasted filters (a
         hidden row takes no height: the card keeps its height on Automatic and with the other sources), Add filter
-        only with An empty EQ. A control with the focus that goes is first replaced by the one beside it (UI-RULES 30,
-        as forms.RangeRows does: hidden first, Qt gave the focus to the next control of the page).
+        only with An empty EQ. A control with the focus that goes is first replaced by the one beside it (UI-RULES 30:
+        hidden first, Qt gave the focus to the next control of the page).
         hand_rows_held (the Guide's demo of Manual, while it plays): the Name and Filters rows stay as they are, so
         the card keeps its height and the Guide's markers their places."""
         key = self.hand_source.currentData() or "empty"
