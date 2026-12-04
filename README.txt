@@ -54,7 +54,7 @@ YOUR FILES
 Your targets and measurements (the files that Make an EQ uses), saved EQs and presets are in Documents\AutoEQ
 Studio. Windows apps keep the files that you make in this folder (for example, Room EQ Wizard, Audacity or REAPER).
 Each type of file has its folder:
-  Targets         target curves                  Saved EQs     EQ files and reports (Save filters, Report)
+  Targets         target curves                  Saved EQs     EQ files (Save filters)
   Measurements    curves of your headphones      Presets       saved presets of the settings
                   and IEMs
 You can put curve files in Targets or Measurements (in Explorer), and Make an EQ shows them in its lists. Add… and
@@ -228,8 +228,6 @@ One column, from the top to the bottom:
                        uses the new EQ (a maximum of 3 names for each group, and the number of other devices). It
                        has Undo.
     Keep to compare    adds it to the EQs to compare of this IEM (on the graph as a dashed line, and in Listen)
-    Report             an HTML page with the graph and the filters (Save filters also writes it, if you select it
-                       in More settings)
   The result of a Website method also shows the values to type in the AutoEQ part of squig.link ("Use these
   settings" copies them).
   The EQ graph (below the graph) also edits the filters. Each filter has a handle there, with its number from the

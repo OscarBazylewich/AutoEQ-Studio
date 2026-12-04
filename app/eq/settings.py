@@ -66,7 +66,6 @@ DEFAULTS = {
                  "bands": {"freqs": [31.25, 62.5, 125, 250, 500, 1000, 2000, 4000, 8000, 16000], "q": 1.41,
                            "gain_min": -12, "gain_max": 12, "step": 0.1}},
     "export": {"apo": True, "graphic": False, "preamp_rounding": "safe", "extra_headroom": 0.0, "q_decimals": 3,
-               "report": True,
                # Android: Poweramp / Poweramp Equalizer (.json), USB Audio Player PRO's ToneBoosters parametric EQ (.xml)
                "poweramp": False, "uapp": False,
                # macOS: SoundSource (.txt); Windows: Voicemeeter (.xml); music players: Rockbox (.cfg); convolution EQs

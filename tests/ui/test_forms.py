@@ -369,7 +369,7 @@ def test_a_group_ends_its_row_and_a_number_with_its_list(qapp, check):
     from PySide6.QtCore import QPoint
     from helpers import qt
     dlg, fold, form = _tab_form([("Saved files", [("", [("export.apo", "check")]),
-                                                  ("", [("export.report", "check")], None, {"ends_row": True}),
+                                                  ("", [("export.graphic", "check")], None, {"ends_row": True}),
                                                   ("More headroom (dB)", [("export.extra_headroom", "num")]),
                                                   ("Q from", [("best_fit.q_min", "num"), ("best_fit.q_max", "numlist")])])])
     try:
@@ -379,7 +379,7 @@ def test_a_group_ends_its_row_and_a_number_with_its_list(qapp, check):
         dlg.show()
         qt.pump(50)
         pos = lambda p: form.fields[p].mapTo(form, QPoint(0, 0))
-        apo, report, head = pos("export.apo"), pos("export.report"), pos("export.extra_headroom")
+        apo, report, head = pos("export.apo"), pos("export.graphic"), pos("export.extra_headroom")
         lo, hi = form.fields["best_fit.q_min"].box, form.fields["best_fit.q_max"].box
         # (the control audit, 2026-11-27: the settings of the files sat beside the last file type, in its row)
         check("settings boxes: after a cell that ends its group's row, the next cell starts a row at the left, though "

@@ -1,5 +1,5 @@
 """The EQ part's requests (eq\\service.py) as Make an EQ's window makes them: the files, the curves, the automatic
-settings, runs (retried from your filters, a second one refused, cancelled), EQ files and reports saved, EQs to
+settings, runs (retried from your filters, a second one refused, cancelled), EQ files saved, EQs to
 compare, presets, files added, moved and removed, and wrong requests answered with plain messages, never opening
 anything. Also a few of the service's answers called directly (Undo after averaging, "use" refusing what it doesn't
 know, a run checking the page's analysis is of its curves, History's answer to a Save, a dropped file losing an old
@@ -368,72 +368,6 @@ def test_own_file_name_and_replacing(api, chain, check):
     check("requests: your own file name names the files (made safe); an existing file is only replaced when you say so",
           mine == ["My_ EQ_ - Poweramp.json", "My_ EQ_ - filters.txt"] and sorted(r2.get("exists", [])) == mine
           and "written" not in r2 and "3000" in kept and code3 == 200 and "written" in r3, (r, r2, r3))
-
-
-def test_report_saved(api, chain, check):
-    S = _every_format(_small(chain["S"]))
-    code, r = _ask(api, "/api/report", {"settings": S, "cards": [{"title": "A", "filters": F}], "open": False})
-    # was eq_checks.py:1169
-    check("requests: report saved", code == 200 and os.path.isfile(r.get("path", "")), r)
-
-
-def test_report_own_name(api, chain, check):
-    S = _every_format(_small(chain["S"]))
-    code, r = _ask(api, "/api/report", {"settings": S, "cards": [{"title": "A", "filters": F}], "open": False, "name": "My EQ"})
-    # was eq_checks.py:1171
-    check("requests: report under your own file name", code == 200 and os.path.basename(r.get("path", "")) == "My EQ - report.html", r)
-
-
-def test_report_card_words_are_text(api, chain, check):
-    S = _every_format(_small(chain["S"]))
-    code, r = _ask(api, "/api/report", {"settings": S, "cards": [{"title": "A", "text": "Mine <i>x</i> & y", "filters": F}],
-                                        "open": False, "name": "Escaped"})
-    rep = _read(r.get("path", os.devnull))
-    # was eq_checks.py:1176
-    check("requests: a card's words are text in the report (its own markup kept)", code == 200
-          and "Mine &lt;i&gt;x&lt;/i&gt; &amp; y" in rep and "RMS error <b>" in rep, r)
-
-
-def test_report_no_points_in_scored_range(api, chain, check):
-    # (19.9-20 kHz: within the limits and in order, but between the grid's points at 19,897 and 20,186 Hz. Inside
-    # the curves, so the range is too narrow: until 2026-11-24 it said "has no curve data (curves cover 20 Hz-20
-    # kHz)", which did not explain it)
-    S = _every_format(_small(chain["S"]))
-    code, r = _ask(api, "/api/report", {"settings": dict(S, scoring=dict(S["scoring"], band_hz=[19900, 20000])),
-                                        "cards": [{"title": "A", "filters": F}], "open": False, "name": "Empty band"})
-    # was eq_checks.py:1181
-    check("requests: a report with no curve points in the scored range says so (was \"nan dB\")",
-          code == 400 and "is too narrow and needs at least 2 curve points" in r.get("error", ""), r)
-
-
-def test_existing_report_replaced_only_when_asked(api, chain, check):
-    # a report of that name already there (the one under your own file name above): only replaced when you say so
-    # (before, it was replaced silently)
-    body = {"settings": _every_format(_small(chain["S"])), "cards": [{"title": "A", "filters": F}], "open": False, "name": "My EQ"}
-    code, r = _ask(api, "/api/report", body)
-    code2, r2 = _ask(api, "/api/report", {**body, "replace": True})
-    # was eq_checks.py:1187
-    check("requests: an existing report is only replaced when you say so",
-          code == 200 and r.get("exists") == ["My EQ - report.html"] and "path" not in r and code2 == 200 and r2.get("path"), (r, r2))
-
-
-def test_report_of_the_files_the_eq_was_made_for(api, chain, check):
-    # (review 2) the files the EQ was made for, sent with it: the report is of them, not of the measurement chosen now
-    S = _every_format(_small(chain["S"]))
-    flat = "".join(f"{20 * 1.1 ** i:.2f} {70 + i % 3}\n" for i in range(80))
-    _ask(api, "/api/files/add", {"kind": "measurement", "files": [{"name": "Report other L.txt", "content": flat},
-                                                                  {"name": "Report other R.txt", "content": flat}],
-                                 "settings": S})
-    try:
-        tgt = S["files"]["active_target"] or _ask(api, "/api/state")[1]["inputs"]["active_target"]
-        code, r = _ask(api, "/api/report", {"settings": S, "cards": [{"title": "A", "filters": F}], "open": False,
-                                            "meas_files": ["Report other L.txt", "Report other R.txt"], "target_file": tgt})
-        # was eq_checks.py:1197
-        check("requests: a report for an EQ made for other files is of those files (named as the EQ files are)",
-              code == 200 and os.path.basename(r.get("path", "")).startswith("Report other"), r)
-    finally:
-        _ask(api, "/api/files/remove", {"kind": "measurement", "names": ["Report other L.txt", "Report other R.txt"],
-                                        "settings": S})
 
 
 def test_eqs_to_compare_kept_and_read_back(api, check):

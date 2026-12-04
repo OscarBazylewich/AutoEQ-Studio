@@ -17,7 +17,7 @@ has the counts).
   EQ) keep the app's own values (APP_VALUES: what every Best fit test used). With no website (a file, your own
   image, several databases) the Website methods use USUAL (the set of 80 of 144 websites). A missing value is taken
   from USUAL. Only with Automatic settings on, and never over a value that you typed (auto.manual). They are written
-  only into a request's own copy of the settings (the curves, the analysis, a run, a report, a preview), never
+  only into a request's own copy of the settings (the curves, the analysis, a run, a preview), never
   into the saved settings: these keep your or the app's own values, which Best fit, Other and Automatic settings off
   use as 1.6.8 did (the review of feature 5, 2026-11-26).
 - The fixed values (lock): a website with the classic AutoEQ panel but no gain boxes or no Q boxes always uses its

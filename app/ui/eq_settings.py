@@ -50,8 +50,7 @@ FORMATS = [("apo", "Equalizer APO / squig.link filters (.txt)"), ("graphic", "Gr
            ("soundsource", "SoundSource headphone EQ, macOS (.txt)"), ("voicemeeter", "Voicemeeter bus EQ, Windows (.xml)"),
            ("rockbox", "Rockbox EQ preset, music devices (.cfg)"),
            # (Help's title for it; the apps that use it are in Help: with them, the words were cut at every width)
-           ("convolution", "Convolution impulse response (.wav)"),
-           ("report", "An HTML report")]
+           ("convolution", "Convolution impulse response (.wav)")]
 # ("all": the result shown after each run, not the run's other results)
 HISTORY_KEEPS = [("saved", "Saved or copied EQs"),
                  ("all", "The result of every run, and the EQs that you save")]

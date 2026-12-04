@@ -22,7 +22,7 @@ page's controls and data, joined here with QWidget last:
   double-click for a new one) and an EQ tried on a device following the edits
 - ui/eq_page_files.py, EqFiles: the files, Find…'s call-backs, a picture pasted, the tracer, Other measurements of
   this model…
-- ui/eq_page_result.py, EqResult: running, the result, this session's runs, editing, Save, Report, Use on device
+- ui/eq_page_result.py, EqResult: running, the result, this session's runs, editing, Save, Use on device
 - ui/eq_page_history.py, EqHistory: History and presets
 - ui/eq_page_live.py, EqLive: the graph floating over the page while you edit the filters
 - ui/eq_page_parts.py: the names and small helpers they share
@@ -373,10 +373,11 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         S["best_fit"]["layout"] = a["layout"] if a else "any"
         if a and a["kind"] == "graphic":
             self.apply_bands(a)
-        file = a["file"] if a else "apo"
+        file = (a["file"] if a else None) or "apo"  # (an app with no file of its own: the plain list of filters)
         from eq import exports
         # (the file types you had ticked yourself: not the one the EQ app before set, nor one on at the start)
-        own = {before["file"]} if before else {f for f, on in self.meta["defaults"]["export"].items() if on is True}
+        own = ({before["file"] or "apo"} if before
+               else {f for f, on in self.meta["defaults"]["export"].items() if on is True})
         off = [f for f in exports.FORMATS if S["export"].get(f) and f != file and f not in own]
         for f in exports.FORMATS:
             S["export"][f] = f == file

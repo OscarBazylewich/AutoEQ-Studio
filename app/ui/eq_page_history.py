@@ -29,7 +29,7 @@ class EqHistory:
         lay = next((l for l in self.meta.get("layouts", []) if l["key"] == r.get("layout")), None)
         if run.get("mode") == "manual":  # (an EQ made by hand: where it began, and its filters)
             n = r.get("n_filters", len(r.get("filters") or []))
-            # (no "Manual" at the start: the card's title, the report's title and History's Method column say it)
+            # (no "Manual" at the start: the card's title and History's Method column say it)
             return f"{run.get('source') or 'your filters'} · {n} filter{'' if n == 1 else 's'}"
         if r.get("engine") == "graphic":
             # (":g": the range and step of the sliders are kept as -12.0, 12.0 and 1.0, and Settings to try says

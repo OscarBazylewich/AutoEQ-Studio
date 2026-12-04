@@ -3,7 +3,7 @@ you chose; the app's data, downloads and caches where it keeps them; paths.py's 
 The program's data is next to these modules (app\\eq\\: rigdata.json, rigmap.json, vendor\\).
 
     TARGET_DIR, MEAS_DIR     your targets and measurements (Targets, Measurements: what Make an EQ uses)
-    OUTPUT_DIR               saved EQ files and reports (Saved EQs)
+    OUTPUT_DIR               saved EQ files (Saved EQs)
     PRESET_DIR               saved settings presets (Presets)
     SOURCES_PATH             which database each of your files came from (for its rig)
     DOWNLOAD_DIR, CACHE      curves downloaded from the online databases; the database lists and other caches

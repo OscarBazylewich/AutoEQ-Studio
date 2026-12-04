@@ -1,6 +1,6 @@
 """Make an EQ's run and result (a part of EqPage, ui/eq_page.py): Calculate (Calculate from these filters, Cancel) and
 its progress, the result shown (its numbers, Number of filters, All results…, Compare…), the
-EQs that you made, the filters being edited (Table, Sliders, Add filter, Sort, Undo all), Save filters, Report, and
+EQs that you made, the filters being edited (Table, Sliders, Add filter, Sort, Undo all), Save filters, and
 Use on device (a new profile of a device; Update a profile: into a profile you have, with Undo; or Use for 5 minutes
 on).
 Manual (EQ method's second way, set_way: its tab beside Automatic): an EQ of your own, begun empty, from an EQ
@@ -45,8 +45,6 @@ NO_PROFILES = "No device profiles yet. Add one in Devices first, then select it 
 # (Calculate with no curves: no files, or files that gave no curves, whose cause is in the line below the EQ graph)
 NO_FILES = "Add a target and at least one measurement first"
 NO_CURVES = "Couldn't calculate curves for these files. See the line below the EQ graph."
-# (after Save filters, when the report of that name was kept as it was)
-REPORT_KEPT = "Existing report was kept: change the file name to save a new one."
 
 
 def sentences(parts):
@@ -59,10 +57,9 @@ def sentences(parts):
                     for i, p in enumerate(parts))
 
 
-def saved_line(written, notes=(), kept=False):
-    """The message line after Save filters: the files' names, then each note of the files (eq\\exports.py), then the
-    sentence about a report that was kept."""
-    return sentences([f"Saved {', '.join(written)} to Saved EQs.", *notes] + ([REPORT_KEPT] if kept else []))
+def saved_line(written, notes=()):
+    """The message line after Save filters: the files' names, then each note of the files (eq\\exports.py)."""
+    return sentences([f"Saved {', '.join(written)} to Saved EQs.", *notes])
 
 
 class EqResult:
@@ -424,8 +421,8 @@ class EqResult:
             return
         st, ed = self.stats(), self.edited()
         manual = run.get("mode") == "manual"
-        # (the title says "recommended" for the app's pick, as the filter counts' list, All results…, Compare… and
-        # the report do: one word for it everywhere, the owner, 2026-11-24)
+        # (the title says "recommended" for the app's pick, as the filter counts' list, All results… and Compare…
+        # do: one word for it everywhere, the owner, 2026-11-24)
         tag = "" if manual else "recommended" if r["id"] == run["pick"] else "lowest error" if r["id"] == run["best"] else ""
         self.res_title.setText(MODE_SHORT.get(run["mode"], run["mode"]) + (f"  ·  {tag}" if tag else "")
                                + ("  ·  edited" if ed else ""))
@@ -533,91 +530,34 @@ class EqResult:
             bubble.tell(None, "No filters to save. Enable at least one filter.", near=self.save_btn)
             return
         from eq import exports
-        files = any(self.S["export"].get(k) for k in exports.FORMATS)
-        if not files and not self.S["export"].get("report"):
+        if not any(self.S["export"].get(k) for k in exports.FORMATS):
             bubble.tell(None, "No file type selected. Choose an EQ app, or pick formats in More settings › Saved files.",
                         near=self.save_btn)
             return
         name = self.name_edit.text().strip() or self.auto_name()
-        written, notes, kept = [], [], False
-        if files:
-            # (switched-off filters go too: an Equalizer APO file keeps them as OFF lines, as AutoEQ Local's did)
-            body = {"settings": self.S, "filters": [dict(f) for f in self.EDIT if f.get("freq") and f.get("q")],
-                    "preamp": self.stats()["preamp_raw"], "name": name}
-            res = self.svc.call("/api/export", body)
-            if res.get("exists"):
-                if not self._replace_ok(res["exists"], "Save filters"):
-                    return
-                res = self.svc.call("/api/export", {**body, "replace": True})
-            if res.get("error"):
-                QMessageBox.warning(self, "Save filters", res["error"])
+        # (switched-off filters go too: an Equalizer APO file keeps them as OFF lines, as AutoEQ Local's did)
+        body = {"settings": self.S, "filters": [dict(f) for f in self.EDIT if f.get("freq") and f.get("q")],
+                "preamp": self.stats()["preamp_raw"], "name": name}
+        res = self.svc.call("/api/export", body)
+        if res.get("exists"):
+            if not self._replace_ok(res["exists"], "Save filters"):
                 return
-            written = [os.path.basename(p) for p in (res.get("written") or {}).values()]
-            notes = res.get("notes") or []
-        if self.S["export"].get("report") and self.curves:  # (by hand, with no measurement: no report to make)
-            path = self.report(open_it=False)
-            if path:
-                written.append(os.path.basename(path))
-            else:
-                kept = True
+            res = self.svc.call("/api/export", {**body, "replace": True})
+        if res.get("error"):
+            QMessageBox.warning(self, "Save filters", res["error"])
+            return
+        written = [os.path.basename(p) for p in (res.get("written") or {}).values()]
         if not written:
             return
         self.add_to_history(True)
-        self.status(saved_line(written, notes, kept), 10000)
+        self.status(saved_line(written, res.get("notes") or []), 10000)
 
     def _replace_ok(self, names, command):
-        """Replace files already in Saved EQs? Titled by the command asking (Save filters, Report); No the default, as a
+        """Replace files already in Saved EQs? Titled by the command asking (Save filters); No the default, as a
         file replaced can't be had back (.claude/notes/UI-RULES.md 17; the tracer's Save .txt asks the same way)."""
         return QMessageBox.question(self, command, "These files already exist in Saved EQs:\n\n" + "\n".join(names)
                                     + "\n\nReplace them? Change the file name to save separately.",
                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
-
-    def report(self, open_it=True):
-        """The HTML report of the result shown (and of up to two of your EQs to compare on the graph), as AutoEQ
-        Local's export.js reportBody: its path, or None when one of that name was kept or it failed."""
-        run, r = self.current()
-        if not r:
-            return None
-        if not self.curves:  # (an EQ by hand with no measurement chosen: nothing to draw it on)
-            bubble.tell(None, "Select a Target and Measurement above to generate a report", near=self.report_btn)
-            return None
-        title = MODE_SHORT.get(run["mode"], "EQ") + (" (edited)" if self.edited() else "")
-        fields = [["Filter rows", r.get("rows")], ["Frequency range", f"{r.get('freq_low')} to {r.get('freq_high')}"],
-                  ["Gain range", f"{r.get('gain_min')} to {r.get('gain_max')}"],
-                  ["Q range", f"{r.get('q_min')} to {r.get('q_max')}"]] if run["mode"].startswith("site") else []
-        # (the report is drawn on the files the EQ was made for, while they're in the app; else on the measurement
-        # chosen now, and it says so)
-        mf, tf = run.get("meas_files"), run.get("target_file")
-        names = {m["name"] for m in self.inputs["measurements"]}
-        own_files = bool(mf) and all(n in names for n in mf) and tf in self.inputs["targets"]
-        made_for, here = run.get("device"), (self.curves or {}).get("name")
-        other = (f" Made for the {made_for}. This report shows it on the {here}." if not own_files and made_for and here
-                 and made_for != here else "")
-        cards = [{"title": title, "badge": "recommended" if r["id"] == run.get("pick") else "", "fields": fields,
-                  "text": self.run_label(run, r) + "." + other, "filters": self.enabled_filters()}]
-        for p in [p for p in self.listen.pins if p.get("shown", True)][:2]:
-            cards.append({"title": p["name"], "text": "", "filters": [f for f in p["filters"] if f.get("enabled", True) is not False]})
-        own = self.name_edit.text().strip() if self.name_edit.property("auto") is False else ""
-        body = {"settings": self.S, "cards": cards, "open": open_it, "name": own,
-                "site_as_is": bool(getattr(self, "site_as_is", False)),  # (the graph's curves, eq.site_values)
-                **({"meas_files": mf, "target_file": tf} if own_files else {})}
-        if run["mode"] in ("site_sweep", "best_fit") and len(run["results"]) > 1:
-            # ("engine": report.grids_for makes no grid for the results of a graphic EQ, one for each band count)
-            body.update(grid_mode=run["mode"], grid_results=[{k: x.get(k) for k in ("rows", "q_max", "rms", "freq_high",
-                                                                                     "n_filters", "max_boost", "ear",
-                                                                                     "engine")}
-                                                             for x in run["results"]])
-        res = self.svc.call("/api/report", body)
-        if res.get("exists"):
-            if not self._replace_ok(res["exists"], "Report"):
-                return None
-            res = self.svc.call("/api/report", {**body, "replace": True})
-        if res.get("error"):
-            QMessageBox.warning(self, "Report", res["error"])
-            return None
-        if open_it:
-            self.status(f"Saved report {os.path.basename(res['path'])} to Saved EQs", 8000)
-        return res.get("path")
 
     # ---------------------------------------------------------------- an EQ made by hand
     # ---------------------------------------------------------------- EQ method's two ways

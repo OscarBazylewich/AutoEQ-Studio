@@ -3,7 +3,7 @@ reads its configuration, and where AutoEQ Studio keeps the profiles and its per-
 
 Your files (what you make and keep) are where Windows apps keep a user's files: Documents\\AutoEQ Studio (as Room EQ
 Wizard's Documents\\REW, Audacity's or REAPER's), each kind in a folder named for it: Targets, Measurements (what Make
-an EQ uses), Saved EQs (EQ files and reports), Presets. Settings > Your files chooses another folder (settings.json's
+an EQ uses), Saved EQs (EQ files), Presets. Settings > Your files chooses another folder (settings.json's
 "files_folder"; userfiles.py moves them). Never in the program's folder: an update or a new copy would lose them.
 
 The app's own things:

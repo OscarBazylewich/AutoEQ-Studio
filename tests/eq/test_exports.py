@@ -233,21 +233,18 @@ def test_unknown_format_refused(eq_cfg, check):
 
 
 @pytest.fixture(scope="module")
-def atomic(tmp_path_factory, sample_curves):
+def atomic(tmp_path_factory):
     """eq_checks.py lines 349-357: every file format switched on, an EQ written into a folder of its own (made by
     exports.write, as the old checks' "Saved EQs\\atomic" was) with textfile.write_atomic wrapped to note each file's
-    name, and the report written beside it. The next two tests use what it leaves: the names written in one step,
+    name. The next two tests use what it leaves: the names written in one step,
     and the folder with its files."""
     import textfile
-    curves = sample_curves[0]
-    cfg = settings.with_auto({})
     out_tmp = os.path.join(str(tmp_path_factory.mktemp("saved_eqs")), "atomic")
     names, real_write = [], textfile.write_atomic
     all_on = settings.with_auto({"export": {k: True for k in exports.FORMATS}})
     with pytest.MonkeyPatch.context() as m:
         m.setattr(textfile, "write_atomic", lambda p, text, **k: (names.append(os.path.basename(p)), real_write(p, text, **k)))
         wrote, _ = exports.write(all_on, [{"type": "PK", "freq": 1000, "gain": 2, "q": 1}], -2.0, "Atomic", out_dir=out_tmp)
-        exports.write_report(curves, cfg["scoring"]["band_hz"], "Dev", "Tgt", 1, [], out_dir=out_tmp)
     return types.SimpleNamespace(out_tmp=out_tmp, all_on=all_on, names=names, wrote=wrote)
 
 
@@ -255,8 +252,8 @@ def test_every_file_written_in_one_step(atomic, check):
     wrote = atomic.wrote
     # every file written in one step (Equalizer APO reloads a file it uses as soon as it changes)
     # was eq_checks.py:358
-    check("formats: every file (the WAV and the report too) is written in one step",
-          sorted(atomic.names) == sorted([os.path.basename(p) for p in wrote.values()] + ["Dev to Tgt - report.html"]),
+    check("formats: every file (the WAV too) is written in one step",
+          sorted(atomic.names) == sorted(os.path.basename(p) for p in wrote.values()),
           atomic.names)
 
 

@@ -56,7 +56,7 @@ class EqKept:
                "best_fit.layout": a["layout"] if a else "any"}
         if a and a["kind"] == "graphic":
             out.update({"best_fit.bands." + k: v for k, v in self.bands_of(a).items()})
-        file = a["file"] if a else "apo"
+        file = (a["file"] if a else None) or "apo"  # (as choose_app)
         out.update({"export." + f: f == file for f in exports.FORMATS})
         return out
 

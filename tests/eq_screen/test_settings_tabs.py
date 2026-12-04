@@ -69,8 +69,8 @@ def test_tick_boxes_say_their_words(one_set, check):
     wrong = {p: n for p, n in names.items() if n[0] != n[1] or not n[0]}
     # (2026-11-10: "export.apo", "best_fit.start_keep" and "history.eqd_before" were what a screen reader said)
     check("more settings: a screen reader says each tick box's own words (never a setting's path or its tooltip)",
-          # (11: History's tick box went to the History window, 2026-11-27)
-          len(names) >= 11 and not wrong, wrong or len(names))
+          # (10: History's tick box went to the History window, 2026-11-27; "An HTML report" went, 2026-12-03)
+          len(names) >= 10 and not wrong, wrong or len(names))
 
 
 def test_layout_list_rows_are_short(one_set, check):

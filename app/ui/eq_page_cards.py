@@ -713,10 +713,6 @@ class EqCards:
         self.use_menu.aboutToShow.connect(self._fill_use_menu)
         self.use_btn.setMenu(self.use_menu)
         help_window.tag(self.use_btn, "#use-device")  # (F1: its 3 functions; its line is empty: no tooltip)
-        self.report_btn = report = QPushButton("Report")
-        icons.put(report, "report")  # (every button in the row with its symbol, UI-RULES 9)
-        report.setToolTip("Open the graph and filters in your browser")
-        report.clicked.connect(lambda: self.report(open_it=True))
         folder = QPushButton("Open the Saved EQs folder")
         icons.put(folder, "folder")  # (Windows' folder symbol, as every button that opens a folder has)
         folder.clicked.connect(lambda: self.svc.call("/api/open", {"what": "output"}))
@@ -730,16 +726,15 @@ class EqCards:
         copy.clicked.connect(lambda: self.copy_filters(self.enabled_filters(), self.stats()["preamp_raw"]))
         # (two rows by function, the user's answer, 2026-11-08: they were 6 buttons in one row for different jobs. Row
         # 1, under File name: the files (Save filters, the accent; Copy; Open the Saved EQs folder). Row 2: this EQ on a
-        # device, in Listen, in a report)
+        # device, in Listen)
         for b in (save, copy, folder):
             btns.addWidget(b)
         btns.addStretch(1)
         v.addSpacing(6)
         use_row = placed(v, QHBoxLayout())
-        for b in (self.use_btn, keep, report):
+        for b in (self.use_btn, keep):
             use_row.addWidget(b)
         features.gate(keep, "compare")
-        features.gate(report, "report")
         use_row.addStretch(1)
         box.hide()
         return box

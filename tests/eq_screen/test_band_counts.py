@@ -1,6 +1,6 @@
 """FxSound's band counts in Make an EQ: a run fits each of its counts (5, 10, 15, 20, 31) and Best result selects
 one; the user selects another in Number of filters. No box of Settings holds the counts (the user, 2026-11-24: no
-new control), with Automatic settings on or off. The items of Number of filters, All results (no grid), the Report,
+new control), with Automatic settings on or off. The items of Number of filters, All results (no grid),
 Compare and History say "bands"; Calculate from these filters keeps the card's band count. Peace is as
 before (no box of its own). One page for the file (the eq_screen fixture: Automatic settings off at its start)."""
 import html
@@ -133,23 +133,6 @@ def test_all_results_of_five_band_counts_has_no_grid(eq_screen, five_counts, che
     finally:
         ar.close()
         ar.deleteLater()
-
-
-def test_the_report_of_five_band_counts_has_no_grid(eq_screen, five_counts, check):
-    # (the page sends "engine" with each result of the run: without it the Report drew the grid by filter count and
-    # maximum Q, filled only on its diagonal. eq.report.grids_for alone was tested)
-    page, run = eq_screen.page, five_counts
-    page.run_result = run
-    page.show_result(run["pick"])
-    path = page.report(open_it=False)
-    with open(path, encoding="utf-8") as fh:
-        text = fh.read()
-    shown = next(r for r in run["results"] if r["id"] == run["pick"])
-    check("report: the Report of a run of FxSound's band counts has no error grid, and has the filter table of the "
-          "result shown",
-          "error by filter count and maximum Q" not in text and "Best fit: error by" not in text
-          and text.count("<table") == 1 and f"{shown['n_filters']} bands" in text,
-          (path, text.count("<table"), "error by filter count" in text))
 
 
 def test_compare_and_history_say_bands(eq_screen, five_counts, check):

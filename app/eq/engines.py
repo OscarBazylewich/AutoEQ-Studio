@@ -106,7 +106,7 @@ def band_problem(freqs, band):
 
 def rms_error(freqs, eq_curve, target, band):
     m = (freqs >= band[0]) & (freqs <= band[1])
-    if m.sum() < 2:  # (no point: NaN, "nan dB" on a report, and pick() can't compare results; 1 point: no range)
+    if m.sum() < 2:  # (no point: NaN, "nan dB", and pick() can't compare results; 1 point: no range)
         raise ValueError(band_problem(freqs, band))
     return float(np.sqrt(np.mean((eq_curve[m] - target[m]) ** 2)))
 

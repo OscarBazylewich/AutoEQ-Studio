@@ -6,7 +6,7 @@ In the backup:
     data/eq/settings.json, history.json, listen.json
                                    Make an EQ's settings, History, EQs to compare
     inputs/target/, inputs/measurement/, inputs/sources.json, output/, presets/
-                                   your targets and measurements (and where each came from), saved EQs and reports,
+                                   your targets and measurements (and where each came from), saved EQs,
                                    presets. (The names a backup has always had: one made before the Targets,
                                    Measurements, Saved EQs and Presets folders restores into them, and one made now
                                    into an older copy.)

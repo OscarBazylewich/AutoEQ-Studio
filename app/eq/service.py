@@ -6,10 +6,9 @@ The route names are AutoEQ Local's /api/... addresses, kept so the behaviour, it
 comparable.
 
 Groups: state and settings · the app's files · this PC and the online databases · which measurement to use ·
-runs · saving (files, report) · presets · history (past EQs) · opening the app's folders.
+runs · saving (files) · presets · history (past EQs) · opening the app's folders.
 """
 import copy
-import html
 import os
 import threading
 import time
@@ -32,7 +31,6 @@ from . import library
 from . import listening
 from . import paths
 from . import pipeline
-from . import report
 from . import rigconv
 from . import rigmap
 from . import rigs
@@ -666,51 +664,6 @@ def export(body):
             return {"exists": there}
     written, preamp = exports.write(cfg, filters, preamp_raw, name, body.get("formats"), notes=notes)
     return {"written": written, "preamp": preamp, "notes": notes}
-
-
-@route("/api/report")
-def make_report(body):
-    """The HTML report for the cards the page sends (each one's error worked out again here), and optionally the
-    grid of a sweep's results. A report of that name already in your Saved EQs folder is only replaced with "replace":
-    else the answer is {"exists": [its name]} (the page asks first)."""
-    cfg = cfg_from(body)
-    target, meas = inputs.selected(cfg)
-    # (the files the shown EQ was made for, when the page sends them and they're still there: the report then
-    # matches the EQ files saved beside it, not the measurement chosen now)
-    mf, tf = body.get("meas_files"), body.get("target_file")
-    if isinstance(mf, list) and mf and all(isinstance(n, str) for n in mf) and isinstance(tf, str):
-        made = (os.path.join(inputs.TARGET_DIR, os.path.basename(tf)),
-                [os.path.join(inputs.MEAS_DIR, os.path.basename(n)) for n in mf])
-        if os.path.isfile(made[0]) and all(os.path.isfile(p) for p in made[1]):
-            target, meas = made
-    device, target_name = inputs.device_name([os.path.basename(p) for p in meas]), os.path.splitext(os.path.basename(target))[0]
-    name = text_of(body, "name") if body.get("name") else ""
-    there = exports.report_name(device, target_name, name)
-    if not body.get("replace") and os.path.exists(os.path.join(exports.OUTPUT_DIR, there)):
-        return {"exists": [there]}
-    _site_values(cfg, cfg["mode"], meas, body)  # (the curves of the graph)
-    c, _, _ = pipeline.load(cfg, target, meas)
-    band, fs = cfg["scoring"]["band_hz"], cfg["site"]["sample_rate"]
-    problem = pipeline.band_problem(c, band)
-    if problem:
-        raise ValueError(problem)
-    cards = []
-    for card in body["cards"]:
-        card["filters"] = exports.clean_filters(card.get("filters"))
-        r = engines.score_result({"filters": card["filters"]}, c, band, fs)
-        cards.append({"title": card["title"], "badge": card.get("badge"), "fields": card.get("fields", []),
-                      # (the page's words are text; the report's own markup is added here)
-                      "text": html.escape(str(card.get("text", ""))) + f" RMS error <b>{r['rms']:.2f} dB</b>, pre-amp "
-                              f"<b>{exports.preamp_value(cfg, r['preamp']):.1f} dB</b>.",
-                      "filters": card["filters"], "eq": r["eq"], "rms": r["rms"]})
-    grids = []
-    if body.get("grid_mode") and body.get("grid_results"):
-        res = body["grid_results"]
-        grids = report.grids_for(body["grid_mode"], res, cfg["scoring"].get("ear_db", 0.25), min(r["rms"] for r in res))
-    out = exports.write_report(c, band, device, target_name, len(meas), cards, grids, name=name)
-    if body.get("open", True):
-        open_path(out)
-    return {"path": out}
 
 
 @route("/api/filters/parse")

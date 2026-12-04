@@ -3,7 +3,7 @@ own: begun empty, from an EQ file (a Room EQ Wizard export here: read as Equaliz
 have said in a box), from lines pasted in the card's Filters box (no window of its own since 2026-11-25), from a
 device's profile (Use on device › Update puts it back; refused for a
 profile with parts it can't show: test_update_a_profile.py) or as a copy of the EQ shown; saved, kept in History and listed in this session's
-runs as any result; with no measurement chosen, the EQ graph still shows it and Report says what it needs. The card's
+runs as any result; with no measurement chosen, the EQ graph still shows it. The card's
 Add filter (An empty EQ, 2026-11-25) begins one with its first filter, adds to the manual EQ shown, and never replaces
 a calculated EQ that has edits. One page for the file (the eq_screen fixture: a stand-in APO folder and one stand-in
 device)."""
@@ -256,7 +256,7 @@ def test_saved_and_kept_as_a_result(eq_screen, check):
           and eq_screen.said[-1].startswith("Saved "), (entry.get("label"), runs, eq_screen.said[-1:]))
 
 
-def test_with_no_measurement(eq_screen, dialogs, check):
+def test_with_no_measurement(eq_screen, check):
     page = eq_screen.page
     page.start_manual([{"type": "PK", "freq": 1000, "gain": 4, "q": 1}], "pasted", "Alone")
     curves = page.curves
@@ -264,15 +264,11 @@ def test_with_no_measurement(eq_screen, dialogs, check):
         page.curves = None
         page.draw()
         eq_items, main_items = len(page.eqplot.listDataItems()), len(page.plot.listDataItems())
-        report = page.report(open_it=True)
-        box = [t for kind, t in dialogs.asked if kind == "bubble"]
     finally:
         page.curves = curves
         page.draw()
-    check("by hand: with no measurement chosen, the EQ graph still shows the EQ (the graph above it is empty), and "
-          "Report says it needs a measurement and a target",
-          eq_items == 1 and main_items == 0 and report is None and box
-          and box[-1] == "Select a Target and Measurement above to generate a report", (eq_items, main_items, box))
+    check("by hand: with no measurement chosen, the EQ graph still shows the EQ (the graph above it is empty)",
+          eq_items == 1 and main_items == 0, (eq_items, main_items))
 
 
 def test_edits_kept_when_another_run_is_shown(eq_screen, check):

@@ -307,12 +307,12 @@ def test_saved_files_file_types_as_a_group(places, check):
         tab = form.pages.currentWidget()
         heads = [w.text() for w in tab.findChildren(QLabel) if w.property("role") == "section" and w.isVisible()]
         y = lambda p: form.fields[p].mapTo(tab, QPoint(0, 0)).y()
-        last = max(y("export." + k) for k in ("apo", "report", "convolution"))
+        last = max(y("export." + k) for k in ("apo", "convolution"))
         after = y("export.preamp_rounding")
     finally:
         form.show_tab(was)
         st.adv.btn.setChecked(False)
-    # (Pre-amp rounding sat beside “An HTML report”, in the flow of the file types)
+    # (Pre-amp rounding sat beside the last file type, in the flow of the file types)
     check("settings: More settings › Saved files has the heading “File types” over the tick boxes, and its other "
           "settings start on a row under them", heads == ["File types"] and after > last, (heads, last, after))
 

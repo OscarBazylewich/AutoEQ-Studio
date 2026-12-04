@@ -80,7 +80,6 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  'export.rockbox': ['', 'file-formats'],
  'export.convolution': ['', 'impulse-response'],
  'export.convolution_rate': ["Must match your playback device or player's sample rate", 'sample-rate'],
- 'export.report': ['A web page with the graph and the filters', 'file-formats'],
  'export.preamp_rounding': ['Rounds pre-amp to 0.1 dB in exports, copied text, Use on device and the pre-amp shown', 'preamp'],
  'export.extra_headroom': ['For a player or effect that also adds gain', 'preamp'],
  'export.q_decimals': 'Also in copied text and Use on device',
@@ -553,7 +552,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['The name of the saved files. Each file adds its end (“ - filters.txt”, “ - '
                                     'Poweramp.json”…). At the start, the name has the measurement, the target, the '
                                     'method and the filter count. To change it, type a different name (clear the box '
-                                    'for the automatic name). The report also gets this name. The app replaces a file '
+                                    'for the automatic name). The app replaces a file '
                                     'with this name in your Saved EQs folder only if you agree.']}]},
                {'title': 'Saved files',
                 'items': [{'key': 'export.apo',
@@ -599,10 +598,6 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'title': 'Impulse response sample rate',
                            'body': ['It must be the same as the sample rate of your player or device (usually 48000 or '
                                     '44100). If not, the frequencies of the EQ are not fully correct.']},
-                          {'key': 'export.report',
-                           'title': 'An HTML report',
-                           'body': ['An HTML page with the graph and the filters. It helps when you type the filters '
-                                    'into an app manually. You can also keep it to record the EQ.']},
                           {'key': 'export.preamp_rounding',
                            'title': 'Pre-amp rounding',
                            'body': ['The rounding of the pre-amp to 0.1 dB in saved files, copied text, Use on device and '

@@ -22,7 +22,7 @@ MAX_DEPTH = 16
 SKIP_DIRS = {".venv", "venv", "env", "node_modules", ".git", ".svn", "__pycache__", "site-packages", "appdata",
              "$recycle.bin", "system volume information", "windows", "program files", "program files (x86)",
              "programdata", "recovery", "msocache", ".cache", "cache", "temp", "tmp", "$windows.~bt", "$winreagent"}
-# the app's own: saved EQs (filter files, reports), presets, data and caches aren't curves, nor is the program; its
+# the app's own: saved EQs (filter files), presets, data and caches aren't curves, nor is the program; its
 # downloads are the online databases' entries, found under Online databases (Use takes the copy on this PC: offline
 # too). With every database downloaded (tools\download_all.py) they were ~95,000 files: each Find… went through them
 # all again and listed them twice

@@ -22,7 +22,7 @@ GLYPHS = {"eq": "E9E9", "devices": "E7F6", "profiles": "E8FD", "settings": "E713
           "zoom_in": "E8A3", "zoom_out": "E71F", "fit": "E9A6", "filter": "E71C", "sort": "E8CB", "more": "E712",
           "lock": "E72E", "unlock": "E785", "pin": "E718", "unpin": "E77A", "favourite": "E734", "view": "E890",
           "hide": "ED1A", "image": "EB9F", "colour": "E790", "ruler": "ECC6", "move": "E7C2", "crop": "E7A8",
-          "chart": "E9D9", "report": "E9F9", "select": "E8B3", "clock": "E823", "calendar": "E787", "tag": "E8EC",
+          "chart": "E9D9", "select": "E8B3", "clock": "E823", "calendar": "E787", "tag": "E8EC",
           "tools": "E90F", "swap": "E8AB", "power": "E7E8"}
 # {id(button): (weak reference to the button, name)}: the symbols shown, one per button, drawn again when the theme
 # changes. A dict, not a list scanned at each put() (that cost grew with the square of the buttons: 150 buttons took

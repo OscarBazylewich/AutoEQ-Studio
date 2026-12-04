@@ -413,7 +413,8 @@ TERMS = [{'title': 'Curves and sound',
                               'for Save filters. The ⓘ after the label Your EQ app tells you its limits, with '
                               'a link to their source.',
                               'For apps without a file (Qudelix, FiiO, Moondrop…), enter the filters manually from '
-                              'the filter table or the report. “Not in the list, or not sure”: no limits, saved as '
+                              'the filter table. Save filters writes them as a text file (.txt). '
+                              '“Not in the list, or not sure”: no limits, saved as '
                               'an Equalizer APO file, which many apps read.'],
                      'see': ['load-eq', 'file-formats', 'layout', 'preamp']},
                     {'id': 'file-formats',
@@ -610,7 +611,7 @@ QUESTIONS = [{'id': 'q-which-method',
               'body': ['Select it as Your EQ app. '
                        'Save filters '
                        'writes its file to your Saved EQs folder (“Open the Saved EQs folder” in Your result). '
-                       'For apps without a file, type the filters from the table (or the report) into the app.',
+                       'For apps without a file, type the filters from the table into the app.',
                        'The steps for each app are in “Load the EQ in your EQ app” (the first link below).'],
               'see': ['load-eq', 'eq-app', 'file-formats']},
              {'id': 'q-graph',

@@ -342,10 +342,9 @@ def test_more_settings_without_a_help_line(eq_screen, check):
     got = {p: fields[p].box.toolTip() for p in ("site_single.gain_min", "site_single.gain_max", "site_single.q_max")}
     check("help: Gain from … to and Q from … to of the website method show only their limits, on one line",
           all(t.startswith("Allowed: ") and "\n" not in t for t in got.values()), got)
-    got = {p: fields[p].box.toolTip() for p in ("site.profile", "export.preamp_rounding", "export.report")}
+    got = {p: fields[p].box.toolTip() for p in ("site.profile", "export.preamp_rounding")}
     check("help: a list or a tick box whose line the survey changed shows only the new line",
-          got == {p: HELP[p][0] for p in got}
-          and got["export.report"] == "A web page with the graph and the filters", got)
+          got == {p: HELP[p][0] for p in got}, got)
     got = (page.name_edit.toolTip(), page.name_edit.accessibleName())
     check("help: File name shows no tooltip and keeps its name (2026-11-27)", got == ("", "File name"), got)
 

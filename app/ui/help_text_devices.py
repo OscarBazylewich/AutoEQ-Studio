@@ -38,7 +38,7 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'lines that config.txt loads for all devices.']},
                                {'key': '#files-folder',
                                 'title': 'Your files (Settings)',
-                                'body': ['Your targets and measurements (Make an EQ uses them), saved EQs and reports, '
+                                'body': ['Your targets and measurements (Make an EQ uses them), saved EQs, '
                                          'and presets are in one folder. Each type has a folder in it: Targets, '
                                          'Measurements, Saved EQs, Presets. The usual folder is Documents\\AutoEQ '
                                          'Studio, where Windows apps keep the files that you make. You can select a '

@@ -31,8 +31,7 @@ It is a Windows desktop app (Python and Qt), not a website. It also operates wit
   (frequency and gain), and the mouse wheel changes its Q. When you use an EQ for 5 minutes on a device, the device
   plays each change while you edit.
 - **Saved files for 34 EQ apps and devices**, each in the limits of that app: Equalizer APO, Peace, foobar2000, Roon,
-  Wavelet, Poweramp, USB Audio Player PRO, Qudelix, FiiO, miniDSP, EasyEffects and other apps. The app also makes an
-  HTML report.
+  Wavelet, Poweramp, USB Audio Player PRO, Qudelix, FiiO, miniDSP, EasyEffects and other apps.
 - **Listen:** you hear the EQ through your headphones, at the same level. You can hide the names, or do an ABX test.
   In each trial, X is A or B at random. At the end, the app shows your result, and how often random selections get the same result or a better
   result.

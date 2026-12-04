@@ -1,7 +1,6 @@
 """Saving an EQ: the pre-amp, and the file formats (Equalizer APO / squiglink text, GraphicEQ, Poweramp, USB Audio
 Player PRO, SoundSource, Voicemeeter, Rockbox, a convolution impulse response) written into your Saved EQs folder
-(paths.SAVED_EQS), plus the HTML
-report.
+(paths.SAVED_EQS).
 
 A filter is {"type": "PK" | "LSQ" | "HSQ", "freq", "gain", "q", "enabled" (optional, default on)}.
 """
@@ -571,23 +570,3 @@ def write(cfg, filters, preamp_raw, base_name, formats=None, out_dir=OUTPUT_DIR,
             textfile.write_atomic(p, wav_bytes(h, fs))
             written["convolution"] = p
     return written, preamp
-
-
-def report_name(device, target_name, name=""):
-    """The report's file name: your own name (the result card's File name), else "<device> to <target>"; kept short
-    and valid like the EQ files (two long names together could pass Windows' path limit)."""
-    return file_base(name or f"{device} to {target_name}") + " - report.html"
-
-
-def write_report(curves, band, device, target_name, n_files, cards, grids=(), out_dir=OUTPUT_DIR, name=""):
-    """The HTML report for a measurement and target (report.py), named by report_name(). Returns its path."""
-    from . import engines
-    from . import report
-    no_eq = engines.rms_error(curves["f"], curves["meas"], curves["target"], band)
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, report_name(device, target_name, name))
-    report.write(path, title=f"{device} → {target_name}",
-                 subtitle=f"{n_files} measurement file{'s' if n_files > 1 else ''} (squig.link average) · "
-                          f"RMS errors across {band[0]}–{band[1]} Hz · without EQ: {no_eq:.2f} dB",
-                 curves=curves, band=band, cards=cards, grids=grids)
-    return path

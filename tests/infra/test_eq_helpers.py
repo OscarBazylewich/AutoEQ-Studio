@@ -64,7 +64,7 @@ def saved_and_used(screen):
     """The steps of the old order after the run: the result saved (save_result), shown again from History
     (show_from_history) and used on the stand-in device (use_on_device), so the tracer and close_screen below work on
     a page that did all of them, as before. Their own tests went in the test audit of 2026-11-25: the screen tests
-    that call the same helpers check what they did (tests/eq_screen/test_save_and_report.py, test_history_window.py,
+    that call the same helpers check what they did (tests/eq_screen/test_save_filters.py, test_history_window.py,
     test_use_on_device.py), and save_result raises when Save makes no History entry. The saved EQ's History entry."""
     entry = eqpage.save_result(screen)
     eqpage.show_from_history(screen, entry)
