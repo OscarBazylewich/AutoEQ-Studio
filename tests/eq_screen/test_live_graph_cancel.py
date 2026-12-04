@@ -1,10 +1,12 @@
 """Make an EQ's floating graph while a job runs (ui\\eq_page_live.py's place_live_graph, ui\\eq_page_result.py's run
 and _poll_job; the verifier's find, 2026-11-16). The graph floats at the top of the page's view, at its right, 560 px
 wide. In the window's smallest width (841 px: a view of 829 px) that place was over Cancel, which a job shows after
-Calculate and Queue…: over all 90 px of it (measured), so no click could stop a job begun while the graph showed (an
+Calculate: over all 90 px of it (measured), so no click could stop a job begun while the graph showed (an
 edit of the filters, then Calculate from these filters or Calculate). Now the graph makes way for Cancel: it goes
-while a job runs and its place is over Cancel, and it is back in its place when the job ends. In a wider window, where
-its place is beside Cancel, it stays. One page for the file (the eq_screen fixture)."""
+while a job runs and its place is over Cancel, and it is back in its place when the job ends. Where its place is
+beside Cancel, it stays. Since 2026-12-03 (no Queue… before Cancel) Cancel ends 6 px before that place in the smallest
+width too: the first test makes Cancel wide (WIDE_CANCEL), as a larger text would. One page for the file (the
+eq_screen fixture)."""
 import numpy as np
 from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtTest import QTest
@@ -13,10 +15,11 @@ from PySide6.QtWidgets import QPushButton
 from helpers import eqpage, qt
 
 # (px: the main window's smallest width with Make an EQ shown, at 100 % scale; a width where the floating graph's place
-# is beside Cancel: it is from 946 px, calculated from the places measured at 841 px; a height in which Calculate's row
+# is beside the filters' table; a height in which Calculate's row
 # and the filters are in view together)
 NARROW, WIDE, HIGH = 841, 1200, 700
 SIZE = (1000, 900)  # (the page's size in the eq_screen fixture)
+WIDE_CANCEL = 200  # (px: a Cancel this wide reaches into the floating graph's place in the smallest width)
 
 
 def _in_view(page, w):
@@ -84,16 +87,18 @@ def _tidy(page):
     qt.pump(150)
     page.undo_all()
     page.hide_live_graph()
+    page.cancel_btn.setMinimumWidth(0)
     page.resize(*SIZE)
     qt.pump(200)
 
 
-def test_cancel_is_clear_of_the_floating_graph_in_the_smallest_width(eq_screen, check):
+def test_the_floating_graph_makes_way_for_a_cancel_in_its_place(eq_screen, check):
     page = eq_screen.page
     clicks = []
     count = lambda *_: clicks.append(1)
     page.cancel_btn.clicked.connect(count)
     try:
+        page.cancel_btn.setMinimumWidth(WIDE_CANCEL)
         lg, floated = _edited(eq_screen, NARROW)
         # (the button's menu closed, the focus is on the button again when its action starts the run: Qt's menu)
         page.retry_btn.setFocus(Qt.MouseFocusReason)
@@ -112,9 +117,9 @@ def test_cancel_is_clear_of_the_floating_graph_in_the_smallest_width(eq_screen, 
     finally:
         page.cancel_btn.clicked.disconnect(count)
         _tidy(page)
-    check("live graph: in the window's smallest width (841 px), a job begun with Calculate from these filters while "
-          "the graph floats over the page shows Cancel clear of it (the graph's place was over all of Cancel: it goes "
-          "while the job runs), and a click at Cancel's middle goes to Cancel",
+    check("live graph: in the window's smallest width (841 px), with a Cancel that reaches into the graph's place, a "
+          "job begun with Calculate from these filters while the graph floats over the page shows Cancel clear of it "
+          "(the graph goes while the job runs), and a click at Cancel's middle goes to Cancel",
           add_more.text() == "Keep them and add filters" and floated is not None and seen["Cancel shows"]
           and floated.intersects(seen["Cancel"]) and seen["graph"] is None and target is page.cancel_btn
           and clicks == [1],
@@ -123,7 +128,7 @@ def test_cancel_is_clear_of_the_floating_graph_in_the_smallest_width(eq_screen, 
           stopped and back, (stopped, back, words))
 
 
-def test_the_floating_graph_is_back_when_a_job_from_calculate_is_done(eq_screen, check):
+def test_cancel_is_clear_of_the_floating_graph_in_the_smallest_width_as_built(eq_screen, check):
     page = eq_screen.page
     try:
         lg, floated = _edited(eq_screen, NARROW)
@@ -139,9 +144,10 @@ def test_the_floating_graph_is_back_when_a_job_from_calculate_is_done(eq_screen,
     finally:
         _tidy(page)
     check("live graph: in the window's smallest width, a job begun with Calculate while the graph floats over the "
-          "page shows Cancel clear of it (the graph goes while the job runs), a click at Cancel's middle would go to "
-          "Cancel, and when the job is done the graph floats again, with the new result's curves",
-          floated is not None and seen["Cancel shows"] and floated.intersects(seen["Cancel"]) and seen["graph"] is None
+          "page shows Cancel clear of it (Cancel ends before the graph's place: the graph stays), a click at Cancel's "
+          "middle would go to Cancel, and when the job is done the graph floats with the new result's curves",
+          floated is not None and seen["Cancel shows"] and seen["graph"] is not None
+          and not seen["graph"].intersects(seen["Cancel"])
           and seen["on top"] is page.cancel_btn and done and back and new_curves,
           (floated and _box(floated), _told(seen), done, back, new_curves))
 

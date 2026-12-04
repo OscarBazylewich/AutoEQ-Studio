@@ -1,5 +1,5 @@
 """The Tab sequence of Make an EQ's page (ui\\eq_page_parts.py's tab_order; found by the verifier of the focus work,
-2026-11-16: Tab on Queue… gave the focus to the Target row's Adjust…, and the page went to its top, 597 px to 0, as a
+2026-11-16: Tab on EQ method's last button gave the focus to the Target row's Adjust…, and the page went to its top, 597 px to 0, as a
 click on Calculate had). Qt puts a new control at the end of its window's Tab sequence, wherever it is on the page.
 The page makes Adjust…, Settings and More settings after the cards under them, and it makes the filters' rows, the
 versions' buttons and the rows of the EQs to compare again with each change: each came after the controls under it.
@@ -154,26 +154,24 @@ def _named(page, name):
 
 def test_tab_at_the_parts_made_after_the_cards_under_them(eq_screen, check):
     page = _open(eq_screen)
-    got, at, after = _tab(page, page.queue_btn)
-    back = _tab(page, page.queue_btn, Qt.Key_Backtab)[0]
-    check("eq page: Tab on Queue… gives the focus to the next control down the page, and the page does not go up (the "
-          "focus went to the Target row's Adjust…, and the page to its top); Shift+Tab on Queue… goes to Calculate",
-          _under(page, page.queue_btn, got) and at > 0 and after >= at and back is page.run_btn,
-          (_name(got), at, after, _name(back)))
+    got, at, after = _tab(page, page.run_btn)
+    check("eq page: Tab on Calculate, the last button of EQ method, gives the focus to the next control down the "
+          "page, and the page does not go up (the focus went to the Target row's Adjust…, and the page to its top)",
+          _under(page, page.run_btn, got) and at > 0 and after >= at, (_name(got), at, after))
     adjust = page.settings.adjust_btn
     add = next(b for b in page.target_box.findChildren(QPushButton) if b.text() == "Add…")
     rig = page.settings.rig_box  # (Rig change, the row between Target and Measurement since 2026-11-27)
     got = [_tab(page, add)[0], _tab(page, adjust)[0], _tab(page, rig)[0], _tab(page, adjust, Qt.Key_Backtab)[0],
            _tab(page, page.measurement_combo, Qt.Key_Backtab)[0]]
     check("eq page: Tab on the Target row's Add… goes to its Adjust…, Tab on Adjust… to Rig change, then to "
-          "Measurement; Shift+Tab goes the opposite way (Adjust… came after Queue…)",
+          "Measurement; Shift+Tab goes the opposite way (Adjust… came after EQ method's buttons)",
           got == [adjust, rig, page.measurement_combo, add, rig], [_name(w) for w in got])
     fold, more = page.settings.fold.btn, page.settings.adv.btn
     got = [_tab(page, page.mode_combo)[0], _tab(page, fold)[0], _tab(page, more)[0],
            _tab(page, page.run_btn, Qt.Key_Backtab)[0], _tab(page, fold, Qt.Key_Backtab)[0]]
     check("eq page: Tab on Method goes to Settings, then to More settings, then to Calculate; Shift+Tab on Calculate "
           "goes to More settings, and on Settings to Method (Tab on Method went to Calculate: Settings and More "
-          "settings came after Queue…)",
+          "settings came after EQ method's buttons)",
           got == [fold, more, page.run_btn, more, page.mode_combo], [_name(w) for w in got])
 
 

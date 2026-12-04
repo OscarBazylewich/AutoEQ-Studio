@@ -53,7 +53,7 @@ class EqHistory:
     @staticmethod
     def filters_fingerprint(filters):
         """A short fingerprint of filters: the same result saved as it is and edited are two entries (in another
-        order, e.g. sorted, one). Public: the Queue window makes its History entries' keys with it too."""
+        order, e.g. sorted, one)."""
         rows = sorted(json.dumps([f.get("type", "PK"), float(f["freq"]), float(f["gain"]), float(f["q"]),
                                   f.get("enabled", True) is not False]) for f in filters)
         return hashlib.sha1(json.dumps(rows).encode()).hexdigest()[:8]

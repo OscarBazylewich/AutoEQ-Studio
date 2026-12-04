@@ -108,7 +108,7 @@ class MessageLine(QWidget):
 
 class Footer(QWidget):
     """A window's last row (UI-RULES 1): its extra actions at the left, then its message line (self.line: say()), then
-    its main action when it has one (main: Queue's Start, as a Windows dialog's OK), then Close at the right: no
+    its main action when it has one (main, as a Windows dialog's OK), then Close at the right: no
     accent, no symbol; Esc does the same (a dialog's own). close=False: no Close."""
 
     def __init__(self, window, extras=(), close=True, main=()):
@@ -207,7 +207,7 @@ class _EnterOnly(QObject):
             from PySide6.QtWidgets import QAbstractSpinBox, QKeySequenceEdit, QLineEdit, QPlainTextEdit
             pressed = focused_button(obj)
             if pressed is not None:  # (a focused button takes Enter, as in Windows: Cancel, Undo, Close; it pressed
-                pressed.click()      # the accent one: Close pressed Queue's Start)
+                pressed.click()      # the accent one: Close pressed the main button)
                 return True
             # (the window's own focus, not the app's: the same whether or not it's the active window)
             typing = isinstance(obj.focusWidget(), (QLineEdit, QPlainTextEdit, QKeySequenceEdit, QAbstractSpinBox))

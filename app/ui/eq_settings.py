@@ -52,8 +52,8 @@ FORMATS = [("apo", "Equalizer APO / squig.link filters (.txt)"), ("graphic", "Gr
            # (Help's title for it; the apps that use it are in Help: with them, the words were cut at every width)
            ("convolution", "Convolution impulse response (.wav)"),
            ("report", "An HTML report")]
-# (the Queue's EQs go in with either; "all": the result shown after each run, not the run's other results)
-HISTORY_KEEPS = [("saved", "Saved, copied or queued EQs"),
+# ("all": the result shown after each run, not the run's other results)
+HISTORY_KEEPS = [("saved", "Saved or copied EQs"),
                  ("all", "The result of every run, and the EQs that you save")]
 # (a tick box's words: beside it, in its box)
 CHECK_WORDS = {"best_fit.low_shelf": "Low shelf",
@@ -183,8 +183,8 @@ class EqSettings:
         get, changed, make_auto, say = self.get, self.changed, self.make_auto, lambda t: page.status(t, 6000)
 
         # ---------------------------------------------------------------- Adjust…, on the Target row: Tab reaches
-        # it after the row's Find… and Add… (made after the cards under the row, it came after Queue… in the Tab
-        # sequence: Tab on Queue… gave it the focus, and the page scrolled to its top, 2026-11-16)
+        # it after the row's Find… and Add… (made after the cards under the row, it came after Calculate in the Tab
+        # sequence: Tab on the last button there gave it the focus, and the page scrolled to its top, 2026-11-16)
         self._adjust_panel(C, get, changed, make_auto, say, target_row, target_under)
         # (Rig change in the Target and Measurement card, as it changes the target on the graph at once: it was
         # Settings › Target, the control audit, 2026-11-27. A form of its own: its box's tooltip, Help and value)
@@ -250,7 +250,7 @@ class EqSettings:
         features.gate(self.fold, "settings")
         # (the rows and the automatic values follow the tab Automatic or Manual: method())
         above.currentChanged.connect(lambda _i: self.way_changed())
-        tab_order(above, self.fold)  # (before Calculate, Queue… and Start, which are under it: it came after them)
+        tab_order(above, self.fold)  # (before Calculate and Start, which are under it: it came after them)
         yield "settings"
 
         # ---------------------------------------------------------------- More settings (in two halves), a tab for

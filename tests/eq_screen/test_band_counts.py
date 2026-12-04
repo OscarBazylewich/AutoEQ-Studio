@@ -1,14 +1,11 @@
 """FxSound's band counts in Make an EQ: a run fits each of its counts (5, 10, 15, 20, 31) and Best result selects
 one; the user selects another in Number of filters. No box of Settings holds the counts (the user, 2026-11-24: no
 new control), with Automatic settings on or off. The items of Number of filters, All results (no grid), the Report,
-Compare, History and the Queue say "bands"; Calculate from these filters keeps the card's band count. Peace is as
+Compare and History say "bands"; Calculate from these filters keeps the card's band count. Peace is as
 before (no box of its own). One page for the file (the eq_screen fixture: Automatic settings off at its start)."""
-import copy
 import html
-import re
 
 import pytest
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel
 
 from helpers import eqpage, qt
@@ -216,24 +213,3 @@ def test_calculate_from_a_card_with_bands_switched_off_keeps_its_band_count(eq_s
           "whole card, and the new result has the 10 bands of the card",
           len(sent["filters"]) == 5 and len(sent["card"]) == 10 and rows == [10]
           and freqs == [f["freq"] for f in ten["filters"]], (len(sent["filters"]), len(sent["card"]), rows, freqs))
-
-
-@pytest.mark.timeout(600)
-def test_a_queued_run_says_bands(eq_screen, five_counts, check):
-    from ui.queue_window import QueueWindow, _ticked
-    page = eq_screen.page
-    kept_S = copy.deepcopy(page.S)
-    q = QueueWindow(page)
-    try:
-        q.tgts.item(0).setCheckState(Qt.Checked)
-        n = len(_ticked(q.devs)) * len(_ticked(q.tgts))
-        q.start()
-        done = eq_screen.wait_for(lambda: not q.running, 300)
-        said = [q.table.item(i, 2).text() for i in range(q.table.rowCount())]
-    finally:
-        q.close()
-        page.S = kept_S
-        page.svc.call("/api/settings", {"settings": page.S})
-    check("queue: a queued run of FxSound's band counts says “Done · N bands · error”",
-          done and n >= 1 and len(said) == n and all(re.match(r"Done · \d+ bands · \d+\.\d\d dB · ", s) for s in said),
-          (done, n, said))

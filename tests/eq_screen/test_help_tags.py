@@ -92,14 +92,13 @@ def test_every_tagged_control_has_help(eq_screen, check):
 
 
 def test_screen_reader_line_is_the_tooltip(eq_screen, check):
-    # (the owner, 2026-11-24: Queue…, Adjust…, Close of a manual EQ and the EQ graph had a tooltip of their own
+    # (the owner, 2026-11-24: Adjust…, Close of a manual EQ and the EQ graph had a tooltip of their own
     # and a different line in HELP, which a screen reader got. The line is now the words of the tooltip)
     from PySide6.QtWidgets import QWidget
     from ui import help_window
     from ui.help_texts import HELP
     page = eq_screen.page
-    want = {"#queue": "Generate EQs for many measurements or targets, one after another",
-            "#target-adjust": "Adjust target tilt, bass, half-tilt, ear gain, treble, and air",
+    want = {"#target-adjust": "Adjust target tilt, bass, half-tilt, ear gain, treble, and air",
             "#hand-close": "Return to previous EQ (edits stay in the list)",
             "#eq-graph": "Drag handle: frequency & gain · Scroll on handle: Q · Right-click: filter type or remove · "
                          "Double-click graph: add filter"}
@@ -109,7 +108,7 @@ def test_screen_reader_line_is_the_tooltip(eq_screen, check):
             h = HELP[help_window.help_key(w.property("help_key"))]
             found.setdefault(w.property("help_key"), []).append(
                 (w.toolTip(), qt.description(w), h[0] if isinstance(h, list) else h))
-    check("help: Queue…, Adjust…, Close of a manual EQ and the EQ graph: the line for a screen reader and the line "
+    check("help: Adjust…, Close of a manual EQ and the EQ graph: the line for a screen reader and the line "
           "in HELP are the words of the tooltip",
           set(found) == set(want) and all(got == (want[k],) * 3 for k, ws in found.items() for got in ws), found)
 

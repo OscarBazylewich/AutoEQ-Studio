@@ -1,5 +1,5 @@
 """Make an EQ's run and result (a part of EqPage, ui/eq_page.py): Calculate (Calculate from these filters, Cancel) and
-its progress, the result shown (its numbers, Number of filters, All results…, Compare…; Queue… on EQ method), the
+its progress, the result shown (its numbers, Number of filters, All results…, Compare…), the
 EQs that you made, the filters being edited (Table, Sliders, Add filter, Sort, Undo all), Save filters, Report, and
 Use on device (a new profile of a device; Update a profile: into a profile you have, with Undo; or Use for 5 minutes
 on).
@@ -96,11 +96,10 @@ class EqResult:
         self.cancel_btn.show()
         self.hand_cancel.show()
         had = self.window().focusWidget()
-        self._run_focus = had if any(had is b for b in (self.run_btn, self.queue_btn, self.retry_btn)) else None
+        self._run_focus = had if any(had is b for b in (self.run_btn, self.retry_btn)) else None
         if self._run_focus is not None:
             self.cancel_btn.setFocus(Qt.OtherFocusReason)
         self.run_btn.setEnabled(False)
-        self.queue_btn.setEnabled(False)  # (a queue started now failed every pair: one run at a time)
         self.retry_btn.setEnabled(False)
         self.progress.setValue(0)
         self.progress.show()
@@ -137,7 +136,6 @@ class EqResult:
         self._poll.stop()
         self.svc.call("/api/job", {"ack": True})
         self.run_btn.setEnabled(True)
-        self.queue_btn.setEnabled(True)
         self.retry_btn.setEnabled(True)
         if self.window().focusWidget() is self.cancel_btn:  # (the focus back before Cancel goes, as in run(): hidden
             back = getattr(self, "_run_focus", None)  # with the focus, Cancel gave it to Adjust… at the page's top)
@@ -286,14 +284,6 @@ class EqResult:
         from ui.all_results import AllResults
         if self.current()[1]:
             modal(AllResults(self))
-
-    def open_queue(self):
-        """Several EQs in one go (ui/queue_window.py)."""
-        from ui.queue_window import QueueWindow
-        if not self.groups or not self.inputs.get("targets"):
-            bubble.tell(None, NO_FILES, near=self.queue_btn)
-            return
-        modal(QueueWindow(self))
 
     def open_compare(self):
         from ui.compare_results import CompareResults, options

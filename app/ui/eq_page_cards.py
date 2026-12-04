@@ -319,7 +319,7 @@ class EqCards:
         under it moves, but for Manual with Pasted filters, whose Name and Filters boxes are in the card); then only
         that way's steps (Method and Settings to try, or Start from); then the rows that open, Settings and More
         settings (eq_settings: for the 2 ways, above the button that uses them); then the way's main button (Calculate
-        with Queue…, or Start with Add filter), so the result card comes directly after it. The gray notes are
+        or Start with Add filter), so the result card comes directly after it. The gray notes are
         behind an ⓘ after their labels (bubble.InfoMark). Its grids keep one label column (_line_up_ways)."""
         self.eq_box = box = QGroupBox("EQ method")
         v = QVBoxLayout(box)
@@ -467,20 +467,13 @@ class EqCards:
         icons.put(self.run_btn, "run")
         self.run_btn.setMinimumWidth(120)
         self.run_btn.clicked.connect(lambda: self.run())  # (not self.run: Qt hands it the click's checked=False as retry)
-        # (Cancel at the row's end while a run goes on: beside Calculate it pushed Queue… along, and in Calculate's
-        # place a double-click on Calculate cancelled the run it started, UI-RULES 13)
+        # (Cancel after Calculate while a run goes on: in Calculate's place a double-click on Calculate cancelled
+        # the run it started, UI-RULES 13)
         self.cancel_btn = QPushButton("Cancel")
         icons.put(self.cancel_btn, "cancel")
         self.cancel_btn.clicked.connect(lambda: self.svc.call("/api/cancel"))
         self.cancel_btn.hide()
-        self.queue_btn = QPushButton("Queue…")
-        icons.put(self.queue_btn, "list")  # (every button in the row with its symbol, UI-RULES 9)
-        self.queue_btn.setToolTip("Generate EQs for many measurements or targets, one after another")
-        self.queue_btn.clicked.connect(self.open_queue)
-        help_window.tag(self.queue_btn, "#queue")
         run_row.addWidget(self.run_btn)
-        run_row.addWidget(self.queue_btn)
-        features.gate(self.queue_btn, "queue")
         run_row.addWidget(self.cancel_btn)
         run_row.addStretch(1)
         ga.addStretch(1)

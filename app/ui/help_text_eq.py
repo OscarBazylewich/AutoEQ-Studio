@@ -1,4 +1,4 @@
-"""The help words for Make an EQ and its windows (Find…, Other measurements of this model, Listen, History, Queue,
+"""The help words for Make an EQ and its windows (Find…, Other measurements of this model, Listen, History,
 Compare…, the target's Adjust): HELP_EQ, each setting's or control's line by its key (its tooltip, with the ids
 of its "See also" entries in Help), and SETTINGS_EQ, their groups in Help's All settings (the first 18, in the
 page's order). help_texts.py joins them with the other screens'. Words only: nothing is imported here.
@@ -126,7 +126,6 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
                     'target-adjustments'],
  '#target-save': '',
  '#compare-results': '',
- '#queue': 'Generate EQs for many measurements or targets, one after another',
  '#live-graph': ['Only when the graph is scrolled out of view',
                  'by-hand'],
  '#eq-graph': ['Drag handle: frequency & gain · Scroll on handle: Q · Right-click: filter type or remove · '
@@ -166,7 +165,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'title': 'Automatic or Manual (EQ method)',
                            'body': ['The first selection in EQ method, as two tabs. Automatic: AutoEQ adjusts '
                                     'the filters to the target for your EQ app. You select the method and click '
-                                    'Calculate (or Queue… for many EQs). Manual: you set the filters. You select the '
+                                    'Calculate. Manual: you set the filters. You select the '
                                     'start (Start from) and click Start (Import an EQ file… for an EQ file). Then you '
                                     'change the filters on the EQ graph or in the table.',
                                     'Your EQ app, above the tabs, is for the two tabs. The EQ stays in its limits, and '
@@ -790,8 +789,8 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': 'history.keep',
                            'title': 'History keeps',
                            'body': ['The EQs that History keeps after you close the app (set at the top of History). '
-                                    'History is adjacent to the title of the graph. The two selections are “Saved, '
-                                    'copied or queued EQs” and “The result of every run, and the EQs that you save”.']},
+                                    'History is adjacent to the title of the graph. The two selections are “Saved or '
+                                    'copied EQs” and “The result of every run, and the EQs that you save”.']},
                           {'key': 'history.eqd_before',
                            'title': 'Show “Previously EQ\'d” below Measurement',
                            'body': ['Below Measurement, a line tells how many EQs History has for that IEM or '
@@ -868,19 +867,6 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'database: one from the list of squig.link, or a page of the same type. A database '
                                     'that you added stays in the list when disabled; its ✕ removes it (with Undo). '
                                     'The ↗ website button of a row, or Enter on the row, opens its website.']}]},
-               {'title': 'Queue',
-                'items': [{'key': '#queue',
-                           'title': 'Queue… (calculate EQs one after the other)',
-                           'body': ['Select measurements and targets. The app makes an EQ for each measurement with each '
-                                    'target, one '
-                                    'after the other. It uses your settings and method. It calculates the automatic '
-                                    'settings for each EQ. When a file type other than An HTML report is set in More settings › '
-                                    'Saved files, it '
-                                    'saves each selected result. It saves it in your Saved EQs folder with its '
-                                    'automatic name. It does not replace a file. It also keeps it in History and in '
-                                    'EQs that you made.',
-                                    'Stop stops the EQ in progress and the EQs after it. Your selection of files '
-                                    'does not change.']}]},
                {'title': 'Your result: compare',
                 'items': [{'key': '#compare-results',
                            'title': 'Compare… (two EQs at the same time)',

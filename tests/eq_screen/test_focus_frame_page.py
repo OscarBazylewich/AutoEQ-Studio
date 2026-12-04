@@ -5,7 +5,7 @@ which the page gives the focus (UI-RULES 30), then on Calculate again when the j
 none of that shows; a ✕ button and a drop-down list in the first row of the filter table have a whole frame (the
 table's view has no room above that row); the filter editor's sliders keep their own ring; the graph that floats
 over the page is above the frame; the Guide shows no frame on the page under it, and the frame is back at its end
-when a key ended it; in each window of the page (Find…, Sources, History, Queue, All results, Compare, Which
+when a key ended it; in each window of the page (Find…, Sources, History, All results, Compare, Which
 measurement, the wait for a picture, the tracer, a question) each control that gets the frame has it, whole, with the
 keyboard in use; Table and Sliders of Your filters are as far apart as on the result card, with the frame as far out
 at their sides; one move of the focus takes less than 1 ms. One page for the file (the eq_screen fixture).
@@ -471,7 +471,6 @@ def test_each_window_of_the_page(eq_screen, check):
     from ui.history_window import HistoryWindow
     from ui.picker import Picker
     from ui.picture_wait import PictureWait
-    from ui.queue_window import QueueWindow
     from ui.sources_window import Sources
     page = eq_screen.page
     _quick(page)
@@ -524,7 +523,7 @@ def test_each_window_of_the_page(eq_screen, check):
                       "faults": bad}
 
     for name, make in (("All results", lambda: AllResults(page)), ("Compare", lambda: CompareResults(page)),
-                       ("Queue", lambda: QueueWindow(page)), ("History", lambda: HistoryWindow(page, False)),
+                       ("History", lambda: HistoryWindow(page, False)),
                        ("Find…", lambda: Picker(page, "measurement")), ("Sources", lambda: Sources(page)),
                        ("Which measurement", lambda: CompareWindow(page))):
         w = make()
@@ -560,13 +559,13 @@ def test_each_window_of_the_page(eq_screen, check):
     qt.pump(50)
     page.activateWindow()
     qt.pump(60)
-    check("eq windows: All results, Compare, Queue, History, Find…, Sources, Which measurement, the wait for a "
+    check("eq windows: All results, Compare, History, Find…, Sources, Which measurement, the wait for a "
           "picture, the tracer and a question, each opened with the frame on Calculate (the keyboard in use), show "
           "no frame before a key is pressed in them (the frame was among the parts of Sources, which a test of its "
           "parts found); then, after Tab, each button, tick box, drop-down list and slider that gets the focus (from "
           "Tab, or from the app) has the focus frame, whole on its four sides in the window's picture, and no frame "
           "shows while a control of another type has the focus",
-          on_page and len(seen) == 10 and all(
+          on_page and len(seen) == 9 and all(
               v["no frame before a key in it"] and v["the keyboard in use after Tab"] and not v["faults"]
               and v["with the frame, the focus given by the app"] >= 1 for v in seen.values()),
           {"frame on Calculate before": on_page, **seen})
@@ -576,7 +575,7 @@ def test_one_move_of_the_focus_on_the_page(eq_screen, check):
     page = eq_screen.page
     _calculate_in_sight(page)
     got = _tab_to(page.run_btn)
-    pair = (page.run_btn, page.queue_btn)
+    pair = (page.run_btn, page.settings.adv.btn)
     took = []
     for i in range(200):
         t0 = time.perf_counter()

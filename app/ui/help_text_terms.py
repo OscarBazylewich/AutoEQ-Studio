@@ -466,7 +466,7 @@ TERMS = [{'title': 'Curves and sound',
                     {'id': 'history',
                      'title': 'History',
                      'body': ['Your previous EQs, which the app keeps when you close it (History…, near the title of '
-                              'the graph). It keeps saved, copied or queued EQs, or the result of every run (History keeps, at the top of '
+                              'the graph). It keeps saved or copied EQs, or the result of every run (History keeps, at the top of '
                               'History). Show opens an EQ again with its files and settings. Keep to compare adds '
                               'it to your EQs to compare.'],
                      'see': ['eqs-to-compare']},

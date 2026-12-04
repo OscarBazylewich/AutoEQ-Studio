@@ -696,7 +696,7 @@ def eq_steps(page):
         yield from api.at(w.scroll, 0.4, 0.25, 1500, say="Your previous EQs, by date. Show opens one with its files. "
                                                          "Its ⋯ has Copy, Keep to compare and Remove from History")
         yield from api.at(w.q, 0.2, 0.5, 900, say="Search by measurement, target or method")
-        yield from api.at(w.keep_box, 0.3, 0.5, 1100, say="History keeps: saved, copied or queued EQs, or the result of every run")
+        yield from api.at(w.keep_box, 0.3, 0.5, 1100, say="History keeps: saved or copied EQs, or the result of every run")
         yield from api.at(w.eqd_box, 0.05, 0.5, 1100,
                           say="Show “Previously EQ'd” below Measurement, when History has an EQ for it")
 
@@ -835,13 +835,10 @@ def eq_steps(page):
                    "“Keep them as they are”, Best fit also adjusts them"}],
          "alt_demo": [{"at": lambda: page.mode_combo, "say": "Select Best fit as the method to start from your filters"}]},
         {"chapter": "3 · Calculate and check", "title": "Calculate",
-         "target": lambda: [page.run_btn, page.queue_btn, page.estimate],
+         "target": lambda: [page.run_btn, page.estimate],
          "before": auto_on, "after": auto_off,
-         "text": "Calculate finds the filters; a long run shows its progress and can be canceled. Queue… makes "
-                 "EQs for several measurements or targets, one after the other. It keeps each in History, and saves it "
-                 "if More settings › Saved files has a file type other than An HTML report.",
-         "demo": [{"click": lambda: page.run_btn, "say": "Click Calculate", "then": run_demo},
-                  {"at": lambda: page.queue_btn, "say": "Queue…: more than one measurement or target, one after the other"}]},
+         "text": "Calculate finds the filters; a long run shows its progress and can be canceled.",
+         "demo": [{"click": lambda: page.run_btn, "say": "Click Calculate", "then": run_demo}]},
         {"chapter": "3 · Calculate and check", "title": "Or make it manually",
          # (Add filter only while it shows: with An empty EQ in Start from)
          "target": lambda: [page.way_btns["hand"], page.hand_source, page.hand_start]

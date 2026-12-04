@@ -33,12 +33,12 @@ def ran(eq_screen):
     qt.pump(50)
     idle = (page.progress_text.isVisibleTo(page), page.progress_text.text())
     page.set_way("auto", remember=False)
-    xs = [b.mapTo(page, b.rect().topLeft()).x() for b in (page.run_btn, page.queue_btn)]
+    xs = [b.mapTo(page, b.rect().topLeft()).x() for b in (page.run_btn,)]
     page.run_btn.click()
     qt.pump(30)
     during = {"cancel shown": page.cancel_btn.isVisibleTo(page), "line shown": page.progress_text.isVisibleTo(page),
               "others where they were": [b.mapTo(page, b.rect().topLeft()).x()
-                                         for b in (page.run_btn, page.queue_btn)] == xs,
+                                         for b in (page.run_btn,)] == xs,
               "cancel after them": page.cancel_btn.mapTo(page, page.cancel_btn.rect().topLeft()).x() > xs[-1]}
     eq_screen.wait_for(lambda: page.run_btn.isEnabled(), 180)
     qt.pump(100)

@@ -1,6 +1,6 @@
 """Make an EQ's page while a run goes on (ui\\eq_page_result.py's run and _poll_job; the user's find, 2026-11-13: a
 click on Calculate took the page to its top). A click on Calculate gives it the focus, as Space does. The run turns
-Calculate, Queue… and Calculate from these filters off, and Qt gave the focus of a button that it turns off to the next
+Calculate and Calculate from these filters off, and Qt gave the focus of a button that it turns off to the next
 control in the page's order: the Target row's Adjust…, at the page's top. The page's scroll area then scrolled to that
 control (597 px to 0, measured). Cancel, hidden with the focus at the end of a run, did the same. Now Cancel gets the
 focus while the run goes on, and the button that the run began from gets it back at the end; the page stays where it

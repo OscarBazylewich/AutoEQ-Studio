@@ -14,7 +14,6 @@ def test_every_window_ends_with_the_footer(eq_screen, check):
     from ui.compare_window import CompareWindow
     from ui.history_window import HistoryWindow
     from ui.picker import Picker
-    from ui.queue_window import QueueWindow
     from ui.sources_window import Sources
     page = eq_screen.page
     run, _r = page.current()
@@ -25,7 +24,7 @@ def test_every_window_ends_with_the_footer(eq_screen, check):
     seen = {}
     try:
         for name, make in (("All results", lambda: AllResults(page)), ("Compare", lambda: CompareResults(page)),
-                           ("Run several", lambda: QueueWindow(page)), ("History", lambda: HistoryWindow(page, False)),
+                           ("History", lambda: HistoryWindow(page, False)),
                            ("Find…", lambda: Picker(page, "measurement")), ("Sources", lambda: Sources(page)),
                            ("Which measurement", lambda: CompareWindow(page))):
             w = make()
@@ -46,7 +45,7 @@ def test_every_window_ends_with_the_footer(eq_screen, check):
         net.set_offline(was_off)
     bad = {k: v for k, v in seen.items() if v != (True, True, True, True)}
     check("windows: every window that blocks the app ends with the same footer: its last row, Close at its right end "
-          "and plain, no other Close (All results had none; Run several's sat mid-window)", len(seen) == 7 and not bad,
+          "and plain, no other Close (All results had none; Run several's sat mid-window)", len(seen) == 6 and not bad,
           bad or seen)
 
 

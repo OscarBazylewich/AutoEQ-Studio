@@ -1,5 +1,5 @@
 """Make an EQ's shared names and small helpers: ui/eq_page.py and its parts use them (guide_eq.py's MODE_HINT, the
-words of the ⓘ after Method; listen.py's MODE_SHORT; and queue_window.py's and tests/eq_screen/test_run_and_result.py's
+words of the ⓘ after Method; listen.py's MODE_SHORT; and tests/eq_screen/test_run_and_result.py's
 file_base_name are imported through ui/eq_page.py).
 """
 from PySide6.QtCore import QObject, QRect, QSize, Qt, Signal
@@ -50,7 +50,7 @@ def hz(v):
 def count_words(n, engine=None):
     """How many filters one result has, as a line says it: "1 filter", "6 filters"; for a result of a graphic EQ
     (engine "graphic": every band is a filter of the result) "1 band", "10 bands". One place for the word: the items
-    of Number of filters, Compare's list, the Queue's "Done" line and History's lines. The names of settings, the
+    of Number of filters, Compare's list and History's lines. The names of settings, the
     column heads and Best result's choices say "filters" for every EQ."""
     word = "band" if engine == "graphic" else "filter"
     return f"{n} {word}{'' if n == 1 else 's'}"
@@ -202,7 +202,7 @@ def tab_order(*parts):
     come directly after it.
     Qt puts each new control at the end of its window's Tab sequence, wherever it is on the page. Make an EQ makes
     its page in steps and makes some rows again later: a part made after the parts under it is put into its place
-    with this, in the step that makes it (2026-11-16: Tab on Queue… went to Adjust…, at the page's top, and the page
+    with this, in the step that makes it (2026-11-16: Tab on the last button of EQ method went to Adjust…, at the page's top, and the page
     scrolled there).
     The controls come from findChildren, not from a walk of Qt's sequence: a Python call of nextInFocusChain makes
     PySide6 6.11.2 keep the control that it returns as a child of the control asked, and mark it as deleted when Qt

@@ -34,7 +34,6 @@ FEATURES = (
     ("manual", "Manual", "EQ method"),
     ("website", "Website AutoEQ", "EQ method"),
     ("settings", "Settings and More settings", "EQ method"),
-    ("queue", "Queue…", "EQ method"),
     ("presets", "Presets", "EQ method"),
     ("sliders", "Sliders", "Your result"),
     ("handles", "The handles on the EQ graph", "Your result"),
