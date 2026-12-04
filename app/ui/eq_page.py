@@ -7,7 +7,7 @@ app is only in the tray (it stays light); AutoEQ Local's files are brought over 
 first opening).
 Opening (start()): the EQ part loads off the window's thread, then the page is made in steps, one per turn of the
 window's event loop, each a few ms, so the window never freezes (ui/eq_page_cards.py); `ready` is True once the page
-is whole and its files are shown (the window, the Guide and Presets wait for it). Made ahead while you're on another
+is whole and its files are shown (the window and the Guide wait for it). Made ahead while you're on another
 screen, it says nothing (no message box, no status line) until you first see it: what it would have said then is
 said when it's first shown. This PC is searched once you've seen the page (Find… asks again as it opens).
 Its Guide: ui/guide_eq.py (through ui/guide.py, the top bar's Guide); F1 on a control: its entry in Help.
@@ -23,7 +23,7 @@ page's controls and data, joined here with QWidget last:
 - ui/eq_page_files.py, EqFiles: the files, Find…'s call-backs, a picture pasted, the tracer, Other measurements of
   this model…
 - ui/eq_page_result.py, EqResult: running, the result, this session's runs, editing, Save, Use on device
-- ui/eq_page_history.py, EqHistory: History and presets
+- ui/eq_page_history.py, EqHistory: History, Reset all settings…
 - ui/eq_page_live.py, EqLive: the graph floating over the page while you edit the filters
 - ui/eq_page_parts.py: the names and small helpers they share
 This file keeps the opening, the settings and Qt's own handlers (a picture dropped, the EQ graph's words with no EQ,

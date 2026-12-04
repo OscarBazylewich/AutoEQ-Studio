@@ -598,9 +598,9 @@ QUESTIONS = [{'id': 'q-error',
               'see': []},
              {'id': 'q-files',
               'q': 'Where are your files? Does the app upload data?',
-              'body': ['All your data stays on this PC. Your targets, measurements, saved EQs and presets are in '
+              'body': ['All your data stays on this PC. Your targets, measurements and saved EQs are in '
                        'Documents\\AutoEQ Studio, or in the folder that you selected. Their folders there are Targets, '
-                       'Measurements, Saved EQs and Presets. Settings › Your files shows it and changes it.',
+                       'Measurements and Saved EQs. Settings › Your files shows it and changes it.',
                        'The settings, History and log of the app are in AppData\\Roaming\\AutoEQ Studio if you '
                        'installed it. If you started it from its folder, they are in its data folder. The downloaded '
                        'curves are in AppData\\Local\\AutoEQ Studio (its downloads folder).',

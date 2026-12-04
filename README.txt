@@ -51,11 +51,11 @@ Only one AutoEQ Studio can operate at a time. Before you start the installed cop
 
 YOUR FILES
 ----------
-Your targets and measurements (the files that Make an EQ uses), saved EQs and presets are in Documents\AutoEQ
+Your targets and measurements (the files that Make an EQ uses) and saved EQs are in Documents\AutoEQ
 Studio. Windows apps keep the files that you make in this folder (for example, Room EQ Wizard, Audacity or REAPER).
 Each type of file has its folder:
   Targets         target curves                  Saved EQs     EQ files (Save filters)
-  Measurements    curves of your headphones      Presets       saved presets of the settings
+  Measurements    curves of your headphones
                   and IEMs
 You can put curve files in Targets or Measurements (in Explorer), and Make an EQ shows them in its lists. Add… and
 Use also put files there.
@@ -63,7 +63,7 @@ Settings > Your files shows the folder (Open the folder) and selects a different
 your files to that folder. It does not replace a file: if a different file has the same name, the moved file gets
 (2) after its name. Then the app starts again. Do not use a folder in the program folder of AutoEQ Studio, because
 an update or a new copy can delete your files.
-A previous version of AutoEQ Studio kept them in its folder (inputs\target, inputs\measurement, output\, presets\).
+A previous version of AutoEQ Studio kept them in its folder (inputs\target, inputs\measurement, output\).
 The first time that Make an EQ opens, it can move them: Move them, Select a different folder…, or Not at this time.
 After Not at this time, the message shows again the next time. Backups from before and after this change use the
 same names. So, each version can load them.
@@ -77,8 +77,8 @@ When you close the window, the app continues in the tray. Exit AutoEQ Studio is 
 If you start the app again while it operates, it only shows its window.
 
 The top bar is also the title bar of the window. It has the screens (Make an EQ, Devices, Profiles, Settings). On the
-right side, it has Presets and Guide (on Make an EQ), Help, Online, and the buttons Minimize, Maximize and
-Close. If the window has a small width, the screens, Presets and Guide show only their symbols (their names are in
+right side, it has Guide (on Make an EQ), Help, Online, and the buttons Minimize, Maximize and
+Close. If the window has a small width, the screens and Guide show only their symbols (their names are in
 their tooltips).
 You can go to each control with Tab (in the top bar, go to the screens with the arrow keys). In the tracer, Tab goes
 only to the text boxes, the lists, the slider, and the buttons Open image…, Remove image and Guide. You operate the
@@ -101,9 +101,8 @@ The card of the Guide has:
 If you scroll while a demo plays, the demo waits. Continue scrolls to the step again. After a demo, the items that it
 changed are as they were before it. A demo does not select, calculate, save or download. If the Animation effects
 of Windows are off, a demo shows markers with numbers. The tracer has its Guide (on a sample graph).
-Presets (top bar, on Make an EQ): a preset keeps all settings with a name, and you load them again in one step. It
-does not keep your files: the target and the measurement do not change. The menu also has Delete a preset and Reset
-all settings… (Undo gives you your settings again). The presets are in the Presets folder.
+Reset all settings… (in More settings, below its tabs): all settings of Make an EQ get their default values. Your
+files do not change. Undo gives you your settings again.
 Help: every setting and term (Q, shelf, rig, pre-amp…), and answers to common problems, with a search box.
 
 
@@ -417,7 +416,7 @@ Windows after 30 s. Then Task Manager shows some MB.
 BACKUP
 ------
 Settings > Backup: "Save a backup…" writes one .zip with all your data. It has the devices, their profiles and EQ
-files, the settings of Make an EQ, History and EQs to compare. It also has your targets, measurements, presets and
+files, the settings of Make an EQ, History and EQs to compare. It also has your targets, measurements and
 saved EQs. It does not keep the curves from the online databases: the app downloads them again when you use them.
 
 "Load a backup…" puts the data on this PC or on a new PC. First, it saves the data that is there at that time (in
@@ -459,7 +458,7 @@ data\               your settings (settings.json) and their log (app.log, each l
                     there are errors. data\eq\ has the settings of Make an EQ, History (history.json) and EQs to
                     compare (listen.json). It also has the source of each file (sources.json: its rig) and the
                     database lists
-(Your targets, measurements, saved EQs and presets: Documents\AutoEQ Studio, refer to YOUR FILES.)
+(Your targets, measurements and saved EQs: Documents\AutoEQ Studio, refer to YOUR FILES.)
 .venv\              the Python packages (AutoEQ Studio.bat makes it). If this folder is in OneDrive or its path is
                     long, they go in %LOCALAPPDATA%\AutoEQ Studio\venv (the black window tells you). If OneDrive
                     copies thousands of package files, or a path has more than 260 characters, the packages can become

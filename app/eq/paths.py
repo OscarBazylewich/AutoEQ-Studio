@@ -4,7 +4,6 @@ The program's data is next to these modules (app\\eq\\: rigdata.json, rigmap.jso
 
     TARGET_DIR, MEAS_DIR     your targets and measurements (Targets, Measurements: what Make an EQ uses)
     OUTPUT_DIR               saved EQ files (Saved EQs)
-    PRESET_DIR               saved settings presets (Presets)
     SOURCES_PATH             which database each of your files came from (for its rig)
     DOWNLOAD_DIR, CACHE      curves downloaded from the online databases; the database lists and other caches
     SAMPLES_DIR              example curves to try (the program's)
@@ -28,7 +27,6 @@ CACHE = _studio.CACHE
 TARGET_DIR = _studio.TARGETS
 MEAS_DIR = _studio.MEASUREMENTS
 OUTPUT_DIR = _studio.SAVED_EQS
-PRESET_DIR = _studio.PRESETS
 SOURCES_PATH = _studio.SOURCES
 DOWNLOAD_DIR = _studio.DOWNLOADS
 SAMPLES_DIR = _studio.SAMPLES

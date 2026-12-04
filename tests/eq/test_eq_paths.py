@@ -1,5 +1,5 @@
 """Where the EQ part keeps its files (eq\\paths.py): in AutoEQ Studio's folders (its own in data\\eq\\; your Targets,
-Measurements, Saved EQs and Presets), and the program's data (rigdata.json, squiglink's code) next to its modules.
+Measurements and Saved EQs), and the program's data (rigdata.json, squiglink's code) next to its modules.
 Moved from eq_checks.py's studio_checks.
 
 Checked on this session's own folders, in this process: tests\\conftest.py set AUTOEQSTUDIO_ROOT to the session's
@@ -22,10 +22,9 @@ def test_eq_files_in_the_studio_folders(check):
     top = session.SESSION.studio  # (the old check's copy: here the session's studio)
     # was eq_checks.py:1252
     check("studio: the EQ part's files are in AutoEQ Studio's folders (data\\eq\\; your Targets, Measurements, Saved "
-          "EQs, Presets), its data next to it",
+          "EQs), its data next to it",
           same(paths.DATA, os.path.join(top, "data", "eq")) and same(paths.TARGET_DIR, os.path.join(top, "Targets"))
           and same(paths.MEAS_DIR, os.path.join(top, "Measurements")) and same(paths.OUTPUT_DIR, os.path.join(top, "Saved EQs"))
-          and same(paths.PRESET_DIR, os.path.join(top, "Presets"))
           and same(paths.SOURCES_PATH, os.path.join(top, "data", "eq", "sources.json"))
           and os.path.isfile(os.path.join(paths.APP, "rigdata.json"))
           and os.path.isfile(os.path.join(paths.APP, "vendor", "squiglink", "equalizer.js")), (paths.DATA, paths.APP))

@@ -1,4 +1,4 @@
-"""Moving your files (userfiles.py): an older copy's targets, measurements, saved EQs and presets moved into your
+"""Moving your files (userfiles.py): an older copy's targets, measurements and saved EQs moved into your
 files' folders (a different file of the same name kept as "(2)", the same one not twice, the old records of where
 they came from merged), a folder moved onto itself (also by another path: a junction) losing nothing, and Change…
 moving them all to a new folder, which can't be the program's own or one of your files' folders. Moved from
@@ -48,7 +48,7 @@ def test_older_copy_moved_in(place, check):
     top = place.top
     old = os.path.join(top, "old")
     for rel, text in ((r"inputs\target\T.csv", "20 0"), (r"inputs\measurement\M L.txt", "20 1"),
-                      (r"output\My EQ.txt", "Preamp: -3 dB"), (r"presets\P.json", "{}"),
+                      (r"output\My EQ.txt", "Preamp: -3 dB"),
                       (r"inputs\sources.json", '{"M L.txt": {"site": "Old"}, "T.csv": {"site": "Old"}}')):
         os.makedirs(os.path.dirname(os.path.join(old, rel)), exist_ok=True)
         with open(os.path.join(old, rel), "w", encoding="utf-8") as fh:
@@ -70,11 +70,11 @@ def test_older_copy_moved_in(place, check):
     with open(paths.SOURCES, encoding="utf-8") as fh:
         recs = json.load(fh)
     # was selftest.py:808
-    check("your files: an older copy's targets, measurements, saved EQs and presets moved into their folders; a "
+    check("your files: an older copy's targets, measurements and saved EQs moved into their folders; a "
           "different file of the same name kept as (2), the same one not twice; the old records merged, ours first; "
-          "the old folders gone", (n, moved, renamed, highest) == (4, 3, 1, 2) and have == [
+          "the old folders gone", (n, moved, renamed, highest) == (3, 2, 1, 2) and have == [
               os.path.join("Measurements", "M L (2).txt"), os.path.join("Measurements", "M L.txt"),
-              os.path.join("Presets", "P.json"), os.path.join("Saved EQs", "My EQ.txt"), os.path.join("Targets", "T.csv")]
+              os.path.join("Saved EQs", "My EQ.txt"), os.path.join("Targets", "T.csv")]
           and recs == {"T.csv": {"site": "Ours"}, "M L.txt": {"site": "Old"}}
           and (not os.path.exists(old) or not os.listdir(old)), (n, moved, renamed, have, recs, os.listdir(old) if os.path.exists(old) else None))
 
@@ -110,6 +110,6 @@ def test_change_moves_them_all(place, check):
                                                 os.path.join(top, "fine"))]
     # was selftest.py:836
     check("your files: Change… moves them all into the new folder's same folders; not into the program's folder "
-          "or one of your files' own", (moved, renamed) == (5, 0) and len(there) == 5
+          "or one of your files' own", (moved, renamed) == (4, 0) and len(there) == 4
           and "Targets" in {os.path.dirname(t) for t in there} and why[0] and "installation directory" in why[0]
           and why[1] and "Targets" in why[1] and why[2] is None, (moved, renamed, there, why))

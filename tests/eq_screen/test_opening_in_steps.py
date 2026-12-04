@@ -330,7 +330,7 @@ def test_failed_opening_lets_go(tmp_path, monkeypatch, check):
     check("eq page: when the EQ part can't open, ui.preload is let go too (held for good, the code it loads ahead "
           "would wait for ever), and the page says so", said and holds == [("hold", False), ("release", False)],
           (said, holds, words))
-    check("eq page: the main window knows these words as a failed opening (the Guide and Presets stop waiting), and "
+    check("eq page: the main window knows these words as a failed opening (the Guide stops waiting), and "
           "the log they name has a full path", window_parts.is_not_opened(words) and os.path.isabs(paths.LOG),
           (words, paths.LOG))
 

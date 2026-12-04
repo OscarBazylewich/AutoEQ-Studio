@@ -8,7 +8,7 @@ window drawn off-screen, message boxes recorded and never shown, and a record of
 thread while it's watched:
 - made ahead on Devices (the tab pointed at, which starts it at once): no message box, no status line, no window of
   its own, Devices still shown; then the click shows it ready, importing nothing;
-- clicked before its code is in: "Opening Make an EQ…" at once, nothing imported; Presets and the Guide wait until
+- clicked before its code is in: "Opening Make an EQ…" at once, nothing imported; the Guide waits until
   it's ready (also while a page built halfway isn't); a device change meanwhile raises nothing;
 - the window opening straight onto Make an EQ: the same at once, nothing imported as it shows;
 - the app only in the tray: nothing of the EQ part loaded with its event loop turning; made ahead once the window
@@ -169,7 +169,7 @@ out["clicked"] = [win.page(), p is not None and p.ready, p is not None and p.isV
 print(json.dumps(out))
 '''
 
-# Make an EQ clicked before its code is in (no preload): what shows, Presets and the Guide (the tour stood in: whether
+# Make an EQ clicked before its code is in (no preload): what shows, the Guide (the tour stood in: whether
 # the page was ready when it started), a device change; then a page built halfway (its controls there, not ready).
 CLICK = COMMON + r'''
 import ui.guide
@@ -184,12 +184,7 @@ watching[0] = False
 out["at the click"] = [win.page(), win.eq_page is None, placeholder_says(win), list(loads)]
 
 
-def presets():
-    win.presets_menu.aboutToShow.emit()
-    return [a.text() for a in win.presets_menu.actions() if a.text()]
-
-
-out["code loading"] = [presets(), device_changed()]
+out["code loading"] = [None, device_changed()]
 win.start_guide()
 out["guide while its code loads"] = [list(tours), statuses[-1:]]
 state = {}
@@ -198,17 +193,15 @@ state = {}
 def step():
     p = win.eq_page
     if p is not None and not p.ready and "page opening" not in state:
-        state["page opening"] = [presets(), device_changed(), list(tours)]
+        state["page opening"] = [None, device_changed(), list(tours)]
     return p is not None and p.ready and bool(tours)
 
 
 ok = pump(60, step)
 out["page opening"] = state.get("page opening")
 out["opened"] = [ok, win.page(), win.stack.currentWidget() is win.eq_page, list(tours)]
-out["presets once open"] = "Save as a preset…" in presets()
 page = win.eq_page
 page.ready = False
-out["half built: presets"] = presets()
 win.tour = None
 n = len(tours)
 win.start_guide()
@@ -415,16 +408,13 @@ def test_clicked_before_its_code_is_in(clicked, check):
 
 
 @pytest.mark.slow
-def test_the_guide_and_presets_wait_for_ready(clicked, check):
+def test_the_guide_waits_for_ready(clicked, check):
     d, err = clicked
-    note = ["Available once Make an EQ opens"]
-    check("window: Presets and the Guide wait until Make an EQ is ready: while its code loads, while its page opens, "
+    check("window: the Guide waits until Make an EQ is ready: while its code loads, while its page opens, "
           "and while a page built halfway (its controls there) isn't ready; then the Guide starts on the ready page",
-          (d.get("code loading") or [None])[0] == note
-          and d.get("guide while its code loads") == [[], ["Guide will start once Make an EQ loads…"]]
-          and (d.get("page opening") or [None, None, None])[0] == note and d["page opening"][2] == []
-          and (d.get("opened") or [None] * 4)[3] == [True] and d.get("presets once open") is True
-          and d.get("half built: presets") == note and d.get("half built: guide") == []
+          d.get("guide while its code loads") == [[], ["Guide will start once Make an EQ loads…"]]
+          and (d.get("page opening") or [None, None, None])[2] == []
+          and (d.get("opened") or [None] * 4)[3] == [True] and d.get("half built: guide") == []
           and d.get("then ready: guide") == [True], d or err)
 
 

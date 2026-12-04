@@ -300,16 +300,28 @@ class EqSettings:
         # tab character into the setting, and the focus stayed in the box, 2026-11-16)
         self.adv_form.fields["best_fit.start_filters"].box.setTabChangesFocus(True)
         self.adv.add(self.adv_form)
+        # (below the tabs: it resets every setting, not one tab's. It was the last row of the top bar's Presets menu,
+        # which went in 1.7.16: the user, 2026-12-04)
+        self.reset_btn = QPushButton("Reset all settings…")
+        self.reset_btn.clicked.connect(lambda: self.page.use_initial_settings())
+        help_window.tag(self.reset_btn, "#reset-settings")
+        reset_row = QWidget()
+        rr = QHBoxLayout(reset_row)
+        rr.setContentsMargins(0, 8, 0, 0)  # (apart from the tab's last row: it is not one of its settings)
+        rr.addWidget(self.reset_btn)
+        rr.addStretch(1)
+        self.adv.add(reset_row)
         slot.addWidget(self.adv)
         features.gate(self.adv, "settings")
         # (after Settings and what is in it; the tabs' buttons before the tabs' settings: the form makes each button
         # after its own tab's settings)
-        tab_order(self.fold, self.adv.btn, *self.adv_form.tab_btns.values(), self.adv_form.pages)
+        tab_order(self.fold, self.adv.btn, *self.adv_form.tab_btns.values(), self.adv_form.pages, self.reset_btn)
         yield "advanced, first half"
         rest = [(t, rows() if callable(rows) else rows) for t, rows in sections[1:]]
         self.adv_form.add_sections(rest)  # (Saved files)
         self._label_checks(self.adv_form)
-        tab_order(self.adv.btn, *self.adv_form.tab_btns.values(), self.adv_form.pages)  # (the new tabs with the others)
+        # (the new tabs with the others)
+        tab_order(self.adv.btn, *self.adv_form.tab_btns.values(), self.adv_form.pages, self.reset_btn)
         # (no refresh() here: the page's next step, the result card's, shows the settings (show_settings), which
         # refreshes all of them: the same work done twice, a few ms, 2026-11-10)
         yield "advanced, second half"

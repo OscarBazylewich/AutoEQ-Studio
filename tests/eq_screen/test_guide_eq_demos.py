@@ -3,8 +3,8 @@ room enough (2026-10-23, found by the restyle's checkers). The “Many results?�
 its row is scrolled into sight in Find… (further down the list, the pointer and the tag's words went past the list's
 end), and (2026-10-24) the Source list it shows has its search box with a word typed in it; the “Several measurements
 of the same model?” demo asks for Which measurement at least as tall as that window's smallest size and what its
-wrapped words need. Then (the recheck): the History demo at the window's smallest, its rows readable; the menus the
-Presets and Use on device demos draw, the Guide's menus (a submenu's arrow the real menus' chevron), not its drop-down
+wrapped words need. Then (the recheck): the History demo at the window's smallest, its rows readable; the menu the
+Use on device demo draws, the Guide's menu (a submenu's arrow the real menus' chevron), not its drop-down
 lists. On Make an EQ opened as the other screen tests open it (the eq_screen fixture); the demos are only looked at,
 as the Guide plays them."""
 import time
@@ -204,22 +204,11 @@ def test_history_demo_rows_readable_at_the_smallest(eq_screen, check, monkeypatc
 
 
 def test_menus_drawn_with_the_real_submenu_arrow(eq_screen, check, monkeypatch):
-    # (2026-10-23, the restyle's recheck: the menus the Presets and Use on device demos draw wrote a submenu's arrow as
-    # a typed “▸”, where the real menus show Windows 11's chevron)
+    # (2026-10-23, the restyle's recheck: the menus the Presets and Use on device demos drew wrote a submenu's arrow as
+    # a typed “▸”, where the real menus show Windows 11's chevron. Presets went in 1.7.16)
     import re
-    from PySide6.QtWidgets import QLabel, QPushButton
+    from PySide6.QtWidgets import QLabel
     from ui import guide_eq, tasks, theme
-    page = eq_screen.page
-    # (the Presets step lights the top bar's Presets, so it's in the Guide only when Make an EQ is in the app's window:
-    # here the page is on its own, so a Presets button is stood in on it, and the page serves as that window)
-    bar = QPushButton("Presets", page)
-    bar.move(page.width() - 160, 6)
-    bar.show()
-    for name, value in (("presets_btn", bar), ("help_btn", bar),
-                        ("nav", {k: bar for k in ("eq", "devices", "profiles", "settings")})):
-        monkeypatch.setattr(page, name, value, raising=False)
-    # (a preset with a long name: the menu is as wide as its longest row, so none of its rows is cut, as the real one)
-    monkeypatch.setattr(page, "preset_names", lambda: ["For the website, as listener800 and squig.link draw it"])
     seen, looks = [], []
     real_pick = guide_eq.point_at_menu_row
 
@@ -240,30 +229,26 @@ def test_menus_drawn_with_the_real_submenu_arrow(eq_screen, check, monkeypatch):
                           "edge": img.pixelColor(r.left() + 1, r.center().y()).name(),
                           "fill": img.pixelColor(r.right() - 6, r.center().y()).name()})
     monkeypatch.setattr(guide_eq, "point_at_menu_row", pick)
-    try:
-        played = {title: _play(eq_screen, title) for title in ("Presets", "Save it, or use it on a device")}
-    finally:
-        qt.close(bar)
+    played = {title: _play(eq_screen, title) for title in ("Save it, or use it on a device",)}
     sheet = eq_screen.qapp.styleSheet()
     url = lambda rule: (re.search(rule + r"\s*\{[^}]*(?:image|pixmap):\s*url\(([^)]*)\)", sheet) or [None, None])[1]
     pictures = (url(r"QLabel#tourMockArrow"), url(r"QMenu::right-arrow"))
-    check("guide: the menus the Presets and Use on device demos draw show a submenu's arrow as the app's menus do "
-          "(Windows 11's chevron, the same picture), not a typed “▸”; none of their rows is cut (Use on device's cut "
+    check("guide: the menu the Use on device demo draws shows a submenu's arrow as the app's menus do "
+          "(Windows 11's chevron, the same picture), not a typed “▸”; none of its rows is cut (it cut "
           "“not connected”)",
-          all(ended and not errors for ended, errors in played.values()) and len(seen) >= 3
+          all(ended and not errors for ended, errors in played.values()) and len(seen) >= 1
           and not any("▸" in row for s in seen for row in s["rows"]) and not any(s["cut"] for s in seen)
-          and any("listener800" in row for s in seen for row in s["rows"])
-          and all(s["arrow in"] and set(s["arrow in"]) <= {"Delete a preset", "Update a profile", "Use for 5 minutes on"}
+          and all(s["arrow in"] and set(s["arrow in"]) <= {"Update a profile", "Use for 5 minutes on"}
                   and s["arrow"] for s in seen)
           and any(s["arrow in"] == ["Update a profile", "Use for 5 minutes on"] for s in seen)
           and pictures[0] is not None and pictures[0] == pictures[1], (played, seen, pictures))
-    # (2026-10-23, the restyle's last merge: these two demos drew their menus with the Guide's list, so they had a
+    # (2026-10-23, the restyle's last merge: the demos drew their menus with the Guide's list, so they had a
     # drop-down's round corners and the accent's bar beside the row pointed at, where the real menus have neither;
     # test_guide.py checks that the Guide's menu looks as a real one)
     stroke = theme.tokens()["stroke"]
-    check("guide: the menus the Presets and Use on device demos draw are the Guide's menus, as the real ones (square "
+    check("guide: the menu the Use on device demo draws is the Guide's menu, as the real ones (square "
           "corners, the row pointed at filled without the accent's bar beside it), not a drop-down's list",
-          len(looks) >= 3 and all(x["kind"] == "menu" and x["corner"] == stroke and x["edge"] == x["fill"]
+          len(looks) >= 1 and all(x["kind"] == "menu" and x["corner"] == stroke and x["edge"] == x["fill"]
                                   for x in looks), (looks, stroke))
 
 

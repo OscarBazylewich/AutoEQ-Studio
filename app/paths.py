@@ -3,7 +3,7 @@ reads its configuration, and where AutoEQ Studio keeps the profiles and its per-
 
 Your files (what you make and keep) are where Windows apps keep a user's files: Documents\\AutoEQ Studio (as Room EQ
 Wizard's Documents\\REW, Audacity's or REAPER's), each kind in a folder named for it: Targets, Measurements (what Make
-an EQ uses), Saved EQs (EQ files), Presets. Settings > Your files chooses another folder (settings.json's
+an EQ uses), Saved EQs (EQ files). Settings > Your files chooses another folder (settings.json's
 "files_folder"; userfiles.py moves them). Never in the program's folder: an update or a new copy would lose them.
 
 The app's own things:
@@ -32,7 +32,8 @@ TEST_BUILD = os.path.isfile(os.path.join(APP, "test-build.txt"))
 NAME = "AutoEQ Studio (test)" if TEST_BUILD else "AutoEQ Studio"
 VERSION = "1.7.15"  # (the one place it's set: the installer, Windows' list of apps and Settings read it from here)
 FILES_KEY = "files_folder"
-TARGETS_NAME, MEASUREMENTS_NAME, SAVED_EQS_NAME, PRESETS_NAME = "Targets", "Measurements", "Saved EQs", "Presets"
+# (a Presets folder went with the presets in 1.7.16: one that is there stays where it is, and nothing reads it)
+TARGETS_NAME, MEASUREMENTS_NAME, SAVED_EQS_NAME = "Targets", "Measurements", "Saved EQs"
 
 
 def _documents():
@@ -70,7 +71,7 @@ def chosen_folder():
 def locate():
     """Work out where everything is: when this module loads, and again after your files' folder is chosen while the
     app runs (before the EQ part has loaded: its modules keep the folders they were given)."""
-    global DATA, LOCAL, SETTINGS, LOG, DEFAULT_FILES, ROOT, TARGETS, MEASUREMENTS, SAVED_EQS, PRESETS, SOURCES, \
+    global DATA, LOCAL, SETTINGS, LOG, DEFAULT_FILES, ROOT, TARGETS, MEASUREMENTS, SAVED_EQS, SOURCES, \
         CACHE, DOWNLOADS, SAMPLES
     env_root, env_data = os.environ.get("AUTOEQSTUDIO_ROOT"), os.environ.get("AUTOEQSTUDIO_DATA")
     if INSTALLED:
@@ -85,7 +86,7 @@ def locate():
     DEFAULT_FILES = os.path.join(_documents(), NAME)
     ROOT = env_root or (os.path.join(env_data, "files") if env_data else chosen_folder() or DEFAULT_FILES)
     TARGETS, MEASUREMENTS = os.path.join(ROOT, TARGETS_NAME), os.path.join(ROOT, MEASUREMENTS_NAME)
-    SAVED_EQS, PRESETS = os.path.join(ROOT, SAVED_EQS_NAME), os.path.join(ROOT, PRESETS_NAME)
+    SAVED_EQS = os.path.join(ROOT, SAVED_EQS_NAME)
     SOURCES = os.path.join(DATA, "eq", "sources.json")  # (which database each of your files came from: its rig)
     CACHE = os.path.join(LOCAL, "cache") if LOCAL else os.path.join(DATA, "eq", "cache")
     DOWNLOADS = os.path.join(LOCAL or env_root or PROGRAM, "downloads")

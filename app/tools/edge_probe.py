@@ -1,4 +1,4 @@
-"""Edge-case probe: odd files, names, settings, filters, presets and malformed requests, tried on a copy of the app
+"""Edge-case probe: odd files, names, settings, filters and malformed requests, tried on a copy of the app
 (app_copy.py: your own files, settings and Equalizer APO are never used; it runs offline, so nothing is downloaded).
 Wider and slower than the self-test (a few minutes): run it after bigger changes. One line per case:
   ok     it worked (with a short note of what came out)
@@ -132,12 +132,6 @@ def probe_modules(top):
     case("huge best fit: estimate", lambda: autoset.fmt_time(autoset.estimate(bigfit, "best_fit")))
     case("huge best fit: run refused", lambda: pipeline.check_run("best_fit", bigfit, load_meas(fr(200))[0]))
     case("one line repeated: add", inputs.add_file, "measurement", "same.txt", "1000 80\n" * 5000)
-
-    print("-- presets", flush=True)
-    for n in ["", "   ", "../evil", "CON", "a" * 300, "名前", "x/y", "x\\y", ".", ".."]:
-        case(f"save preset {n!r}"[:40], lambda n=n: (settings.save_preset(n, cfg), settings.list_presets()[-3:]))
-    case("load missing preset", settings.load_preset, "nope-nope")
-    case("delete missing preset", settings.delete_preset, "nope-nope")
 
     print("-- saving filters", flush=True)
     for label, filters in [("no filters", []), ("freq 0", [{"type": "PK", "freq": 0, "gain": 3, "q": 1}]),

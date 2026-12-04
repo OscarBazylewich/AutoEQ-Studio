@@ -427,7 +427,7 @@ def install(win, bar, framed=False):
 
 
 class TopBar(QFrame):
-    """The top bar: its own minimum width is the one with only the symbols of its screens (and of Presets and Guide):
+    """The top bar: its own minimum width is the one with only the symbols of its screens (and of Guide):
     when it has less room than their names need, they show only their symbols, their names in their tooltips (the UI
     audit, 2026-11-08: the window can then fill one half of a screen, also at 125 %). compact(buttons) names the
     buttons that do this."""
@@ -495,15 +495,15 @@ class TopBar(QFrame):
             self._relayout()
 
     def _relayout(self):
-        """The layouts' sizes measured again now: kept from before, the window took the names' width (or Presets'
-        and Guide's) as its minimum for a moment, and became that wide."""
+        """The layouts' sizes measured again now: kept from before, the window took the names' width (or Guide's) as
+        its minimum for a moment, and became that wide."""
         for w in [*self.findChildren(QWidget), self]:
             if w.layout() is not None:
                 w.layout().invalidate()
                 w.updateGeometry()
 
     def refit(self):
-        """After a button shows or hides (Presets and Guide, on Make an EQ only)."""
+        """After a button shows or hides (Guide, on Make an EQ only)."""
         self._relayout()
         self._fit()
 

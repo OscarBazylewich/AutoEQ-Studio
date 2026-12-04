@@ -1,6 +1,6 @@
 """The EQ part's requests (eq\\service.py) as Make an EQ's window makes them: the files, the curves, the automatic
 settings, runs (retried from your filters, a second one refused, cancelled), EQ files saved, EQs to
-compare, presets, files added, moved and removed, and wrong requests answered with plain messages, never opening
+compare, files added, moved and removed, and wrong requests answered with plain messages, never opening
 anything. Also a few of the service's answers called directly (Undo after averaging, "use" refusing what it doesn't
 know, a run checking the page's analysis is of its curves, History's answer to a Save, a dropped file losing an old
 database record) and Which measurement's answer to odd requests. Moved from eq_checks.py's api_checks ("requests:
@@ -401,19 +401,6 @@ def test_filters_as_text(api, chain, check):
     check("requests: filters as text", code == 200 and r["apo"].startswith("Preamp: -3.0 dB"), r)
 
 
-def test_preset_saved_and_loaded(api, chain, check):
-    # (loading a preset takes the files from the settings saved last: S's, as every request above that saved settings
-    # saved S)
-    S = _every_format(_small(chain["S"]))
-    _ask(api, "/api/presets/save", {"name": "Selftest", "settings": S})
-    code, r = _ask(api, "/api/presets/load", {"name": "Selftest"})
-    try:
-        # was eq_checks.py:1211
-        check("requests: preset saved and loaded (the files stay)", code == 200 and r["settings"]["files"] == S["files"], r)
-    finally:
-        _ask(api, "/api/presets/delete", {"name": "Selftest"})
-
-
 def test_dropped_target_added_used_and_moved(api, chain, check):
     S = _every_format(_small(chain["S"]))
     curve = "Frequency;dB\n" + "".join(f"{20 * 1.1 ** i:.2f};{80 + i % 5},5\n".replace(".", ",", 1) for i in range(80))
@@ -472,36 +459,12 @@ def test_body_not_a_dict(api, chain, check):
           == "Internal error: missing file type (target or measurement)")
 
 
-def test_preset_read_changes_no_file(api, chain, check):
-    # (2026-11-10, a code review: the Presets menu found the preset in use with /api/presets/load, which saves the
-    # preset as settings.json; /api/presets/read gives the same settings and saves nothing)
-    from eq import settings
-    S = _every_format(_small(chain["S"]))
-    _ask(api, "/api/presets/save", {"name": "Selftest read", "settings": dict(S, eq_app="peace")})
-    with open(settings.PATH, "rb") as f:
-        before = f.read()
-    try:
-        code, r = _ask(api, "/api/presets/read", {"name": "Selftest read"})
-        with open(settings.PATH, "rb") as f:
-            after = f.read()
-        _code, loaded = _ask(api, "/api/presets/load", {"name": "Selftest read"})
-        saved = settings.load()
-    finally:
-        _ask(api, "/api/presets/delete", {"name": "Selftest read"})
-        with open(settings.PATH, "wb") as f:  # (the settings as they were, for the checks after)
-            f.write(before)
-    check("requests: a preset read to look at leaves settings.json as it was, with the same settings a load gives "
-          "(and a load still saves them)", code == 200 and after == before and r["settings"] == loaded["settings"]
-          and r["settings"]["eq_app"] == "peace" and saved["eq_app"] == "peace", (code, after == before, saved["eq_app"]))
-
-
 def test_wrong_kinds_of_values(api, check):
     wrong = [_ask(api, p, {"kind": "measurement", "name": 5, "names": 4, "content": 9})[1].get("error", "")
-             for p in ("/api/files/add", "/api/files/remove", "/api/files/move", "/api/presets/load", "/api/presets/read",
-                       "/api/listen")]
+             for p in ("/api/files/add", "/api/files/remove", "/api/files/move", "/api/listen")]
     # was eq_checks.py:1239
     check("requests: wrong kinds of values get plain messages",
-          wrong == ["Missing name", "Missing names", "Missing name", "Missing name", "Missing name", "Missing device"],
+          wrong == ["Missing name", "Missing names", "Missing name", "Missing device"],
           wrong)
 
 

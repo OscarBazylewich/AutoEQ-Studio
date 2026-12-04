@@ -142,7 +142,7 @@ def test_the_guide_leaves_out_the_steps_of_hidden_features(eq_screen, check):
         eqpage.quick_run(eq_screen)
     every = guide.eq_steps(page)
     titles = [s["title"] for s in every]
-    # (the page alone has no top bar's steps (Presets): the titles as the source has them)
+    # (the page alone has no top bar's steps: the titles as the source has them)
     source = inspect.getsource(guide_eq.eq_steps)
     check("guide: each title of STEP_FEATURES is a step, and each of its features is one",
           all(f'"title": "{t}"' in source for t in guide_eq.STEP_FEATURES)

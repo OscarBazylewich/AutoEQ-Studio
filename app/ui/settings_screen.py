@@ -260,7 +260,7 @@ class SettingsScreen:
 
         box = QGroupBox("Your files")
         bl = QVBoxLayout(box)
-        bl.addWidget(muted("Targets, measurements, saved EQs, and presets are stored in:"))
+        bl.addWidget(muted("Targets, measurements, and saved EQs are stored in:"))
         self.files_label = QLabel()
         self.files_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.files_label.setWordWrap(True)

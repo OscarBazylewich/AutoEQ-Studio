@@ -1,7 +1,7 @@
-"""Make an EQ's History and presets (a part of EqPage, ui/eq_page.py): what a result is in a line, an EQ kept in
+"""Make an EQ's History (a part of EqPage, ui/eq_page.py): what a result is in a line, an EQ kept in
 History (after a run, saved or copied), "Previously EQ'd" (under Measurement), History's window
-(ui/history_window.py) and an EQ from it shown again, Copy (the filters as Equalizer APO text), and the top bar's
-Presets menu (a preset loaded, saved or deleted; Reset all settings…).
+(ui/history_window.py) and an EQ from it shown again, Copy (the filters as Equalizer APO text), and More settings'
+Reset all settings….
 EqHistory is a plain class (no __init__, no signals); EqPage (ui/eq_page.py) joins it with the other parts.
 """
 import hashlib
@@ -11,9 +11,6 @@ import paths
 from PySide6.QtWidgets import QMessageBox
 
 from ui.eq_page_parts import modal
-
-# (the Presets menu's note with no presets; the Guide's demo menu shows the same words)
-NO_PRESETS = "No presets yet: presets save all settings, not files"
 
 
 def _missing(have_m, have_t):
@@ -185,61 +182,10 @@ class EqHistory:
         else:
             say(" · ".join([done] + notes))
 
-    # ---------------------------------------------------------------- presets (AutoEQ Local's Presets menu)
-    def preset_names(self):
-        from eq import settings as eq_settings
-        try:
-            return eq_settings.list_presets()
-        except OSError:
-            return []
-
-    def fill_presets(self, menu):
-        """The top bar's Presets menu: each preset (click: load it), Save as a preset…, Delete a preset, and
-        Reset all settings… A preset keeps every setting, not your files."""
-        menu.clear()
-        names = self.preset_names()
-        if not names:
-            a = menu.addAction(NO_PRESETS)
-            a.setEnabled(False)
-        for n in names:  # (✓ at the preset with the settings in use: the UI audit, 2026-11-08)
-            a = menu.addAction(n, lambda n=n: self.load_preset(n))
-            if self.preset_in_use(n):
-                a.setCheckable(True)
-                a.setChecked(True)
-        menu.addSeparator()
-        menu.addAction("Save as a preset…", self.save_preset)  # (the window it opens says the same: UI-RULES 17)
-        if names:
-            d = menu.addMenu("Delete a preset")
-            for n in names:
-                d.addAction(n, lambda n=n: self.delete_preset(n))
-        menu.addSeparator()
-        menu.addAction("Reset all settings…", self.use_initial_settings)
-
-    def preset_in_use(self, name):
-        """Whether the preset has the settings in use: all of them but your files and, with the automatic settings on,
-        the values that they set (they change with each new measurement)."""
-        # (read only: /api/presets/load would save each preset in turn as settings.json while the menu opens)
-        res = self.svc.call("/api/presets/read", {"name": name})
-        if res.get("error") or not isinstance(res.get("settings"), dict):
-            return False
-        from eq import settings as eq_settings
-        a, b = json.loads(json.dumps(self.S)), json.loads(json.dumps(res["settings"]))
-        for d in (a, b):
-            d.pop("files", None)
-        if self.S["auto"]["enabled"] and hasattr(self, "settings"):
-            manual = set(self.S["auto"].get("manual") or [])
-            for p in self.settings.auto_paths:
-                if p not in manual:
-                    for d in (a, b):
-                        try:
-                            eq_settings.set_path(d, p, None)
-                        except (KeyError, IndexError, TypeError):
-                            pass
-        return a == b
-
+    # ---------------------------------------------------------------- Reset all settings… (More settings)
     def _use_settings(self, s, said):
-        """Settings from a preset (or the defaults) in use, your files as they are; Undo in the notice puts the ones
-        before back."""
+        """Other settings (the defaults) in use, your files as they are; Undo in the notice puts the ones before
+        back."""
         before = json.loads(json.dumps(self.S))
         s["files"] = before["files"]
         self.S = s
@@ -254,44 +200,9 @@ class EqHistory:
             self.load_curves()
         self.notify(said, undo)
 
-    def load_preset(self, name):
-        res = self.svc.call("/api/presets/load", {"name": name})
-        if res.get("error"):
-            QMessageBox.warning(self, "Presets", res["error"])
-            return
-        self._use_settings(res["settings"], f"Loaded preset “{name}” (files unchanged)")
-
-    def save_preset(self):
-        from ui.window_parts import ask_text  # (looked up here: the tests answer it)
-        name, ok = ask_text(self, "Save as a preset", "Name of the preset (all settings, not your files)",
-                            "New preset", "Save")
-        name = name.strip()
-        if not ok or not name:
-            return
-        if name in self.preset_names() and QMessageBox.question(  # (No the default: it can't be had back, UI-RULES 17)
-                self, "Save as a preset", f"Preset “{name}” already exists. Replace it?",
-                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
-            return
-        res = self.svc.call("/api/presets/save", {"name": name, "settings": self.S})
-        if res.get("error"):
-            QMessageBox.warning(self, "Presets", res["error"])
-            return
-        self.notify(f"Saved preset “{name}”")
-
-    def delete_preset(self, name):
-        if QMessageBox.question(self, "Delete", f"Delete preset “{name}”?", QMessageBox.Yes | QMessageBox.No,
-                                QMessageBox.No) != QMessageBox.Yes:  # (as every Delete asks: UI-RULES 17)
-            return
-        res = self.svc.call("/api/presets/delete", {"name": name})
-        if res.get("error"):
-            QMessageBox.warning(self, "Presets", res["error"])
-            return
-        self.notify(f"Deleted preset “{name}”")
-
     def use_initial_settings(self):
-        if QMessageBox.question(self, "Reset all settings", "Reset all settings to defaults? Your files and "
-                                "presets won't change.") \
-                != QMessageBox.Yes:
+        if QMessageBox.question(self, "Reset all settings", "Reset all settings to defaults? Your files won't "
+                                "change.") != QMessageBox.Yes:
             return
         res = self.svc.call("/api/reset")
         if res.get("error"):

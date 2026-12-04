@@ -7,7 +7,6 @@ from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import QApplication, QLabel, QPushButton
 
 from ui import features, tasks, theme, tour
-from ui.eq_page_history import NO_PRESETS
 from ui.guide_demos import (adjust_demo, button, choose_row, point_at_menu_row, demo_filters, fold_before_after,
                             meas_with_eq, mock_combo, mock_menu, open_picker, picker_rows, plot_value, show_on_graph,
                             stage_manual, stage_result, type_search, wait_for_background, way_before_after)
@@ -20,7 +19,7 @@ STEP_FEATURES = {"Adjust the target (optional)": ("adjust",),
                  "Default values": ("settings",), "Custom values": ("settings",),
                  "Start from your filters": ("settings",), "Settings": ("settings",),
                  "Edit on the EQ graph": ("handles",), "Compare by ear": ("hide_names", "two_ears"),
-                 "Presets": ("presets",), "History": ("history",),
+                 "History": ("history",),
                  "Do you have only an image of a graph?": ("trace",)}
 
 
@@ -629,34 +628,6 @@ def eq_steps(page):
         yield from api.note("At the end: your result, and how often random selections get the same result. "
                             "(Demo: the app keeps no result.)", L.abx_box, 1600)
 
-    def preset_demo(api):
-        b = win.presets_btn
-        names = page.preset_names()
-        items = (names[:5] or [(NO_PRESETS, False)]) + [None, "Save as a preset…", "Delete a preset ▸",
-                                                          None, "Reset all settings…"]
-        api.say("Click Presets")
-        yield from api.click(b)
-        m = yield from mock_menu(api, b, items)
-        api.spot_on(m)
-        api.say("“Save as a preset…”")
-        yield from point_at_menu_row(api, m, items.index("Save as a preset…"))
-        api.close(m)
-        f = api.prompt("Save as a preset", "Name of the preset (all settings, not your files)", near=b, verb="Save")
-        api.spot_on(f)
-        api.say("…with a name")
-        f.edit.setText("")
-        yield from api.type(f.edit, "Equalizer APO", keep=True, hold=300)
-        yield from api.click(f.ok)
-        api.close(f)
-        api.t.typed = []
-        yield from api.note("The preset keeps all settings, not your files. (Demo: the app did not save it.)", b, 1500)
-        api.say("Then, click it in Presets to load all its settings")
-        yield from api.click(b)
-        m = yield from mock_menu(api, b, ["Equalizer APO"] + [x for x in items if x != (NO_PRESETS, False)])
-        yield from point_at_menu_row(api, m, 0)
-        api.close(m)
-        yield from api.note("The app loads all its settings again.", b, 1300)
-
     def best_fit_demo(api):  # (the last two rows of the Best fit tab)
         yield from api.at(st.adv_form.fields["site.sample_rate"].box, 0.3, 0.5, 1300,
                           say="Sample rate: the rate of the device that plays the EQ")
@@ -906,10 +877,6 @@ def eq_steps(page):
                  "difference, and how often guessing gets the same score.",
          "demo": [{"run": compare_ear_demo, "say": "Hide the names, or a version in each ear"},
                   {"run": abx_demo, "say": "An ABX test: can you hear a difference?", "feature": ("abx",)}]},
-        {"chapter": "More", "title": "Presets", "target": lambda: win.presets_btn, "top bar": True,
-         "text": "A preset keeps all settings under a name, e.g., one for Peace and one for Equalizer "
-                 "APO. Load it again when you need it; it keeps settings, not your files.",
-         "demo": [{"run": preset_demo, "say": "Save the settings as a preset, and load it again"}]},
         {"chapter": "More", "title": "History", "target": lambda: page.hist_btn,
          "text": "History has your previous EQs, also after you close the app; History keeps (at the top) sets "
                  "which ones. Show opens an EQ again with its files. Its ⋯ menu has Copy, Keep to compare and "
@@ -932,12 +899,14 @@ def eq_steps(page):
                   {"at": lambda: win.nav["settings"], "say": "The hotkeys: the next EQ, and EQ off and on to compare"}]},
         {"chapter": "More", "title": "Settings", "target": lambda: st.adv.btn, "before": auto_settings_open,
          "after": auto_settings_close,
-         "text": "More settings (below Settings) has two tabs: Best fit and Saved files. The Settings screen (top "
-                 "bar) has your files' location, backups, Offline and Start with Windows.",
+         "text": "More settings (below Settings) has two tabs: Best fit and Saved files. Reset all settings… is "
+                 "below them. The Settings screen (top bar) has your files' location, backups, Offline and Start "
+                 "with Windows.",
          # (More settings open on its Best fit tab for the step)
          "demo": lambda: [{"at": lambda: st.adv.btn, "x": 0.1, "say": "More settings: the settings that the app sets for you"},
                           {"run": best_fit_demo},
-                          {"at": lambda: tab_btn("Saved files"), "say": "Saved files: the file types that Save filters writes"}]
+                          {"at": lambda: tab_btn("Saved files"), "say": "Saved files: the file types that Save filters writes"},
+                          {"at": lambda: st.reset_btn, "say": "Reset all settings…: the default values (your files stay)"}]
          + ([{"at": lambda: win.nav["settings"], "say": "The settings of the app"}] if hasattr(win, "nav") else [])},
         {"chapter": "More", "title": "Help, and the end of the Guide", "target": lambda: win.help_btn, "top bar": True,
          "text": "Help has every setting and term, and answers to common problems. Some settings also show a "

@@ -13,7 +13,7 @@ GLYPHS = {"eq": "E9E9", "devices": "E7F6", "profiles": "E8FD", "settings": "E713
           "new_folder": "E8F4", "backup": "EDE1", "restore": "E8B5", "remove": "E711", "delete": "E74D",
           "close": "E711", "chrome_close": "E8BB", "cancel": "E711", "ok": "E8FB", "check": "E73E", "refresh": "E72C", "sync": "E895",
           "history": "E81C", "list": "E8FD", "listen": "E767", "volume": "E767", "mute": "E74F", "mic": "E720",
-          "presets": "E8F1", "compare": "E8C8", "copy": "E8C8", "speaker": "E7F5", "headphones": "E7F6",
+          "compare": "E8C8", "copy": "E8C8", "speaker": "E7F5", "headphones": "E7F6",
           "info": "E946", "warning": "E7BA", "error": "E783", "edit": "E70F", "pen": "EDC6", "erase": "E75C",
           "trace": "EB9F", "file": "E7C3", "open": "E8E5", "open_new": "E8A7", "import": "E8B5", "export": "EDE1",
           "download": "E896", "upload": "E898", "share": "E72D", "print": "E749", "web": "E774", "link": "E71B",

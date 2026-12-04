@@ -408,7 +408,7 @@ def paste_dialog(parent, title, name_hint, words, verb="OK"):
     body = QWidget()
     v = QVBoxLayout(body)
     v.setContentsMargins(24, 24, 24, 20)  # (Windows 11's dialog padding)
-    v.addWidget(QLabel("Name"))  # (its label, as Save as a preset's: the gray example goes as you type, the UI audit)
+    v.addWidget(QLabel("Name"))  # (its label: the gray example goes as you type, the UI audit)
     name = QLineEdit()
     name.setPlaceholderText(name_hint)
     name.setAccessibleName("Name")

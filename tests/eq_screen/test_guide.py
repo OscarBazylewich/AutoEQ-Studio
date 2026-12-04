@@ -104,8 +104,7 @@ def test_demos(s, check):
     real_call, changing = page.svc.call, []
 
     def watched(path, body=None):
-        if path in ("/api/files/move", "/api/files/remove", "/api/use", "/api/presets/save", "/api/presets/delete",
-                    "/api/presets/load", "/api/reset", "/api/settings", "/api/target/save", "/api/run", "/api/download"):
+        if path in ("/api/files/move", "/api/files/remove", "/api/use", "/api/reset", "/api/settings", "/api/target/save", "/api/run", "/api/download"):
             changing.append(path)
         return real_call(path, body) if body is not None else real_call(path)
     with pytest.MonkeyPatch.context() as m:  # (page.svc is eq.service: its call watched until the tour ends)
@@ -781,7 +780,6 @@ def test_lists_a_demo_shows(s, check):
     from PySide6.QtWidgets import QLabel, QLineEdit, QMenu, QWidget
     from helpers import qt
     from ui import guide_demos, theme, tour
-    from ui.eq_page_history import NO_PRESETS
     page = s.page
     win, tk, combo = page.window(), theme.tokens(), page.view_combo  # (a short list: no search box)
 
@@ -857,8 +855,8 @@ def test_lists_a_demo_shows(s, check):
             and box.geometry().bottom() < m.rows[0].geometry().top() and mock_box == real_box \
             and real_box["line"] == tk["accent"]
         t.stop_demo()
-        items = [(NO_PRESETS, False), "Save as a preset…", None, "Use for 5 minutes on ▸"]
-        g = guide_demos.mock_menu(api, page.use_btn, items)  # (a menu, as the demos show Presets' and Use on device's)
+        items = [("Calculate first", False), "Copy filters", None, "Use for 5 minutes on ▸"]
+        g = guide_demos.mock_menu(api, page.use_btn, items)  # (a menu, as the demo shows Use on device's)
         next(g)
         qt.pump(50)
         m = next(w for w in t.inside if isinstance(w, tour.Mock))
@@ -871,8 +869,8 @@ def test_lists_a_demo_shows(s, check):
     finally:
         t.end()
     real_m = QMenu(page)  # (a real menu in the app's look, the same rows, its item pointed at)
-    real_m.addAction(NO_PRESETS).setEnabled(False)
-    act = real_m.addAction("Save as a preset…")
+    real_m.addAction("Calculate first").setEnabled(False)
+    act = real_m.addAction("Copy filters")
     real_m.addSeparator()
     sub = real_m.addMenu("Use for 5 minutes on")
     sub.addAction("Headphones")

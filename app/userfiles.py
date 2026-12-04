@@ -1,8 +1,8 @@
 """Your files' folder (paths.py: Documents\\AutoEQ Studio, or the one you chose in Settings > Your files): moving
-your targets, measurements, saved EQs and presets into it from where older copies kept them, and to another folder
+your targets, measurements and saved EQs into it from where older copies kept them, and to another folder
 you choose. No Qt here: ui\\your_files.py asks you first.
 
-Older copies kept them in the program's folder (inputs\\target, inputs\\measurement, output\\, presets\\), and the first
+Older copies kept them in the program's folder (inputs\\target, inputs\\measurement, output\\), and the first
 installer in Documents\\AutoEQ Studio with those names. A move never replaces a file: a different one with the same
 name already there is kept beside it as "name (2)"; the same file isn't kept twice. The record of where each file came
 from (inputs\\sources.json then; paths.SOURCES now) is merged, ours first.
@@ -17,13 +17,12 @@ import textfile
 
 def kind_folders(root):
     """Each kind of your files and its folder in root (as paths.locate() names them)."""
-    return [(os.path.join(root, n)) for n in (paths.TARGETS_NAME, paths.MEASUREMENTS_NAME, paths.SAVED_EQS_NAME,
-                                               paths.PRESETS_NAME)]
+    return [(os.path.join(root, n)) for n in (paths.TARGETS_NAME, paths.MEASUREMENTS_NAME, paths.SAVED_EQS_NAME)]
 
 
 def _old_layout(base):
     return [os.path.join(base, "inputs", "target"), os.path.join(base, "inputs", "measurement"),
-            os.path.join(base, "output"), os.path.join(base, "presets")]
+            os.path.join(base, "output")]
 
 
 def _has_files(folder):

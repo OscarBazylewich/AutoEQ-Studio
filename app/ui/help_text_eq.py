@@ -102,6 +102,7 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  'library.folders': ['', 'databases'],
  'databases': ['', 'databases', 'rig-tags'],
  'performance.cores': '',
+ '#reset-settings': '',
  '#target-adjust': ['Adjust target tilt, bass, half-tilt, ear gain, treble, and air',
                     'target-adjustments'],
  '#target-save': '',
@@ -298,7 +299,14 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['How many CPU threads the app uses when it calculates. 0 = all but 1, '
                                     'and not more than the free memory can hold. If the PC becomes slow while the app '
                                     'calculates, use a lower value.',
-                                    'Last in More settings › Best fit.']}]},
+                                    'Last in More settings › Best fit.']},
+                          {'key': '#reset-settings',
+                           'title': 'Reset all settings…',
+                           'body': ['This button sets all settings of Make an EQ to their default values. These are '
+                                    'your EQ app, the automatic settings and your values, the target adjustments and '
+                                    'More settings. Your files do not change: the target and the measurement stay. '
+                                    'Undo, adjacent to the message at the bottom, loads the previous settings again.',
+                                    'In More settings, below its tabs.']}]},
                {'title': 'More settings › Best fit: the layout and the bands of a graphic EQ',
                 'items': [{'key': 'best_fit.layout',
                            'title': 'Layout',
@@ -769,18 +777,4 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'adjustments to 0, because the new target contains them. The new target has the '
                                     'rig of the original target. The app changes it for a measurement, as for all '
                                     'targets. Undo, adjacent to the message at the bottom of the window, undoes these '
-                                    'changes.']}]},
-               {'title': 'Presets',
-                'items': [{'key': '#presets',
-                           'title': 'Presets (top bar, on Make an EQ)',
-                           'body': ['A preset keeps all the settings of Make an EQ with a name. These are your EQ app, '
-                                    'the automatic settings and your values. They also include the target '
-                                    'adjustments, Error and selection and More settings. It does not keep your files: '
-                                    'the target and the measurement do not change. For example, make one preset for '
-                                    'Peace and one for Equalizer APO.',
-                                    'Save as a preset… opens a box for a name. The new preset replaces a preset with '
-                                    'the same name if you agree. Click a preset to load all its settings. Undo, adjacent to the '
-                                    'message at the bottom, loads the previous settings again.',
-                                    'Delete a preset removes a preset. Reset all settings… sets all settings to '
-                                    'their default values (the app keeps your files and presets). Presets are files in '
-                                    'your Presets folder (Settings › Your files).']}]}]
+                                    'changes.']}]}]

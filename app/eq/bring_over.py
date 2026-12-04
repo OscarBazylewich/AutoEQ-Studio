@@ -1,6 +1,6 @@
 """Bringing your AutoEQ Local files into AutoEQ Studio, once: its settings, History, EQs to compare and database lists
 (data\\), your targets and measurements (its inputs\\target and inputs\\measurement: into Targets and Measurements),
-saved EQs (output\\: into Saved EQs), presets and downloaded curves.
+saved EQs (output\\: into Saved EQs) and downloaded curves.
 
 Copied, never moved: AutoEQ Local keeps working as it was. Only when AutoEQ Studio's EQ part has no settings of its
 own yet (its first use), so nothing of AutoEQ Studio's is replaced; a file already there is kept. Left behind: the
@@ -16,7 +16,7 @@ import textfile
 
 CACHE_FILES = ["databases.json", "squigsites.json", "library.json", "timing.json"]
 FOLDERS = [(r"inputs\target", paths.TARGET_DIR), (r"inputs\measurement", paths.MEAS_DIR), ("output", paths.OUTPUT_DIR),
-           ("presets", paths.PRESET_DIR), ("downloads", paths.DOWNLOAD_DIR)]
+           ("downloads", paths.DOWNLOAD_DIR)]
 
 
 def default_source():

@@ -37,7 +37,7 @@ src = os.path.join(os.path.dirname(top), "AutoEQ Local")
 files = {r"data\settings.json": '{"mode": "best_fit"}', r"data\history.json": "[]", r"data\listen.json": "{}",
          r"data\app.log": "log", r"data\cache\databases.json": '{"local": 1}', r"data\cache\timing.json": "{}",
          r"data\cache\rig-build\x.json": "{}", r"inputs\target\T.csv": "20 0", r"output\My EQ - filters.txt": "x",
-         r"presets\P.json": "{}", r"downloads\site\M L.txt": "20 0"}
+         r"downloads\site\M L.txt": "20 0"}
 for rel, text in files.items():
     os.makedirs(os.path.dirname(os.path.join(src, rel)), exist_ok=True)
     with open(os.path.join(src, rel), "w") as fh:
@@ -96,7 +96,7 @@ def test_files_copied_in_settings_last(chain, check):
     # was eq_checks.py:1284
     check("studio: AutoEQ Local's files are copied in (settings last), its logs and the rig builds' cache aren't, and "
           "a file already here is kept", sorted(done) == sorted([
-              r"data\eq\cache\timing.json", r"Targets\T.csv", r"Saved EQs\My EQ - filters.txt", r"Presets\P.json",
+              r"data\eq\cache\timing.json", r"Targets\T.csv", r"Saved EQs\My EQ - filters.txt",
               r"downloads\site\M L.txt", r"data\eq\history.json", r"data\eq\listen.json", r"data\eq\settings.json"])
           and done[-1].endswith("settings.json") and kept == '{"studio": 1}'
           and os.path.isfile(os.path.join(src, r"data\settings.json")), done)

@@ -393,13 +393,13 @@ def test_dialogs_ask_with_windows_11s_band(devices_window, monkeypatch, check):
     monkeypatch.setattr(QDialog, "exec", look)
     w = devices_window
     w.win.rename_device(KEY)
-    window_parts.ask_text(w.win, "Save as a preset", "Name of the preset", "My settings", "Save")
+    window_parts.ask_text(w.win, "Save as a target", "Name of your target", "My target", "Save")
     d = SetUpDialog(w.sw, w.win)
     m = next(x for x in d.findChildren(QWidget) if x.parentWidget() is d and x.objectName() != "dialogFooter")
     setup = (m.layout().contentsMargins().left(), m.layout().contentsMargins().top())
     d.deleteLater()
-    check("dialogs: a name asked for (Rename the device, Save as a preset) ends with Windows 11's band, its verb first "
+    check("dialogs: a name asked for (Rename the device, Save as a target) ends with Windows 11's band, its verb first "
           "in the accent, then Cancel, its words 24 px from the edges, as Paste filters' and Set up's",
           seen.get("Rename the device") == (["Rename", "Cancel"], "true", (24, 24, 24))
-          and seen.get("Save as a preset") == (["Save", "Cancel"], "true", (24, 24, 24)) and setup == (24, 24),
+          and seen.get("Save as a target") == (["Save", "Cancel"], "true", (24, 24, 24)) and setup == (24, 24),
           (seen, setup))

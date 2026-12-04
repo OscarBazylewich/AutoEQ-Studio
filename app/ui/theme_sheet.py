@@ -224,7 +224,7 @@ def progress_and_sliders(t, img):
 
 def scroll_areas_and_menus(t, img):
     """Scroll areas and their thin scroll bars, splitters, the status bar and menus. A menu's item that can't be chosen
-    is a note in this app ("No presets yet: …", "Calculate first", the tray's device playing): in the muted colour,
+    is a note in this app ("Calculate first", the tray's device playing): in the muted colour,
     readable (4.5:1), not the unavailable grey. A submenu's arrow is Windows 11's chevron. A menu's default item (the
     tray's Open AutoEQ Studio: the icon's own click) in semibold, as Windows marks it (a stylesheet's menu item drops
     Qt's own bold). The chosen one of a group (an exclusive QActionGroup: the tray's EQs) has a dot, as Windows 11's

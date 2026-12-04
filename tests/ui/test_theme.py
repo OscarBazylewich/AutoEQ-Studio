@@ -301,9 +301,9 @@ for dark in (True, False):
     holder = QWidget()
     lay = QVBoxLayout(holder)
     menu = QMenu(holder)
-    note = menu.addAction("No presets yet: presets save all settings, not files")
+    note = menu.addAction("Calculate first: there is no EQ to use on a device yet")  # (the widest row)
     note.setEnabled(False)
-    menu.addAction("Save as a preset…")
+    menu.addAction("Copy filters")
     sub = menu.addMenu("Try for 5 minutes on")
     sub.addAction("Headphones")
     menu.resize(menu.sizeHint())
@@ -351,9 +351,9 @@ def test_menus_notes_and_chevrons(check, shapes):
     out = subproc.run_python(MENUS.replace("{shapes}", shapes), session.SESSION.app)
     d = out.data or {}
     seen = [d.get(m) or {} for m in ("dark", "light")]
-    # (2026-10-23: a menu's notes, Presets' “No presets yet”, Use on device's “Run first”, were in the grey of an item
+    # (2026-10-23: a menu's notes, Use on device's “Run first”, were in the grey of an item
     # that can't be chosen: 2.5:1 on the menu in light, 3.2:1 in dark)
-    check("menus: a note in a menu (an item that can't be chosen: Presets' “No presets yet”, Use on device's “Run "
+    check("menus: a note in a menu (an item that can't be chosen: Use on device's “Run "
           "first”, the tray's device playing) is readable, 4.5:1 on the menu, light and dark",
           len(seen) == 2 and all((m.get("note") or 0) >= 4.5 for m in seen),
           [m.get("note") for m in seen] if d else out.stderr[-300:])

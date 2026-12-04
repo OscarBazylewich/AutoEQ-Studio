@@ -11,7 +11,7 @@ from ui import theme
 SAID_MS, UNDO_MS = 6000, 20000  # (how long a message line keeps what it says at least; with Undo beside it, longer)
 READ_MS = 70  # (and as long as its words take to read: about this long a letter; 30 words, about 12 s)
 # (the start of the message that shows in the place of Make an EQ when it could not open. The main window looks
-# for this start to know that the page failed: then the Guide and Presets stop waiting for it)
+# for this start to know that the page failed: then the Guide stops waiting for it)
 NOT_OPENED = "Couldn't open Make an EQ"
 
 

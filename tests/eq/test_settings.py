@@ -1,6 +1,6 @@
 """The EQ part's settings (eq\\settings.py): the defaults, settings of the wrong kind or past their limits put right,
 settings.json read whatever it was saved as, kept aside when broken, waited for when another program has it open;
-presets written whole; settings taken out of the app leaving an older copy's settings. Moved from eq_checks.py's
+settings taken out of the app leaving an older copy's settings. Moved from eq_checks.py's
 module_checks and removed_settings_checks."""
 import json
 import os
@@ -9,7 +9,6 @@ import types
 import pytest
 
 from eq import settings
-from helpers.checks import raises  # (eq_checks.py's raises, line 50: the message of a ValueError, or None)
 
 
 @pytest.fixture(scope="module")
@@ -78,11 +77,6 @@ def test_not_settings_at_all(check):
           all(settings.with_auto(x)["mode"] == "best_fit" for x in ("text", 5, [], None)))
 
 
-def test_preset_needs_settings(check):
-    # was eq_checks.py:129
-    check("settings: a preset needs settings to save", raises(settings.save_preset, "x", "text") is not None)
-
-
 @pytest.mark.parametrize("enc", ["utf-16", "utf-8-sig", "cp1252"])
 def test_read_whatever_it_was_saved_as(enc, tmp_path, check):
     sp = os.path.join(tmp_path, "test settings.json")
@@ -137,26 +131,6 @@ def test_locked_file_said_and_kept(tmp_path, monkeypatch, check):
     check("settings: a locked settings.json says so and stays (not moved to .bad for the defaults)",
           "because another program is using it" in msg and os.path.exists(sp) and not os.path.exists(sp + ".bad")
           and settings.load(sp)["scoring"]["ear_db"] == 0.3, msg)
-
-
-def test_presets_written_in_one_step(monkeypatch, check):
-    import textfile
-    writes, real_write = [], textfile.write_atomic
-    monkeypatch.setattr(textfile, "write_atomic", lambda p, text, **k: (writes.append(p), real_write(p, text, **k)))
-    settings.save_preset("Selftest atomic", settings.DEFAULTS)
-    monkeypatch.undo()
-    try:
-        # was eq_checks.py:772
-        check("presets: written in one step (never a cut-off preset)", writes == [settings.preset_path("Selftest atomic")],
-              writes)
-    finally:
-        settings.delete_preset("Selftest atomic")
-
-
-def test_preset_name_that_cleans_to_nothing(check):
-    # was eq_checks.py:774
-    check("presets: a name that cleans down to nothing is refused (was saved over \"preset\")",
-          raises(settings.preset_path, "..") == "Enter a preset name" and raises(settings.preset_path, " . ") is not None)
 
 
 def test_removed_settings_leave_older_copies(check):

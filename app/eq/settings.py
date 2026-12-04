@@ -1,6 +1,6 @@
 """The settings: their defaults, the limits and choices each one allows, and reading and saving them
-(data\\eq\\settings.json and the Presets folder's *.json). A settings dict ("cfg") always has every key of DEFAULTS,
-with values in range: load(), with_auto() and clamp() make sure of that, whatever a hand edit or an old preset left
+(data\\eq\\settings.json). A settings dict ("cfg") always has every key of DEFAULTS,
+with values in range: load(), with_auto() and clamp() make sure of that, whatever a hand edit or an older version left
 in the file.
 
 Settings are addressed by dotted paths ("best_fit.q_max", "scoring.band_hz.1": the second item of a list):
@@ -19,7 +19,6 @@ from . import paths
 import textfile
 
 PATH = paths.SETTINGS_PATH
-PRESET_DIR = paths.PRESET_DIR
 
 # (one method since 1.7.16: the two Website AutoEQ methods went, the user, 2026-12-04. A run of History made with
 # one keeps its "mode", "site_sweep" or "site_single")
@@ -205,7 +204,7 @@ def _is_number(x):
 
 
 def _conform(cfg, defaults):
-    """Values of the wrong kind (a hand-edited settings.json, an old preset) go back to the default: a section that
+    """Values of the wrong kind (a hand-edited settings.json) go back to the default: a section that
     isn't a section, a switch that isn't on/off, text that isn't text, a list that isn't a list."""
     for k, d in defaults.items():
         v = cfg.get(k)
@@ -236,7 +235,7 @@ def _clamped_limit(path, lim, v, default):
 
 
 def clamp(cfg):
-    """Keep every numeric setting within LIMITS (e.g. after hand-editing settings.json or loading an old preset).
+    """Keep every numeric setting within LIMITS (e.g. after hand-editing settings.json).
     Values that aren't numbers or aren't one of the choices, and from/to pairs in the wrong order, go back to the
     defaults. Changes cfg and returns it."""
     cfg.pop("autoeq", None)  # (the AutoEq method's settings: Best fit's layouts replaced it)
@@ -315,9 +314,9 @@ def merge(defaults, user):
 
 def with_auto(user):
     """Complete, valid settings from the user's (possibly partial) ones. Settings from before automatic settings
-    existed (or an old preset): whatever differs from the defaults was chosen by the user, so it stays as a manual
+    existed: whatever differs from the defaults was chosen by the user, so it stays as a manual
     setting; the rest becomes automatic."""
-    user = user if isinstance(user, dict) else {}  # (a settings file or preset holding something else entirely)
+    user = user if isinstance(user, dict) else {}  # (a settings file holding something else entirely)
     cfg = clamp(merge(DEFAULTS, user))
     if user and "auto" not in user:
         cfg["auto"]["manual"] = [p for p in ALL_AUTO_PATHS if get_path(cfg, p) != get_path(DEFAULTS, p)]
@@ -325,9 +324,9 @@ def with_auto(user):
     return cfg
 
 
-# ---------------------------------------------------------------- settings.json and presets
+# ---------------------------------------------------------------- settings.json
 def _always_automatic(cfg):
-    """Settings and presets that you load have the automatic settings on: the tick box that turned them off went
+    """Settings that are loaded have the automatic settings on: the tick box that turned them off went
     in 1.7.15 (the user, 2026-12-03), so a file that had them off would have no control to turn them on. A file
     whose "auto" has "fixed": true keeps them as it has them (the tests' starting settings: no screen writes it)."""
     if not cfg["auto"].get("fixed"):
@@ -374,46 +373,3 @@ def save(cfg, path=PATH):
         textfile.write_atomic(path, json.dumps(cfg, indent=2))
 
 
-def list_presets():
-    os.makedirs(PRESET_DIR, exist_ok=True)
-    return sorted(os.path.splitext(n)[0] for n in os.listdir(PRESET_DIR) if n.endswith(".json"))
-
-
-def preset_path(name):
-    safe = textfile.safe_name(name, "")
-    if not safe:  # (".." or "...": it would have been "preset.json", over a preset really called that)
-        raise ValueError("Enter a preset name")
-    return os.path.join(PRESET_DIR, safe + ".json")
-
-
-def save_preset(name, cfg):
-    """A preset keeps every setting except the files."""
-    if not isinstance(cfg, dict):
-        raise ValueError("No settings to save")
-    os.makedirs(PRESET_DIR, exist_ok=True)
-    s = with_auto(cfg)
-    s.pop("files", None)
-    textfile.write_atomic(preset_path(name), json.dumps(s, indent=2))  # (never a cut-off preset)
-
-
-def read_preset(name):
-    """The preset's settings with the current files, complete and valid, but not saved: only to look at (the
-    Presets menu's mark at the preset in use). load_preset is the same, then saved."""
-    p = textfile.read_json(preset_path(name))
-    if not isinstance(p, dict):
-        raise ValueError(f"Preset “{name}” is missing or unreadable")
-    p["files"] = load()["files"]
-    return _always_automatic(with_auto(p))
-
-
-def load_preset(name):
-    """The preset's settings with the current files, saved as the settings in use."""
-    cfg = read_preset(name)
-    save(cfg)
-    return cfg
-
-
-def delete_preset(name):
-    p = preset_path(name)
-    if os.path.exists(p):
-        os.remove(p)

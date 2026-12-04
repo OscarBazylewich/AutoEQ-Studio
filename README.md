@@ -92,7 +92,7 @@ installer that contains its Python. You must install [Inno Setup 6](https://jrso
 
 ## Your files
 
-The app keeps your targets, measurements, saved EQs and presets in `Documents\AutoEQ Studio`. You can select a
+The app keeps your targets, measurements and saved EQs in `Documents\AutoEQ Studio`. You can select a
 different folder in Settings > Your files. The app keeps the settings and History in its `data` folder, or in
 AppData if you installed the app. This repository does not contain your data.
 

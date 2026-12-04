@@ -33,7 +33,6 @@ FEATURES = (
     ("trace", "Trace a graph image…", "Graph"),
     ("manual", "Manual", "EQ method"),
     ("settings", "Settings and More settings", "EQ method"),
-    ("presets", "Presets", "EQ method"),
     ("sliders", "Sliders", "Your result"),
     ("handles", "The handles on the EQ graph", "Your result"),
     ("retry", "Calculate from these filters", "Your result"),

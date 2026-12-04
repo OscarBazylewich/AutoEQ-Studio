@@ -1,5 +1,5 @@
 """Asking about your files' folder (userfiles.py moves them; paths.py says where they are):
-- offer_move(): your targets, measurements, saved EQs and presets still where an older copy kept them
+- offer_move(): your targets, measurements and saved EQs still where an older copy kept them
   (userfiles.old_places): move them into your files' folder (paths.ROOT), or choose another, or not now (asked again
   next time). Asked when Make an EQ first opens, before the EQ part loads (it takes the folders then)
 - change_location(): Settings > Your files > Change…: another folder; your files moved there if you like; the app starts again
@@ -61,7 +61,7 @@ def offer_move(parent, save):
     box = QMessageBox(parent)
     box.setWindowTitle(TITLE)
     box.setIcon(QMessageBox.Question)
-    box.setText("Your targets, measurements, saved EQs, and presets are stored in:")
+    box.setText("Your targets, measurements, and saved EQs are stored in:")
     box.setInformativeText(f"{paths.ROOT}\n\nFound {files(n)} from a previous version in:\n" + "\n".join(where)
                            + "\n\nMove them to the current folder? Existing files won't be overwritten.")
     move = box.addButton("Move them", QMessageBox.AcceptRole)

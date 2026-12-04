@@ -1,4 +1,4 @@
-"""AutoEQ Studio's window: a top bar (in the title bar: the app's name, its screens, Make an EQ's Presets and Guide,
+"""AutoEQ Studio's window: a top bar (in the title bar: the app's name, its screens, Make an EQ's Guide,
 Help, Online) over one screen at a time, with the banner and two bars over the screens.
 - Make an EQ (ui\\eq_page.py): its code is loaded in a thread of its own (ui\\preload.py), never on the window's: the
   first time it's opened ("Opening Make an EQ…" shows meanwhile), or, once you've used it, ahead of the click while
@@ -23,7 +23,7 @@ import time
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QCursor, QDesktopServices, QGuiApplication, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame, QHBoxLayout, QLabel, QMainWindow, QMenu, QPushButton,
+from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame, QHBoxLayout, QLabel, QMainWindow, QPushButton,
                                QStackedWidget, QVBoxLayout, QWidget)
 
 import net
@@ -230,9 +230,9 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
 
     # ---------------------------------------------------------------- the top bar and the screens
     def _top_bar(self):
-        """The top bar, in the title bar (ui\\titlebar.py): the name, the screens, Make an EQ's Presets and Guide
+        """The top bar, in the title bar (ui\\titlebar.py): the name, the screens, Make an EQ's Guide
         (between two lines), Help, Online, then Minimize, Maximize and Close. When it has less room than the names
-        need, the screens, Presets and Guide show only their symbols."""
+        need, the screens and Guide show only their symbols."""
         bar = self.topbar = titlebar.TopBar()
         theme.mark(bar, topbar=True)
         outer = QHBoxLayout(bar)
@@ -264,24 +264,11 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
             f.setFixedWidth(1)
             f.setFixedHeight(20)
             return f
-        # (Presets and Guide are Make an EQ's own: shown on that screen, between two lines; then the app's own, Help
-        # and Online: three groups (the UI audit, 2026-11-08: they looked as two more screens), UI-RULES 28)
+        # (Guide is Make an EQ's own: shown on that screen, between two lines; then the app's own, Help and Online:
+        # three groups (the UI audit, 2026-11-08: they looked as two more screens), UI-RULES 28)
         self.cmd_lines = (line(), line())
         h.addWidget(self.cmd_lines[0])
         h.addSpacing(4)
-        self.presets_btn = QPushButton("Presets")
-        theme.mark(self.presets_btn, nav=True)
-        icons.put(self.presets_btn, "presets")
-        self.presets_btn.setToolTip("Save or load Make an EQ settings (not files)")
-        from ui import help_window
-        help_window.tag(self.presets_btn, "#presets")
-        # (the menu the button's own, so it shows Windows 11's chevron as every button with a menu does (the theme's
-        # picture), beside Use on device's: "▾" was typed in its words, 2026-10-23; made afresh as it opens)
-        self.presets_menu = QMenu(self.presets_btn)
-        self.presets_menu.aboutToShow.connect(self.fill_presets)
-        self.presets_btn.setMenu(self.presets_menu)
-        h.addWidget(self.presets_btn)
-        features.gate(self.presets_btn, "presets")
         self.guide_btn = QPushButton("Guide")
         theme.mark(self.guide_btn, nav=True)
         icons.put(self.guide_btn, "guide")
@@ -303,7 +290,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
         h.addWidget(self.online_btn)
         outer.addWidget(inner, 1)
         outer.addWidget(titlebar.caption_buttons(self))
-        bar.compact([*self.nav.values(), self.presets_btn, self.guide_btn])
+        bar.compact([*self.nav.values(), self.guide_btn])
         return bar
 
     @staticmethod
@@ -382,7 +369,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
             QTimer.singleShot(50, self, self._warm_while_opening)
         self.stack.setCurrentWidget(self.pages[key])
         self.nav[key].setChecked(True)
-        for w in (self.presets_btn, self.guide_btn, *self.cmd_lines):
+        for w in (self.guide_btn, *self.cmd_lines):
             w.setVisible(key == "eq")
         self.topbar.refit()
         self.render_banner()
@@ -485,16 +472,6 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
     def _trim(self):
         if not self.isVisible():
             winsys.trim_memory()
-
-    def fill_presets(self):
-        """Presets' menu (AutoEQ Local's Presets menu), made afresh as it opens from the presets there are now; before
-        Make an EQ has opened, a note saying when they're ready."""
-        page = self.eq_page
-        if page is None or not getattr(page, "ready", False):
-            self.presets_menu.clear()
-            self.presets_menu.addAction("Available once Make an EQ opens").setEnabled(False)
-            return
-        page.fill_presets(self.presets_menu)
 
     @staticmethod
     def open_help(entry=None):

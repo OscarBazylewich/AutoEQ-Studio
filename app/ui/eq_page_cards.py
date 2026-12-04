@@ -223,7 +223,7 @@ class EqCards:
         return card
 
     def notify(self, text, undo=None):
-        """What was just done to your files or settings (Use, an average, a move, a preset) in the window's message
+        """What was just done to your files or settings (Use, an average, a move, a reset) in the window's message
         line, with Undo beside it when it can be undone (window_parts.MessageLine: every message in one place; the
         notice card that was here, between the cards, made the page jump as it came and went)."""
         self.status(text, undo=undo)

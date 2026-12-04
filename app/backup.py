@@ -5,11 +5,11 @@ In the backup:
     data/settings.json             the devices, profiles, choices, hotkey, Online / Offline
     data/eq/settings.json, history.json, listen.json
                                    Make an EQ's settings, History, EQs to compare
-    inputs/target/, inputs/measurement/, inputs/sources.json, output/, presets/
-                                   your targets and measurements (and where each came from), saved EQs,
-                                   presets. (The names a backup has always had: one made before the Targets,
-                                   Measurements, Saved EQs and Presets folders restores into them, and one made now
-                                   into an older copy.)
+    inputs/target/, inputs/measurement/, inputs/sources.json, output/
+                                   your targets and measurements (and where each came from), saved EQs. (The
+                                   names a backup has always had: one made before the Targets, Measurements and
+                                   Saved EQs folders restores into them, and one made now into an older copy. An
+                                   older backup's presets/ is left out: presets went in 1.7.16.)
     apo-profiles/                  the profiles' EQ files (Equalizer APO's "AutoEQ Studio\\profiles" folder)
     backup.json                    what it is: when it was made, how many files
 Not in it: downloads\\ (curves from the online databases: downloaded again when used), the database lists and the
@@ -29,15 +29,14 @@ import paths
 FORMAT = 1
 TRIAL_FILE = "_trying.txt"  # (switcher.core's: a trial's file, never backed up)
 DATA_FILES = ["settings.json", "eq/settings.json", "eq/history.json", "eq/listen.json"]
-FOLDERS = ["inputs", "presets", "output"]
+FOLDERS = ["inputs", "output"]
 PROFILES = "apo-profiles"
 SOURCES = "inputs/sources.json"
 
 
 def _dirs():
     """(name in a backup, the folder it's in on this PC) for your files: asked each time (the folder can change)."""
-    return [("inputs/target", paths.TARGETS), ("inputs/measurement", paths.MEASUREMENTS), ("output", paths.SAVED_EQS),
-            ("presets", paths.PRESETS)]
+    return [("inputs/target", paths.TARGETS), ("inputs/measurement", paths.MEASUREMENTS), ("output", paths.SAVED_EQS)]
 
 
 def _dest(name):

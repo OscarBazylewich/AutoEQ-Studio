@@ -6,7 +6,7 @@ The route names are AutoEQ Local's /api/... addresses, kept so the behaviour, it
 comparable.
 
 Groups: state and settings · the app's files · this PC and the online databases · which measurement to use ·
-runs · saving (files) · presets · history (past EQs) · opening the app's folders.
+runs · saving (files) · history (past EQs) · opening the app's folders.
 """
 import copy
 import os
@@ -130,7 +130,7 @@ def state(body):
     """Everything the page needs to start: the settings and their limits, the files, the choices it offers."""
     cfg = settings.load()
     return {"settings": cfg, "defaults": settings.DEFAULTS, "inputs": inputs.state(cfg),
-            "modes": settings.MODES, "presets": settings.list_presets(),
+            "modes": settings.MODES,
             "layouts": layouts.listing(), "eq_apps": eq_apps.listing(), "cpu_count": pipeline.cpu_threads(),
             "limits": {**settings.LIMITS, **settings.UI_LIMITS}, "limit_pairs": settings.LIMIT_PAIRS,
             "auto_paths": settings.AUTO_PATHS,
@@ -672,30 +672,6 @@ def listen_list(body):
 @route("/api/listen/save")
 def listen_save(body):
     return {"eqs": listening.put(text_of(body, "device"), body.get("eqs"))}
-
-
-# ---------------------------------------------------------------- presets
-@route("/api/presets/save")
-def preset_save(body):
-    settings.save_preset(text_of(body, "name"), body.get("settings"))
-    return {"presets": settings.list_presets()}
-
-
-@route("/api/presets/load")
-def preset_load(body):
-    return {"settings": settings.load_preset(text_of(body, "name"))}
-
-
-@route("/api/presets/read")
-def preset_read(body):
-    """A preset's settings to look at: settings.json does not change (the Presets menu's mark at the preset in use)."""
-    return {"settings": settings.read_preset(text_of(body, "name"))}
-
-
-@route("/api/presets/delete")
-def preset_delete(body):
-    settings.delete_preset(text_of(body, "name"))
-    return {"presets": settings.list_presets()}
 
 
 # ---------------------------------------------------------------- the window

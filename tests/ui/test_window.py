@@ -1,7 +1,7 @@
 """The window (ui\\window.py): its screens, the EQ screen made only when it's opened (and not at all while the app
 starts hidden in the tray: the tray stays light), Online / Offline at the top, and closing it leaving the app in the
-tray. Moved from selftest.py's qt_checks. Then its look in Windows 11's (the restyle, 2026-10-23): the top bar's
-Presets and its chevron, the app's message boxes, the line at the bottom, the banner and the trial bar (drawn themed
+tray. Moved from selftest.py's qt_checks. Then its look in Windows 11's (the restyle, 2026-10-23): the
+app's message boxes, the line at the bottom, the banner and the trial bar (drawn themed
 in a Python of their own, but the last). A window made here never makes Make an EQ ahead: only the app allows that
 (tests\\ui\\test_window_eq_opening.py).
 
@@ -122,50 +122,6 @@ print(json.dumps({"bars": len(win.findChildren(QStatusBar)), "near": near,
 '''
 
 
-# (after tests\ui\conftest.py's THEMED_WINDOW and SHAPES: the top bar's Presets as drawn, dark then light: the stretches
-# of inked columns left to right (its symbol, its words, then what ends it: a chevron, open at its top as a "v", or a
-# typed "▾", filled), its menu, and what the menu holds as it opens before Make an EQ has opened)
-PRESETS = r'''
-out = {}
-b = win.presets_btn
-b.setVisible(True)  # (shown on Make an EQ only: the window is on Devices here)
-for dark in (True, False):
-    theme.apply(qapp, dark=dark, contrast=False)
-    for _ in range(5):
-        qapp.processEvents()
-    img = b.grab().toImage()
-    bg = img.pixelColor(1, img.height() // 2)
-    found = runs(img, 2, img.width() - 2, 4, img.height() - 4, bg)
-    box = ink_box(img, found[-1][0], 3, found[-1][1] + 1, img.height() - 3, bg) if len(found) >= 2 else None
-    out["dark" if dark else "light"] = {"runs": found, "chevron": open_side(img, box, bg, "down"),
-                                        "gap": found[-1][0] - found[-2][1] - 1 if len(found) >= 2 else None,
-                                        "after": img.width() - 1 - found[-1][1] if found else None}
-if b.menu() is not None:
-    b.menu().aboutToShow.emit()  # (as it opens)
-out.update(text=b.text(), menu=b.menu() is win.presets_menu,
-           notes=[[a.text(), a.isEnabled()] for a in win.presets_menu.actions()])
-print(json.dumps(out))
-'''
-
-
-def test_presets_chevron_and_its_menu(themed_window, shapes, check, fake_apo, tmp_path):
-    # (2026-10-23, the restyle's recheck: “Presets ▾” had its arrow typed in its words, a small filled triangle beside
-    # Use on device's Windows 11 chevron)
-    from ui import help_text_eq
-    out = subproc.run_python(themed_window + shapes + PRESETS, session.SESSION.app, str(tmp_path))
-    d = out.data or {}
-    seen = [d.get(m) or {} for m in ("dark", "light")]
-    title = next(it["title"] for s in help_text_eq.SETTINGS_EQ for it in s["items"] if it["key"] == "#presets")
-    check("window: the top bar's Presets shows Windows 11's chevron as every button with a menu does (its own menu: "
-          "the theme's picture, clear of its words), not a “▾” typed in its words, light and dark; its menu is filled "
-          "as it opens (before Make an EQ has opened, a note saying when presets are ready); Help names it as it reads",
-          d.get("text") == "Presets" and d.get("menu") is True
-          and all(m.get("chevron") is True and (m.get("gap") or 0) >= 4 and (m.get("after") or 0) >= 6 for m in seen)
-          and d.get("notes") == [["Available once Make an EQ opens", False]]
-          and title.startswith(f"{d.get('text')} ") and "▾" not in title,
-          dict(d, help=title) if d else out.stderr[-300:])
-
-
 def test_message_boxes_as_windows_11(check):
     out = subproc.run_python(BOXES, session.SESSION.app)
     d = out.data or {}
@@ -259,17 +215,17 @@ def test_a_tab_click_draws_no_screen_again(devices_window, check, monkeypatch):
           (w.win.page(), saved, saved_after, drawn, told))
 
 
-def test_guide_with_presets_on_make_an_eq_only(devices_window, check):
+def test_guide_on_make_an_eq_only(devices_window, check):
     # (2026-10-27, .claude/notes/UI-RULES.md 28: the top bar's right side has the shown screen's own commands, then the
-    # app's; Guide tours Make an EQ, so it shows there only, beside Presets: on Devices it took you to Make an EQ)
+    # app's; Guide tours Make an EQ, so it shows there only: on Devices it took you to Make an EQ)
     win = devices_window.win
     seen = {}
     for key in ("devices", "profiles", "settings"):
         win.show_page(key, remember=False)
-        seen[key] = (win.guide_btn.isVisibleTo(win), win.presets_btn.isVisibleTo(win), win.help_btn.isVisibleTo(win))
+        seen[key] = (win.guide_btn.isVisibleTo(win), win.help_btn.isVisibleTo(win))
     win.show_page("devices", remember=False)
-    check("window: Guide shows with Presets on Make an EQ only (they're its own), Help on every screen",
-          all(v == (False, False, True) for v in seen.values()), seen)
+    check("window: Guide shows on Make an EQ only (it is its own), Help on every screen",
+          all(v == (False, True) for v in seen.values()), seen)
 
 
 def test_closing_leaves_the_app_in_the_tray(devices_window, check):
@@ -292,13 +248,12 @@ def test_closing_leaves_the_app_in_the_tray(devices_window, check):
 
 def test_top_bar_tooltips(devices_window, online, check):
     """The text survey, 2026-11-23: Guide, Help, the bar of an EQ for 5 minutes and its 2 buttons have no tooltip of
-    their own; Presets and Online / Offline have the new words. A top bar button in a narrow window shows its name as
+    their own; Online / Offline has the new words. A top bar button in a narrow window shows its name as
     the tooltip (the "tip" property keeps the tooltip for a wide window)."""
     from PySide6.QtWidgets import QPushButton
     win = devices_window.win
     seen = {"guide": (win.guide_btn.property("tip") or "", win.guide_btn.toolTip() in ("", "Guide")),
             "help": (win.help_btn.property("tip") or "", win.help_btn.toolTip() in ("", "Help")),
-            "presets": win.presets_btn.property("tip"),
             "trial buttons": sorted((b.text(), b.toolTip()) for b in win.trial_bar.findChildren(QPushButton))}
     win.sw.trial = {"name": "Trial EQ", "key": "Headset|EarPods", "until": 4102444800}
     try:
@@ -311,25 +266,14 @@ def test_top_bar_tooltips(devices_window, online, check):
     win.online_btn.click()
     seen["offline"] = win.online_btn.toolTip()
     win.online_btn.click()
-    check("window: Guide, Help, the bar of an EQ for 5 minutes, Keep it and Do not keep it have no tooltip; Presets "
-          "and Online / Offline have the words of the text survey; the bar says “(all apps)”",
+    check("window: Guide, Help, the bar of an EQ for 5 minutes, Keep it and Do not keep it have no tooltip; "
+          "Online / Offline has the words of the text survey; the bar says “(all apps)”",
           seen == {"guide": ("", True), "help": ("", True),
-                   "presets": "Save or load Make an EQ settings (not files)",
                    "trial buttons": [("Don't keep it", ""), ("Keep it", "")],
                    "trial bar": ("", "“Trial EQ” on Headset (EarPods) (all apps)"),
                    "online": "Online: uses the online databases. Click to go offline.",
                    "offline": "Offline: only data on this PC. Click to go online."}, seen)
 
-
-
-def test_presets_reads_its_tooltip_to_a_screen_reader(devices_window, check):
-    # (the line for a screen reader is the tooltip, the owner's rule of 2026-11-24: Presets has a tooltip of its own,
-    # and tag() gave it the different first line of "#presets" in HELP as its description)
-    b = devices_window.win.presets_btn
-    got = (b.property("tip"), qt.description(b), b.property("help_key"))
-    check("window: a screen reader reads the tooltip of Presets as its description; F1 still opens its Help entry",
-          got == ("Save or load Make an EQ settings (not files)",
-                  "Save or load Make an EQ settings (not files)", "#presets"), got)
 
 
 def test_online_offline_shows_no_message(check):
@@ -451,7 +395,6 @@ def test_fits_a_small_screen(qapp, stub_app, tmp_path, monkeypatch, check):
     # (2026-10-24, left from the restyle: the window opened 760 high, taller than a 1920 x 1080 laptop's screen at 150 %
     # (672 px above the taskbar) and 175 %: its status line under the taskbar. No Equalizer APO folder here, so the
     # window asks APO nothing in the background and closes at once)
-    from helpers import qt
     from ui.window import Window
     sw = window_app.switcher(tmp_path)
     seen = qt.on_screens(monkeypatch, lambda: Window(sw, stub_app))
@@ -462,7 +405,6 @@ def test_fits_a_small_screen(qapp, stub_app, tmp_path, monkeypatch, check):
 
 
 def test_the_top_bar_in_the_title_bar_and_narrow(devices_window, check):
-    from helpers import qt
     win = devices_window.win
     win.show()  # (an earlier test closed it to the tray: a hidden window has no resize events)
     caption = [(b.accessibleName(), b.isVisibleTo(win)) for b in (win.caption["min"], win.caption["max"],
@@ -472,11 +414,11 @@ def test_the_top_bar_in_the_title_bar_and_narrow(devices_window, check):
     lines = [f.isVisibleTo(win) for f in win.cmd_lines]
     win.resize(1300, 700)
     qt.pump(10)
-    wide = [b.text() for b in win.nav.values()] + [win.presets_btn.text(), win.guide_btn.text()]
+    wide = [b.text() for b in win.nav.values()] + [win.guide_btn.text()]
     for _ in range(2):  # (as a drag: the window narrower again once the names have gone)
         win.resize(500, 700)
         qt.pump(20)
-    narrow = ([b.text() for b in win.nav.values()] + [win.presets_btn.text(), win.guide_btn.text()],
+    narrow = ([b.text() for b in win.nav.values()] + [win.guide_btn.text()],
               [b.toolTip() for b in win.nav.values()], [b.accessibleName() for b in win.nav.values()], win.width())
     win.show_page("devices", remember=False)
     qt.pump(10)
@@ -488,10 +430,10 @@ def test_the_top_bar_in_the_title_bar_and_narrow(devices_window, check):
     qt.pump(10)
     names = ["Make an EQ", "Devices", "Profiles", "Settings"]
     # (the UI audit, 2026-11-08: one row has the name, the screens, Help, Online and the window's 3 buttons; lines
-    # make 3 groups; below about 1,000 px the screens, Presets and Guide show only their symbols)
-    check("window: the top bar has Minimize, Maximize and Close at its end, lines around Presets and Guide on Make an "
-          "EQ only; on a narrow window the screens, Presets and Guide show only their symbols (their names in the "
+    # make 3 groups; below about 1,000 px the screens and Guide show only their symbols)
+    check("window: the top bar has Minimize, Maximize and Close at its end, lines around Guide on Make an "
+          "EQ only; on a narrow window the screens and Guide show only their symbols (their names in the "
           "tooltips and for a screen reader), and the window can be narrower than 700 px",
           caption == [("Minimize", True), ("Maximize", True), ("Close", True)] and lines == [True, True]
-          and gone == [False, False] and wide == names + ["Presets", "Guide"] and narrow[0] == [""] * 6
+          and gone == [False, False] and wide == names + ["Guide"] and narrow[0] == [""] * 5
           and narrow[1] == names and narrow[2] == names and small < 700, (caption, lines, gone, wide, narrow, small))

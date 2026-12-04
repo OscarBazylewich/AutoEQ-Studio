@@ -1,4 +1,4 @@
-"""The help words for the window's own screens (Devices, Settings, and Presets in the top bar): HELP_DEVICES,
+"""The help words for the window's own screens (Devices, Settings): HELP_DEVICES,
 each control's line by its key (its tooltip, with the ids of its "See also" entries in Help), and
 SETTINGS_DEVICES, the "Devices" group in Help's "All settings". help_texts.py joins them with the other
 screens'. Words only: nothing is imported here.
@@ -6,7 +6,6 @@ screens'. Words only: nothing is imported here.
 # flake8: noqa
 
 HELP_DEVICES = {'#dev-check': ['', 'q-applies'],
- '#presets': '',
  '#backup': 'Loading a backup restarts AutoEQ Studio',
  '#files-folder': ['', 'q-files'],
  '#dev-rename': '',
@@ -38,9 +37,9 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'lines that config.txt loads for all devices.']},
                                {'key': '#files-folder',
                                 'title': 'Your files (Settings)',
-                                'body': ['Your targets and measurements (Make an EQ uses them), saved EQs, '
-                                         'and presets are in one folder. Each type has a folder in it: Targets, '
-                                         'Measurements, Saved EQs, Presets. The usual folder is Documents\\AutoEQ '
+                                'body': ['Your targets and measurements (Make an EQ uses them) and saved EQs '
+                                         'are in one folder. Each type has a folder in it: Targets, '
+                                         'Measurements, Saved EQs. The usual folder is Documents\\AutoEQ '
                                          'Studio, where Windows apps keep the files that you make. You can select a '
                                          'different folder. You can put curve files in Targets and Measurements (with '
                                          'Explorer, or with Open the folder). Make an EQ shows them in its lists.',
@@ -51,13 +50,13 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'with (2), (3) … after its name. Then AutoEQ Studio starts again and uses the new '
                                          'folder.',
                                          'A previous version of AutoEQ Studio kept the files in its folder (inputs, '
-                                         'output, presets). When Make an EQ opens for the first time, you can move '
+                                         'output). When Make an EQ opens for the first time, you can move '
                                          'them (Move them).']},
                                {'key': '#backup',
                                 'title': 'Backup (Settings)',
                                 'body': ['Save a backup… writes all your data in one .zip file. It has your devices, '
                                          'profiles, EQ files, settings, History, EQs to compare, targets, '
-                                         'measurements, presets and saved EQs. It does not save the curves from the '
+                                         'measurements and saved EQs. It does not save the curves from the '
                                          'online databases: AutoEQ Studio downloads them again when it uses them. Load '
                                          'a backup… loads the data on this PC or on a different PC. First, it saves a '
                                          'backup of the data that you have at this time. The message tells where it is. It replaces '

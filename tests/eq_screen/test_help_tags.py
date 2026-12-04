@@ -35,8 +35,10 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#compare-results", "#make-way", "#by
               # from … to and Name)
               "#tr-auto-on", "#tr-d1", "#tr-d2", "#tr-f1", "#tr-f2", "#tr-ppo", "#tr-fmin", "#tr-name",
               # (area 30: the line about Equalizer APO and Check again, Rename… and Edit in Make an EQ; and the lines
-              # of Remove (a device) and Presets, which have own tooltips of the survey that stay)
-              "#dev-check", "#dev-rename", "#dev-eq-rename", "#prof-edit", "#dev-remove", "#presets",
+              # of Remove (a device), which has an own tooltip of the survey that stays)
+              "#dev-check", "#dev-rename", "#dev-eq-rename", "#prof-edit", "#dev-remove",
+              # (2026-12-04: Reset all settings…, the button below More settings' tabs: its words name it)
+              "#reset-settings",
               # (2026-11-27: the lines that both AIs' text audits call bloat; the owner let the survey's choices go)
               "slot:target", "slot:measurement", "target_adjust.bass_gain", "target_adjust.bass_freq",
               "target_adjust.bass_q", "target_adjust.halftilt_freq", "target_adjust.ear_gain",

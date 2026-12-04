@@ -67,7 +67,7 @@ def _empty(folder):
 
 
 def reset(settings=None):
-    """The studio as new: Targets and Measurements back to the sample target and device only; Saved EQs and Presets
+    """The studio as new: Targets and Measurements back to the sample target and device only; Saved EQs
     emptied; the EQ part's History, EQs to compare, file sources, This PC's list and learned run times removed, with
     the damaged copies and half-written files tests leave beside them; the curves downloaded taken away; its
     settings file written again (settings, or none of your own), the database lists put back; then, when the EQ
@@ -78,7 +78,7 @@ def reset(settings=None):
     _empty(os.path.join(studio, "Measurements"))
     for name in _device_files():
         shutil.copy(os.path.join(samples, "measurements", paths.SAMPLE_DEVICE, name), os.path.join(studio, "Measurements"))
-    for folder in ("Saved EQs", "Presets"):
+    for folder in ("Saved EQs",):
         if os.path.isdir(os.path.join(studio, folder)):
             _empty(os.path.join(studio, folder))
     eq_data = os.path.join(session.SESSION.data, "eq")
