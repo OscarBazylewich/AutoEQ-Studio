@@ -16,11 +16,10 @@ from helpers import qt, studio
 
 # The settings the old EQ screen part opened on: it found the ones the old modules and requests parts had saved in
 # the copy they shared (the requests part's automatic settings off, 2 worker cores, every file format ticked, its
-# Best fit and website sweep values). Taken on 2026-10-22 from a real run of eq_checks.py --inner-modules and
+# Best fit values). Taken on 2026-10-22 from a real run of eq_checks.py --inner-modules and
 # --inner-requests on eq_checks.make_copy()'s copy (a stand-in home and TEMP, offline): what its data\eq\settings.json
 # held that differs from settings.with_auto({}).
 OLD_START = {
-    "site_sweep": {"filter_rows": [4, 6], "freq_high": [10000], "gain_ranges": [[-12, 6]], "q_max": [2]},
     "best_fit": {"filter_counts": [3, 5], "gain_max": [6], "q_max": [2]},
     "export": {"graphic": True, "poweramp": True, "uapp": True, "soundsource": True, "voicemeeter": True,
                "rockbox": True, "convolution": True},

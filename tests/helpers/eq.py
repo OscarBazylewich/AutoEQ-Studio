@@ -106,14 +106,10 @@ def _loaded(name):
 
 
 def reset_caches():
-    """The EQ part's caches as-loaded, in the modules already imported: the curves files read last
-    (pipeline._LAST_TEXTS) and the site runs kept for reuse (_SWEEPS), the last comparison (compare._LAST), This
+    """The EQ part's caches as-loaded, in the modules already imported: the last comparison (compare._LAST), This
     PC's list (when it isn't being searched: waited for), and the database lists loaded (when they aren't being
     loaded: waited for)."""
-    pipeline, compare, lib, db = (_loaded("eq." + name) for name in ("pipeline", "compare", "library", "databases"))
-    if pipeline is not None:
-        pipeline._LAST_TEXTS.clear()
-        pipeline._SWEEPS.clear()
+    compare, lib, db = (_loaded("eq." + name) for name in ("compare", "library", "databases"))
     if compare is not None:
         compare._LAST.clear()
     if lib is not None:

@@ -1,14 +1,13 @@
 """Automatic settings: fitted to the measurement, the target and the EQ method. One search (1.0.8, the user's ask
 2026-10-13: Quick, Standard and Thorough all took seconds once Best fit grew its EQs, and one search trying every
 limit the three tried found the fewest filters for every IEM tested: the benchmarks in BENCHMARKS.md). Before: a speed-
-accuracy slider (to 1.0.5), then Quick, Standard or Thorough (1.0.6-1.0.7). The website's sweep searches as
-Standard did (the slider's middle: SEARCH).
+accuracy slider (to 1.0.5), then Quick, Standard or Thorough (1.0.6-1.0.7).
 
 analyse()       looks at the curves once (after they load): how far the scored range can reasonably go, how much
                 boost and cut the correction needs, how many peaks and dips it has and how narrow they are, and
                 whether the bass or treble is off as a whole (shelves).
 plan()          turns that into values for the current method: the filter counts up to where fits stop improving
-                (32 filters; the website's 20 rows), the boost, cut and Q limits the curves need, shelves; the pick
+                (32 filters), the boost, cut and Q limits the curves need, shelves; the pick
                 (picking()). What the measurement says (range, boost, Q, shelves) sets them.
 
 Rules for manual changes: a setting the user changed is listed in auto.manual and keeps its value through new
@@ -30,13 +29,10 @@ from . import pipeline
 from . import settings
 import textfile
 
-SEARCH = 0.5      # how widely the website's sweep (and Best fit fitting each count on its own) searches: the old
-# slider's middle (Standard), 0-1. Best fit growing tries what 0.5 and 1 did together (_Plan.best_fit)
-N_ACCURACY = 16   # the most the filter-need estimate says (it sets Website AutoEQ one run's rows; the benchmarks'
-# filter-count results were made with it). Not a cap on the result's filters.
+SEARCH = 0.5      # how widely Best fit fitting each count on its own searches: the old slider's middle (Standard),
+# 0-1. Best fit growing tries what 0.5 and 1 did together (_Plan.best_fit)
 EAR_DB = 0.25     # dB: the audible limit (picking())
 BAND_OPTS = (8000, 10000, 12000, 16000, 20000)
-SITE_FH_OPTS = (6000, 8000, 10000, 12000, 16000, 20000)
 
 
 def _setting_range(path):
@@ -223,11 +219,6 @@ def _fmt_value(path, v):
     return _fmt_hz(v) if unit == "Hz" else f"{v:+g} dB" if unit == "dB" else f"{v:g}"
 
 
-def _over_ceiling(path, v, step=1):
-    """True when _round_within(path, v, step) is less than the curves ask for: the setting's ceiling cut it."""
-    return round(v / step) * step > _setting_range(path)[1]
-
-
 class _Plan:
     """The automatic values for one EQ method, each with its reason (plan() below)."""
 
@@ -236,30 +227,26 @@ class _Plan:
         self.L = SEARCH
         self.values, self.notes = {}, []
         self.span = an.get("score_top", an["band_top"])
-        # How many filters the correction needs: calibrated on best fits of real measurements (the count that gets
-        # within 0.1 dB of the best error was about 1.6 × the peaks and dips + 2, more when the curve is far off).
-        self.n_need = int(min(N_ACCURACY, max(6, _round_half_up(1.6 * an["features"] + 2 + an["no_eq_rms"] / 3))))
 
     def note(self, path, text):
         self.notes.append((path, text))
 
     # ---- limits from the analysis
     def counts(self, Ls, path):
-        """The filter counts (or website rows) to try at search width Ls (SEARCH; the old Quick 0, Standard 0.5,
-        Thorough 1, the names BENCHMARKS.md uses), up to the setting's ceiling: every count for a wide search, fewer
-        at high counts for a narrow one (the fits with many filters take longest)."""
+        """The filter counts to try at search width Ls (SEARCH; the old Quick 0, Standard 0.5, Thorough 1, the names
+        BENCHMARKS.md uses), up to the setting's ceiling: every count for a wide search, fewer at high counts for a
+        narrow one (the fits with many filters take longest)."""
         top = int(_setting_range(path)[1])
-        # Best fit: every count where the audible pick lands (11-21 filters in the tests: a count skipped there made
-        # it take a bigger one, once 32) at every level, and every count when the EQs are grown (each count is made on
-        # the way to the next anyway); the website's rows as before
+        # Every count where the audible pick lands (11-21 filters in the tests: a count skipped there made it take
+        # a bigger one, once 32) at every level, and every count when the EQs are grown (each count is made on the
+        # way to the next anyway)
         from . import engines
-        dense = path.startswith("best_fit")
-        if dense and engines.grows(self.cfg["best_fit"]) or Ls >= 0.67:
+        if engines.grows(self.cfg["best_fit"]) or Ls >= 0.67:
             c = range(1, top + 1)
         elif Ls >= 0.34:
-            c = [*range(1, 25), *range(28, top + 1, 4)] if dense else [*range(1, 17), *range(18, 25, 2), *range(28, top + 1, 4)]
+            c = [*range(1, 25), *range(28, top + 1, 4)]
         else:
-            c = [*range(2, 13, 2), *range(13, 23), *range(24, top + 1, 4)] if dense else [*range(2, 13, 2), *range(16, top + 1, 4)]
+            c = [*range(2, 13, 2), *range(13, 23), *range(24, top + 1, 4)]
         return sorted({n for n in c if n <= top} | {top})
 
     def gain_want(self):
@@ -277,15 +264,6 @@ class _Plan:
     def q_top(self, path):
         return _round_within(path, self.q_want(), 0.5)
 
-    def site_caps(self):
-        """(for the gain note, for the Q note): " (website limit)" when the website's own ceiling (+20 dB, Q 5: the
-        clamp of every AutoEQ panel with gain or Q boxes, read on 2026-11-24) is below what the curves ask for, so the
-        note's value is lower than its fact; else "". A website without those boxes has fixed values instead
-        (eq.site_values: their own notes)."""
-        cap = " (website limit)"
-        return (cap if _over_ceiling("site_single.gain_max", self.gain_want()) else "",
-                cap if _over_ceiling("site_single.q_max", self.q_want(), 0.5) else "")
-
     def q_list(self, qt, Ls, path, k):
         """The Q limits to try. Tested on real measurements: with few filters Q 2 does best; with 8-16 filters
         Q 3-5 match closer (on other units and seatings too), while Q 8-16 do worse again. So the wider the search
@@ -295,17 +273,17 @@ class _Plan:
         return _first_within([_round_within(path, q, 0.5) for q in ladder], k, hi), hi
 
     # ---- the reasons
-    def note_filters(self, n, path, single=False):
+    def note_filters(self, n, path):
         # (each note says the value and the fact about your curves it comes from; why the app works this way is
         # on the Help page: ui\help_text_terms.py "q-auto-why")
         an = self.an
         need = f"{an['features']} peaks/dips to correct" if an["features"] else "overall shape only"
         s = "" if n == 1 else "s"
-        self.note(path, f"{n} filter{s}: {need}" if single else f"Maximum {n} filter{s}: {need}")
+        self.note(path, f"Maximum {n} filter{s}: {need}")
 
     def note_boost(self, gt, path, cap=""):
-        """cap: " (app limit)" or " (website limit)" when that limit, not the curves, set the value (it is then lower
-        than the gain the note says is needed)."""
+        """cap: " (app limit)" when the EQ app's limit, not the curves, set the value (it is then lower than the gain
+        the note says is needed)."""
         boost = self.an["need_boost"]
         self.note(path, f"Max gain +{gt} dB{cap}: largest needed is +{boost:.1f} dB")
 
@@ -332,45 +310,6 @@ class _Plan:
         else:  # (the default, 10 kHz: above it a measurement changes with how the IEM or headphone sits)
             text = f"Fit up to {_fmt_hz(top)} (default): measurements above {_fmt_hz(top)} vary with fit"
         self.note("scoring.band_hz.1", text)
-
-    def site_sweep_values(self, Ls):
-        """(values, boost limit, Q limit, most rows, highest Q) for the website sweep at search width Ls."""
-        rows = self.counts(Ls, "site_sweep.filter_rows")
-        rows_top = max(rows)
-        fh_base = max([o for o in SITE_FH_OPTS if o <= self.span] or [6000])
-        i = SITE_FH_OPTS.index(fh_base)
-        fh_ladder = [fh_base] + [SITE_FH_OPTS[j] for j in (i - 1, i + 1, i - 2, i + 2) if 0 <= j < len(SITE_FH_OPTS)]
-        fh = sorted(fh_ladder[:1 + _round_half_up(3 * Ls)])
-        gt, gf = self.gain_top("site_single.gain_max"), self.cut_floor("site_single.gain_min")
-        gr = []
-        lo_g, hi_g = _setting_range("site_sweep.gain_ranges")
-        for r in ([gf, gt], [-12, 6], [int(lo_g), int(hi_g)]):
-            if r not in gr:
-                gr.append(r)
-        gr = gr[:1 + _round_half_up(2 * Ls)]
-        qt = self.q_top("site_sweep.q_max")
-        qm, qhi = self.q_list(qt, Ls, "site_sweep.q_max", 2 + _round_half_up(2 * Ls))
-        return {"site_sweep.filter_rows": sorted(set(rows)), "site_sweep.freq_high": fh, "site_sweep.gain_ranges": gr,
-                "site_sweep.q_max": qm}, gt, qt, rows_top, qhi
-
-    def site_single(self):
-        rows = _round_within("site_single.rows", self.n_need)
-        gt, qt = self.gain_top("site_single.gain_max"), self.q_top("site_single.q_max")
-        self.values.update({"site_single.rows": rows, "site_single.freq_high": _round_within("site_single.freq_high", self.span),
-                            "site_single.gain_min": self.cut_floor("site_single.gain_min"), "site_single.gain_max": gt,
-                            "site_single.q_max": qt})
-        cap_g, cap_q = self.site_caps()
-        self.note_filters(rows, "site_single.rows", single=True)
-        self.note_boost(gt, "site_single.gain_max", cap_g)
-        self.note_q(qt, "site_single.q_max", cap=cap_q)
-
-    def site_sweep(self):
-        vals, gt, qt, rows_top, qhi = self.site_sweep_values(self.L)
-        self.values.update(vals)
-        cap_g, cap_q = self.site_caps()
-        self.note_filters(rows_top, "site_sweep.filter_rows")
-        self.note_boost(gt, "site_sweep.gain_ranges", cap_g)
-        self.note_q(qt, "site_sweep.q_max", qhi, cap_q)
 
     def best_fit(self):
         an, L = self.an, self.L
@@ -457,10 +396,10 @@ def plan(cfg, an, mode=None):
     mode = mode or cfg["mode"]
     p = _Plan(cfg, an)
     p.scored_range()
-    if mode in ("site_single", "site_sweep", "best_fit"):
-        getattr(p, mode)()
+    if mode == "best_fit":
+        p.best_fit()
     lay = cfg["best_fit"].get("layout", "any")
-    if mode == "site_sweep" or mode == "best_fit" and not layouts.is_fixed(lay):
+    if mode == "best_fit" and not layouts.is_fixed(lay):
         p.picking()
     elif mode == "best_fit" and layouts.counts(lay):  # (a graphic EQ app with several band counts: one result each)
         p.picking(bands=True)
@@ -472,14 +411,6 @@ def describe(cfg, mode=None):
     """What a run with these settings will try, in words."""
     from . import engines
     mode = mode or cfg["mode"]
-    if mode == "site_single":
-        return f"1 website EQ with {_many(cfg['site_single']['rows'], 'filter row')}"
-    sw = cfg["site_sweep"]
-    n_site = len(engines.site_combos(sw))
-    if mode == "site_sweep":
-        return (f"{_many(n_site, 'website EQ')}: {_many(len(sw['filter_rows']), 'row count')} × "
-                f"{_many(len(sw['freq_high']), 'frequency limit')} × {_many(len(sw['gain_ranges']), 'gain range')} × "
-                f"{_many(len(sw['q_max']), 'Q limit')}")
     if mode == "best_fit":
         bf = cfg["best_fit"]
         if layouts.is_fixed(bf["layout"]):
@@ -528,11 +459,6 @@ def describe_short(cfg, mode=None):
     filters"); describe() has the whole text."""
     from . import engines
     mode = mode or cfg["mode"]
-    if mode == "site_single":
-        return f"1 website EQ, {_many(cfg['site_single']['rows'], 'filter row')}"
-    if mode == "site_sweep":
-        n = len(engines.site_combos(cfg["site_sweep"]))
-        return _many(n, "website EQ")
     if mode == "best_fit":
         bf = cfg["best_fit"]
         if layouts.is_fixed(bf["layout"]):
@@ -578,14 +504,14 @@ def apply(cfg, values):
 
 
 # ---------------------------------------------------------------- time estimate (measured per-task costs)
-# The work is counted in single-task seconds (measured one at a time on this PC: a website run ~0.5 s, a fit
+# The work is counted in single-task seconds (measured one at a time on this PC: a fit
 # ~0.02 s + 0.012 s per filter for each start, more above ~12 filters) and turned into wall time with a factor per
 # kind of work. Many tasks at once slow each other down (shared cores and memory), so the factors are well above 1,
 # and a little more so the bigger the run (_crowd_slowdown(): fitted on 8 Best fit runs of 6 s to 3.7 min, three
 # measurements; within about 20%, as other work on the PC changes run times too). They start from runs measured
 # here and follow this PC's real run times after every run (learn()). ("fit_k" replaced "fit" when the fits got faster: an old "fit" value is ignored.)
 TIMING_PATH = os.path.join(paths.CACHE, "timing.json")
-DEFAULT_K = {"site": 2.1, "fit_k": 3.4, "grow_k": 1.5}
+DEFAULT_K = {"fit_k": 3.4, "grow_k": 1.5}
 # Growing (engines._grow_run): one fit grown to n filters took on one core about GROW_C × n³ seconds (2026-10-13,
 # grow_timing.py: 4 pairs, both penalties, 6 to 79 s to 32 filters, 37 on average; each step's time varies a lot);
 # with the audible pick most stop at 8-19 filters (the others at the same count): GROW_STOP is the estimate's
@@ -619,8 +545,8 @@ def _fit_key(cfg, mode):
     return "grow_k" if grown else "fit_k"
 
 
-def _work_of_run(cfg, mode, cached=True):
-    """(fixed seconds, website work, fitting work) of a run (cached: site runs done a moment ago are reused)."""
+def _work_of_run(cfg, mode):
+    """(fixed seconds, fitting work) of a run."""
     from . import engines
     w = pipeline.workers(cfg)
     if _fit_key(cfg, mode) == "grow_k":  # (one fit per limit, all at once while there are workers for them)
@@ -630,26 +556,12 @@ def _work_of_run(cfg, mode, cached=True):
         fp = engines.fight_penalties(bf)
         tasks = len(bf["gain_max"]) * len(bf["q_max"]) * len(fp)
         slower = sum(_penalty_slowdown(x) for x in fp) / len(fp)
-        return 1.2, 0.0, math.ceil(tasks / w) * GROW_C * stop ** 3 * slower
-    site_t = lambda rows: min(1.0, 0.05 + 0.06 * rows)
-    if mode == "site_single":
-        return 0.6 + site_t(cfg["site_single"]["rows"]), 0.0, 0.0
+        return 1.2, math.ceil(tasks / w) * GROW_C * stop ** 3 * slower
     if mode == "best_fit" and layouts.is_fixed(cfg["best_fit"]["layout"]):  # (one fit of the gains: well under a second)
         # (an EQ app with several band counts: 0.05 s more for each count. An estimate, from the 5 counts of
         # FxSound: 0.15 to 0.31 s together, measured 2026-11-24 on the 4 sample pairs of the samples folder, 3 runs
         # each)
-        return 0.6 + 0.05 * len(layouts.counts(cfg["best_fit"]["layout"])), 0.0, 0.0
-    sweep = cfg["site_sweep"]
-    if engines.sweep_size(sweep) <= engines.MAX_SITE_RUNS:
-        combos = engines.site_combos(sweep)
-        n_runs = len(combos)
-        site = sum(site_t(c[0]) for c in combos) / w * 1.15
-    else:  # (too many to list: counted from the lists, so the estimate stays instant; the run itself is refused)
-        n_runs = engines.sweep_size(sweep)
-        site = n_runs / len(sweep["filter_rows"]) * sum(map(site_t, sweep["filter_rows"])) / w * 1.15
-    reuse = cached and mode == "site_sweep" and pipeline.sweep_cached(cfg)
-    if mode == "site_sweep":
-        return (0.3, 0.0, 0.0) if reuse else (1.5, site, 0.0)
+        return 0.6 + 0.05 * len(layouts.counts(cfg["best_fit"]["layout"])), 0.0
     bf = device_settings(cfg["best_fit"])
     # (your own filters, when the fit may adjust them, are that many more filters in every fit)
     shelves = bool(bf.get("low_shelf")) + bool(bf.get("high_shelf")) + (0 if bf.get("start_keep", True) else _count_mine(bf))
@@ -663,29 +575,24 @@ def _work_of_run(cfg, mode, cached=True):
         tasks += [0.02 + 0.012 * n_mine + 0.00003 * n_mine ** 3]  # (times the limits below)
     fits = sum(tasks) * limits * sum(_penalty_slowdown(x) for x in engines.fight_penalties(bf))
     fit = max(fits / w * 1.15, max(tasks) if tasks else 0)
-    return 1.2, 0.0, fit
+    return 1.2, fit
 
 
 def estimate(cfg, mode=None):
     """Rough seconds for a run with these settings on this PC."""
     mode = mode or cfg["mode"]
-    fixed, site, fit = _work_of_run(cfg, mode)
-    k = _timing_factors()
-    return fixed + k["site"] * site + k[_fit_key(cfg, mode)] * _crowd_slowdown(fit) * fit
+    fixed, fit = _work_of_run(cfg, mode)
+    return fixed + _timing_factors()[_fit_key(cfg, mode)] * _crowd_slowdown(fit) * fit
 
 
 def learn(cfg, mode, seconds):
     """After a real run: move the factors toward what this PC actually took."""
-    fixed, site, fit = _work_of_run(cfg, mode, cached=False)  # (the run did all its work: service.py doesn't ask otherwise)
-    k = _timing_factors()
-    clip = lambda x: min(max(x, 0.3), 60.0)
-    if mode == "site_sweep" and site > 0.3:
-        k["site"] = 0.6 * k["site"] + 0.4 * clip((seconds - fixed) / site)
-    elif mode == "best_fit" and fit > 1.0:  # a short run is mostly start-up time: it says little about the fits
-        key = _fit_key(cfg, mode)
-        k[key] = 0.6 * k[key] + 0.4 * clip((seconds - fixed - k["site"] * site) / (_crowd_slowdown(fit) * fit))
-    else:
+    fixed, fit = _work_of_run(cfg, mode)
+    if mode != "best_fit" or fit <= 1.0:  # a short run is mostly start-up time: it says little about the fits
         return
+    k = _timing_factors()
+    key = _fit_key(cfg, mode)
+    k[key] = 0.6 * k[key] + 0.4 * min(max((seconds - fixed) / (_crowd_slowdown(fit) * fit), 0.3), 60.0)
     textfile.write_json(TIMING_PATH, {x: round(v, 3) for x, v in k.items()})
 
 
@@ -694,12 +601,8 @@ def fmt_time(s):
             f"~{s / 60:.1f} min" if s < 5400 else f"~{s / 3600:.1f} h")
 
 
-def auto_result(cfg, an, site=None):
-    """What /api/auto returns: the values (when automatic), the notes, the effective search and its time. site: what
-    /api/curves said of the Website values of the curves (eq.site_values.resolve): for a Website method, the gray
-    line's words and the website's fixed values in place of the automatic ones (their notes, and the search and its
-    time with them)."""
-    from . import site_values
+def auto_result(cfg, an):
+    """What /api/auto returns: the values (when automatic), the notes, the effective search and its time."""
     out = {"enabled": cfg["auto"]["enabled"]}
     eff = cfg
     manual = set(cfg["auto"].get("manual") or [])
@@ -710,23 +613,6 @@ def auto_result(cfg, an, site=None):
                    manual=[k for k in p["values"] if k in manual])
     else:
         out.update(values={}, notes=[], manual=[])
-    mode = cfg["mode"]
-    if isinstance(site, dict):
-        # (the Website values themselves are not in "values": they are never written into the settings, so a
-        # database's values can't stay there for Best fit; the page shows them from /api/curves' answer. The review
-        # of feature 5, 2026-11-26)
-        if site.get("applied") and cfg["auto"]["enabled"] and mode in site_values.SITE_MODES \
-                and isinstance(site.get("note"), str) and site["note"]:
-            out["notes"] = out["notes"] + [{"path": "site.profile", "text": site["note"]}]
-        vals = site.get("values") if site.get("applied") and cfg["auto"]["enabled"] else None
-        if isinstance(vals, dict):  # (the estimate with them: a sweep just run is known by its values)
-            eff = apply(copy.deepcopy(eff), {k: v for k, v in vals.items() if k in site_values.PATHS})
-        fixed = site_values.notes(site, mode)
-        if fixed:
-            # (a fixed value's line in place of the automatic one: the run uses the website's)
-            gone = {n["path"] for n in fixed if not n["path"].endswith("rows")}  # (the rows' own line stays)
-            out["notes"] = [n for n in out["notes"] if n["path"] not in gone] + fixed
-        eff = site_values.lock(copy.deepcopy(eff), site, mode)
     s = estimate(eff)
     out["seconds"], out["time"], out["search"] = round(s, 1), fmt_time(s), describe(eff)
     out["short"] = describe_short(eff)

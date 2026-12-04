@@ -19,8 +19,7 @@ It is a Windows desktop app (Python and Qt), not a website. It also operates wit
 
 - **Best fit:** this method adds filters one at a time. It keeps the minimum number of filters for the same sound as
   the target. The same sound is a difference of 0.25 dB or less at all frequencies, as the ear hears it. The EQ
-  stays in the limits of your EQ app (number of filters, Q, gain, frequency range). The app also has Website AutoEQ,
-  the AutoEQ method of the squig.link websites.
+  stays in the limits of your EQ app (number of filters, Q, gain, frequency range).
 - **Measurements and targets:** you can use your files. You can also search the online measurement databases
   (squig.link websites, AutoEq) and the files on your PC. The app compares more than one measurement of the same
   model. It changes targets for a different measurement rig (711 coupler, B&K 5128).
@@ -115,7 +114,7 @@ AppData if you installed the app. This repository does not contain your data.
 
 - [AutoEq](https://github.com/jaakkopasanen/AutoEq) by Jaakko Pasanen: the parametric EQ code in `app/eq/vendor/autoeq`
   (MIT) and the targets in `samples`.
-- [squig.link](https://squig.link) and its graph tool: the AutoEQ method in `app/eq/vendor/squiglink` (0BSD) and the
+- [squig.link](https://squig.link) and its graph tool: the curve code in `app/eq/vendor/squiglink` (0BSD) and the
   measurement databases.
 - [Equalizer APO](https://sourceforge.net/projects/equalizerapo/), which applies the EQ to each device.
 

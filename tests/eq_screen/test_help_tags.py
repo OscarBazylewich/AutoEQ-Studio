@@ -18,12 +18,11 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#compare-results", "#make-way", "#by
               "sa", "best_fit.filter_counts", "best_fit.freq_range", "best_fit.gain_min", "best_fit.gain_max",
               "best_fit.q_min", "best_fit.q_max", "best_fit.low_shelf_freq", "best_fit.start_filters",
               "best_fit.layout", "scoring.pick",
-              # (area 14: 6 boxes of the website methods, the 4 numbers of Your result, Number of filters, Calculate
-              # from these filters, 8 file formats, Sample rate, Smoothing level and CPU cores)
-              "site_single.freq_low", "site_sweep.freq_low", "site_sweep.freq_high", "site_sweep.q_min",
-              "site_sweep.q_max", "res.error", "res.preamp", "res.maxq", "res.boost", "fcounts", "f_retry",
+              # (area 14: the 4 numbers of Your result, Number of filters, Calculate from these filters, 8 file
+              # formats, Sample rate and CPU cores)
+              "res.error", "res.preamp", "res.maxq", "res.boost", "fcounts", "f_retry",
               "export.apo", "export.graphic", "export.poweramp", "export.uapp", "export.soundsource",
-              "export.voicemeeter", "export.rockbox", "export.convolution", "site.sample_rate", "site.smooth_level",
+              "export.voicemeeter", "export.rockbox", "export.convolution", "site.sample_rate",
               "performance.cores",
               # (area 15: Listen's Sound, Tone from … to, Volume, Same level, Hide the names, Ears, Left, Right and
               # Your EQs to compare)
@@ -39,17 +38,16 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#compare-results", "#make-way", "#by
               # of Remove (a device) and Presets, which have own tooltips of the survey that stay)
               "#dev-check", "#dev-rename", "#dev-eq-rename", "#prof-edit", "#dev-remove", "#presets",
               # (2026-11-27: the lines that both AIs' text audits call bloat; the owner let the survey's choices go)
-              "slot:target", "slot:measurement", "slot:method", "target_adjust.bass_gain", "target_adjust.bass_freq",
+              "slot:target", "slot:measurement", "target_adjust.bass_gain", "target_adjust.bass_freq",
               "target_adjust.bass_q", "target_adjust.halftilt_freq", "target_adjust.ear_gain",
               "target_adjust.ear_freq", "target_adjust.ear_q", "target_adjust.treble_gain",
               "target_adjust.treble_freq", "target_adjust.treble_q", "target_adjust.air_freq", "target_adjust.air_q",
               "best_fit.low_shelf", "best_fit.bands.freqs", "best_fit.bands.q", "best_fit.bands.gain_min",
-              "best_fit.bands.gain_max", "site_single.gain_min", "site_single.q_min", "x_name", "#opt-y",
-              "#pk-f-dl", "#hist-this", "history.keep", "history.eqd_before", "site.profile", "#files-folder",
+              "best_fit.bands.gain_max", "x_name", "#opt-y",
+              "#pk-f-dl", "#hist-this", "history.keep", "history.eqd_before", "#files-folder",
               "#onoff-matched", "#profiles-matched", "#tr-snap", "#tr-dashed", "#tr-shows", "#tr-target-line",
-              # (2026-11-28, the debate with Gemini: Normalization, the ABX test's row and Filter rows of Website
-              # AutoEQ; their words or their choices say it)
-              "site.normalization", "#snd-abx", "site_single.rows"}
+              # (2026-11-28, the debate with Gemini: the ABX test's row; its words say it)
+              "#snd-abx"}
 
 
 @pytest.mark.timeout(600)  # (the tracer's labels read and three Auto traces first)
@@ -111,23 +109,6 @@ def test_screen_reader_line_is_the_tooltip(eq_screen, check):
     check("help: Adjust…, Close of a manual EQ and the EQ graph: the line for a screen reader and the line "
           "in HELP are the words of the tooltip",
           set(found) == set(want) and all(got == (want[k],) * 3 for k, ws in found.items() for got in ws), found)
-
-
-def test_gain_ranges_texts_without_two_dots(eq_screen, check):
-    # (the owner, 2026-11-24: the gray example in the Gain ranges box was "e.g. -12..6, -12..12", and its tooltip
-    # gave "e.g., -12..6, -12..9". Since 2026-11-25 a row of two boxes for each range, with no example and no
-    # "low..high" text anywhere)
-    from PySide6.QtWidgets import QLineEdit, QWidget
-    from ui.help_texts import HELP, WIKI
-    st = eq_screen.page.settings
-    rows = st.adv_form.fields["site_sweep.gain_ranges"].box
-    texts = [w.toolTip() for w in rows.findChildren(QWidget)] + [w.accessibleName() for w in rows.findChildren(QWidget)]
-    texts += [w.placeholderText() for w in rows.findChildren(QLineEdit)] + [str(HELP["site_sweep.gain_ranges"])]
-    texts += [str(e) for s in WIKI["settings"] for e in s.get("items", []) if e.get("key") == "site_sweep.gain_ranges"]
-    texts.append(st.sweep_note.text())
-    check("settings: no text of Gain ranges writes a range with “..” (its tooltips, names, Help and the gray line "
-          "of the ranges tried)", len(texts) > 10 and not [t for t in texts if ".." in t],
-          [t for t in texts if ".." in t] or len(texts))
 
 
 def test_controls_without_a_tooltip(eq_screen, check):
@@ -309,10 +290,9 @@ def test_more_settings_without_a_help_line(eq_screen, check):
     from ui.help_texts import HELP
     page, st = eq_screen.page, eq_screen.page.settings
     fields = {**st.form.fields, **st.adv_form.fields}
-    limits = ["site_single.freq_low", "site_single.freq_high", "site_sweep.freq_low", "site_sweep.freq_high",
-              "site_sweep.q_min", "site_sweep.q_max", "site.smooth_level", "performance.cores"]
+    limits = ["performance.cores"]
     got = {p: fields[p].box.toolTip() for p in limits}
-    check("help: a box of the website methods, Smoothing level and CPU cores show only their limits, on one line",
+    check("help: CPU cores shows only its limits, on one line",
           all(t.startswith("Allowed: ") and "\n" not in t for t in got.values()), got)
     formats = ["export." + k for k in ("apo", "graphic", "poweramp", "uapp", "soundsource", "voicemeeter", "rockbox",
                                        "convolution")]
@@ -338,11 +318,7 @@ def test_more_settings_without_a_help_line(eq_screen, check):
     check("help: a number box whose line the survey changed shows the new line, then its limits",
           [t[0] for t in got.values()] == ["For a player or effect that also adds gain"]
           and all(len(t) == 2 and t[1].startswith("Allowed: ") for t in got.values()), got)
-    # (2026-11-27: the lines of Gain from … to and Q from … to of the website method removed, both AIs' text audits)
-    got = {p: fields[p].box.toolTip() for p in ("site_single.gain_min", "site_single.gain_max", "site_single.q_max")}
-    check("help: Gain from … to and Q from … to of the website method show only their limits, on one line",
-          all(t.startswith("Allowed: ") and "\n" not in t for t in got.values()), got)
-    got = {p: fields[p].box.toolTip() for p in ("site.profile", "export.preamp_rounding")}
+    got = {p: fields[p].box.toolTip() for p in ("export.preamp_rounding",)}
     check("help: a list or a tick box whose line the survey changed shows only the new line",
           got == {p: HELP[p][0] for p in got}, got)
     got = (page.name_edit.toolTip(), page.name_edit.accessibleName())

@@ -2,12 +2,10 @@
 
 load()      the measurement files and the target, read and averaged the way squiglink does (engines.load_curves),
             with the target converted to the measurement's rig when they differ (rigconv.py)
-run_mode()  one EQ method over those curves: its results, the one picked and the lowest-error one. The site's runs
-            and Best fit's fits use a pool of worker processes (workers()).
+run_mode()  one EQ method over those curves: its results, the one picked and the lowest-error one. Best fit's fits
+            use a pool of worker processes (workers()).
 """
 import copy
-import hashlib
-import json
 import os
 from concurrent.futures import ProcessPoolExecutor
 
@@ -41,18 +39,7 @@ def load(cfg, target_path, meas_paths):
         target_text = rigconv.convert_text(target_text, rig["conversion"])
     curves = engines.load_curves(cfg, meas_texts, target_text)
     curves["rig"] = rig
-    _LAST_TEXTS.update(key=_files_key(cfg, target_path, meas_paths), texts=(meas_texts, target_text))
     return curves, meas_texts, target_text
-
-
-# The texts load() read last, by the files, their times and the rig conversion switch: sweep_cached() is asked for
-# every time estimate (several per change of settings) and uses them instead of reading every file again
-_LAST_TEXTS = {}
-
-
-def _files_key(cfg, target_path, meas_paths):
-    return (bool(cfg["rig_convert"]["enabled"]), target_path, os.path.getmtime(target_path),
-            tuple((p, os.path.getmtime(p)) for p in meas_paths))
 
 
 # ---------------------------------------------------------------- worker processes
@@ -77,7 +64,7 @@ def free_memory():
         return None
 
 
-WORKER_RAM = 160 * 2**20  # about what a worker process uses (Python, numpy, scipy and V8 for the site's maths)
+WORKER_RAM = 160 * 2**20  # about what a worker process uses (Python, numpy, scipy)
 MAX_WORKERS = 61          # Windows' limit for a process pool
 
 
@@ -118,10 +105,6 @@ def check_run(mode, cfg, curves):
     problem = band_problem(curves, cfg["scoring"]["band_hz"])
     if problem:
         raise ValueError(problem)
-    if "site_sweep" in used and engines.sweep_size(cfg["site_sweep"]) > engines.MAX_SITE_RUNS:
-        raise ValueError(f"Too many website EQs to calculate: {engines.sweep_size(cfg['site_sweep']):,} (max "
-                         f"{engines.MAX_SITE_RUNS:,}). Reduce the number of values in Settings › Filter rows to try "
-                         f"and More settings › Website best settings.")
     fixed = mode == "best_fit" and layouts.is_fixed(cfg["best_fit"]["layout"])
     if fixed:
         freqs = layouts.bands(cfg["best_fit"])[0]
@@ -142,55 +125,14 @@ def check_run(mode, cfg, curves):
                          f"or in Your result.")
 
 
-# The last few site sweeps' results, by their inputs and settings: the site's AutoEQ gives the same result for the
-# same curves and settings every time, so a sweep just run isn't run again.
-_SWEEPS = {}
-_SWEEPS_KEPT = 4
-
-
-def _sweep_key(cfg, meas_texts, target_text):
-    blob = json.dumps([meas_texts, target_text, cfg["site"], cfg.get("target_adjust"), cfg["site_sweep"], cfg["scoring"],
-                       cfg.get("panel")],
-                      sort_keys=True, default=str)
-    return hashlib.sha1(blob.encode("utf-8", "replace")).hexdigest()
-
-
-def _remember_sweep(key, results):
-    _SWEEPS.pop(key, None)
-    _SWEEPS[key] = copy.deepcopy(results)
-    while len(_SWEEPS) > _SWEEPS_KEPT:
-        _SWEEPS.pop(next(iter(_SWEEPS)))
-
-
-def sweep_cached(cfg):
-    """Has the site sweep for the selected files and these settings been run recently (so a run needn't repeat it)?"""
-    if not _SWEEPS:
-        return False
-    try:
-        target, meas = inputs.selected(cfg)
-        if _LAST_TEXTS.get("key") == _files_key(cfg, target, meas):
-            meas_texts, target_text = _LAST_TEXTS["texts"]  # (the target converted as the run converts it)
-        else:
-            meas_texts, target_text = [inputs.read_text(p) for p in meas], inputs.read_text(target)
-        return _sweep_key(cfg, meas_texts, target_text) in _SWEEPS
-    except (OSError, ValueError, KeyError):
-        return False
-
-
 def run_mode(mode, cfg, curves, meas_texts, target_text, progress=None, cancel=None, seeds=(), counts=None):
     """Run one EQ method. progress(done, total, message) reports as it goes; cancel (an Event) stops it (raises
-    engines.Cancelled). seeds: site results for Best fit to start from (none since 1.0.9: none are run for it).
+    engines.Cancelled). seeds: EQs for Best fit to start from ([{"filters", "rms"}]; the app gives none).
     counts: for a graphic EQ app with several band counts, only these (engines.graphic_run; None: all).
-    Returns {"results": [...], "pick": the one picked, "best": the lowest error, "reused_sweep": site runs reused}."""
+    Returns {"results": [...], "pick": the one picked, "best": the lowest error}."""
     say = progress or (lambda *a: None)
     check_run(mode, cfg, curves)
-    reused = False
-    if mode == "site_single":
-        say(0, 1, "Website AutoEQ: in progress")
-        results = engines.site_single(cfg, curves, meas_texts, target_text)
-    elif mode == "site_sweep":
-        results, reused = _site_sweep(cfg, curves, meas_texts, target_text, say, cancel)
-    elif mode == "best_fit" and layouts.is_fixed(cfg["best_fit"]["layout"]):
+    if mode == "best_fit" and layouts.is_fixed(cfg["best_fit"]["layout"]):
         # (one fit, or one for each band count of an EQ app with several: the count in done/total, the same
         # message; in this process, they take a fraction of a second together)
         msg = f"Best fit: adjusting band gains ({layouts.name(cfg['best_fit']['layout'])})"
@@ -200,7 +142,7 @@ def run_mode(mode, cfg, curves, meas_texts, target_text, progress=None, cancel=N
         bf = cfg["best_fit"]
         # (your own filters, kept or adjusted, are in every result: they take room from the device's)
         cfg["best_fit"] = layouts.device_settings(bf, len(exports.parse_filters(bf.get("start_filters", ""))))
-        results, reused = _best_fit(cfg, curves, meas_texts, target_text, say, cancel, seeds)
+        results = _best_fit(cfg, curves, say, cancel, seeds)
     else:
         raise ValueError(f"Unknown EQ method: {mode}")
     # parallel runs finish in any order: sort by settings so ids and ties are repeatable (the fighting-filter penalty
@@ -211,27 +153,12 @@ def run_mode(mode, cfg, curves, meas_texts, target_text, progress=None, cancel=N
         r["id"] = i
         r["mode"] = mode
     chosen, best, case = engines.pick(results, cfg["scoring"], curves, cfg["scoring"]["band_hz"])
-    return {"results": results, "pick": chosen, "best": best, "pick_case": case, "reused_sweep": reused}
+    return {"results": results, "pick": chosen, "best": best, "pick_case": case}
 
 
-def _site_sweep(cfg, curves, meas_texts, target_text, say, cancel):
-    """(results, reused): the site's AutoEQ for every combination of the sweep's settings."""
-    key = _sweep_key(cfg, meas_texts, target_text)
-    if key in _SWEEPS:
-        say(1, 1, "Website AutoEQ: reusing cached results")
-        return copy.deepcopy(_SWEEPS[key]), True
-    combos = engines.site_combos(cfg["site_sweep"])
-    say(0, len(combos), f"Website AutoEQ: {len(combos)} EQs to calculate")
-    with ProcessPoolExecutor(workers(cfg), initializer=engines.site_worker_init,
-                             initargs=(cfg, meas_texts, target_text)) as pool:
-        results = engines.site_sweep(pool, cfg, curves, lambda d, t: say(d, t, f"Website AutoEQ: {d}/{t} EQs"), cancel)
-    _remember_sweep(key, results)
-    return results, False
-
-
-def _best_fit(cfg, curves, meas_texts, target_text, say, cancel, seeds):
-    """(results, reused): Best fit's fits in a pool of worker processes (seeds: site results to start from, when a
-    caller gives them; the "Seed with site results" setting went in 1.0.9: it changed nothing measurable)."""
+def _best_fit(cfg, curves, say, cancel, seeds):
+    """Best fit's fits in a pool of worker processes (seeds: EQs to start from, when a caller gives them; the "Seed
+    with site results" setting went in 1.0.9: it changed nothing measurable)."""
     bf = cfg["best_fit"]
     # (each task sets its own fighting-filter penalty: the workers start with the first)
     penalties = {"gain_penalty": bf["gain_penalty"], "fight_penalty": engines.fight_penalties(bf)[0],
@@ -240,8 +167,7 @@ def _best_fit(cfg, curves, meas_texts, target_text, say, cancel, seeds):
     bf_args = (curves, cfg["scoring"]["band_hz"], cfg["site"]["sample_rate"], penalties, shared)
     with ProcessPoolExecutor(workers(cfg), initializer=engines.bestfit_worker_init, initargs=bf_args) as pool:
         msg = "Best fit (adding filters)" if shared else "Calculated EQs"
-        results = engines.bestfit(pool, cfg, curves, seeds, lambda d, t: say(d, t, f"{msg}: {d}/{t}"), cancel, shared)
-    return results, False
+        return engines.bestfit(pool, cfg, curves, seeds, lambda d, t: say(d, t, f"{msg}: {d}/{t}"), cancel, shared)
 
 
 def result_summary(r):

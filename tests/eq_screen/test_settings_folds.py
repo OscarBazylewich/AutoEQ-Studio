@@ -59,22 +59,6 @@ def test_handing_a_value_back(eq_screen, fold, check):
           "best_fit.filter_counts" not in page.S["auto"]["manual"] and f.tag.text() == "default", page.S["auto"]["manual"])
 
 
-def test_website_profile(eq_screen, fold, check):
-    # (feature 5, 2026-11-26: the list has every website, and the values come with the curves, eq.site_values: a
-    # choice copies no preset, and a value typed is yours, the choice kept)
-    page, st = eq_screen.page, fold["st"]
-    before = dict(page.S["site"])
-    st.changed("site.profile", "site:https://hbb.squig.link/")
-    chosen = dict(page.S["site"])
-    st.changed("site.smooth_level", chosen["smooth_level"] + 1)
-    check("ui: settings: Which website to copy changes no value itself; a Website value typed is yours and the choice "
-          "stays", chosen == dict(before, profile="site:https://hbb.squig.link/")
-          and page.S["site"]["profile"] == "site:https://hbb.squig.link/"
-          and "site.smooth_level" in page.S["auto"]["manual"], (chosen, page.S["site"]["profile"]))
-    st.make_auto("site.smooth_level")
-    st.changed("site.profile", before["profile"])
-
-
 def test_automatic_settings_off(eq_screen, fold, check):
     st, f = fold["st"], fold["f"]
     st.auto_switched(False)
@@ -92,30 +76,24 @@ def test_rows_say_the_condition(eq_screen, check, monkeypatch):
     page, st = eq_screen.page, eq_screen.page.settings
     said = []
     monkeypatch.setattr(page, "status", lambda text, *a, **k: said.append(text))
-    kept = (json.loads(json.dumps(page.S["auto"])), page.S["mode"])
-    rows, more = {}, {}
+    kept = json.loads(json.dumps(page.S["auto"]))
+    rows = {}
     try:
         for on in (True, False):
             st.auto_switched(on)
             rows[on] = st.fold.summary.text()
-        for mode in ("best_fit", "site_sweep", "site_single"):
-            page.set_mode(mode)
-            more[mode] = st.adv.summary.text()
+        more = st.adv.summary.text()
     finally:
-        page.S["auto"], page.S["mode"] = kept
+        page.S["auto"] = kept
         page.changed()
         st.refresh()
     tips = {h.text(): h.toolTip() for h in st.adjust().dlg.findChildren(QLabel) if h.text() in ("Value", "Hz", "Q")}
     check("ui: settings: the Settings row says the fit range, with no \"automatic\" or \"manual\" before it, and the "
           "code's switch puts no message in the status line",
           all(r.startswith("Fit range ") and " · " not in r for r in rows.values()) and said == [], (rows, said))
-    check("ui: settings: the More settings row lists the layout and the limits only with Best fit, and the search "
-          "ranges only with Website AutoEQ: find the best settings",
-          # (CPU cores only with the two methods that use it, in their tabs: 2026-11-27)
+    check("ui: settings: the More settings row lists the layout, the limits, the CPU and the saved files",
           # (History has no tab there since 2026-11-27: its tick box is at the top of the History window)
-          more == {"best_fit": "Layout, limits, CPU, website values and saved files",
-                   "site_sweep": "Search ranges, CPU, website values and saved files",
-                   "site_single": "Website values and saved files"}, more)
+          more == "Layout, limits, CPU, and saved files", more)
     check("ui: Adjust…: the column title Value has no tooltip (the ⓘ after it has the words); Hz and Q have theirs",
           tips == {"Value": "", "Hz": "Shelf start frequency, or center frequency for half-tilt and ear gain",
                    "Q": "Shelf slope, or ear gain width"}, tips)

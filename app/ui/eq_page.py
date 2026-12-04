@@ -45,7 +45,7 @@ from ui.eq_page_handles import EqHandles
 from ui.eq_page_history import EqHistory
 from ui.eq_page_kept import EqKept
 from ui.eq_page_live import EqLive
-from ui.eq_page_parts import FORMAT_NAMES, MODE_HINT, Notices, label
+from ui.eq_page_parts import FORMAT_NAMES, Notices, label
 from ui.eq_page_result import EqResult
 from ui.window_parts import not_opened
 
@@ -317,8 +317,6 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         # (none chosen, or an app no longer listed: the gray placeholder "Select your EQ app")
         self.app_combo.setCurrentIndex(self.app_combo.findData(S.get("eq_app")) if S.get("eq_app") else -1)
         self.app_note.setText(self.app_note_text(S.get("eq_app") or ""))
-        self.mode_combo.setCurrentIndex(max(0, self.mode_combo.findData(S["mode"])))
-        self.mode_hint.setText(MODE_HINT.get(S["mode"], ""))
         on = [FORMAT_NAMES[k] for k in list(FORMAT_NAMES) if S["export"].get(k)]
         if hasattr(self, "formats_line"):
             self.formats_line.setText("Will save: " + ", ".join(on) if on else
@@ -333,8 +331,8 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         a = self.eq_app(key) if key not in ("", "other") else None
         if a:
             import html
-            own = self.S["best_fit"].get("layout") == a.get("layout") or a.get("kind") == "site" \
-                or key != (self.S.get("eq_app") or "")  # (another app, as the Guide shows it: its own limits)
+            # (another app, as the Guide shows it: its own limits)
+            own = self.S["best_fit"].get("layout") == a.get("layout") or key != (self.S.get("eq_app") or "")
             # (the text survey, 2026-11-23: the app's one line of limits, eq_apps "note", with no steps to load the
             # EQ. For an app with "approx" the sentence about band shapes follows, in the user's words of area 2 of
             # the survey. The line and that sentence have no period of their own: each gets one only when more
@@ -363,13 +361,11 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         return next((a for a in self.meta.get("eq_apps", []) if a["key"] == key), None)
 
     def choose_app(self, key):
-        """Your EQ app: its limits and its file (AutoEQ Local's settings.js applyEqApp): the method that makes its
-        EQ, its layout, a graphic EQ's slider range and steps, and Save writing exactly its file."""
+        """Your EQ app: its limits and its file (AutoEQ Local's settings.js applyEqApp): its layout, a graphic EQ's
+        slider range and steps, and Save writing exactly its file."""
         S, a = self.S, self.eq_app(key)
         before = self.eq_app()
         S["eq_app"] = key
-        was = S["mode"]
-        S["mode"] = "site_sweep" if a and a["kind"] == "site" else "best_fit"
         S["best_fit"]["layout"] = a["layout"] if a else "any"
         if a and a["kind"] == "graphic":
             self.apply_bands(a)
@@ -382,25 +378,12 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         for f in exports.FORMATS:
             S["export"][f] = f == file
         self.app_chosen()
-        self.changed(curves=self.site_values_change(was, S["mode"]))
+        self.changed()
         if off:  # (said at Your EQ app, the control you used: UI-RULES 24. Gemini's finding 13, 2026-11-27)
             names = [FORMAT_NAMES.get(f, f) for f in off]
             words = names[0] if len(names) == 1 else (" and ".join(names) if len(names) == 2
                                                       else ", ".join(names[:-1]) + ", and " + names[-1])
             self.status(f"Unticked {words} in More settings › Saved files")
-
-    def refresh_auto(self):
-        """The automatic settings (EqGraph's). On Manual they are Best fit's, whatever the method chosen on
-        Automatic: Calculate from these filters runs Best fit with them (the control audit's item E, 2026-11-27;
-        Settings shows only the fit range there, and its line in About these settings). The method chosen stays."""
-        if getattr(self, "way", "auto") != "hand" or self.S["mode"] == "best_fit":
-            EqGraph.refresh_auto(self)
-            return
-        was, self.S["mode"] = self.S["mode"], "best_fit"
-        try:
-            EqGraph.refresh_auto(self)
-        finally:
-            self.S["mode"] = was
 
     def apply_bands(self, a):
         """A graphic EQ app's sliders: its range and steps, or the defaults when it states none (settings.js)."""
@@ -413,17 +396,6 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         return {"gain_min": max(g[0], lim.get("best_fit.bands.gain_min", {}).get("min", -1e9)),
                 "gain_max": min(g[1], lim.get("best_fit.bands.gain_max", {}).get("max", 1e9)),
                 "step": a.get("bands_step") or d["step"]}
-
-    def set_mode(self, mode):
-        was = self.S["mode"]
-        self.S["mode"] = mode
-        self.changed(curves=self.site_values_change(was, mode))
-
-    def site_values_change(self, was, mode):
-        """Do the curves change from method was to mode? Between Best fit and a Website method they do, with Which
-        website to copy not Other: only the Website methods follow the website's values (eq.site_values)."""
-        web = ("site_single", "site_sweep")
-        return (was in web) != (mode in web) and self.S["site"].get("profile") != "custom"
 
     # ---------------------------------------------------------------- a picture dropped on the page (Qt's own handlers)
     def dragEnterEvent(self, e):

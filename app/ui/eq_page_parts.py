@@ -1,6 +1,5 @@
-"""Make an EQ's shared names and small helpers: ui/eq_page.py and its parts use them (guide_eq.py's MODE_HINT, the
-words of the ⓘ after Method; listen.py's MODE_SHORT; and tests/eq_screen/test_run_and_result.py's
-file_base_name are imported through ui/eq_page.py).
+"""Make an EQ's shared names and small helpers: ui/eq_page.py and its parts use them (listen.py's MODE_SHORT and
+tests/eq_screen/test_run_and_result.py's file_base_name are imported through ui/eq_page.py).
 """
 from PySide6.QtCore import QObject, QRect, QSize, Qt, Signal
 from PySide6.QtWidgets import QLabel, QLayout, QStyle, QStyleOptionComboBox, QStylePainter, QWidget
@@ -12,11 +11,9 @@ from ui.search_combo import SearchCombo
 FORMAT_NAMES = {"apo": "Equalizer APO / squig.link (.txt)", "graphic": "GraphicEQ for Wavelet (.txt)",
                 "poweramp": "Poweramp (.json)", "uapp": "USB Audio Player PRO (.xml)", "soundsource": "SoundSource (.txt)",
                 "voicemeeter": "Voicemeeter (.xml)", "rockbox": "Rockbox (.cfg)", "convolution": "impulse response (.wav)"}  # (AutoEQ Local's export.js)
+# (the two Website names: an EQ of History made with a Website AutoEQ method, which went in 1.7.16)
 MODE_SHORT = {"site_single": "Website AutoEQ", "site_sweep": "Website best settings", "best_fit": "Best fit",
               "manual": "Manual"}
-MODE_HINT = {"best_fit": "Closest match to the target for your EQ app or device",
-             "site_sweep": "Finds the best settings for squig.link / listener800 web AutoEQ",
-             "site_single": "Uses a single fixed set of web AutoEQ parameters"}
 TICKS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]
 # (what pasted text can be: the words over the box of Listen's Paste filters window and the ⓘ of Manual's Filters
 # box, which read pasted text the same way)

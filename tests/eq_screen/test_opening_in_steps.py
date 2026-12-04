@@ -226,13 +226,13 @@ def test_each_part_placed_in_the_step_that_makes_it(ahead, check):
     def headings(form):
         return [lab.text() for lab in form.findChildren(QLabel) if lab.property("role") == "section"]
     adv, form = page.settings.adv_form, page.settings.form
-    cell = adv.fields["site.profile"].box.parentWidget().parentWidget().parentWidget()  # (its cell: label, then box)
-    lab = next(w for w in cell.findChildren(QLabel) if w.text() == "Which website to copy")
+    cell = adv.fields["site.sample_rate"].box.parentWidget().parentWidget().parentWidget()  # (its cell: label, then box)
+    lab = next(w for w in cell.findChildren(QLabel) if w.text() == "Sample rate")
     from PySide6.QtWidgets import QVBoxLayout
     cl = cell.layout()  # (More settings is closed: its parts are placed by their layouts, not drawn yet)
-    above = isinstance(cl, QVBoxLayout) and qt.layout_parts(cl)[:2] == [lab, adv.fields["site.profile"].parentWidget()]
+    above = isinstance(cl, QVBoxLayout) and qt.layout_parts(cl)[:2] == [lab, adv.fields["site.sample_rate"].parentWidget()]
     names = {p: adv.fields[p].box.accessibleName() if p in adv.fields else None
-             for p in ("best_fit.layout", "site.profile", "export.extra_headroom", "performance.cores")}
+             for p in ("best_fit.layout", "site.sample_rate", "export.extra_headroom", "performance.cores")}
     seen = {"cards in order": cards == want, "a stretch last": bool(parts) and parts[-1] is None,
             "Adjust… last on the Target row": target_last is page.settings.adjust_btn,
             "Settings and More settings in EQ method": slot == [page.settings.fold, page.settings.adv],
@@ -247,11 +247,10 @@ def test_each_part_placed_in_the_step_that_makes_it(ahead, check):
           "above its box, its boxes named for a screen reader)",
           seen["cards in order"] and seen["a stretch last"] and seen["Adjust… last on the Target row"]
           and seen["Settings and More settings in EQ method"]
-          and seen["Settings' sections"] == ["Website AutoEQ: one set", "Website AutoEQ: find the best settings",
-                                             "Best fit", "Error and selection"]
-          and seen["More settings' tabs"] == ["Best fit", "Website best settings", "Website", "Saved files"]
+          and seen["Settings' sections"] == ["Best fit", "Error and selection"]
+          and seen["More settings' tabs"] == ["Best fit", "Saved files"]
           and seen["a label above its box"]
-          and names == {"best_fit.layout": "Layout", "site.profile": "Which website to copy",
+          and names == {"best_fit.layout": "Layout", "site.sample_rate": "Sample rate",
                         "export.extra_headroom": "More headroom (dB)",
                         "performance.cores": "CPU cores (0 = all but 1)"}
           and seen["shown"] == [True] and seen["opening shown"] is False,

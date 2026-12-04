@@ -10,11 +10,6 @@ keys, the names and the platforms with eq_apps.py. An app added there gets its s
 """
 
 LOAD_EQ = [
-    ("Web", [
-        ("squiglink", "squig.link (the website's EQ)",
-         "The Website methods make the same EQ as its AutoEQ. You can also import the saved file in its EQ (maximum "
-         "20 filters)."),
-    ]),
     ("Windows", [
         ("apo", "Equalizer APO",
          "Click “Save filters”. Then add the file in its “Configuration Editor” (or copy the file into its config "

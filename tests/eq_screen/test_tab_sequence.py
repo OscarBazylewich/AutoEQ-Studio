@@ -167,12 +167,13 @@ def test_tab_at_the_parts_made_after_the_cards_under_them(eq_screen, check):
           "Measurement; Shift+Tab goes the opposite way (Adjust… came after EQ method's buttons)",
           got == [adjust, rig, page.measurement_combo, add, rig], [_name(w) for w in got])
     fold, more = page.settings.fold.btn, page.settings.adv.btn
-    got = [_tab(page, page.mode_combo)[0], _tab(page, fold)[0], _tab(page, more)[0],
+    hand = page.way_btns["hand"]
+    got = [_tab(page, hand)[0], _tab(page, fold)[0], _tab(page, more)[0],
            _tab(page, page.run_btn, Qt.Key_Backtab)[0], _tab(page, fold, Qt.Key_Backtab)[0]]
-    check("eq page: Tab on Method goes to Settings, then to More settings, then to Calculate; Shift+Tab on Calculate "
-          "goes to More settings, and on Settings to Method (Tab on Method went to Calculate: Settings and More "
-          "settings came after EQ method's buttons)",
-          got == [fold, more, page.run_btn, more, page.mode_combo], [_name(w) for w in got])
+    check("eq page: Tab on the tab Manual goes to Settings, then to More settings, then to Calculate; Shift+Tab on "
+          "Calculate goes to More settings, and on Settings to the tab Manual (Settings and More settings came after "
+          "EQ method's buttons)",
+          got == [fold, more, page.run_btn, more, hand], [_name(w) for w in got])
 
 
 def test_tab_sequence_with_no_result(eq_screen, check):
@@ -219,7 +220,7 @@ def test_tab_sequence_with_no_result(eq_screen, check):
         form.show_tab(was[2])
     check("eq page: with no result, the Tab sequence goes down the page (never back up, nor back to the left in a "
           "row), stops at every control that shows, and Shift+Tab goes the opposite way: Automatic, Settings "
-          "open, More settings open on each of its tabs, and Manual", not wrong and len(tabs) >= 3, (wrong, tabs))
+          "open, More settings open on each of its tabs, and Manual", not wrong and len(tabs) == 2, (wrong, tabs))
     check("eq page: in More settings, Tab goes from More settings through the tabs' buttons, then to the settings of "
           "the tab shown (each button came after its own tab's settings)",
           tab_row == [f"QPushButton {words!r}" for words in tabs], (tab_row, list(tabs)))

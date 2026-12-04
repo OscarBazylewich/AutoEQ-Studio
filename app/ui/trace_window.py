@@ -2252,10 +2252,9 @@ class TraceWindow(QWidget):
         name = self.comp.currentData()
         if not name:
             raise ValueError(SELECT_TARGET if self.comp.count() > 0 else NO_TARGETS)
-        S = self.page.S
-        # (as it is: the site's graph smoothing off, which would round off its peaks; its level is evened out later)
+        # (as it is: the graph's smoothing off, which would round off its peaks; its level is evened out later)
         r = self.page.svc.call("/api/preview", {"src": "app", "kind": "target", "names": [name],
-                                                "settings": dict(S, site=dict(S["site"], smooth_level=0))})
+                                                "settings": self.page.S, "unsmoothed": True})
         if r.get("error"):
             raise ValueError(r["error"])
         f = [20.0]

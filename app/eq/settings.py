@@ -3,7 +3,7 @@
 with values in range: load(), with_auto() and clamp() make sure of that, whatever a hand edit or an old preset left
 in the file.
 
-Settings are addressed by dotted paths ("site_sweep.q_max", "scoring.band_hz.1": the second item of a list):
+Settings are addressed by dotted paths ("best_fit.q_max", "scoring.band_hz.1": the second item of a list):
 ui\\forms.py binds its boxes to them, and LIMITS, CHOICES and the automatic settings use them too.
 """
 import copy
@@ -21,31 +21,25 @@ import textfile
 PATH = paths.SETTINGS_PATH
 PRESET_DIR = paths.PRESET_DIR
 
-MODES = {  # (in the method list's order: by where the EQ goes, the most used first)
-    "best_fit": "Best fit",
-    "site_sweep": "Website AutoEQ (find the best settings)",
-    "site_single": "Website AutoEQ (one set)",
-}
+# (one method since 1.7.16: the two Website AutoEQ methods went, the user, 2026-12-04. A run of History made with
+# one keeps its "mode", "site_sweep" or "site_single")
+MODES = {"best_fit": "Best fit"}
 
 DEFAULTS = {
     "mode": "best_fit",
     "eq_app": "",  # the EQ app or device the EQ is for (eq_apps.py); "" = not chosen yet, "other" = not listed
     "files": {"active_target": "", "excluded": []},
-    # (profile: where the 7 Website values come from, eq.site_values: "auto" = the database of the measurement,
-    # "custom" = Other (none is changed), "site:<url>" = that website. The values here are the app's own: Best fit's)
-    "site": {"profile": "auto", "scale_smoothing": 0.2, "smooth_level": 3, "normalization": "Hz~",
-             "norm_hz": 500, "norm_db": 60, "phon_table": "ISO 226:2023", "treble_start_from": 15000,
-             "sample_rate": 48000},
+    # (how the curves are made before a fit, engines.load_curves: the level of the two curves set equal around
+    # norm_hz, a light smoothing. Only the sample rate has a box: the others are fixed, clamp(); no other value did
+    # better for Best fit, BENCHMARKS.md, the curve values, 2026-12-04)
+    "site": {"scale_smoothing": 0.2, "smooth_level": 3, "normalization": "Hz~", "norm_hz": 500, "norm_db": 60,
+             "phon_table": "ISO 226:2023", "sample_rate": 48000},
     "target_adjust": {"tilt": 0.0, "bass_gain": 0.0, "bass_freq": 105, "bass_q": 0.707,
                       "halftilt_gain": 0.0, "halftilt_freq": 630, "ear_gain": 0.0, "ear_freq": 3000, "ear_q": 1.0,
                       "treble_gain": 0.0, "treble_freq": 2500, "treble_q": 0.42,
                       "air_gain": 0.0, "air_freq": 10000, "air_q": 0.707},
     "scoring": {"band_hz": [20, 10000], "pick": "audible", "ear_db": 0.25,
                 "priority": ["n_filters", "max_q", "max_boost"]},
-    "site_single": {"rows": 8, "freq_low": 20, "freq_high": 12000, "gain_min": -12, "gain_max": 6,
-                    "q_min": 0.5, "q_max": 3},
-    "site_sweep": {"filter_rows": [4, 5, 6, 7, 8, 9, 10], "freq_low": 20, "freq_high": [8000, 10000, 12000, 16000],
-                   "gain_ranges": [[-12, 6], [-12, 9], [-16, 16]], "q_min": 0.5, "q_max": [1, 2, 3, 4]},  # (within LIMITS)
     "best_fit": {"filter_counts": list(range(1, 11)), "freq_range": [20, 16000], "gain_min": -12,
                  "gain_max": [6, 9], "q_min": 0.5, "q_max": [1, 2, 3, 5], "low_shelf": False, "high_shelf": False,
                  "low_shelf_freq": [20, 400], "high_shelf_freq": [1000, 16000],
@@ -88,30 +82,12 @@ DEFAULTS = {
 
 # The settings the automatic configuration sets, per EQ method ("all": every method).
 AUTO_PATHS = {
-    # (the 7 Website values: eq.site_values fills them, from the measurement's database for the Website methods)
-    "all": ["scoring.band_hz.1", "site.treble_start_from", "site.scale_smoothing", "site.smooth_level",
-            "site.normalization", "site.norm_hz", "site.norm_db", "site.phon_table"],
-    "site_single": ["site_single.rows", "site_single.freq_high", "site_single.gain_min", "site_single.gain_max",
-                    "site_single.q_max"],
-    "site_sweep": ["site_sweep.filter_rows", "site_sweep.freq_high", "site_sweep.gain_ranges", "site_sweep.q_max",
-                   "scoring.pick", "scoring.ear_db"],
+    "all": ["scoring.band_hz.1"],
     "best_fit": ["best_fit.filter_counts", "best_fit.freq_range.1", "best_fit.gain_min", "best_fit.gain_max",
                  "best_fit.q_max", "best_fit.low_shelf", "best_fit.high_shelf", "best_fit.fight_penalty",
                  "scoring.pick", "scoring.ear_db"],
 }
 ALL_AUTO_PATHS = list(dict.fromkeys(p for ps in AUTO_PATHS.values() for p in ps))
-
-# The two presets of "Which website to copy" before 2026-11-26, for clamp()'s rule for settings saved with them (the
-# list now has every website: eq.site_values). listener800: config_5128iem.js + its graphtool.js (its dB mode uses
-# ISO 226:2023 tables). squig.link lab: equalizer.js TrebleStartFrom 7000, its graphtool smoothing (level 5, 0.01
-# scale = 0.1 here) and its default "dB" levelling at 60 phon with the ISO 226:2003 tables (the usual set of
-# squig.link websites: eq.site_values.USUAL).
-OLD_PROFILES = {"listener800": {"treble_start_from": 15000, "scale_smoothing": 0.2, "smooth_level": 3,
-                                 "normalization": "Hz~", "norm_hz": 500, "norm_db": 60, "phon_table": "ISO 226:2023"},
-                 "squig.link lab": {"treble_start_from": 7000, "scale_smoothing": 0.1, "smooth_level": 5,
-                                    "normalization": "dB", "norm_hz": 500, "norm_db": 60,
-                                    "phon_table": "ISO 226:2003"}}
-
 
 # ---------------------------------------------------------------- limits and choices
 # Floors and ceilings for every numeric setting: each one is a measured need, a hard limit of the code or file that
@@ -119,8 +95,6 @@ OLD_PROFILES = {"listener800": {"treble_start_from": 15000, "scale_smoothing": 0
 # with their data, so a limit can be checked again). "int" rounds to whole numbers; "list" settings apply the limits
 # to every value.
 # - Frequencies: 20 Hz-20 kHz, the range every curve in the app is on (a value outside it acts on no data).
-# - The website's AutoEQ (site_*): what its own code clamps its inputs to (graphtool_parts.js runAutoEQ: 20 Hz-20 kHz,
-#   whole dB from -20 to +20, Q 0.1-5), and 20 filter rows, what the site's EQ panel imports.
 # - Boost, cut and Q for Best fit, its fixed bands and the filter editor: what 99.9% of 3,000 real measurements
 #   need to reach their rig's target over the range the app scores (tools/limits_survey.py: boost 34.4 dB, cut
 #   15.5 dB, the narrowest peak or dip Q 27.0). The editor also takes every EQ app's own range (Voicemeeter's cut
@@ -131,15 +105,10 @@ OLD_PROFILES = {"listener800": {"treble_start_from": 15000, "scale_smoothing": 0
 # - Best fit's filter counts: up to 32 (filter_count_test.py, fitted with up to 40: the simplest result within 0.1 dB
 #   never took more than 22, and 36-40 changed what another unit gets by 0.003 dB).
 # - Penalties: 1 is where a dB of penalty costs as much as a dB of error (beyond it the fit stops correcting).
-# - Phon: ISO 226's equal-loudness contours are defined from 20 to 90 phon.
-# - Smoothing: strength = smooth_level x 0.1 x scale_smoothing; at 2 a third-octave peak at 3 kHz or an octave-wide
-#   one at 100 Hz is already halved, so the two limits allow 2 at most (the site profiles use 0.05-0.06).
 # - Saving: extra headroom up to Rockbox's +24 dB, the most any player the app writes for can boost; Q decimals up to
 #   4 (a 4th decimal changes an EQ by at most 0.003 dB, a 5th by nothing measurable).
 _HZ = {"min": 20, "max": 20000, "unit": "Hz"}
 _HZ_INT = {**_HZ, "int": True}
-_SITE_DB = {"min": -20, "max": 20, "unit": "dB", "int": True}
-_SITE_Q = {"min": 0.1, "max": 5}
 _Q = {"min": 0.03, "max": 27}
 _CUT = {"min": -16, "max": 0, "unit": "dB"}
 _BOOST = {"min": 0, "max": 35, "unit": "dB"}
@@ -148,14 +117,6 @@ LIMITS = {
     "target_adjust.tilt": {"min": -_ADJ["tilt"], "max": _ADJ["tilt"], "unit": "dB/oct"},
     **{f"target_adjust.{k}_gain": {"min": -_ADJ[k], "max": _ADJ[k], "unit": "dB"} for k in ("bass", "halftilt", "ear", "treble", "air")},
     **{f"target_adjust.{k}_freq": _HZ for k in ("bass", "halftilt", "ear", "treble", "air")},
-    "site_single.rows": {"min": 1, "max": 20, "int": True},
-    "site_single.freq_low": _HZ_INT, "site_single.freq_high": _HZ_INT,
-    "site_single.gain_min": _SITE_DB, "site_single.gain_max": _SITE_DB,
-    "site_single.q_min": _SITE_Q, "site_single.q_max": _SITE_Q,
-    "site_sweep.filter_rows": {"min": 1, "max": 20, "int": True, "list": True},
-    "site_sweep.freq_low": _HZ_INT, "site_sweep.freq_high": {**_HZ_INT, "list": True},
-    "site_sweep.gain_ranges": {**_SITE_DB, "list": True},
-    "site_sweep.q_min": _SITE_Q, "site_sweep.q_max": {**_SITE_Q, "list": True},
     "best_fit.filter_counts": {"min": 1, "max": 32, "int": True, "list": True},
     "best_fit.freq_range.0": _HZ, "best_fit.freq_range.1": _HZ,
     "best_fit.gain_min": _CUT, "best_fit.gain_max": {**_BOOST, "list": True},
@@ -168,46 +129,34 @@ LIMITS = {
     "best_fit.bands.gain_min": _CUT, "best_fit.bands.gain_max": _BOOST,
     "scoring.ear_db": {"min": 0.05, "max": 2, "unit": "dB"},
     "scoring.band_hz.0": _HZ, "scoring.band_hz.1": _HZ,
-    "site.norm_hz": _HZ, "site.norm_db": {"min": 20, "max": 90, "unit": "phon"},
-    "site.treble_start_from": _HZ, "site.smooth_level": {"min": 0, "max": 20}, "site.scale_smoothing": {"min": 0, "max": 1},
     "export.extra_headroom": {"min": 0, "max": 24, "unit": "dB"},
     "export.q_decimals": {"min": 1, "max": 4, "int": True},
     "performance.cores": {"min": 0, "max": os.cpu_count() or 1, "int": True},  # (0 = all but one)
 }
-# Pairs of "from" and "to" settings: (from, to, from must be strictly below to). The site allows equal values.
+# Pairs of "from" and "to" settings: (from, to, from must be strictly below to).
 LIMIT_PAIRS = [
-    ("site_single.freq_low", "site_single.freq_high", False), ("site_single.gain_min", "site_single.gain_max", False),
-    ("site_single.q_min", "site_single.q_max", False), ("site_sweep.freq_low", "site_sweep.freq_high", False),
-    ("site_sweep.q_min", "site_sweep.q_max", False), ("best_fit.freq_range.0", "best_fit.freq_range.1", True),
+    ("best_fit.freq_range.0", "best_fit.freq_range.1", True),
     ("best_fit.gain_min", "best_fit.gain_max", True), ("best_fit.q_min", "best_fit.q_max", True),
     ("best_fit.low_shelf_freq.0", "best_fit.low_shelf_freq.1", True),
     ("best_fit.high_shelf_freq.0", "best_fit.high_shelf_freq.1", True),
     ("best_fit.bands.gain_min", "best_fit.bands.gain_max", True), ("scoring.band_hz.0", "scoring.band_hz.1", True),
 ]
 # What each pair is called, for the message when a run can't use it
-PAIR_NAMES = {"site_single.freq_low": "Frequency range", "site_single.gain_min": "Gain range",
-              "site_single.q_min": "Q range", "site_sweep.freq_low": "Frequency range", "site_sweep.q_min": "Q range",
-              "best_fit.freq_range.0": "Filter frequency range", "best_fit.gain_min": "Gain range",
+PAIR_NAMES = {"best_fit.freq_range.0": "Filter frequency range", "best_fit.gain_min": "Gain range",
               "best_fit.q_min": "Q range", "best_fit.low_shelf_freq.0": "Low shelf frequencies",
               "best_fit.high_shelf_freq.0": "High shelf frequencies", "best_fit.bands.gain_min": "The sliders' range",
               "scoring.band_hz.0": "Fit range"}
 # What Settings calls each setting that can be automatic (Revert to defaults there counts them, and the notes of the automatic
 # settings that name one: autoset)
 AUTO_NAMES = {
-    "scoring.band_hz.1": "Fit up to", "site_single.rows": "Filter rows", "site_single.freq_high": "Frequency to",
-    "site_single.gain_min": "Gain from", "site_single.gain_max": "Gain to", "site_single.q_max": "Q to",
-    "site_sweep.filter_rows": "Filter rows to try", "site_sweep.freq_high": "Frequency “to” values",
-    "site_sweep.gain_ranges": "Gain ranges", "site_sweep.q_max": "Q “to” values", "best_fit.filter_counts": "Filter counts",
+    "scoring.band_hz.1": "Fit up to", "best_fit.filter_counts": "Filter counts",
     "best_fit.freq_range.1": "Filters up to", "best_fit.gain_min": "Gain from", "best_fit.gain_max": "Gain “to” values",
     "best_fit.q_max": "Q “to” values", "best_fit.low_shelf": "Low shelf", "best_fit.high_shelf": "High shelf",
     "scoring.pick": "Best result", "scoring.ear_db": "Same sound below",
-    "best_fit.fight_penalty": "Penalties for opposite filters",
-    "site.treble_start_from": "AutoEQ TrebleStartFrom", "site.scale_smoothing": "Smoothing scale",
-    "site.smooth_level": "Smoothing level", "site.normalization": "Normalization", "site.norm_hz": "Around",
-    "site.norm_db": "Loudness", "site.phon_table": "Loudness tables"}
+    "best_fit.fight_penalty": "Penalties for opposite filters"}
 # Settings with a fixed set of values (the page's dropdowns): anything else goes back to the default
-CHOICES = {"mode": list(MODES), "eq_app": ["", eq_apps.OTHER, *eq_apps.APPS], "scoring.pick": ["audible", "lowest"], "site.normalization": ["Hz~", "Hz", "dB"],
-           "site.phon_table": ["ISO 226:2023", "ISO 226:2003"], "site.sample_rate": [44100, 48000, 88200, 96000],
+CHOICES = {"mode": list(MODES), "eq_app": ["", eq_apps.OTHER, *eq_apps.APPS], "scoring.pick": ["audible", "lowest"],
+           "site.sample_rate": [44100, 48000, 88200, 96000],
            "export.preamp_rounding": ["safe", "site"], "export.convolution_rate": [44100, 48000, 96000], "history.keep": ["saved", "all"],
            "best_fit.layout": layouts.KEYS, "best_fit.bands.step": [0.1, 0.5, 1],
            "target_adjust.bass_q": [0.4, 0.5, 0.6, 0.707, 0.8], "target_adjust.ear_q": [0.4, 0.707, 1, 1.414, 2],
@@ -282,9 +231,6 @@ def _clamped_limit(path, lim, v, default):
     """A LIMITS setting's value within its floor and ceiling (a list: every value; not a number: the default)."""
     if not lim.get("list"):
         return _clamp_value(v, lim) if _is_number(v) else copy.deepcopy(default)
-    if path == "site_sweep.gain_ranges":  # [[from, to], …]
-        ok = isinstance(v, list) and v and all(isinstance(r, list) and len(r) == 2 and all(map(_is_number, r)) for r in v)
-        return [sorted(_clamp_value(x, lim) for x in r) for r in v] if ok else copy.deepcopy(default)
     ok = isinstance(v, list) and v and all(map(_is_number, v))
     return sorted({_clamp_value(x, lim) for x in v}) if ok else copy.deepcopy(default)
 
@@ -297,6 +243,8 @@ def clamp(cfg):
     if isinstance(cfg.get("auto"), dict):  # (the search's level: one search since 1.0.8)
         cfg["auto"].pop("level", None)
     cfg.pop("app", None)  # (AutoEQ Local's browser and window: not used here; settings taken out in 1.0.9)
+    for k in ("site_single", "site_sweep", "panel"):  # (the two Website AutoEQ methods' settings: out in 1.7.16)
+        cfg.pop(k, None)
     for sec, keys in (("best_fit", ("build", "random_starts", "seed_with_site")), ("scoring", ("tolerance_db",))):
         if isinstance(cfg.get(sec), dict):
             for k in keys:
@@ -318,7 +266,8 @@ def clamp(cfg):
                 set_path(cfg, parent, copy.deepcopy(get_path(DEFAULTS, parent)))
     if get_path(cfg, "best_fit.layout") in layouts.OLD_KEYS:  # (a device from before the EQ apps: now the app's)
         set_path(cfg, "best_fit.layout", layouts.OLD_KEYS[get_path(cfg, "best_fit.layout")])
-    cfg["site"]["profile"] = site_profile(cfg["site"])
+    # (the curves' values are the app's own, whatever a file saved before 1.7.16 has: only the sample rate is yours)
+    cfg["site"] = dict(copy.deepcopy(DEFAULTS["site"]), sample_rate=cfg["site"].get("sample_rate"))
     for path, options in CHOICES.items():
         v = get_path(cfg, path)
         if isinstance(v, bool) or v not in options:
@@ -344,22 +293,6 @@ def clamp(cfg):
         except (KeyError, IndexError, TypeError, ValueError):
             pass
     return cfg
-
-
-def site_profile(site):
-    """"Which website to copy" of settings saved before 2026-11-26 in today's terms: the old default "listener800"
-    (its values as the preset had them) is "auto", the database of the measurement; with an edited value, or the old
-    preset "squig.link lab", it is "custom" (Other: the same values, none changed by the app). "auto", "custom" and
-    "site:<web address>" stay; anything else is "auto"."""
-    p = site.get("profile")
-    if p == "listener800":
-        same = all(site.get(k) == v for k, v in OLD_PROFILES["listener800"].items())
-        return "auto" if same else "custom"
-    if p == "squig.link lab":
-        return "custom"
-    if p in ("auto", "custom") or isinstance(p, str) and p.startswith(("site:http://", "site:https://")):
-        return p
-    return "auto"
 
 
 def pair_wrong(cfg, lo, hi, strict):

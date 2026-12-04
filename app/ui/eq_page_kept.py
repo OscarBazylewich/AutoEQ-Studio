@@ -5,7 +5,6 @@ their default values" ticked their values are the defaults, and yours are put as
 - Adjust…: the target adjustments.
 - Settings and More settings: every value of their two forms, the automatic settings' tick box and your own values
   of them. What Your EQ app sets (app_values) is that app's, not the settings' default.
-- The Website methods: the method (the one of Your EQ app).
 - View, Y range, Channels and Files: the graph's views.
 
 Each take or give only changes the values: the page shows them, saves them and works the curves out again once,
@@ -28,7 +27,6 @@ class EqKept:
         self._kept_dirty = False
         features.keep("eq adjust", "adjust", self._take_adjust, self._give_adjust)
         features.keep("eq settings", "settings", self._take_settings, self._give_settings)
-        features.keep("eq method", "website", self._take_method, self._give_method)
         features.keep("eq graph", "graph_views", self._take_graph, self._give_graph)
         self.listen.keep_values()
         self.kept_changed()
@@ -43,7 +41,6 @@ class EqKept:
         """Your EQ app chosen while its values of Settings are put aside: the new app's stay when Settings shows."""
         from eq import exports
         features.forget("eq settings", APP_PATHS + tuple("export." + f for f in exports.FORMATS))
-        features.forget("eq method")
 
     def app_values(self):
         """{path: value}: what Your EQ app sets (choose_app); with none chosen yet, nothing (the settings' defaults)."""
@@ -52,8 +49,7 @@ class EqKept:
         if not key:
             return {}
         a = self.eq_app(key)
-        out = {"mode": "site_sweep" if a and a["kind"] == "site" else "best_fit",
-               "best_fit.layout": a["layout"] if a else "any"}
+        out = {"best_fit.layout": a["layout"] if a else "any"}
         if a and a["kind"] == "graphic":
             out.update({"best_fit.bands." + k: v for k, v in self.bands_of(a).items()})
         file = (a["file"] if a else None) or "apo"  # (as choose_app)
@@ -108,20 +104,6 @@ class EqKept:
         S["auto"] = dict(S["auto"], enabled=True,  # (values put aside by 1.7.14 or older may have them off)
                          manual=[p for p in was.get("manual") or [] if p in paths])
         self._kept_dirty = True
-
-    # ---------------------------------------------------------------- the Website methods
-    def _take_method(self):
-        default = self.app_values().get("mode", self.meta["defaults"]["mode"])
-        if self.S["mode"] == default:
-            return None
-        mine, self.S["mode"] = self.S["mode"], default
-        self._kept_dirty = True
-        return mine
-
-    def _give_method(self, mine):
-        if self.mode_combo.findData(mine) >= 0:
-            self.S["mode"] = mine
-            self._kept_dirty = True
 
     # ---------------------------------------------------------------- View, Y range, Channels and Files
     def _show_graph_options(self):

@@ -187,9 +187,6 @@ def _strip_comments(src):
     return "".join(out)
 
 
-strip_comments = _strip_comments  # (public: eq.site_values reads the websites' scripts the same way)
-
-
 def _bracketed(src, i):
     """The [...] or {...} starting at src[i], to its matching bracket (strings skipped)."""
     depth, j = 0, i
@@ -539,21 +536,6 @@ def _fetch_page(url, get=None, timeout=20, redirects=3):
 def get_function():
     """The download function in use now (the one place the EQ part downloads; a test may stand in for it)."""
     return _get
-
-
-def graph_tool_files(site, get=None, timeout=20):
-    """The texts of a graph website's page and of its first config*.js, graphtool*.js and equalizer*.js scripts
-    ({"page", "config", "graphtool", "equalizer"}; a script the page doesn't load is ""), for eq.site_values: at most
-    5 requests (the page, one redirect of it, the three scripts), each through get (net.check first)."""
-    get = get or _get
-    html, final = _fetch_page(site["url"], get=get, timeout=timeout, redirects=1)
-    scripts = re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', html)
-    out = {"page": html}
-    for key, pat in (("config", r"config[^/]*\.js"), ("graphtool", r"graphtool[^/]*\.js"),
-                     ("equalizer", r"equalizer[^/]*\.js")):
-        hit = [x for x in scripts if re.search(pat, x.split("?")[0].rsplit("/", 1)[-1], re.I)]
-        out[key] = get(urllib.parse.urljoin(final, hit[0]), timeout=timeout)[0] if hit else ""
-    return out
 
 
 def _modern_config(cfg_text, final):

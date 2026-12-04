@@ -569,7 +569,7 @@ def test_demo_window_frame_grows(s, check):
     from PySide6.QtWidgets import QDialog, QLabel, QScrollArea, QVBoxLayout
     from helpers import qt
     from ui import tour
-    t = _on_step(s.page, "Select an EQ method")
+    t = _on_step(s.page, "Your EQ app")
     seen = {}
     try:
         api = tour.Api(t)
@@ -755,7 +755,7 @@ def test_step_list_button_chevron(s, check):
                 b = t.count_btn  # (on its card: the button has no fill of its own)
                 img = t.bubble.grab(QRect(b.mapTo(t.bubble, QPoint(0, 0)), b.size())).toImage()
                 mine = _chevron(img, 2, img.width(), 3, img.height() - 3, img.pixelColor(1, img.height() // 2))
-                combo = page.mode_combo  # (a drop-down's chevron, in the room at its right)
+                combo = page.app_combo  # (a drop-down's chevron, in the room at its right)
                 img = combo.grab().toImage()
                 theirs = _chevron(img, combo.width() - 26, combo.width() - 1, 4, combo.height() - 4,
                                   img.pixelColor(combo.width() - 3, 4))
@@ -783,7 +783,7 @@ def test_lists_a_demo_shows(s, check):
     from ui import guide_demos, theme, tour
     from ui.eq_page_history import NO_PRESETS
     page = s.page
-    win, tk, combo = page.window(), theme.tokens(), page.mode_combo
+    win, tk, combo = page.window(), theme.tokens(), page.view_combo  # (a short list: no search box)
 
     def row(img, r):
         """A row's look: its fill, the colour at its left edge (the accent's bar on a marked list row), its height,
@@ -831,7 +831,7 @@ def test_lists_a_demo_shows(s, check):
     q.setReadOnly(False)
     page.app_combo.hidePopup()
     qt.pump(50)
-    t = _on_step(page, "Select an EQ method")
+    t = _on_step(page, "Graph views")
     try:
         api = tour.Api(t)
         g = guide_demos.mock_combo(api, combo, combo.count() - 1)

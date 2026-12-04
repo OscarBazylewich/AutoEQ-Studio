@@ -1,7 +1,7 @@
 """Make an EQ's cards (a part of EqPage, ui/eq_page.py): the page laid out once the EQ part has opened, top to
 bottom (the UI audit, 2026-11-08): Target and Measurement in one card (a row each, Find…, Add…, the Target's
 Adjust…), the graph (its title, Trace a graph image…, History…, View, Y range, Channels, Hide previews), EQ method
-(Your EQ app, then the tabs Automatic and Manual: Method and Settings to try, or Start from, with Name and
+(Your EQ app, then the tabs Automatic and Manual: Settings to try, or Start from, with Name and
 Filters for Pasted filters; then the rows that open, Settings and More settings (ui/eq_settings.py); then Calculate,
 or Start (Import an EQ file… for An EQ file) and, for An empty EQ, Add filter), Your result (its numbers, the
 filters, File name, Save filters, Use on device) and Listen (ui/listen.py). This is the file to restyle Make an EQ in.
@@ -317,7 +317,7 @@ class EqCards:
         """EQ method (the UI audit, 2026-11-08): Your EQ app first, as it is for the 2 ways; then the tabs
         Automatic and Manual (their words lined up with the labels; the card as high with either tab: nothing
         under it moves, but for Manual with Pasted filters, whose Name and Filters boxes are in the card); then only
-        that way's steps (Method and Settings to try, or Start from); then the rows that open, Settings and More
+        that way's steps (Settings to try, or Start from); then the rows that open, Settings and More
         settings (eq_settings: for the 2 ways, above the button that uses them); then the way's main button (Calculate
         or Start with Add filter), so the result card comes directly after it. The gray notes are
         behind an ⓘ after their labels (bubble.InfoMark). Its grids keep one label column (_line_up_ways)."""
@@ -384,20 +384,8 @@ class EqCards:
         self.way_stack = QStackedWidget()
         self.auto_w = QWidget()
         g = grid(self.auto_w)
-        self.mode_hint = InfoMark("", "Method")
-        mode_name = name("Method", self.mode_hint)
-        g.addWidget(mode_name, 0, 0)
-        self.mode_combo = SearchCombo()
-        for k, mode in self.meta["modes"].items():
-            self.mode_combo.addItem(mode, k)
-        self.mode_combo.sort_items()
-        self.mode_combo.activated.connect(lambda _i: self.set_mode(self.mode_combo.currentData()))
-        help_window.tag(self.mode_combo, "slot:method")
-        self.mode_combo.setFixedWidth(CHOICE_MOST)
-        g.addWidget(self.mode_combo, 0, 1, 1, 3, Qt.AlignLeft)
-        for w in (mode_name, self.mode_combo):  # (with the Website methods hidden there is one method: no row)
-            features.gate(w, "website")
-        g.addWidget(name("Settings to try"), 1, 0)
+        # (no Method row: Best fit is the one method since the Website AutoEQ methods went, 1.7.16)
+        g.addWidget(name("Settings to try"), 0, 0)
         # what a run tries and how long it takes, in one short line ("36 EQs, 1 to 32 filters · ~20 s");
         # the whole text in its tooltip and in Help (the UI audit, 2026-11-08: 2 lines, 5 numbers, 3 settings)
         self.sa = QWidget()
@@ -409,7 +397,7 @@ class EqCards:
         self.sa_what = self.estimate  # (the name tests\eq_screen\test_guide.py reads)
         self.sa.setAccessibleName("Settings to try")
         help_window.tag(self.sa, "sa")
-        g.addWidget(self.sa, 1, 1, 1, 3)
+        g.addWidget(self.sa, 0, 1, 1, 3)
         self.way_stack.addWidget(self.auto_w)
         self.hand_w = QWidget()
         g = grid(self.hand_w)
@@ -524,7 +512,7 @@ class EqCards:
 
     def _line_up_ways(self):
         """Your EQ app's grid and each way's (3 grids): one label column, as wide as the widest of their labels (Your
-        EQ app, Method, Settings to try, Start from), so that their boxes start at one x."""
+        EQ app, Settings to try, Start from), so that their boxes start at one x."""
         for lab in self._way_labels:
             lab.ensurePolished()  # (in the theme's text size)
         width = max(lab.sizeHint().width() for lab in self._way_labels)
@@ -574,18 +562,6 @@ class EqCards:
         self.pick_lab = label("", "muted")  # (the audible pick: the target reached inaudibly, or as close as it gets)
         self.pick_lab.hide()
         v.addWidget(self.pick_lab)
-        self.site_row = QWidget()  # (the website methods: what to type into squiglink's AutoEQ panel)
-        sr = QHBoxLayout(self.site_row)
-        sr.setContentsMargins(0, 0, 0, 0)
-        self.site_text = label("")
-        self.site_text.setTextFormat(Qt.RichText)
-        sr.addWidget(self.site_text, 1)
-        self.site_use = QPushButton("Use these settings")
-        self.site_use.setToolTip("Switch to Website AutoEQ (one set)")
-        self.site_use.clicked.connect(self.use_these_settings)
-        sr.addWidget(self.site_use)
-        self.site_row.hide()
-        v.addWidget(self.site_row)
         self.runs_row = QWidget()
         rr = QHBoxLayout(self.runs_row)
         rr.setContentsMargins(0, 0, 0, 0)

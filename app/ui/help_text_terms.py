@@ -45,28 +45,13 @@ TERMS = [{'title': 'Curves and sound',
                      'body': ['Each curve has a different volume. So, before the app compares curves, it '
                               'changes their levels to make them the same. Only the height of a curve changes, '
                               'not its shape.',
-                              ['Hz~: the same average across the 4 octaves around a frequency (listener800 uses '
-                               'it, around 500 Hz).',
-                               'Hz: the same level at one frequency.',
-                               'dB: all curves have the same loudness in phon (squig.link uses it).'],
-                              'More settings › Website › Normalization sets it, from the website of your measurement '
-                              '(Which website to copy). It is important for the website methods, which copy the '
-                              'website accurately.'],
-                     'see': ['phon', 'website-autoeq']},
-                    {'id': 'phon',
-                     'title': 'Phon and equal loudness',
-                     'body': ['The ear does not hear all frequencies with equal loudness. The bass and the highest '
-                              'treble need a higher level for the same loudness as the middle frequencies. At low '
-                              'volumes, they need even more. Equal-loudness tables (ISO 226) give this data.',
-                              'The phon is a scale of loudness from these tables. Normalization in dB sets all '
-                              'curves to the same loudness, for example 60 phon, a usual volume for music.'],
-                     'see': ['level-matching']},
+                              'The curves get the same average across the 4 octaves around 500 Hz.'],
+                     'see': []},
                     {'id': 'smoothing',
                      'title': 'Smoothing',
                      'body': ['Smoothing removes the small peaks and notches of a curve. A graph website does the same '
-                              'before it shows the curve. The website methods use the same smoothing as the '
-                              'website. So, the results are the same. 0 = no smoothing.'],
-                     'see': ['website-autoeq']},
+                              'before it shows the curve.'],
+                     'see': []},
                     {'id': 'target-adjustments',
                      'title': 'Target adjustments (Custom DF)',
                      'body': ['Adjust… (on the Target row) has the controls of listener800 that change a target as '
@@ -131,8 +116,8 @@ TERMS = [{'title': 'Curves and sound',
                      'title': 'Sample rate',
                      'body': ['The number of samples in each second of digital audio: 44100 (CD) or 48000 are '
                               'usual. At the top of the treble, digital filters change a little with it. '
-                              'So, the app uses the rate of the app or device that plays the EQ. For example, the '
-                              'website uses 48000, and an impulse response uses its own rate.'],
+                              'So, select the rate of the device that plays the EQ (More settings › Best fit › '
+                              'Sample rate). An impulse response uses its own rate.'],
                      'see': ['impulse-response']}]},
          {'title': 'Rigs and measurements',
           'terms': [{'id': 'rig',
@@ -270,33 +255,14 @@ TERMS = [{'title': 'Curves and sound',
                      'see': ['error', 'treble-limit']},
                     {'id': 'best-fit',
                      'title': 'Best fit',
-                     'body': ['The method of the app: it adjusts filters directly to the target, in the limits of '
+                     'body': ['How the app makes an EQ: it adjusts filters directly to the target, in the limits of '
                               'your EQ app. It adds the filters one at a time. Each new filter goes where the EQ is '
                               'farthest from the target. Then the app adjusts all the filters again. It selects the '
                               'result with the minimum number of filters for the same sound as the target. Usually, '
-                              'the result is closer to the target than the AutoEQ of the website, or it has fewer '
+                              'the result is closer to the target than the AutoEQ of squig.link, or it has fewer '
                               'filters.',
-                              'Use it for all EQ apps. Save or copy its filters.'],
-                     'see': ['website-autoeq', 'simplest', 'layout']},
-                    {'id': 'website-autoeq',
-                     'title': 'Website AutoEQ (squig.link)',
-                     'body': ['The AutoEQ button of graph websites such as squig.link and listener800. The app uses '
-                              'the code of the website. So, “Website AutoEQ: one set” gives the same filters as '
-                              'the website for the same settings.',
-                              '“Website AutoEQ: find the best settings” uses it with many sets of values. Then it '
-                              'tells you the values to type in the website.',
-                              'Each website has its own values (smoothing, normalization, loudness tables), and most '
-                              'have no gain or Q boxes. More settings › Website › Which website to copy takes them '
-                              'from the database of your measurement. Or, if you select a website, it takes them from '
-                              'that website.'],
-                     'see': ['sweep', 'best-fit', 'level-matching']},
-                    {'id': 'sweep',
-                     'title': 'Website best settings',
-                     'body': ['It uses the AutoEQ of the website for all sets of values from the lists that you give. '
-                              'The lists are filter rows, frequency, gain and Q ranges. It selects with the Best '
-                              'result setting (Error and selection). Use it if the EQ goes into the website: then type '
-                              'the best values into its AutoEQ panel.'],
-                     'see': ['website-autoeq', 'simplest']},
+                              'Save or copy its filters.'],
+                     'see': ['simplest', 'layout']},
                     {'id': 'simplest',
                      'title': 'Fewest filters for the same sound',
                      'body': ['From all results, the app selects the one with the fewest filters for the same sound as '
@@ -330,8 +296,7 @@ TERMS = [{'title': 'Curves and sound',
                      'see': ['best-fit']},
                     {'id': 'automatic-settings',
                      'title': 'Default values, “custom” and ↺',
-                     'body': ['When you select a target and a measurement, the app adjusts these settings of the '
-                              'method for them:',
+                     'body': ['When you select a target and a measurement, the app adjusts these settings for them:',
                               ['The fit range.',
                                'The number of filters.',
                                'The maximum and minimum gain.',
@@ -369,8 +334,8 @@ TERMS = [{'title': 'Curves and sound',
                      'body': ['Each value has a minimum and a maximum. You see them when you put the cursor on a '
                               'box. A value that is not in the range becomes red. When you go to a different box, the app moves '
                               'the value to the nearest limit.',
-                              'Each limit comes from measurements, or from the app or website that uses the value. An '
-                              'example is Q 5 on the website. For example, take the maximum gain of Best fit (+35 dB) '
+                              'Each limit comes from measurements, or from the app that uses the value. '
+                              'For example, take the maximum gain of Best fit (+35 dB) '
                               'and its maximum Q (27). They are enough for 99.9% of 3,000 measurements.'],
                      'see': []},
                     {'id': 'own-filters',
@@ -504,14 +469,7 @@ TERMS = [{'title': 'Curves and sound',
                               'while a test is in progress.'],
                      'see': ['blind-test', 'match-loudness']}]}]
 
-QUESTIONS = [{'id': 'q-which-method',
-              'q': 'Which EQ method is best for you?',
-              'body': ['First, select Your EQ app: it selects the method. For the website (squig.link, listener800), '
-                       'the Website methods give the same result as its AutoEQ. So, you only type its settings. '
-                       'For all other apps, use Best fit. Usually, it is closer to the target or has a smaller '
-                       'number of filters. Save or copy its file.'],
-              'see': ['best-fit', 'website-autoeq', 'eq-app']},
-             {'id': 'q-error',
+QUESTIONS = [{'id': 'q-error',
               'q': 'The error value: is it good?',
               'body': ['It is the average difference between the curve with the EQ and the target, across the fit '
                        'range. Below about 0.5 dB, the EQ is very near to the target. You cannot hear '
@@ -557,12 +515,8 @@ QUESTIONS = [{'id': 'q-which-method',
              {'id': 'q-website',
               'q': 'Your result is different from the AutoEQ of squig.link.',
               'body': ['Best fit is a different method. Usually, it finds an EQ that is closer to the target or has '
-                       'a smaller number of filters. The Website methods give the same result as the website in '
-                       'these conditions:',
-                       ['Which website to copy (More settings › Website) is “The database of the measurement”, or '
-                        'the website that you use, and no value below it is “custom ↺”.',
-                        'The target adjustments are the same.']],
-              'see': ['website-autoeq', 'level-matching']},
+                       'a smaller number of filters.'],
+              'see': ['best-fit']},
              {'id': 'q-sounds-wrong',
               'q': 'The EQ on the graph is correct, but the sound is not correct.',
               'body': ['You hear your unit, ears and tips, with the EQ. The measurement was of a different unit, on '
@@ -584,8 +538,8 @@ QUESTIONS = [{'id': 'q-which-method',
                        ['Fit range: to the frequency where the files of your measurement (seatings, channels) '
                         'agree, often about 10 kHz. Above it, a measurement changes with the position '
                         'of the IEM or headphone (and the depth of an IEM). So, an EQ that follows it there does not help.',
-                        'Filter counts: to the number where the result does not become better (32 filters for '
-                        'Best fit, 20 rows for the website). It keeps the minimum number of filters for the '
+                        'Filter counts: to the number where the result does not become better (32 filters). '
+                        'It keeps the minimum number of filters for the '
                         'same sound as the target (0.25 dB or less, as the ear hears it). The previous method was '
                         'the minimum number of filters in 0.1 dB of the best average error. On 15 IEMs and '
                         'headphones, it was different from the nearest result by a maximum of 0.87 dB at some '

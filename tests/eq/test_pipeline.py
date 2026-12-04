@@ -11,7 +11,7 @@ import time
 import numpy as np
 import pytest
 
-from eq import engines, inputs, pipeline, settings
+from eq import engines, pipeline, settings
 from helpers import studio
 from helpers.checks import raises  # (eq_checks.py's raises, line 50: the message of a ValueError, or None)
 
@@ -67,23 +67,6 @@ def test_fxsound_band_counts_one_run(pick, sample_curves, check):
     one = pipeline.run_mode("best_fit", cfg, curves, mt, tt, counts=[20])
     check(f"FxSound: a run asked for the band count 20 only gives one result of 20 bands, which is its pick ({pick})",
           [r["rows"] for r in one["results"]] == [20] and one["pick"]["rows"] == 20, [r["rows"] for r in one["results"]])
-
-
-def test_sweep_cached_reads_no_files_again(fresh_studio, eq_cfg, monkeypatch, check):
-    # whether a sweep is cached: the texts the curves were loaded from, not every file read again. (The files in use
-    # are the studio's as new, the sample target and device: sweep_cached asks inputs.selected for them, as the old
-    # check's load did.)
-    cfg = eq_cfg
-    t, meas = inputs.selected(cfg)
-    reads, real_read_text = [], inputs.read_text
-    monkeypatch.setitem(pipeline._SWEEPS, "dummy", [])
-    monkeypatch.setattr(inputs, "read_text", lambda p: (reads.append(p), real_read_text(p))[1])
-    pipeline.load(cfg, t, meas)
-    n_load = len(reads)
-    [pipeline.sweep_cached(cfg) for _ in range(4)]
-    monkeypatch.undo()  # (the real reading back and the dummy sweep gone, as the old check's finally did)
-    # was eq_checks.py:444
-    check("estimates: asking whether a sweep is cached reads no files again", len(reads) == n_load, (n_load, len(reads)))
 
 
 def test_unreadable_filters_named_before_the_run(sample_curves, check):
@@ -159,8 +142,8 @@ def test_scored_range_message_fits_its_cause(sample_curves, check):
 def test_fit_range_in_the_wrong_order_said_first(sample_curves, check):
     # (2026-11-24: Fit from 10005 with Fit up to 10000 gave the message of a range with no curve points: that check
     # ran before the one of minimum and maximum)
-    cfg = settings.with_auto({"mode": "site_single"})
+    cfg = settings.with_auto({"mode": "best_fit"})
     cfg["scoring"]["band_hz"] = [10005, 10000]
-    said = raises(pipeline.check_run, "site_single", cfg, sample_curves[0])
+    said = raises(pipeline.check_run, "best_fit", cfg, sample_curves[0])
     check("runs: Fit from larger than Fit up to gives the message of minimum and maximum, not one of the curve points",
           said == "Fit range: minimum (10005) must be less than maximum (10000)", said)

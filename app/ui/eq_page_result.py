@@ -78,9 +78,7 @@ class EqResult:
             self.refresh_auto()  # (the values for exactly these settings)
         # (its progress and Cancel are Automatic's: Calculate from these filters on an EQ made by hand)
         self.set_way("auto", remember=False)
-        # (site_as_is: an EQ from History shown with its own Website values: the run fits the curves the graph shows)
-        body = {"settings": self.S, "mode": "best_fit" if retry else self.S["mode"], "analysis": self.analysis,
-                "site_as_is": bool(getattr(self, "site_as_is", False))}
+        body = {"settings": self.S, "mode": "best_fit", "analysis": self.analysis}
         if retry:
             body["retry"] = retry
         r = self.svc.call("/api/run", body)
@@ -260,22 +258,6 @@ class EqResult:
                 + ("" if best["id"] == r["id"] else f" (fewer {things})"))
 
     # ---------------------------------------------------------------- runs this session (results.js RUNS)
-    def use_these_settings(self):
-        """A sweep's chosen values into Website AutoEQ: one run (results.js "Use in single run")."""
-        run, r = self.current()
-        if not r:
-            return
-        self.S["site_single"].update({k: r[k] for k in ("rows", "freq_low", "freq_high", "gain_min", "gain_max", "q_min",
-                                                        "q_max") if r.get(k) is not None})
-        manual = self.S["auto"].setdefault("manual", [])
-        for k in ("rows", "freq_high", "gain_min", "gain_max", "q_max"):  # (these exact values: yours)
-            if "site_single." + k not in manual:
-                manual.append("site_single." + k)
-        self.S["mode"] = "site_single"
-        self.changed()
-        self.settings.refresh()
-        self.status("Switched to Website AutoEQ (one set)", 6000)
-
     def open_all_results(self):
         """Every result of the run shown, and the error grid (ui/all_results.py)."""
         from ui.all_results import AllResults
@@ -438,17 +420,6 @@ class EqResult:
         self.pick_lab.setText(note)
         self.pick_lab.setVisible(bool(note))
         self.show_numbers(st)
-        site = run["mode"].startswith("site") and r.get("rows") is not None
-        self.site_row.setVisible(site)
-        if site:
-            # (the same line after an edit of the filters: the title's "edited" tells that they changed)
-            self.site_text.setText(
-                "Enter in squig.link AutoEQ: Filter rows <b>{rows}</b> · Frequency Range <b>{freq_low}</b> to "
-                "<b>{freq_high}</b> · Gain Range <b>{gain_min}</b> to <b>{gain_max}</b> · Q Range <b>{q_min}</b> to "
-                "<b>{q_max}</b> → Pre-amp <b>{pre:.1f} dB</b>".format(
-                    pre=float(r.get("preamp") or 0), **{k: r.get(k, "–") for k in ("rows", "freq_low", "freq_high",
-                                                                                      "gain_min", "gain_max", "q_min", "q_max")}))
-            self.site_use.setVisible(run["mode"] == "site_sweep")
         self.revert_btn.setEnabled(ed)  # (always there, off until an edit: nothing moves when you edit, UI-RULES 25)
         if hasattr(self, "listen"):
             self.listen.refresh()
@@ -562,7 +533,7 @@ class EqResult:
     # ---------------------------------------------------------------- an EQ made by hand
     # ---------------------------------------------------------------- EQ method's two ways
     def set_way(self, way, remember=True):
-        """EQ method's way: "auto" (Automatic: Method, Settings to try, Calculate) or "hand" (Manual: Start
+        """EQ method's way: "auto" (Automatic: Settings to try, Calculate) or "hand" (Manual: Start
         from, Start), its tab marked and only its steps shown. remember: kept for the next start (a tab you click; not
         a switch the app makes as it shows what you did: an EQ by hand begun elsewhere, a run started from the result
         card)."""

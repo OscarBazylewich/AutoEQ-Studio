@@ -1,7 +1,8 @@
 """EQ engines.
 
-site_single / site_sweep - squiglink's own equalizer.js (vendor/squiglink) in an embedded V8, run exactly as
-                           the AutoEQ button on listener800.github.io runs it.
+load_curves              - the curves made as squiglink's graph tool makes them (vendor/squiglink, in an embedded
+                           V8): the files read, levelled, smoothed and averaged. The website's own AutoEQ, the
+                           two Website methods, went in 1.7.16.
 bestfit                  - filters fitted directly to the scoring band with scipy least squares: grown one filter
                            at a time (_grow_run), or each count from random starts and AutoEq's optimizer when your
                            own filters are adjusted (_bf_worker_run).
@@ -207,8 +208,7 @@ def _stop(pool):
                 pass
 
 
-# ---------------------------------------------------------------- site engine (V8)
-_ctx = None  # a worker process's own V8 with the curves loaded (site_worker_init)
+# ---------------------------------------------------------------- the curves (V8)
 # V8 must not be started from several threads at once (service.py answers requests from several threads)
 _V8_LOCK = threading.Lock()
 
@@ -220,16 +220,11 @@ def _new_v8():
 
 
 def js_site_cfg(cfg):
-    """The website's settings for setSiteConfig: the 7 values, the sample rate, and (in a Website run's settings
-    only: eq.site_values.lock) its AutoEQ panel's clamps, cfg["panel"]."""
+    """The curves' values for setSiteConfig (graphtool_parts.js): the levelling, the smoothing, the sample rate."""
     s = cfg["site"]
-    out = {"scale_smoothing": s["scale_smoothing"], "smooth_level": s["smooth_level"], "norm_hz": s["norm_hz"],
-           "normalization": s["normalization"], "norm_db": s["norm_db"], "phon_table": s["phon_table"],
-           "treble_start_from": s["treble_start_from"], "sample_rate": s["sample_rate"]}
-    panel = cfg.get("panel")
-    if isinstance(panel, dict):
-        out.update({k: panel[k] for k in ("gain_cap", "q_cap") if isinstance(panel.get(k), (int, float))})
-    return out
+    return {"scale_smoothing": s["scale_smoothing"], "smooth_level": s["smooth_level"], "norm_hz": s["norm_hz"],
+            "normalization": s["normalization"], "norm_db": s["norm_db"], "phon_table": s["phon_table"],
+            "sample_rate": s["sample_rate"]}
 
 
 def js_context(cfg, meas_texts=None, target_text=None):
@@ -290,41 +285,9 @@ def graphic_eq_text(cfg, filters):
                                        "q": f["q"]} for f in filters if f.get("enabled", True)])
 
 
-def site_worker_init(cfg, meas_texts, target_text):
-    """A worker process for the site's runs: its own V8 with the curves loaded."""
-    global _ctx
-    _ctx, _ = js_context(cfg, meas_texts, target_text)
-
-
-def _site_worker_run(combo):
-    r = _ctx.call("runAutoEQ", *combo)
-    filters = [{"type": "PK", "freq": f["freq"], "gain": f["gain"], "q": f["q"]} for f in r["filters"]]
-    return combo, filters, r["preamp"], r["effective"]
-
-
-def _site_result(combo, filters, preamp, eff):
-    rows, lo, hi, gmin, gmax, qmin, qmax = combo
-    return {"engine": "site", "rows": rows, "freq_low": lo, "freq_high": hi, "gain_min": gmin, "gain_max": gmax,
-            "q_min": qmin, "q_max": qmax, "q_max_effective": eff[5], "filters": filters, "preamp": preamp}
-
-
-def site_single(cfg, curves, meas_texts, target_text):
-    site_worker_init(cfg, meas_texts, target_text)
-    s = cfg["site_single"]
-    combo = (s["rows"], s["freq_low"], s["freq_high"], s["gain_min"], s["gain_max"], s["q_min"], s["q_max"])
-    r = _site_result(*_site_worker_run(combo))
-    return [score_result(r, curves, cfg["scoring"]["band_hz"], cfg["site"]["sample_rate"])]
-
-
-# The most runs one EQ job may ask for. The lists multiply, so a few long hand-typed lists could mean millions of
-# runs (hours, and gigabytes just to list them); the automatic settings use at most about 324 website runs and 216 fits.
-MAX_SITE_RUNS = 20000
+# The most fits one EQ job may ask for. The lists multiply, so a few long hand-typed lists could mean millions of
+# fits (hours, and gigabytes just to list them); the automatic settings use at most about 216.
 MAX_FITS = 2000
-
-
-def sweep_size(sweep):
-    """How many website runs a sweep's lists make (before duplicates are dropped): instant, unlike site_combos."""
-    return len(sweep["filter_rows"]) * len(sweep["freq_high"]) * len(sweep["gain_ranges"]) * len(sweep["q_max"])
 
 
 def fit_count(bf, n_mine=0):
@@ -336,30 +299,6 @@ def fit_count(bf, n_mine=0):
         return limits + (1 if n_mine else 0)
     added = len(bf["filter_counts"]) if not n_mine or bf.get("start_add", True) else 0
     return added * limits + ((1 if bf.get("start_keep", True) else limits) if n_mine else 0)
-
-
-def site_combos(sweep, q_cap=5):
-    """All panel settings, deduplicated after the panel's own clamping (e.g. Q max above 5 acts as 5; q_cap: the
-    website's own, js_site_cfg)."""
-    seen, out = set(), []
-    for rows in sweep["filter_rows"]:
-        for hi in sweep["freq_high"]:
-            for gmin, gmax in sweep["gain_ranges"]:
-                for qmax in sweep["q_max"]:
-                    combo = (rows, sweep["freq_low"], hi, gmin, gmax, sweep["q_min"], qmax)
-                    key = (rows, max(sweep["freq_low"], 20), hi, int(gmin), int(gmax), sweep["q_min"], min(qmax, q_cap))
-                    if key not in seen:
-                        seen.add(key)
-                        out.append(combo)
-    return out
-
-
-def site_sweep(pool, cfg, curves, progress=None, cancel=None):
-    band, fs = cfg["scoring"]["band_hz"], cfg["site"]["sample_rate"]
-    # slowest runs (most filters, widest ranges) first so no core sits idle at the end
-    combos = sorted(site_combos(cfg["site_sweep"], js_site_cfg(cfg).get("q_cap", 5)), key=lambda c: (-c[0], -c[2], c[3] - c[4], -c[6]))
-    out = run_tasks(pool, _site_worker_run, combos, progress, cancel)
-    return [score_result(_site_result(*o), curves, band, fs) for o in out]
 
 
 # ---------------------------------------------------------------- best-fit engine
@@ -560,7 +499,7 @@ def _bf_worker_run(task):
     With your own filters (task["mine"]): kept as they are, they're part of the measurement the fit works on and
     it adds task["n"] filters (n 0: your filters alone, scored); else they're fitted too, starting from your values.
     Returns (the task without its seeds, filters)."""
-    from scipy.optimize import least_squares  # loaded here so the app and website-mode workers start faster
+    from scipy.optimize import least_squares  # loaded here so the app starts faster
     b, mine, keep = _bf, task.get("mine") or [], task.get("keep", True)
     b["mu"] = task.get("fight", b["mu"])  # (this task's fighting-filter penalty)
     shelves = task["shelves"]

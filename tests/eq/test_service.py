@@ -53,11 +53,10 @@ def _run(api, mode, cfg, retry=None):
 
 
 def _small(S):
-    """S made small for the runs, as eq_checks.py made it before them (lines 1110-1112): automatic settings off, a site
-    sweep of 4 and 6 rows, Best fit with 3 and 5 filters. Each test from the runs on makes sure of it: the same values
+    """S made small for the runs, as eq_checks.py made it before them (lines 1110-1112): automatic settings off,
+    Best fit with 3 and 5 filters. Each test from the runs on makes sure of it: the same values
     set again change nothing, so a test run on its own sends what it sent in the chain."""
     S["auto"]["enabled"] = False
-    S["site_sweep"].update(filter_rows=[4, 6], freq_high=[10000], gain_ranges=[[-12, 6]], q_max=[2])
     S["best_fit"].update(filter_counts=[3, 5], q_max=[2], gain_max=[6], random_starts=2, seed_with_site=True)
     return S
 
@@ -140,7 +139,7 @@ def test_run_uses_only_its_own_analysis(fresh_studio, eq_cfg, monkeypatch, check
     try:
         for an in ({"key": "an old IEM's"}, dict(real_an(cfg, cs, mts), key=key)):
             service.JOB.update(id="t", status="running")
-            service._run_job("t", "site_single", json.loads(json.dumps(cfg)), an)
+            service._run_job("t", "best_fit", json.loads(json.dumps(cfg)), an)
         monkeypatch.undo()
         # was eq_checks.py:697
         check("runs: the page's analysis of other curves isn't used (analysed again); its own is",
@@ -149,6 +148,21 @@ def test_run_uses_only_its_own_analysis(fresh_studio, eq_cfg, monkeypatch, check
     finally:
         service.JOB.clear()
         service.JOB.update(id=None, status="idle")
+
+
+def test_preview_unsmoothed(fresh_studio, eq_cfg, check):
+    # (2026-12-04: the tracer asked for a target with no smoothing by sending smooth_level 0 in the settings; since
+    # the curves' values are the app's own, the settings' value is not used, so the request says it)
+    import numpy as np
+    target, _meas = inputs.selected(eq_cfg)
+    body = {"src": "app", "kind": "target", "names": [os.path.basename(target)], "settings": eq_cfg}
+    usual = service.call("/api/preview", dict(body))
+    edited = service.call("/api/preview", dict(body, settings=dict(eq_cfg, site=dict(eq_cfg["site"], smooth_level=0))))
+    plain = service.call("/api/preview", dict(body, unsmoothed=True))
+    diff = float(np.abs(np.asarray(plain["vals"], float) - np.asarray(usual["vals"], float)).max())
+    check("requests: a preview asked for as “unsmoothed” is not smoothed; a smoothing level in the settings changes "
+          "nothing (the curves' values are the app's own)",
+          usual.get("vals") == edited.get("vals") and diff > 0, (usual.get("error"), plain.get("error"), diff))
 
 
 def test_history_save_answer(check):
@@ -222,7 +236,7 @@ def test_automatic_settings(api, chain, check):
     check("requests: automatic settings with a time estimate", code == 200 and a["values"] and a["seconds"] > 0, a)
 
 
-@pytest.mark.parametrize("mode", ["site_sweep", "best_fit"])
+@pytest.mark.parametrize("mode", ["best_fit"])
 def test_run(mode, api, chain, check):
     j = _run(api, mode, _small(chain["S"]))
     res = j.get("result") or {}
@@ -463,7 +477,7 @@ def test_preset_read_changes_no_file(api, chain, check):
     # preset as settings.json; /api/presets/read gives the same settings and saves nothing)
     from eq import settings
     S = _every_format(_small(chain["S"]))
-    _ask(api, "/api/presets/save", {"name": "Selftest read", "settings": dict(S, mode="site_single")})
+    _ask(api, "/api/presets/save", {"name": "Selftest read", "settings": dict(S, eq_app="peace")})
     with open(settings.PATH, "rb") as f:
         before = f.read()
     try:
@@ -478,7 +492,7 @@ def test_preset_read_changes_no_file(api, chain, check):
             f.write(before)
     check("requests: a preset read to look at leaves settings.json as it was, with the same settings a load gives "
           "(and a load still saves them)", code == 200 and after == before and r["settings"] == loaded["settings"]
-          and r["settings"]["mode"] == "site_single" and saved["mode"] == "site_single", (code, after == before, saved["mode"]))
+          and r["settings"]["eq_app"] == "peace" and saved["eq_app"] == "peace", (code, after == before, saved["eq_app"]))
 
 
 def test_wrong_kinds_of_values(api, check):

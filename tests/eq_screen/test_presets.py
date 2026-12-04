@@ -14,7 +14,7 @@ def test_presets(eq_screen, monkeypatch, check):
     page = eq_screen.page
     S = page.S
     was_all = json.loads(json.dumps(S))
-    was_mode, was_files = S["mode"], json.dumps(S["files"])
+    was_mode, was_files = S["eq_app"], json.dumps(S["files"])
     with monkeypatch.context() as m:  # (the name asked for: "Check preset")
         m.setattr(window_parts, "ask_text", lambda *a, **k: ("Check preset", True))
         page.save_preset()
@@ -22,12 +22,12 @@ def test_presets(eq_screen, monkeypatch, check):
     menu = QMenu()
     page.fill_presets(menu)
     listed = [a.text() for a in menu.actions()]
-    page.S["mode"] = "site_single" if was_mode != "site_single" else "best_fit"
+    page.S["eq_app"] = "peace" if was_mode != "peace" else "other"
     page.changed()
     page.load_preset("Check preset")
-    loaded = (page.S["mode"], json.dumps(page.S["files"]), page.mode_combo.currentData())
+    loaded = (page.S["eq_app"], json.dumps(page.S["files"]), page.app_combo.currentData() or "")
     eq_screen.undo()  # (the message line's Undo)
-    undone = page.S["mode"]
+    undone = page.S["eq_app"]
     page.load_preset("Check preset")
     page.delete_preset("Check preset")
     gone = not os.path.exists(os.path.join(eq_paths.PRESET_DIR, "Check preset.json"))
@@ -69,7 +69,7 @@ def test_presets_menu_changes_no_file(eq_screen, check):
     from helpers import qt
     page = eq_screen.page
     other = json.loads(json.dumps(page.S))
-    other["mode"] = "site_single" if page.S["mode"] != "site_single" else "best_fit"
+    other["eq_app"] = "peace" if page.S["eq_app"] != "peace" else "other"
     eq_settings.save_preset("Check in use", page.S)
     eq_settings.save_preset("Check zz other", other)  # (last in the list: what settings.json became)
     eq_settings.save(page.S)

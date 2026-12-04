@@ -32,7 +32,6 @@ FEATURES = (
     ("history", "History…", "Graph"),
     ("trace", "Trace a graph image…", "Graph"),
     ("manual", "Manual", "EQ method"),
-    ("website", "Website AutoEQ", "EQ method"),
     ("settings", "Settings and More settings", "EQ method"),
     ("presets", "Presets", "EQ method"),
     ("sliders", "Sliders", "Your result"),

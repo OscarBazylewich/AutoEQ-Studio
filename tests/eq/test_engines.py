@@ -1,6 +1,6 @@
 """The EQ part's methods and the maths of its fits (eq\\engines.py, run as a run runs them, through eq\\pipeline.py):
 a filter's own response against known values (a peak, a low and a high shelf) and against the textbook curve at
-several widths, the website's AutoEQ (in V8), Best
+several widths, Best
 fit on fixed bands, on a device's layout and with your own filters, the number of fits its progress says, the fits
 counted and grown, split filters merged, the starting points, a failed fit stopping the others, the queue's errors, one V8 kept per thread, absurd curves, a shelf's Q and your own filters'
 frequency range, and the pick and the ear error. Moved from eq_checks.py's module_checks (and grow_checks and
@@ -102,15 +102,6 @@ def test_filter_widths_match_the_textbook(eq_cfg, check):
 
 
 # ---------------------------------------------------------------- the methods on the sample curves
-def test_site_single_lowers_the_error(sample_curves, eq_cfg, check):
-    curves, mt, tt = sample_curves
-    cfg = eq_cfg
-    no_eq = engines.rms_error(curves["f"], curves["meas"], curves["target"], cfg["scoring"]["band_hz"])
-    out = pipeline.run_mode("site_single", cfg, curves, mt, tt)
-    # was eq_checks.py:231
-    check("methods: site_single lowers the error", out["pick"]["rms"] < no_eq and out["pick"]["filters"], (out["pick"]["rms"], no_eq))
-
-
 @pytest.mark.parametrize("lay", ["graphic_10", "spotify", "bands"])
 def test_fixed_bands(lay, sample_curves, check):
     # Best fit's layouts (layouts.py): fixed bands (gains only, in the sliders' steps and range)

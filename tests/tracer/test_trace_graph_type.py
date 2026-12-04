@@ -244,9 +244,8 @@ def test_each_type_sends_its_files(eq_screen, monkeypatch, tmp_path, check):
     plain = t.outputs(False, None, "")
     one = t.outputs(True, None, "")
     # (the target as the app has it, with no smoothing, on the 48 points in each octave of the app's curves)
-    S = page.S
     r = page.svc.call("/api/preview", {"src": "app", "kind": "target", "names": [TARGET],
-                                       "settings": dict(S, site=dict(S["site"], smooth_level=0))})
+                                       "settings": page.S, "unsmoothed": True})
     lf = np.log(20.0) + np.arange(len(r["vals"])) * math.log(2) / 48
     added = {}
     for f_plain, f_diff in zip(got["measurement"]["files"], got["difference"]["files"]):

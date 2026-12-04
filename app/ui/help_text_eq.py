@@ -14,7 +14,6 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
             'eq-app',
             'layout',
             'file-formats'],
- 'slot:method': ['', 'best-fit', 'website-autoeq', 'q-which-method'],
  'sa': ['', 'speed-accuracy', 'best-fit'],
  '#auto-on': ['Makes all your custom values default again', 'automatic-settings', 'q-yours'],
  'rig_convert.enabled': ['Compensates for rig differences so the EQ corrects the device, not the rig', 'rig-conversion', 'rig', 'q-rigs'],
@@ -54,16 +53,6 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  'scoring.band_hz': ['The error is measured only in this range', 'scored-range', 'q-treble'],
  'scoring.pick': ['', 'simplest'],
  'scoring.ear_db': ['Smaller differences count as the same sound', 'simplest'],
- 'site_single.rows': ['', 'website-autoeq'],
- 'site_single.freq_low': ['', 'website-autoeq'],
- 'site_single.gain_min': ['', 'website-autoeq'],
- 'site_single.q_min': ['', 'q'],
- 'site_sweep.filter_rows': ['Each count is tried with every range below', 'sweep'],
- 'site_sweep.freq_low': '',
- 'site_sweep.freq_high': ['', 'treble-limit'],
- 'site_sweep.gain_ranges': ['Whole dB only', 'sweep'],
- 'site_sweep.q_min': ['', 'q'],
- 'site_sweep.q_max': ['', 'q'],
  'res.error': ['', 'error', 'q-error'],
  'res.preamp': ['', 'preamp', 'q-preamp'],
  'res.maxq': ['', 'q'],
@@ -109,15 +98,7 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  '#hist-this': ['', 'history'],
  'history.keep': ['', 'history'],
  'history.eqd_before': ['', 'history'],
- 'site.profile': ['', 'website-autoeq'],
- 'site.normalization': ['', 'level-matching', 'phon'],
- 'site.norm_hz': ['Curves get the same level at this frequency (often 500 Hz)', 'level-matching'],
- 'site.norm_db': ['Curves get the same loudness at this level (most websites 60)', 'phon'],
- 'site.treble_start_from': ['Hidden web AutoEQ setting: skips placing filters above this frequency on the first pass', 'website-autoeq'],
  'site.sample_rate': ['', 'sample-rate'],
- 'site.smooth_level': ['', 'smoothing'],
- 'site.scale_smoothing': ['× the smoothing level (most websites 0.1, listener800 0.2)', 'smoothing'],
- 'site.phon_table': ['Used only with dB normalization (most websites 2003, listener800 2023)', 'phon'],
  'library.folders': ['', 'databases'],
  'databases': ['', 'databases', 'rig-tags'],
  'performance.cores': '',
@@ -163,7 +144,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': '#make-way',
                            'title': 'Automatic or Manual (EQ method)',
                            'body': ['The first selection in EQ method, as two tabs. Automatic: AutoEQ adjusts '
-                                    'the filters to the target for your EQ app. You select the method and click '
+                                    'the filters to the target for your EQ app. You click '
                                     'Calculate. Manual: you set the filters. You select the '
                                     'start (Start from) and click Start (Import an EQ file… for an EQ file). Then you '
                                     'change the filters on the EQ graph or in the table.',
@@ -179,11 +160,6 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'after the label Your EQ app tells its limits, with a link to their source. Not in '
                                     'the list, or not sure: no limits, and an Equalizer APO file, which many apps can '
                                     'read.']},
-                          {'key': 'slot:method',
-                           'title': 'Method',
-                           'body': ['How the app finds the filters. Best fit (for all EQ apps) adjusts them directly '
-                                    'to the target. The Website methods give the same result as the AutoEQ of '
-                                    'squig.link, for you to type into the website. Your EQ app selects the method.']},
                           {'key': 'sa',
                            'title': 'Settings to try',
                            'body': ['The settings that Calculate tries, and the time that is necessary on this PC. '
@@ -195,7 +171,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'about 90 seconds.']},
                           {'key': '#auto-on',
                            'title': 'Revert to defaults',
-                           'body': ['The app sets the default values of the method for your measurement and target. '
+                           'body': ['The app sets the default values for your measurement and target. '
                                     'These are the fit range, the filter counts, the minimum and maximum gain, the Q '
                                     'limits and the shelves. A setting that you change shows “custom”, and the app '
                                     'keeps it. This button makes all your custom values default again. You can '
@@ -311,13 +287,18 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['On: your filters do not change, and Best fit adds filters to them. Off: Best fit '
                                     'starts from your filters, and it can move them. In the two conditions, one more '
                                     'result shows only your filters.']},
+                          {'key': 'site.sample_rate',
+                           'title': 'Sample rate',
+                           'body': ['The sample rate that the app uses to calculate the filters. Select the rate '
+                                    'of the device that plays the EQ. The rate changes only the highest treble, '
+                                    'by a small value. Most devices use 48000.',
+                                    'In More settings › Best fit.']},
                           {'key': 'performance.cores',
                            'title': 'CPU cores',
                            'body': ['How many CPU threads the app uses when it calculates. 0 = all but 1, '
                                     'and not more than the free memory can hold. If the PC becomes slow while the app '
                                     'calculates, use a lower value.',
-                                    'Last in More settings › Best fit, or › Website best settings with that method. '
-                                    'Only these two methods use more than one core.']}]},
+                                    'Last in More settings › Best fit.']}]},
                {'title': 'More settings › Best fit: the layout and the bands of a graphic EQ',
                 'items': [{'key': 'best_fit.layout',
                            'title': 'Layout',
@@ -370,58 +351,6 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'smallest wide change that people heard (Toole and Olive, 1988). So, you '
                                     'usually cannot hear a smaller difference. With music, it is about 0.5 '
                                     'dB.']}]},
-               {'title': 'Website AutoEQ: one set',
-                'items': [{'key': 'site_single.rows',
-                           'title': 'Filter rows',
-                           'body': ['“Filter rows” on the website: the maximum number of filters for its AutoEQ. More '
-                                    'rows give a closer result, but you must type more values.']},
-                          {'key': 'site_single.freq_low',
-                           'title': 'Frequency from … to',
-                           'body': ['“Frequency Range” on the website (from … to): where its AutoEQ can put filters. '
-                                    'Type the same values on the website.']},
-                          {'key': 'site_single.gain_min',
-                           'title': 'Gain from … to (dB)',
-                           'body': ['“Gain Range” on the website (from … to): the lowest and the highest gain of each '
-                                    'filter, in dB.',
-                                    'A website with no gain boxes always uses its own range (Which website to copy). '
-                                    'The boxes are off and show it.']},
-                          {'key': 'site_single.q_min',
-                           'title': 'Q from … to',
-                           'body': ['“Q Range” on the website (from … to). These are the lowest Q (the widest filter) '
-                                    'and the highest Q of its filters. The website stops at Q 5.',
-                                    'A website with no Q boxes always uses its own range (Which website to copy). The '
-                                    'boxes are off and show it.']}]},
-               {'title': 'Website AutoEQ: find the best settings',
-                'items': [{'key': 'site_sweep.filter_rows',
-                           'title': 'Filter rows to try',
-                           'body': ['The numbers of filter rows to try, for example 4-10 or 4, 6, 8. The app tries '
-                                    'each number with each set of values from the lists in More settings › Website '
-                                    'best settings. Error and selection selects the best result.']},
-                          {'key': 'site_sweep.freq_low',
-                           'title': 'Frequency from',
-                           'body': ['The start of the “Frequency Range”, for all the settings to try.']},
-                          {'key': 'site_sweep.freq_high',
-                           'title': 'Frequency “to” values',
-                           'body': ['The ends of the “Frequency Range” to try, as a list, for example 8000, 12000. '
-                                    'With a lower end, the filters stay out of the treble, where measurements are not '
-                                    'accurate.']},
-                          {'key': 'site_sweep.gain_ranges',
-                           'title': 'Gain ranges',
-                           'body': ['The gain ranges to try. Each row is one range. The lowest gain is in the first '
-                                    'box and the highest in the second, in whole dB. Add a range adds a row, and ✕ '
-                                    'removes one. Each is a “Gain Range” to type on the website.',
-                                    'A website with no gain boxes always uses its own range. The app tries only that '
-                                    'one, and the rows are off.']},
-                          {'key': 'site_sweep.q_min',
-                           'title': 'Q from',
-                           'body': ['The start of the “Q Range”, for all the settings to try (the lowest permitted '
-                                    'Q).']},
-                          {'key': 'site_sweep.q_max',
-                           'title': 'Q “to” values',
-                           'body': ['The ends of the “Q Range” to try, as a list (the highest permitted Q). The '
-                                    'website stops at Q 5.',
-                                    'A website with no Q boxes always uses its own range. The app tries only that '
-                                    'one, and Q from and this box are off.']}]},
                {'title': 'The result',
                 'items': [{'key': 'res.error',
                            'title': 'Error',
@@ -504,10 +433,8 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'and Cancel stay in the card. When it ends, the manual EQ stays in Your result. '
                                     'The calculated EQ is in “EQs that you made”.',
                                     'On Manual, Settings has only the fit range, and More settings has only '
-                                    'Saved files: a manual EQ has no other setting. The Website values stay as '
-                                    'they are: change them on Automatic. Calculate from these filters uses '
-                                    "Best fit's settings. They show on Automatic, with Best fit as the "
-                                    'method.']},
+                                    'Saved files: a manual EQ has no other setting. Calculate from these filters uses '
+                                    "Best fit's settings. They show on Automatic."]},
                           {'key': '#hand-start',
                            'title': 'Start and Import an EQ file… (Manual)',
                            'body': ['Below Start from on the Manual tab. It starts a manual EQ from the item in '
@@ -790,62 +717,6 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'title': 'Show “Previously EQ\'d” below Measurement',
                            'body': ['Below Measurement, a line tells how many EQs History has for that IEM or '
                                     'headphone. Show in History… opens them. Set at the top of History.']}]},
-               {'title': 'More settings › Website',
-                'items': [{'key': 'site.profile',
-                           'title': 'Which website to copy',
-                           'body': ['The graph website whose values the Website methods copy: its smoothing, '
-                                    'normalization, loudness tables and AutoEQ treble value. With other values, the '
-                                    'Website methods give other filters than the website.',
-                                    ['“The database of the measurement” (at first): the values of the website that '
-                                     'your measurement is from. The app has the values of about 155 websites, read on '
-                                     '2026-11-24. Online, it reads a website again when you use one of its entries and '
-                                     'its values are more than 30 days old.',
-                                     'A website by name: the values of that website, also for a measurement from a '
-                                     'file or from your own image. Select the website where you type the results.',
-                                     '“Other”: the app changes none of the values below.'],
-                                    'The gray line below the list says where the values come from. A measurement from '
-                                    'a file gets the usual values of squig.link websites. Best fit uses the app\'s own '
-                                    'values (those of listener800), whatever the list says.',
-                                    'A value that you type shows “custom ↺” and stays until you click it.',
-                                    'On most websites, the AutoEQ panel has no boxes for the gain or the Q. The '
-                                    'website always uses its own ranges: usually -12 to 12 dB and Q 0.5 to 2. For such '
-                                    'a website, the Website methods use them too. Their gain and Q boxes are '
-                                    'off and show those values.']},
-                          {'key': 'site.normalization',
-                           'title': 'Normalization',
-                           'body': ['How the app gives the curves the same level before it compares them. Hz~: the '
-                                    'average across 4 octaves around a frequency (listener800). Hz: one frequency. dB: '
-                                    'the same loudness in phon (squig.link).']},
-                          {'key': 'site.norm_hz',
-                           'title': 'Around (Hz)',
-                           'body': ['The frequency at which the curves have the same level (Hz and Hz~ modes), usually '
-                                    '500 Hz.']},
-                          {'key': 'site.norm_db',
-                           'title': 'Loudness (phon)',
-                           'body': ['The loudness of all the curves in dB mode, in phon. squig.link uses 60, a usual '
-                                    'volume for music.']},
-                          {'key': 'site.treble_start_from',
-                           'title': 'AutoEQ TrebleStartFrom (Hz)',
-                           'body': ['A setting of the AutoEQ of the website that the website does not show. Its first '
-                                    'step uses no filters above this frequency (most websites 7000, listener800 '
-                                    '15000). The app sets it from the website (Which website to copy).',
-                                    "Shows only with the Website methods (Best fit doesn't use it)."]},
-                          {'key': 'site.sample_rate',
-                           'title': 'Sample rate',
-                           'body': ['The sample rate that the app uses to calculate the filters. The website uses '
-                                    '48000. This setting changes only the highest treble, by a small value.']},
-                          {'key': 'site.smooth_level',
-                           'title': 'Smoothing level',
-                           'body': ['How much the website makes the curves smooth before the normalization. 0 = none. '
-                                    'The app sets it from the website (Which website to copy).']},
-                          {'key': 'site.scale_smoothing',
-                           'title': 'Smoothing scale',
-                           'body': ['The smoothing scale of the website (most websites 0.1, listener800 0.2). The app '
-                                    'sets it from the website (Which website to copy).']},
-                          {'key': 'site.phon_table',
-                           'title': 'Loudness tables',
-                           'body': ['The equal-loudness tables for dB mode: ISO 226:2003 (most websites) or ISO '
-                                    '226:2023 (listener800 and others).']}]},
                {'title': 'Find… › Sources',
                 'items': [{'key': 'library.folders',
                            'title': 'Folders to search',
@@ -903,10 +774,10 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                 'items': [{'key': '#presets',
                            'title': 'Presets (top bar, on Make an EQ)',
                            'body': ['A preset keeps all the settings of Make an EQ with a name. These are your EQ app, '
-                                    'the method, the automatic settings and your values. They also include the target '
+                                    'the automatic settings and your values. They also include the target '
                                     'adjustments, Error and selection and More settings. It does not keep your files: '
                                     'the target and the measurement do not change. For example, make one preset for '
-                                    'the website and one for Equalizer APO.',
+                                    'Peace and one for Equalizer APO.',
                                     'Save as a preset… opens a box for a name. The new preset replaces a preset with '
                                     'the same name if you agree. Click a preset to load all its settings. Undo, adjacent to the '
                                     'message at the bottom, loads the previous settings again.',

@@ -6,11 +6,10 @@ module_checks (and grow_checks, which it ran).
 The analysis of the sample curves (autoset.analyse) is made once for the file (the analysis fixture); the other
 checks use made-up analyses, as the old ones did."""
 import json
-import time
 
 import pytest
 
-from eq import autoset, pipeline, settings
+from eq import autoset, settings
 from helpers.checks import raises  # (eq_checks.py's raises, line 50: the message of a ValueError, or None)
 
 # a made-up analysis of a device's curves (eq_checks.py lines 296-298)
@@ -39,29 +38,19 @@ def _notes(cfg, **an):
 
 def test_notes_say_which_limit_lowered_the_gain_and_q(check):
     # (the text survey, 2026-11-23: "Max gain +3 dB: largest needed is +8.0 dB" looked like a mistake; the note now
-    # says that the EQ app's or the website's own limit set the value. No such words when the curves set it.)
+    # says that the EQ app's own limit set the value. No such words when the curves set it.)
     free = _notes({"mode": "best_fit"})
     app = _notes({"mode": "best_fit", "best_fit": {"layout": "app:moondrop_free_dsp"}})  # (gain to +3 dB, Q to 10)
     app_q = _notes({"mode": "best_fit", "best_fit": {"layout": "app:minidsp_2x4hd"}}, q_need=8)  # (Q to 6)
-    site, site_ok = _notes({"mode": "site_single"}, need_boost=25, q_need=8), _notes({"mode": "site_single"})
-    sweep = _notes({"mode": "site_sweep"}, need_boost=25, q_need=8)
     found = {"free": (free["best_fit.gain_max"], free["best_fit.q_max"]),
-             "app": (app["best_fit.gain_max"], app["best_fit.q_max"]), "app q": app_q["best_fit.q_max"],
-             "site": (site["site_single.gain_max"], site["site_single.q_max"]),
-             "site ok": (site_ok["site_single.gain_max"], site_ok["site_single.q_max"]),
-             "sweep": (sweep["site_sweep.gain_ranges"], sweep["site_sweep.q_max"])}
-    check("automatic settings: a gain or Q note says “(app limit)” or “(website limit)” when that limit, not the "
-          "curves, set its value, and not otherwise",
+             "app": (app["best_fit.gain_max"], app["best_fit.q_max"]), "app q": app_q["best_fit.q_max"]}
+    check("automatic settings: a gain or Q note says “(app limit)” when that limit, not the curves, set its value, "
+          "and not otherwise",
           found == {"free": ("Max gain +10 dB: largest needed is +8.0 dB",
                              "Max Q 4 (also tries Q 5): sharpest peak/dip is Q 3.0"),
                     "app": ("Max gain +3 dB (app limit): largest needed is +8.0 dB",
                             "Max Q 4 (also tries Q 5): sharpest peak/dip is Q 3.0"),
-                    "app q": "Max Q 6 (app limit): sharpest peak/dip is ~Q 8.0",
-                    "site": ("Max gain +20 dB (website limit): largest needed is +25.0 dB",
-                             "Max Q 5 (website limit): sharpest peak/dip is ~Q 8.0"),
-                    "site ok": ("Max gain +10 dB: largest needed is +8.0 dB", "Max Q 4: sharpest peak/dip is ~Q 3.0"),
-                    "sweep": ("Max gain +20 dB (website limit): largest needed is +25.0 dB",
-                              "Max Q 5 (website limit): sharpest peak/dip is ~Q 8.0")}, found)
+                    "app q": "Max Q 6 (app limit): sharpest peak/dip is ~Q 8.0"}, found)
 
 
 def test_no_note_for_what_the_eq_app_cannot_take(check):
@@ -148,7 +137,7 @@ def test_estimate_and_learn_with_band_counts(fresh_studio, check):
 
 
 def test_range_note_gives_its_cause(check):
-    found = [_notes({"mode": "site_single"}, **an)["scoring.band_hz.1"] for an in (
+    found = [_notes({"mode": "best_fit"}, **an)["scoring.band_hz.1"] for an in (
         {"band_why": "agree", "band_top": 16000, "n_files": 4}, {"band_why": "data", "band_top": 8000, "data_top": 8500},
         {"band_why": "unstable", "band_top": 8000, "unstable_from": 8600, "n_files": 3})]
     check("automatic settings: the note of the fit range gives its cause (the files agree, no data, the files diverge)",
@@ -163,13 +152,10 @@ def test_moved_value_note_names_the_setting_and_the_values(check):
     def last(cfg):
         return [(n["path"], n["text"]) for n in autoset.plan(settings.with_auto(cfg), dict(AN))["notes"]][-1]
     up = last({"mode": "best_fit", "scoring": {"band_hz": [12000, 20000]}, "auto": {"manual": ["scoring.band_hz.0"]}})
-    down = last({"mode": "site_single", "site_single": {"gain_max": -10}, "auto": {"manual": ["site_single.gain_max"]}})
-    check("automatic settings: the note of a value moved past your own “from” or “to” value names the setting and "
+    check("automatic settings: the note of a value moved past your own “from” value names the setting and "
           "gives the new value and your value with their unit",
           up == ("scoring.band_hz.1", "Auto-adjusted Fit up to: 15 kHz (your minimum is 12 kHz)")
-          and down == ("site_single.gain_min", "Auto-adjusted Gain from: -11 dB (your maximum is -10 dB)")
-          and settings.AUTO_NAMES["scoring.band_hz.1"] == "Fit up to"
-          and settings.AUTO_NAMES["site_single.gain_min"] == "Gain from", (up, down))
+          and settings.AUTO_NAMES["scoring.band_hz.1"] == "Fit up to", up)
 
 
 def test_each_note_a_line(check):
@@ -182,18 +168,6 @@ def test_each_note_a_line(check):
 
 
 # ---------------------------------------------------------------- the time estimate
-def test_huge_sweep_refused_and_estimated_quickly(sample_curves, check):
-    # (the limit: 1 s, fixed, exactly as the old check had it: it takes about 1 ms, so even a busy PC stays far below
-    # it; a time limit stretched by the time factor would let a slowdown to 2 or 4 s pass)
-    curves = sample_curves[0]
-    big = settings.with_auto({"site_sweep": {"freq_high": list(range(1000, 21000, 10)), "q_max": [0.5 + i / 100 for i in range(300)]}})
-    t0 = time.time()
-    est = autoset.estimate(big, "site_sweep")
-    # was eq_checks.py:480
-    check("methods: a huge sweep is refused, and its estimate stays quick",
-          "(max 20,000). Reduce" in (raises(pipeline.check_run, "site_sweep", big, curves) or "") and time.time() - t0 < 1 and est > 3600)
-
-
 # ---------------------------------------------------------------- every method and slider end
 @pytest.mark.parametrize("lv", [0, 50, 100])
 @pytest.mark.parametrize("mode", list(settings.MODES))
@@ -209,13 +183,11 @@ def test_every_method_and_level_valid(mode, lv, analysis, check):
 
 def test_counts_reach_their_ceiling(analysis, check):
     # no cap below where fits stop improving: the counts reach their ceiling, the audible pick at 0.25 dB
-    v = {mode: autoset.plan(settings.with_auto({"mode": mode}), analysis)["values"] for mode in ("best_fit", "site_sweep")}
-    reach = (max(v["best_fit"]["best_fit.filter_counts"]), max(v["site_sweep"]["site_sweep.filter_rows"]),
-             v["best_fit"]["scoring.pick"], v["best_fit"]["scoring.ear_db"])
+    v = autoset.plan(settings.with_auto({"mode": "best_fit"}), analysis)["values"]
+    reach = (max(v["best_fit.filter_counts"]), v["scoring.pick"], v["scoring.ear_db"])
     # was eq_checks.py:498
     check("auto settings: filter counts reach their ceiling, the audible pick (0.25 dB)",
-          reach == (settings.LIMITS["best_fit.filter_counts"]["max"], settings.LIMITS["site_sweep.filter_rows"]["max"],
-                    "audible", 0.25), reach)
+          reach == (settings.LIMITS["best_fit.filter_counts"]["max"], "audible", 0.25), reach)
 
 
 # ---------------------------------------------------------------- the analysis's key
@@ -279,14 +251,13 @@ def test_short_text_says_one_without_s(check):
         cfg = _short_cfg(filter_counts=counts)
         cfg["best_fit"]["build"] = "scratch"
         return cfg
-    found = {"one row": autoset.describe_short(settings.with_auto({"mode": "site_single", "site_single": {"rows": 1}})),
-             "one growing EQ": autoset.describe_short(_short_cfg(filter_counts=[4])),
+    found = {"one growing EQ": autoset.describe_short(_short_cfg(filter_counts=[4])),
              "one EQ of 4": autoset.describe_short(scratch([4])),
              "one EQ of 1": autoset.describe_short(scratch([1])),
              "your one filter": autoset.describe_short(_short_cfg(start_filters=MINE, start_add=False))}
-    check("automatic settings: the short text says “1 EQ”, “1 filter”, “1 filter row”, “your 1 filter” (it said "
-          "“1 EQs”, “1 filter rows”, “your 1 filters”)",
-          found == {"one row": "1 website EQ, 1 filter row", "one growing EQ": "1 EQ, 1 to 4 filters",
+    check("automatic settings: the short text says “1 EQ”, “1 filter”, “your 1 filter” (it said "
+          "“1 EQs”, “your 1 filters”)",
+          found == {"one growing EQ": "1 EQ, 1 to 4 filters",
                     "one EQ of 4": "1 EQ, 4 filters", "one EQ of 1": "1 EQ, 1 filter",
                     "your one filter": "your 1 filter"}, found)
 
@@ -308,8 +279,7 @@ def test_whole_text_says_one_without_s(check):
         cfg = _short_cfg(filter_counts=counts)
         cfg["best_fit"]["build"] = "scratch"
         return cfg
-    found = {"one row": autoset.describe(settings.with_auto({"mode": "site_single", "site_single": {"rows": 1}})),
-             "one growing EQ": autoset.describe(_short_cfg(filter_counts=[4])),
+    found = {"one growing EQ": autoset.describe(_short_cfg(filter_counts=[4])),
              "one EQ of 1": autoset.describe(scratch([1])),
              "your one filter": autoset.describe(_short_cfg(start_filters=MINE, start_add=False)),
              # (2026-11-24: the layout "any" has the name "Parametric filters": the text said "filters filters")
@@ -321,9 +291,9 @@ def test_whole_text_says_one_without_s(check):
     # (the words of the text survey, 2026-11-23: "1 gain × 1 Q" has no word to count any more)
     wrong = [w for w in ("1 filters", "1 filter rows", "1 filter counts", "1 EQs", "1 random starts", "they use")
              if any(w in t for t in found.values())]
-    check("automatic settings: the whole text says “1 filter row”, “1 filter count”, “1 EQ”, “up to 1 filter”, "
-          "“your 1 filter” and “it uses” (it said “1 filter rows”, “your 1 filters”)",
-          not wrong and found["one row"] == "1 website EQ with 1 filter row"
+    check("automatic settings: the whole text says “1 filter count”, “1 EQ”, “up to 1 filter”, "
+          "“your 1 filter” and “it uses” (it said “your 1 filters”)",
+          not wrong
           and found["one growing EQ"] == "1 EQ (1 gain × 1 Q): adds up to 4 filters one by one, stopping once it "
                                          "matches the target"
           and found["up to one"].startswith("1 EQ (1 gain × 1 Q): adds up to 1 filter one by one")

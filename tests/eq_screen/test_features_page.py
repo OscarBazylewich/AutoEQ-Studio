@@ -31,7 +31,7 @@ def _gated(page):
             "Y range": page.yrange_combo, "All results…": page.all_btn,
             "Compare…": page.cmp_btn, "Calculate from these filters": page.retry_btn, "Settings": st.fold,
             "More settings": st.adv, "Adjust…": st.adjust_btn, "Automatic": page.way_btns["auto"],
-            "Manual": page.way_btns["hand"], "Method": page.mode_combo, "Table": page.view_btns["table"],
+            "Manual": page.way_btns["hand"], "Table": page.view_btns["table"],
             "Sliders": page.view_btns["sliders"], "the ears": L.ears,
             "Hide the names": L.blind, "ABX test": L.abx_row}
 
@@ -88,7 +88,6 @@ def test_a_hidden_features_values_are_the_defaults(eq_screen, check):
         st.changed("scoring.band_hz.0", S["scoring"]["band_hz"][0] + 15)
         st.changed("best_fit.filter_counts", [3, 4])  # (an automatic setting, made yours)
         st.changed("best_fit.q_min", 0.7)
-        page.set_mode("site_sweep")
         page.set_graph_option(view="rel", y="40")
         L.ears.set_data("split")
         L.ears_changed()
@@ -102,18 +101,16 @@ def test_a_hidden_features_values_are_the_defaults(eq_screen, check):
               S["scoring"]["band_hz"][0] == D["scoring"]["band_hz"][0] and S["best_fit"]["q_min"] == D["best_fit"]["q_min"]
               and S["auto"]["manual"] == [] and S["auto"]["enabled"] is True,
               (S["scoring"]["band_hz"], S["best_fit"]["q_min"], S["auto"]))
-        check("hidden values: Simple's method is the one of Your EQ app",
-              S["mode"] == page.app_values().get("mode", D["mode"]) != "site_sweep", S["mode"])
         g = page.sw.s.get("graph") or {}
         check("hidden values: Simple shows the graph as at the start, an EQ in both ears",
               (g.get("view"), g.get("y")) == ("abs", "auto") and page.view_combo.currentData() == "abs"
               and L.ears.currentData() == "both", g)
         check("hidden values: your values are put aside in the settings",
-              set(kept()) == {"eq adjust", "eq settings", "eq method", "eq graph", "listen ears"}
+              set(kept()) == {"eq adjust", "eq settings", "eq graph", "listen ears"}
               and kept()["eq settings"]["manual"] == ["best_fit.filter_counts"], sorted(kept()))
         features.settle()
         check("hidden values: nothing more is put aside while they stay hidden (the automatic values are not yours)",
-              set(kept()) == {"eq adjust", "eq settings", "eq method", "eq graph", "listen ears"}
+              set(kept()) == {"eq adjust", "eq settings", "eq graph", "listen ears"}
               and kept()["eq settings"]["values"].get("best_fit.q_min") == 0.7, kept().get("eq settings"))
         features.choose(sw, "custom", [], defaults=False)
         qt.pump(200)

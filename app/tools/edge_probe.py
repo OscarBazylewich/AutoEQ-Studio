@@ -63,7 +63,7 @@ def probe_modules(top):
             fh.write(text)
         return pipeline.load(cfg, target or good_target, [p])
 
-    def load_and_run(text, modes=("site_single", "best_fit"), target_text=None):
+    def load_and_run(text, modes=("best_fit",), target_text=None):
         tp = None
         if target_text is not None:
             tp = os.path.join(probe_dir, "probe_target.txt")
@@ -119,19 +119,17 @@ def probe_modules(top):
                                               f"measurement folder {'there' if os.path.isdir(meas_dir) else 'GONE'}"))
 
     print("-- settings", flush=True)
-    for bad in [{"site_sweep": {"gain_ranges": "abc"}}, {"site_sweep": {"gain_ranges": [[1]]}},
-                {"site_sweep": {"filter_rows": [-5, 0, 100]}}, {"best_fit": {"filter_counts": []}},
+    for bad in [{"best_fit": {"q_max": "abc"}}, {"best_fit": {"freq_range": [[1]]}},
+                {"best_fit": {"filter_counts": [-5, 0, 100]}}, {"best_fit": {"filter_counts": []}},
                 {"scoring": {"band_hz": [20000, 20]}}, {"scoring": {"band_hz": "x"}}, {"scoring": None},
                 {"files": {"excluded": "x"}}, {"files": {"active_target": 5}}, {"auto": {"manual": "x"}},
-                {"export": {"apo_folder": 7}}, {"mode": "nope"}, {"site_sweep": {"q_max": [float("nan")]}},
+                {"export": {"apo_folder": 7}}, {"mode": "nope"}, {"mode": "site_sweep"}, {"best_fit": {"q_max": [float("nan")]}},
                 {"performance": {"cores": -3}}, {"best_fit": {"gain_max": [1e308]}},
                 {"databases": {"extra": "x", "disabled": 5}}, {"library": {"folders": "C:\\"}}, [], "text", 5]:
         case(f"with_auto {bad!r}"[:70],
-             lambda bad=bad: (lambda c: f"band {c['scoring']['band_hz']}, rows {c['site_sweep']['filter_rows']}")(settings.with_auto(bad)))
-    big = settings.with_auto({"site_sweep": {"freq_high": list(range(1000, 21000, 10)), "q_max": [0.5 + i / 100 for i in range(300)]}})
-    case("huge sweep: estimate", lambda: autoset.fmt_time(autoset.estimate(big, "site_sweep")))
-    case("huge sweep: run refused", lambda: pipeline.check_run("site_sweep", big, load_meas(fr(200))[0]))
+             lambda bad=bad: (lambda c: f"band {c['scoring']['band_hz']}, counts {c['best_fit']['filter_counts']}")(settings.with_auto(bad)))
     bigfit = settings.with_auto({"best_fit": {"gain_max": [i / 4 for i in range(80)], "q_max": [0.5 + i / 10 for i in range(60)]}})
+    case("huge best fit: estimate", lambda: autoset.fmt_time(autoset.estimate(bigfit, "best_fit")))
     case("huge best fit: run refused", lambda: pipeline.check_run("best_fit", bigfit, load_meas(fr(200))[0]))
     case("one line repeated: add", inputs.add_file, "measurement", "same.txt", "1000 80\n" * 5000)
 

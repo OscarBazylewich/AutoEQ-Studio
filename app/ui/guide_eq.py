@@ -17,7 +17,6 @@ from ui.guide_demos import (adjust_demo, button, choose_row, point_at_menu_row, 
 STEP_FEATURES = {"Adjust the target (optional)": ("adjust",),
                  "More than one measurement of the same model?": ("other_meas",),
                  "Automatic or manual": ("manual",), "Or make it manually": ("manual",),
-                 "Select an EQ method": ("website",),
                  "Default values": ("settings",), "Custom values": ("settings",),
                  "Start from your filters": ("settings",), "Settings": ("settings",),
                  "Edit on the EQ graph": ("handles",), "Compare by ear": ("hide_names", "two_ears"),
@@ -78,25 +77,12 @@ def eq_steps(page):
             st.adv_form.show_tab(was_tab.pop("i"))
         more_close()
 
-    ranges = lambda: st.adv_form.fields["site_sweep.gain_ranges"].box  # (Gain ranges' rows: forms.RangeRows)
-
-    website = lambda: next(b for b in st.adv_form.tab_btns.values() if b.text() == "Website")
-    tab_named = lambda name: lambda: st.adv_form.show_tab(next(i for i, b in st.adv_form.tab_btns.items()
-                                                               if b.text() == name))
-
-    # (the tab of the method shown that has CPU cores, or None: Website AutoEQ: one set uses one core)
-    own_tab = lambda: {"best_fit": "Best fit", "site_sweep": "Website best settings"}.get(page.S["mode"])
-
-    def website_open():  # (the step "Settings": More settings open on its Website tab; tab_back puts both back)
-        more_open()
-        was_tab["i"] = st.adv_form.pages.currentIndex()
-        tab_named("Website")()
+    tab_btn = lambda name: next(b for b in st.adv_form.tab_btns.values() if b.text() == name)
     auto_on, auto_off = way_before_after(page, "auto")
     # (the steps that show a method's settings: on Automatic, as Manual shows no method's rows)
     auto_about_open, auto_about_close = way_before_after(page, "auto",
                                                          (about_open, lambda: (about_close(), settings_close())))
     auto_fold_open, auto_fold_close = way_before_after(page, "auto", (settings_open, settings_close))
-    auto_website_open, auto_website_close = way_before_after(page, "auto", (website_open, tab_back))
     auto_settings_open, auto_settings_close = way_before_after(page, "auto", (best_fit_tab, tab_back))
     hand_on, hand_off = way_before_after(page, "hand")
     staged = {}
@@ -278,16 +264,6 @@ def eq_steps(page):
         api.spot_on(page.app_note)
         api.say("The EQ stays in its limits, and Save filters saves the file that the app imports")
         yield from api.at(page.app_note, 0.5, 0.5, 1700, say="The ⓘ after its label: its limits and their source")
-
-    def mode_demo(api):
-        combo = page.mode_combo
-        keys = [combo.itemData(k) for k in range(combo.count())]
-        to = "site_sweep" if page.S["mode"] == "best_fit" else "best_fit"
-        api.say("Select where you will use the EQ")
-        yield from mock_combo(api, combo, keys.index(to) if to in keys else 0)
-        from ui.eq_page import MODE_HINT
-        api.stage(page.mode_hint.text, page.mode_hint.setText, MODE_HINT.get(to, ""))
-        yield from api.at(page.mode_hint, 0.5, 0.5, 1300, say="The ⓘ after its label: its function")
 
     def values_open():
         """Settings open, and Revert to defaults usable for the step: with no custom value it is gray, and the
@@ -530,7 +506,7 @@ def eq_steps(page):
     def way_demo(api):
         was = getattr(page, "way", "auto")
         api.undo(lambda: page.set_way(was, remember=False))
-        for key, say in (("hand", "Manual: Start from, then Start"), ("auto", "Automatic: the method, then Calculate")):
+        for key, say in (("hand", "Manual: Start from, then Start"), ("auto", "Automatic: Settings to try, then Calculate")):
             api.say(say)
             yield from api.click(page.way_btns[key])
             page.set_way(key, remember=False)
@@ -681,10 +657,11 @@ def eq_steps(page):
         api.close(m)
         yield from api.note("The app loads all its settings again.", b, 1300)
 
-    def cores_demo(api):  # (CPU cores, last in the tab of the method: that tab shown for it)
-        tab_named(own_tab())()
+    def best_fit_demo(api):  # (the last two rows of the Best fit tab)
+        yield from api.at(st.adv_form.fields["site.sample_rate"].box, 0.3, 0.5, 1300,
+                          say="Sample rate: the rate of the device that plays the EQ")
         yield from api.at(st.adv_form.fields["performance.cores"].box, 0.3, 0.5, 1100,
-                          say="CPU cores: last in the tab of the method")
+                          say="CPU cores: last in the Best fit tab")
 
     def history_demo(api):
         from PySide6.QtCore import QSize
@@ -771,19 +748,13 @@ def eq_steps(page):
         {"chapter": "2 · Settings", "title": "Your EQ app",
          "target": lambda: [page.app_combo, page.app_note] if page.app_note.text() else None,
          "alt": lambda: [page.app_combo],
-         "text": "Select the app or device that will play the EQ (Windows, Mac, Android, a DAC or squig.link). "
+         "text": "Select the app or device that will play the EQ (Windows, Mac, Android or a DAC). "
                  "The EQ stays in its limits, and Save filters saves its file type. The ⓘ after the label "
                  "shows the limits.",
-         "alt_text": "Select the app or device that will play the EQ (Windows, Mac, Android, a DAC or squig.link). "
+         "alt_text": "Select the app or device that will play the EQ (Windows, Mac, Android or a DAC). "
                      "The EQ stays in its limits, and Save filters saves its file type. With an app selected, an ⓘ "
                      "after the label shows its limits.",
          "demo": [{"click": lambda: page.app_combo, "say": "Click Your EQ app", "then": app_demo}]},
-        {"chapter": "2 · Settings", "title": "Select an EQ method", "target": lambda: [page.mode_combo, page.mode_hint],
-         "before": auto_on, "after": auto_off,
-         "text": "Select a method for where you use the EQ. Best fit (the default) makes the closest EQ for EQ "
-                 "apps and devices. The website methods give the values to type in the AutoEQ of your "
-                 "measurement's graph website.",
-         "demo": [{"click": lambda: page.mode_combo, "say": "Click the method", "then": mode_demo}]},
         # (About these settings is hidden while the automatic settings are off, which only the code and the tests
         # can do: then the step lights the rest, "alt")
         {"chapter": "2 · Settings", "title": "Default values",
@@ -821,19 +792,16 @@ def eq_steps(page):
          "demo": [{"run": your_value_demo, "say": "Type your value. Press Enter"},
                   {"at": lambda: st.revert_btn, "x": 0.5, "say": "Or Revert to defaults for all your values"}]},
         {"chapter": "2 · Settings", "title": "Start from your filters",
-         "target": lambda: st.adv_form.fields["best_fit.start_filters"] if st.adv_form.fields["best_fit.start_filters"].isVisible() else None,
-         "alt": lambda: page.mode_combo, "before": auto_settings_open, "after": auto_settings_close,
+         "target": lambda: st.adv_form.fields["best_fit.start_filters"],
+         "before": auto_settings_open, "after": auto_settings_close,
          "text": "More settings › Best fit: Best fit can start from an EQ that you have. Type its filters, edit them as "
                  "a table, or load its file. It adds filters to your filters, and it can also adjust them.",
-         "alt_text": "It needs Best fit and an EQ app with parametric filters. “Start from your filters” (More "
-                     "settings › Best fit) then uses an EQ that you have. Best fit adds filters to it.",
          "demo": [{"type": lambda: st.adv_form.fields["best_fit.start_filters"].box,
                    "text": "Filter 1: ON PK Fc 1000 Hz Gain 3 dB Q 1", "keep": True, "hold": 300,
                    "say": "Type them as Equalizer APO lines…"},
                   {"at": lambda: button(st.adv, "Edit as a table…"), "say": "…or edit them as a table or sliders"},
                   {"at": lambda: button(st.adv, "Load an EQ file…"), "say": "Or load an EQ file. If you do not select "
-                   "“Keep them as they are”, Best fit also adjusts them"}],
-         "alt_demo": [{"at": lambda: page.mode_combo, "say": "Select Best fit as the method to start from your filters"}]},
+                   "“Keep them as they are”, Best fit also adjusts them"}]},
         {"chapter": "3 · Calculate and check", "title": "Calculate",
          "target": lambda: [page.run_btn, page.estimate],
          "before": auto_on, "after": auto_off,
@@ -939,7 +907,7 @@ def eq_steps(page):
          "demo": [{"run": compare_ear_demo, "say": "Hide the names, or a version in each ear"},
                   {"run": abx_demo, "say": "An ABX test: can you hear a difference?", "feature": ("abx",)}]},
         {"chapter": "More", "title": "Presets", "target": lambda: win.presets_btn, "top bar": True,
-         "text": "A preset keeps all settings under a name, e.g., one for the website and one for Equalizer "
+         "text": "A preset keeps all settings under a name, e.g., one for Peace and one for Equalizer "
                  "APO. Load it again when you need it; it keeps settings, not your files.",
          "demo": [{"run": preset_demo, "say": "Save the settings as a preset, and load it again"}]},
         {"chapter": "More", "title": "History", "target": lambda: page.hist_btn,
@@ -962,24 +930,14 @@ def eq_steps(page):
          "demo": [{"at": lambda: win.nav["devices"], "say": "The EQ of each device"},
                   {"at": lambda: win.nav["profiles"], "say": "Your EQs, as profiles"},
                   {"at": lambda: win.nav["settings"], "say": "The hotkeys: the next EQ, and EQ off and on to compare"}]},
-        {"chapter": "More", "title": "Settings", "target": lambda: st.adv.btn, "before": auto_website_open,
-         "after": auto_website_close,
-         "text": "More settings (below Settings) has tabs: Best fit, Website best settings, Website and Saved "
-                 "files. On Website, Which website to copy starts at “The database of the "
-                 "measurement”; a gray line names the source. The Settings screen (top bar) has your files' "
-                 "location, backups, Offline and Start with Windows.",
-         # (More settings open on its Website tab for the step; with Best fit or Website AutoEQ: find the best
-         # settings, the demo shows the method's tab first (Gain ranges' rows, CPU cores), then Website again)
-         "demo": lambda: [{"at": lambda: st.adv.btn, "x": 0.1, "say": "More settings: the settings that the app sets for you",
-                           **({"then": tab_named("Website best settings")} if page.S["mode"] == "site_sweep" else {})}]
-         + ([{"at": lambda: ranges().rows[0].lo, "say": "A gain range: the lowest value, then the highest"},
-             {"at": lambda: ranges().add_btn, "say": "Add a range adds a row. ✕ removes one"}]
-            if page.S["mode"] == "site_sweep" else [])
-         + ([{"run": cores_demo}, {"at": website, "say": "The Website tab", "then": tab_named("Website")}]
-            if own_tab() else [])
-         + [{"at": lambda: st.adv_form.fields["site.profile"].box, "x": 0.3,
-             "say": "Which website to copy: at first, the database of the measurement"}]
-         + ([{"at": lambda: st.site_note, "x": 0.2, "say": "Where the values come from"}] if st.site_note.text() else [])
+        {"chapter": "More", "title": "Settings", "target": lambda: st.adv.btn, "before": auto_settings_open,
+         "after": auto_settings_close,
+         "text": "More settings (below Settings) has two tabs: Best fit and Saved files. The Settings screen (top "
+                 "bar) has your files' location, backups, Offline and Start with Windows.",
+         # (More settings open on its Best fit tab for the step)
+         "demo": lambda: [{"at": lambda: st.adv.btn, "x": 0.1, "say": "More settings: the settings that the app sets for you"},
+                          {"run": best_fit_demo},
+                          {"at": lambda: tab_btn("Saved files"), "say": "Saved files: the file types that Save filters writes"}]
          + ([{"at": lambda: win.nav["settings"], "say": "The settings of the app"}] if hasattr(win, "nav") else [])},
         {"chapter": "More", "title": "Help, and the end of the Guide", "target": lambda: win.help_btn, "top bar": True,
          "text": "Help has every setting and term, and answers to common problems. Some settings also show a "

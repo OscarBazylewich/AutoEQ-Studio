@@ -720,8 +720,8 @@ class Field(QWidget):
         self.committed.emit(self.path, v)
 
     def set_lock(self, lock):
-        """None: the box as usual. (value, reason): a value that can't be changed here (a website's fixed gain or Q,
-        eq.site_values): the box shows it and is off (gray, as Windows 11's), its tooltip the reason (a screen reader
+        """None: the box as usual. (value, reason): a value that can't be changed here (no form of the app
+        fixes one since the Website AutoEQ methods went, 1.7.16): the box shows it and is off (gray, as Windows 11's), its tooltip the reason (a screen reader
         reads it too); the setting's own value stays in the settings. Form.refresh moves the focus off it first."""
         if lock is None and self._lock is None:
             return

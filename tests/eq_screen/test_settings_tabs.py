@@ -1,5 +1,5 @@
 """Make an EQ's More settings, a tab for each section (ui\\eq_settings.py over ui\\forms.py), on a page opened with a
-saved method other than Best fit (Website AutoEQ: one set), as the review of 2026-11-10 found it: the tab it opens on,
+saved Website AutoEQ method (out in 1.7.16: it loads as Best fit): the tab it opens on,
 each tab's height, the tick boxes' names and words; and the Adjust window's graph in the theme's colours. A page of
 its own (the eq_screen fixture's opens with Best fit), offline."""
 import pytest
@@ -23,10 +23,9 @@ def test_more_settings_opens_on_a_tab_that_applies(one_set, check):
     checked = [b.text() for b in form.tab_btns.values() if b.isChecked()]
     current = form.tab_btns[form.pages.currentIndex()].text()
     st.adv.btn.setChecked(False)
-    # (it opened on Best fit's empty page with no tab selected: the form changed tab only while it showed)
-    check("more settings: with a saved method other than Best fit, it opens on a tab that applies, selected, its "
-          "settings in sight",
-          page.S["mode"] == "site_single" and "Best fit" not in shown and checked == [current] and current in shown,
+    check("more settings: settings saved with a Website AutoEQ method open as Best fit, on the Best fit tab, "
+          "selected, with Saved files as the other tab",
+          page.S["mode"] == "best_fit" and shown == ["Best fit", "Saved files"] and checked == [current] == ["Best fit"],
           (page.S["mode"], shown, checked, current))
 
 

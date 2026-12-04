@@ -399,10 +399,10 @@ def test_a_box_is_described_by_its_tooltip(qapp, check):
     from helpers import qt
     form = forms.Form([("Saved files", [("", [("export.apo", "check")]),
                                         ("Shelf", [("best_fit.low_shelf", "check")]),
-                                        ("Around (Hz)", [("site.norm_hz", "num")]),
+                                        ("More headroom (dB)", [("export.extra_headroom", "num")]),
                                         ("Fit range (Hz)", [("scoring.band_hz.0", "num"), ("scoring.band_hz.1", "num")]),
                                         ("Layout", [("best_fit.layout", "choice", [("x", "Parametric")])])])],
-                      forms.Limits({"site.norm_hz": {"min": 20, "max": 20000, "unit": "Hz"}}, []), lambda p: None,
+                      forms.Limits({"export.extra_headroom": {"min": 0, "max": 24, "unit": "dB"}}, []), lambda p: None,
                       lambda p, v: None, lambda p: None, lambda s: None)
     try:
         lines = {p: forms.help_of(p) for p in form.fields}
@@ -410,20 +410,25 @@ def test_a_box_is_described_by_its_tooltip(qapp, check):
         tips = {p: f.box.toolTip() for p, f in form.fields.items()}
         check("settings boxes: a screen reader reads the tooltip of a box, with its limits, after its name; nothing for "
               "a box with no tooltip",
-              got == tips and lines["site.norm_hz"] and lines["scoring.band_hz.1"] and lines["export.apo"] == ""
+              got == tips and lines["export.extra_headroom"] and lines["scoring.band_hz.1"] and lines["export.apo"] == ""
               and tips["export.apo"] == "" and lines["best_fit.layout"] == ""
-              and tips["site.norm_hz"].startswith(lines["site.norm_hz"] + "\nAllowed: "), (got, tips))
+              and tips["export.extra_headroom"].startswith(lines["export.extra_headroom"] + "\nAllowed: "), (got, tips))
     finally:
         qt.close(form)
 
 
 # ---------------------------------------------------------------- Gain ranges: rows of two boxes (RangeRows)
+# (the two settings of the Website AutoEQ methods, which went in 1.7.16: here the tests' own, with the limits they had.
+# No setting of the app is a list of ranges now)
 GAIN = "site_sweep.gain_ranges"
-THREE = [[-12, 6], [-12, 9], [-16, 16]]  # (eq.settings' default)
+OWN_LIMITS = {GAIN: {"min": -20, "max": 20, "unit": "dB", "int": True, "list": True},
+              "site_sweep.q_min": {"min": 0.1, "max": 5}}
+THREE = [[-12, 6], [-12, 9], [-16, 16]]
 
 
 class _Ranges:
-    """Gain ranges between two other settings (a list box and a number box), in a form with eq.settings' limits, in
+    """Gain ranges between two other settings (a list box and a number box), in a form with eq.settings' limits and
+    OWN_LIMITS, in
     a dialog of its own, shown and active. Like the page: a value set is stored and the form refreshed with its tag
     "custom ↺"; a click on the tag stores the automatic value again, the tag "default"."""
 
@@ -439,7 +444,8 @@ class _Ranges:
             ("Filter counts to try", [("best_fit.filter_counts", "intlist")]),
             ("Gain ranges", [(GAIN, "ranges")]),
             ("Q from", [("site_sweep.q_min", "num")])])],
-            forms.Limits(settings.LIMITS, settings.LIMIT_PAIRS), self.S.get, self.changed, self.make_auto,
+            forms.Limits({**settings.LIMITS, **OWN_LIMITS}, settings.LIMIT_PAIRS), self.S.get, self.changed,
+            self.make_auto,
             lambda s: None, key_steps=key_steps)
         lay.addWidget(self.form)
         self.form.refresh(self.tags)
@@ -721,14 +727,14 @@ def test_ranges_names_for_a_screen_reader(ranges, check):
     tips = {w.toolTip() for x in rows for w in (x.lo, x.hi)}
     keys = {w.property("help_key") for x in rows for w in (x.lo, x.hi, x.x)} | {r.rows.add_btn.property("help_key")}
     check("gain ranges: a screen reader's names (“Gain ranges, range 1, from (dB)”, “Remove gain range 1”), ✕'s "
-          "tooltip, no tooltip on Add a range, the boxes' tooltip (Help's line and the limits, no F1), and each "
+          "tooltip, no tooltip on Add a range, the boxes' tooltip (the limits, no F1), and each "
           "control's Help entry",
           names == [("Gain ranges, range 1, from (dB)", "Gain ranges, range 1, to (dB)", "Remove gain range 1",
                      "Remove this range"),
                     ("Gain ranges, range 2, from (dB)", "Gain ranges, range 2, to (dB)", "Remove gain range 2",
                      "Remove this range")]
           and r.rows.add_btn.toolTip() == "" and tips == {r.f.base_tip}
-          and r.f.base_tip.endswith("\nAllowed: each value -20 to 20 dB") and "F1" not in r.f.base_tip
+          and r.f.base_tip == "Allowed: each value -20 to 20 dB" and "F1" not in r.f.base_tip
           and ".." not in r.f.base_tip and keys == {GAIN}, (names, tips, keys))
 
 

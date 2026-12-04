@@ -105,45 +105,6 @@ def test_max_q_and_the_sliders_view(eq_screen, chain, check):
           page.chips["maxq"].text().startswith("Maximum Q") and len(boxes) >= 2 * len(page.EDIT), (page.chips["maxq"].text(), len(boxes)))
 
 
-def test_website_method_line_and_use_in_single_run(eq_screen, chain, check):
-    page = eq_screen.page
-    mode = page.S["mode"]  # (the method before, as line 1834 kept it)
-    # (lines 1843-1858: a made-up Website sweep run with one result put on the card, Use in single run, then
-    # everything put back by hand, as the old check did)
-    run_before = page.run_result
-    fake = {"mode": "site_sweep", "pick": 1, "best": 1, "n": 99, "device": "X", "target_name": "Y",
-            "results": [{"id": 1, "filters": [{"type": "PK", "freq": 1000, "gain": -3, "q": 1}], "n_filters": 1,
-                         "rms": 1.0, "rows": 5, "freq_low": 20, "freq_high": 10000, "gain_min": -12, "gain_max": 6,
-                         "q_min": 0.5, "q_max": 3, "preamp": -1.5, "max_boost": 0}]}
-    page.run_result = fake
-    page.show_result(1)
-    shown = (page.site_row.isVisibleTo(page), "Filter rows <b>5</b>" in page.site_text.text(), page.site_use.isVisibleTo(page))
-    line, sub = page.site_text.text(), page.res_sub.text()
-    page.EDIT[0]["gain"] = -4  # (an edit of the filters: the title says "edited", and the website line stays as it was)
-    page.live_update()
-    edited = (page.res_title.text(), page.site_text.text())
-    page.use_these_settings()
-    said = (eq_screen.said or [""])[-1]
-    copied = (page.S["mode"], page.S["site_single"]["rows"], "site_single.rows" in page.S["auto"]["manual"])
-    page.S["mode"] = mode
-    page.S["auto"]["manual"] = [m for m in page.S["auto"]["manual"] if not m.startswith("site_single.")]
-    page.session_runs = [r for r in page.session_runs if r is not fake]
-    page.run_result = run_before
-    page.show_result(run_before["pick"])
-    page.changed()
-    # was eq_checks.py:1859
-    check("review: a website method's result says what to type into squiglink's panel; Use in single run copies it",
-          shown == (True, True, True) and copied == ("site_single", 5, True), (shown, copied))
-    check("result: a website method's lines have the units and the names of the website's boxes, and the message "
-          "after Use these settings tells the new method",
-          sub == "#99 · 5 rows · 20–10000 Hz · -12 to 6 dB · Q 0.5–3 · X → Y"
-          and line == ("Enter in squig.link AutoEQ: Filter rows <b>5</b> · Frequency Range <b>20</b> to <b>10000</b> · "
-                       "Gain Range <b>-12</b> to <b>6</b> · Q Range <b>0.5</b> to <b>3</b> → Pre-amp <b>-1.5 dB</b>")
-          and said == "Switched to Website AutoEQ (one set)", (sub, line, said))
-    check("result: after an edit of the filters, the website line has no added words (the title says “edited”)",
-          edited == ("Website best settings  ·  recommended  ·  edited", line), edited)
-
-
 def test_tooltips_of_the_filter_tools(eq_screen, check):
     from PySide6.QtWidgets import QPushButton
 

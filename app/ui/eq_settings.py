@@ -7,12 +7,10 @@ Settings (the ones used most):
   its "custom ↺", all with this button; no tick box "Automatic settings" and no line of the custom values since
   1.7.15: the user, 2026-12-03); About these settings (n), a row that opens (closed at the start, kept as you left it): each value and
   the fact about your files it comes from
-- the method's own values: Website AutoEQ's seven; the website sweep's filter rows and the summary of its ranges;
-  Best fit's filter counts and shelves
+- Best fit's filter counts and shelves
 - Error and selection: the range the match is judged over, how a result is picked
-More settings, a tab for each section (less height; a method's tab only with its method): Best fit (its layout,
-bands, shelves, limits, penalties, and your own filters to start from), Website best settings, Website, Saved files. CPU
-cores is last in the tab of the method shown (Best fit's or Website best settings').
+More settings, a tab for each section (less height): Best fit (its layout, bands, shelves, limits, penalties, your
+own filters to start from, the sample rate, CPU cores; not on Manual), Saved files.
 The Target's Adjust… (AutoEQ Local's Adjust): a window with tilt, bass, half-tilt, ear gain, treble and air, each
 with two small arrows (the user, 2026-12-02: less room than − and +), Clear adjustments and Save as a target…
 (the UI audit: in the page, the graph was out of view while you adjusted). The window has no graph of its own (the user, 2026-12-02: it had a small one of the target): the
@@ -22,7 +20,7 @@ Measurement card, under the Target's rows: it changes the target on the graph at
 
 A value the automatic settings fill in becomes "yours" once you change it (kept through new files
 until made default again); with them off nothing changes by itself. Settings that change the curves (target adjustments,
-the scored range, the website's levelling, the rig conversion) draw the graph again.
+the scored range, the sample rate, the rig conversion) draw the graph again.
 
 EqSettings(page) keeps what the settings need; build_parts(slot, above, target_row, target_under, rig_slot) makes
 them in four parts, one per step of the page's build (ui/eq_page_cards.py: each a few ms, so the window answers in
@@ -38,7 +36,7 @@ from PySide6.QtWidgets import (QDialog, QFileDialog, QGridLayout, QHBoxLayout, Q
 from ui import features, help_window, icons, placed, theme
 from ui.bubble import InfoMark
 from ui.eq_page_parts import tab_order
-from ui.forms import Field, Fold, Form, Limits, fmt_list, help_of
+from ui.forms import Field, Fold, Form, Limits, help_of
 
 ADJUST_GAINS = ("tilt", "bass_gain", "halftilt_gain", "ear_gain", "treble_gain", "air_gain")  # (eq.service's)
 ADJUST_SIZE = (410, 365)  # (Adjust…'s window as it opens, no wider or taller than its six rows, its two buttons
@@ -64,15 +62,11 @@ CHECK_WORDS = {"best_fit.low_shelf": "Low shelf",
 
 # (the step of ↑ ↓ and of the wheel in each number box of Settings and More settings: no − and +, the debate's T44,
 # 2026-11-28. Frequencies: 10 Hz near the bass end, 500 Hz near the treble end; gains whole dB; Q 0.1)
-KEY_STEPS = {"site_single.rows": 1, "site_single.freq_low": 10, "site_single.freq_high": 500,
-             "site_single.gain_min": 1, "site_single.gain_max": 1, "site_single.q_min": 0.1, "site_single.q_max": 0.1,
-             "scoring.band_hz.0": 10, "scoring.band_hz.1": 500, "scoring.ear_db": 0.05,
+KEY_STEPS = {"scoring.band_hz.0": 10, "scoring.band_hz.1": 500, "scoring.ear_db": 0.05,
              "best_fit.bands.q": 0.1, "best_fit.bands.gain_min": 1, "best_fit.bands.gain_max": 1,
              "best_fit.low_shelf_freq.0": 10, "best_fit.low_shelf_freq.1": 10,
              "best_fit.freq_range.0": 10, "best_fit.freq_range.1": 500, "best_fit.gain_min": 1, "best_fit.q_min": 0.1,
-             "performance.cores": 1, "site_sweep.freq_low": 10, "site_sweep.q_min": 0.1,
-             "site.norm_hz": 50, "site.norm_db": 1, "site.treble_start_from": 500, "site.smooth_level": 1,
-             "site.scale_smoothing": 0.05, "export.extra_headroom": 0.5, "export.q_decimals": 1}
+             "performance.cores": 1, "export.extra_headroom": 0.5, "export.q_decimals": 1}
 
 
 def label_checks(form):
@@ -172,13 +166,12 @@ class EqSettings:
         S = lambda: page.S
         # (the method whose rows show: on Manual none, method())
         mode = lambda *ms: lambda: self.method() in ms
-        calc = lambda: self.method() != "manual"  # (a row that only Automatic shows)
         lay = lambda: next((l for l in m.get("layouts", []) if l["key"] == S()["best_fit"]["layout"]), {})
         fixed = lambda: self.method() == "best_fit" and bool(lay().get("fixed"))
         free = lambda: self.method() == "best_fit" and not lay().get("fixed")
         shelves = lambda: free() and lay().get("shelves", True)
-        multi = mode("site_sweep", "best_fit")
-        audible = lambda: multi() and S()["scoring"]["pick"] == "audible"
+        best = mode("best_fit")
+        audible = lambda: best() and S()["scoring"]["pick"] == "audible"
         get, changed, make_auto, say = self.get, self.changed, self.make_auto, lambda t: page.status(t, 6000)
 
         # ---------------------------------------------------------------- Adjust…, on the Target row: Tab reaches
@@ -211,25 +204,11 @@ class EqSettings:
         # 2026-12-03))
         self.fold.summary.setVisible(not self.fold.btn.isChecked())
         self.fold.toggled.connect(lambda on: self.fold.summary.setVisible(not on))
-        self.sweep_note = QLabel()
-        self.sweep_note.setWordWrap(True)
-        theme.mark(self.sweep_note, role="muted")
         self.fixed_note = QLabel()
         self.fixed_note.setWordWrap(True)
         theme.mark(self.fixed_note, role="muted")
         self.method_title = QLabel()
         self.form = Form([
-            ("Website AutoEQ: one set", [
-                ("Filter rows", [("site_single.rows", "num")], mode("site_single")),
-                ("Frequency from", [("site_single.freq_low", "num"), ("site_single.freq_high", "num")], mode("site_single")),
-                ("Gain from (dB)", [("site_single.gain_min", "num"), ("site_single.gain_max", "num")], mode("site_single")),
-                ("Q from", [("site_single.q_min", "num"), ("site_single.q_max", "num")], mode("site_single"))]),
-            # (its main value here, as Best fit's Filter counts to try; its ranges in More settings: the control audit,
-            # 2026-11-27)
-            ("Website AutoEQ: find the best settings", [
-                ("Filter rows to try", [("site_sweep.filter_rows", "intlist", None, "e.g. 4-10 or 4, 6, 8")],
-                 mode("site_sweep")),
-                (self.sweep_note, [], mode("site_sweep"))]),
             ("Best fit", [
                 ("Filter counts to try", [("best_fit.filter_counts", "intlist", None, "e.g. 1-10")], free),
                 ("Shelf", [("best_fit.low_shelf", "check")], shelves),
@@ -238,7 +217,7 @@ class EqSettings:
                 ("Fit range (Hz)", [("scoring.band_hz.0", "num"), ("scoring.band_hz.1", "num")]),
                 ("Best result", [("scoring.pick", "choice",
                                   [("audible", "Fewest filters for the same sound"),
-                                   ("lowest", "Lowest error")])], multi),
+                                   ("lowest", "Lowest error")])], best),
                 ("Same sound below (dB)", [("scoring.ear_db", "num")], audible),
 ]),
         ], self.limits, get, changed, make_auto, say, key_steps=KEY_STEPS)
@@ -294,38 +273,12 @@ class EqSettings:
                 (None, mine_row, mode("best_fit")),  # (under the box that it fills: UI-RULES 27)
                 ("", [("best_fit.start_keep", "check")],
                  lambda: self.method() == "best_fit" and S()["best_fit"]["start_filters"].strip()),
-                # (only the two methods that run many fits use it, pipeline.py: one box, last in the tab of the method
-                # shown; it had a tab of its own, This PC: the control audit, 2026-11-27)
-                ("CPU cores (0 = all but 1)", [("performance.cores", "num")], multi,
-                 {"follows": ("Best fit", "Website best settings")})]),
-            ("Website best settings", [
-                ("Frequency from", [("site_sweep.freq_low", "num"), ("site_sweep.freq_high", "numlist")],
-                 mode("site_sweep")),
-                ("Gain ranges", [("site_sweep.gain_ranges", "ranges")], mode("site_sweep")),  # (a row of two boxes each)
-                ("Q from", [("site_sweep.q_min", "num"), ("site_sweep.q_max", "numlist")], mode("site_sweep"))]),
-            ("Website", lambda: [  # (made in the second half's step, which places it: its gray line too)
-                # (the two special choices pinned on top, then every graph website A to Z: UI-RULES 22; the list has
-                # its search box, search_combo)
-                ("Which website to copy", [("site.profile", "choice", [("auto", "The database of the measurement"),
-                                                                        ("custom", "Other"),
-                                                                        *[tuple(c) for c in m.get("site_choices", [])]],
-                                            "", 2)], calc),
-                # (where the values come from: in sight)
-                (self.site_note, [], lambda: calc() and bool(self.site_note.text())),
-                ("Normalization", [("site.normalization", "choice", [("Hz~", "Hz~ (average across 4 octaves)"),
-                                                                      ("Hz", "Hz (one frequency)"), ("dB", "dB (equal loudness, phon)")])],
-                 calc),
-                # (by the levelling the curves have: the one shown, page.site_now)
-                ("Around (Hz)", [("site.norm_hz", "num")], lambda: calc() and page.site_now()["normalization"] != "dB"),
-                ("Loudness (phon)", [("site.norm_db", "num")],
-                 lambda: calc() and page.site_now()["normalization"] == "dB"),
-                # (only the website's own AutoEQ reads it: engines.js_site_cfg, for the two Website methods)
-                ("AutoEQ TrebleStartFrom (Hz)", [("site.treble_start_from", "num")], mode("site_single", "site_sweep")),
-                ("Sample rate", [("site.sample_rate", "choice", _opts(C["site.sample_rate"]))], calc),
-                ("Smoothing level", [("site.smooth_level", "num")], calc),
-                ("Smoothing scale", [("site.scale_smoothing", "num")], calc),
-                ("Loudness tables", [("site.phon_table", "choice", [("ISO 226:2023", "ISO 226:2023"),
-                                                                   ("ISO 226:2003", "ISO 226:2003")])], calc)]),
+                # (the rate of the device that plays the EQ: a narrow filter near 10 kHz has another shape at another
+                # rate, BENCHMARKS.md, the curve values, 2026-12-04. It was in the Website tab, which went in 1.7.16
+                # with the five values that changed nothing for Best fit: the user, 2026-12-04)
+                ("Sample rate", [("site.sample_rate", "choice", _opts(C["site.sample_rate"]))], best),
+                # (it had a tab of its own, This PC: the control audit, 2026-11-27)
+                ("CPU cores (0 = all but 1)", [("performance.cores", "num")], best)]),
             # (the file types as a group of their own, under a heading, the other settings on the rows under them: the
             # control audit, 2026-11-27. Made in the second half's step, which places it)
             ("Saved files", lambda: [(_section_label("File types"), [])]
@@ -338,7 +291,7 @@ class EqSettings:
             # (History's two settings, History keeps and its tick box, are at the top of the History window: the
             # control audit, 2026-11-27, and Gemini's finding 7: a tab here for one tick box)
         ]
-        self.adv_form = Form(sections[:2], self.limits, get, changed, make_auto, say, tabs=True,  # (Best fit, sweep)
+        self.adv_form = Form(sections[:1], self.limits, get, changed, make_auto, say, tabs=True,  # (Best fit)
                              key_steps=KEY_STEPS)
         # (a tick box's words in the step that makes it: a screen reader's name is its words, and a box without words
         # when Qt first draws it is named by its tooltip, theme._Names)
@@ -353,13 +306,8 @@ class EqSettings:
         # after its own tab's settings)
         tab_order(self.fold, self.adv.btn, *self.adv_form.tab_btns.values(), self.adv_form.pages)
         yield "advanced, first half"
-        # (under Which website to copy: where the Website values come from, eq.site_values' words; a condition, so
-        # in sight, not behind an ⓘ: UI-RULES 26. A screen reader reads its words: no tooltip of its own)
-        self.site_note = QLabel()
-        self.site_note.setWordWrap(True)
-        theme.mark(self.site_note, role="muted")
-        rest = [(t, rows() if callable(rows) else rows) for t, rows in sections[2:]]
-        self.adv_form.add_sections(rest)  # (Website, Saved files)
+        rest = [(t, rows() if callable(rows) else rows) for t, rows in sections[1:]]
+        self.adv_form.add_sections(rest)  # (Saved files)
         self._label_checks(self.adv_form)
         tab_order(self.adv.btn, *self.adv_form.tab_btns.values(), self.adv_form.pages)  # (the new tabs with the others)
         # (no refresh() here: the page's next step, the result card's, shows the settings (show_settings), which
@@ -573,12 +521,9 @@ class EqSettings:
         """A valid value set in a box: into the settings, yours (when the automatic settings fill it), its side
         effects (settings.js onSettingSideEffects), then saved, and the curves or the automatic settings again."""
         S = self.page.S
-        shown = self.page.site_shown() if hasattr(self.page, "site_shown") else {}
-        if shown.get(path, self.get(path)) == value:  # (a Website value: against the one its box shows)
+        if self.get(path) == value:
             return
         self.eq_settings.set_path(S, path, value)
-        # (a Website value typed is yours, "custom ↺", with every choice of Which website to copy; the choice itself
-        # changes no value: the curves loaded again bring the website's, eq.site_values)
         if self.is_auto_path(path) and path not in self.your_values():
             self.your_values().append(path)
         if path == "best_fit.layout":  # (a graphic EQ app's layout chosen here: its sliders too)
@@ -590,13 +535,8 @@ class EqSettings:
 
     def make_auto(self, path):
         S = self.page.S
-        back = [p for p in self.your_values() if p == path or not path]
         S["auto"]["manual"] = [p for p in self.your_values() if p != path] if path else []
-        for p in back:  # (a Website value made automatic: the app's own in the settings, as at the start)
-            if p.startswith("site."):
-                self.eq_settings.set_path(S, p, self.eq_settings.get_path(self.page.meta["defaults"], p))
-        # (a Website value made automatic: the curves again, with the website's value: the critique of feature 5)
-        self.page.changed(curves=path is None or path.startswith("site."))
+        self.page.changed()
         self.page.refresh_auto()
         self.refresh()
 
@@ -604,7 +544,7 @@ class EqSettings:
         """The automatic settings on or off. No control does this since 1.7.15 (the tick box went: the user,
         2026-12-03), and settings that you load have them on: for the code and the tests."""
         self.page.S["auto"]["enabled"] = bool(on)
-        # (the curves again: the Website values are filled in, or stay, only with the automatic settings on)
+        # (the curves and their analysis again: its end of the fit range depends on the automatic settings)
         self.page.changed(curves=True)
         self.refresh()
 
@@ -726,9 +666,8 @@ class EqSettings:
         items = []
         for n in notes:
             text = n["text"].replace("&", "&amp;").replace("<", "&lt;")
-            # ("custom" in the accent as text: 4.5:1 on the card, light or dark. A website's fixed value is used
-            # over yours: its line as it is)
-            if n.get("path") in mine and not n.get("lock"):
+            # ("custom" in the accent as text: 4.5:1 on the card, light or dark)
+            if n.get("path") in mine:
                 # (a note that is a sentence, as the limits of an EQ app, loses its last period here: "(overridden)"
                 # follows it as the last word of the line)
                 text = text[:-1] if text.endswith(".") and not text.endswith("..") else text
@@ -741,36 +680,20 @@ class EqSettings:
         self.why_head.setText(f"About these settings ({len(notes)})" if notes else "About these settings")
         # (hidden while the automatic settings are off: it has nothing to tell then)
         self.why_fold.setVisible(on)
-        # (only the custom values whose boxes show now: one of another method, or AutoEQ TrebleStartFrom with Best
-        # fit, was named with no box in sight to reset it. One with a box in no form (best_fit.high_shelf) is named
+        # (only the custom values whose boxes show now. One with a box in no form (best_fit.high_shelf) is named
         # too: Revert to defaults resets it)
         forms = self.forms()
         seen = [p for p in mine if any(f.applies(p) for f in forms)
                 or not hand and not any(p in f.fields for f in forms)]
         self.revert_btn.setEnabled(on and bool(seen))
         tags = {p: ("yours" if p in mine else "auto") for p in self.auto_paths} if on else {}
-        if S["site"].get("profile") == "custom":  # (Other: the app fills none of the Website values)
-            tags = {p: t for p, t in tags.items() if not p.startswith("site.")}
-        elif getattr(self.page, "site_as_is", False):  # (an EQ from History's values, as they are: not automatic)
-            tags = {p: t for p, t in tags.items() if not (p.startswith("site.") and t == "auto")}
-        locks = self.site_locks()
-        self._site_parts()
-        # (the Website values the curves have, shown in their boxes; never saved: page.site_shown)
-        shown = self.page.site_shown() if hasattr(self.page, "site_shown") else {}
         for form in self.forms():
-            form.refresh(tags, locks, shown)
+            form.refresh(tags)
         if self._adjust is not None:  # (not made yet: adjust() shows the values as it makes it)
             self._show_adjust_values()
         adj = self.adjusted()
         self.adjust_summary.setText(("Adjusted: " + self._adjust_summary_text()) if adj else "")
         self.adjust_summary.setVisible(adj)
-        # (what the sweep tries: a website's fixed values in place of the boxes')
-        sw = dict(S["site_sweep"], **{p.split(".", 1)[1]: v for p, (v, _tip) in locks.items() if p.startswith("site_sweep.")})
-        # (no filter rows: their box is above the line)
-        self.sweep_note.setText("Testing: frequency to "
-                                f"{', '.join(f'{v / 1000:g} kHz' for v in sw['freq_high'])} · gain "
-                                f"{', '.join(f'{r[0]:g} to {r[1]:g}' for r in sw['gain_ranges'])} · Q to {fmt_list(sw['q_max'])}. "
-                                "Edit in More settings › Website best settings.")
         lay = next((l for l in self.page.meta.get("layouts", []) if l["key"] == S["best_fit"]["layout"]), {})
         self.fixed_note.setText(f"{lay.get('name', '')}: Best fit adjusts band gains only. Edit range and step in "
                                 "More settings › Best fit." if lay.get("fixed") else "")
@@ -780,11 +703,8 @@ class EqSettings:
         self.mine_note.setText(f"{n} starting filter{'s' if n != 1 else ''}" if n else "")
         hz = lambda v: f"{v / 1000:g} kHz" if v >= 1000 else f"{v:g} Hz"
         self.fold.summary.setText(f"Fit range {hz(S['scoring']['band_hz'][0])}–{hz(S['scoring']['band_hz'][1])}")
-        # (only what the method in use has in More settings: the layout and the limits are Best fit's, the search
-        # ranges are Website AutoEQ: find the best settings', CPU cores both's; the first item with a capital letter)
-        own = {"best_fit": "layout, limits, CPU, ", "site_sweep": "search ranges, CPU, "}.get(self.method(), "")
-        words = "saved files" if self.method() == "manual" else own + "website values and saved files"
-        self.adv_words = words[0].upper() + words[1:]
+        # (only what the tab in use has in More settings: Manual has no Best fit tab)
+        self.adv_words = "Saved files" if self.method() == "manual" else "Layout, limits, CPU, and saved files"
         self.show_adv_words(self.adv_open)
 
     def show_adv_words(self, open_):
@@ -797,43 +717,18 @@ class EqSettings:
         the settings that an EQ made by hand uses show there (the fit range of its error, Saved files). Best fit's
         rows showed there, as Calculate from these filters runs Best fit with them (the control audit's item E,
         2026-11-27): settings of a calculation beside an EQ that you edit yourself (the user, 2026-12-02). Calculate
-        from these filters uses them as they are. The Website tab does not show there either (the user, 2026-12-02:
-        why the website's settings beside a manual EQ): its values stay in use for the curves, as set."""
+        from these filters uses them as they are."""
         return "manual" if getattr(self.page, "way", "auto") == "hand" else self.page.S["mode"]
 
     def way_changed(self):
-        """Automatic or Manual shown: the rows of its method, and their automatic values (page.refresh_auto)
-        when the method changes with it."""
-        if self.page.S["auto"]["enabled"] and getattr(self.page, "curves", None) and self.page.S["mode"] != "best_fit":
-            self.page.refresh_auto()
-        else:
-            self.refresh()
+        """Automatic or Manual shown: the rows of its method."""
+        self.refresh()
 
     def forms(self):
         """The forms of the settings' boxes made so far: Rig change's (in the Target and Measurement card), Settings'
         and More settings'."""
         return [f for f in (getattr(self, "rig_form", None), getattr(self, "form", None),
                             getattr(self, "adv_form", None)) if f is not None]
-
-    def site_locks(self):
-        """{path: (value, reason)}: the Website methods' boxes that the website of the curves fixes (no gain boxes or no
-        Q boxes on its AutoEQ panel: eq.site_values), with a Website method; else {}."""
-        S, info = self.page.S, getattr(self.page, "site_info", None) or {}
-        if self.method() not in ("site_single", "site_sweep") or S["site"].get("profile") == "custom":
-            return {}
-        return {p: (x["value"], x["tip"]) for p, x in (info.get("locks") or {}).items()
-                if isinstance(x, dict) and "value" in x and "tip" in x}
-
-    def _site_parts(self):
-        """Which website to copy has the choice in use (a website no list has any longer: by its name or address), and
-        the gray line under it says where the values come from (the curves' answer, eq.site_values)."""
-        info = getattr(self.page, "site_info", None) or {}
-        self.site_note.setText(info.get("note") or "")
-        f = self.adv_form.fields.get("site.profile")
-        prof = self.page.S["site"].get("profile")
-        if f is not None and isinstance(prof, str) and f.box.findData(prof) < 0:
-            name = info.get("site") if info.get("site_url") and "site:" + info["site_url"] == prof else None
-            f.box.addItem(name or prof[5:] or prof, prof)
 
     def _show_adjust_values(self):
         """Adjust…'s window (once made) with the values as they are: its boxes, a gain's Hz and Q greyed while it's 0

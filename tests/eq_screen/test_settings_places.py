@@ -1,6 +1,6 @@
-"""Where Make an EQ's settings are (the control audit of 2026-11-27): AutoEQ TrebleStartFrom only with the Website
-methods, and "Custom values" naming only the settings whose boxes show; the sweep's Filter rows to try in Settings; a
-"from" box and its list of "to" values in one cell; CPU cores in the tab of the method; History keeps in the History
+"""Where Make an EQ's settings are (the control audit of 2026-11-27): Revert to defaults for a custom value with no
+box; a "from" box and its list of "to" values in one cell; Sample rate and CPU cores last in the Best fit tab; History
+keeps in the History
 window; Rig change in the Target and Measurement card; Saved files' file types as a group. A page of its own,
 offline, opened with Best fit."""
 import pytest
@@ -15,41 +15,8 @@ def places(tmp_path_factory):
     eqpage.close_screen(s)
 
 
-def _mode(s, mode):
-    s.page.set_mode(mode)
-    qt.settle(0.5, 60)
-    s.page.settings.refresh()
-
-
 def _applies(st, path):
     return any(f.applies(path) for f in st.forms())
-
-
-def test_treble_start_from_only_with_the_website_methods(places, check):
-    page, st = places.page, places.page.settings
-    seen = {}
-    try:
-        for mode in ("best_fit", "site_single", "site_sweep"):
-            _mode(places, mode)
-            seen[mode] = (_applies(st, "site.treble_start_from"), _applies(st, "site.profile"))
-    finally:
-        _mode(places, "best_fit")
-    check("settings: AutoEQ TrebleStartFrom shows only with the two Website methods; Which website to copy shows with "
-          "every method", seen == {"best_fit": (False, True), "site_single": (True, True), "site_sweep": (True, True)},
-          seen)
-    page.S["auto"]["enabled"] = True
-    st.changed("site.treble_start_from", 9000)
-    try:
-        with_bf = (not st.revert_btn.isHidden(), st.revert_btn.isEnabled())
-        _mode(places, "site_single")
-        with_site = (not st.revert_btn.isHidden(), st.revert_btn.isEnabled())
-    finally:
-        st.make_auto("site.treble_start_from")
-        _mode(places, "best_fit")
-    # (Custom values named AutoEQ TrebleStartFrom with Best fit, with no box in sight to reset it)
-    check("settings: Revert to defaults can be used for a custom AutoEQ TrebleStartFrom only while its box shows (a "
-          "Website method); with Best fit the button is gray",
-          not with_bf[1] and with_site[1], (with_bf, with_site))
 
 
 def test_custom_value_with_no_box_named(places, check):
@@ -74,23 +41,7 @@ def test_custom_value_with_no_box_named(places, check):
           and shown == ("Revert to defaults", True) and after == (False, False), (has_box, shown, after))
 
 
-def test_filter_rows_to_try_in_settings(places, check):
-    st = places.page.settings
-    try:
-        _mode(places, "site_sweep")
-        got = (st.form.applies("site_sweep.filter_rows"), "site_sweep.filter_rows" in st.adv_form.fields,
-               st.sweep_note.text())
-    finally:
-        _mode(places, "best_fit")
-    # (it was in More settings › Website best settings, with a gray line in Settings that repeated it)
-    check("settings: with Website AutoEQ: find the best settings, Filter rows to try is in Settings (as Best fit's "
-          "Filter counts to try), not in More settings, and the gray line no longer repeats it",
-          got[0] and not got[1] and got[2].startswith("Testing: frequency to ") and "filter rows" not in got[2], got)
-
-
-PAIRS = {"best_fit.gain_min": ("best_fit.gain_max", "Gain from (dB)"), "best_fit.q_min": ("best_fit.q_max", "Q from"),
-         "site_sweep.freq_low": ("site_sweep.freq_high", "Frequency from"),
-         "site_sweep.q_min": ("site_sweep.q_max", "Q from")}
+PAIRS = {"best_fit.gain_min": ("best_fit.gain_max", "Gain from (dB)"), "best_fit.q_min": ("best_fit.q_max", "Q from")}
 
 
 def test_a_from_and_its_to_values_in_one_cell(places, check):
@@ -108,7 +59,7 @@ def test_a_from_and_its_to_values_in_one_cell(places, check):
                     "own Help": (a.box.property("help_key"), b.box.property("help_key")) == (lo, hi)}
     bad = {p: [k for k, v in s.items() if not v] for p, s in seen.items() if not all(s.values())}
     # (each "from" was a cell, and its list of "to" values another one in the next row of the other column)
-    check("settings: Best fit's gain and Q, and the sweep's frequency and Q: the “from” number and its list of “to” "
+    check("settings: Best fit's gain and Q: the “from” number and its list of “to” "
           "values in one cell (one label, the pair as wide as one long box), each box with its own tooltip and Help",
           not bad, bad)
     from eq import settings
@@ -118,7 +69,7 @@ def test_a_from_and_its_to_values_in_one_cell(places, check):
                     "best_fit.q_max": "Q “to” values"}, names)
 
 
-def test_cpu_cores_in_the_tab_of_the_method(places, check):
+def test_sample_rate_and_cpu_cores_last_in_best_fit(places, check):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
@@ -126,16 +77,15 @@ def test_cpu_cores_in_the_tab_of_the_method(places, check):
     form = st.adv_form
     pages = {b.text(): form.pages.widget(i) for i, b in form.tab_btns.items()}
     f = form.fields["performance.cores"]
-    seen, tab_to = {}, None
+    rate = form.fields["site.sample_rate"]
+    tab_to = None
+    seen = {x.path: (next((t for t, p in pages.items() if p.isAncestorOf(x)), None), form.applies(x.path))
+            for x in (rate, f)}
     try:
-        for mode in ("best_fit", "site_sweep", "site_single"):
-            _mode(places, mode)
-            seen[mode] = (next((t for t, p in pages.items() if p.isAncestorOf(f)), None), form.applies(f.path))
-        _mode(places, "site_sweep")
         st.adv.btn.setChecked(True)
-        form.show_tab(next(i for i, b in form.tab_btns.items() if b.text() == "Website best settings"))
+        form.show_tab(next(i for i, b in form.tab_btns.items() if b.text() == "Best fit"))
         qt.pump(100)
-        last = form.fields["site_sweep.q_max"].box
+        last = rate.box
         page.page_area.ensureWidgetVisible(last, 0, 120)
         last.setFocus(Qt.TabFocusReason)
         qt.pump(50)
@@ -144,13 +94,16 @@ def test_cpu_cores_in_the_tab_of_the_method(places, check):
         tab_to = QApplication.focusWidget()
     finally:
         st.adv.btn.setChecked(False)
-        _mode(places, "best_fit")
-    # (CPU cores had a tab of its own, This PC, for one box; only Best fit and the sweep use more than one core)
-    check("settings: CPU cores is one box, last in the tab of the method shown (Best fit, or Website best settings for "
-          "the sweep), not shown with Website AutoEQ: one set, and no tab This PC",
-          seen["best_fit"] == ("Best fit", True) and seen["site_sweep"] == ("Website best settings", True)
-          and not seen["site_single"][1] and "This PC" not in pages, seen)
-    check("settings: in Website best settings, Tab goes from Q “to” values to CPU cores (its place in the Tab sequence "
+    # (CPU cores had a tab of its own, This PC, for one box; Sample rate was in the Website tab, which went with the
+    # Website AutoEQ methods in 1.7.16: the user, 2026-12-04)
+    check("settings: Sample rate and CPU cores are in the Best fit tab, and More settings has only the tabs Best fit "
+          "and Saved files",
+          seen == {"site.sample_rate": ("Best fit", True), "performance.cores": ("Best fit", True)}
+          and list(pages) == ["Best fit", "Saved files"], (seen, list(pages)))
+    check("settings: Sample rate is a list of the 4 rates, 48000 at first, and a rate selected is in the settings",
+          [rate.box.itemData(i) for i in range(rate.box.count())] == [44100, 48000, 88200, 96000]
+          and page.meta["defaults"]["site"]["sample_rate"] == 48000, rate.box.count())
+    check("settings: in Best fit, Tab goes from Sample rate to CPU cores, the last box (its place in the Tab sequence "
           "follows the box)", tab_to is f.box, type(tab_to).__name__ if tab_to is not None else None)
 
 
@@ -213,7 +166,7 @@ def test_history_message_box_in_the_history_window(places, check):
 
 def test_manually_shows_only_a_manual_eqs_settings(places, check):
     page, st = places.page, places.page.settings
-    rows = ("best_fit.filter_counts", "best_fit.layout", "best_fit.gain_max", "site_single.rows", "scoring.pick",
+    rows = ("best_fit.filter_counts", "best_fit.layout", "best_fit.gain_max", "scoring.pick",
             "performance.cores", "scoring.band_hz.0", "site.sample_rate", "export.q_decimals")
     seen, shown = {}, {}
 
@@ -222,39 +175,29 @@ def test_manually_shows_only_a_manual_eqs_settings(places, check):
         notes = {n.get("path") for n in (page.auto or {}).get("notes") or []}
         tabs = [t.text() for t in st.adv_form.tab_btns.values() if not t.isHidden()]
         seen[name] = ("".join("y" if _applies(st, p) else "-" for p in rows), tabs,
-                      "best_fit.filter_counts" in notes, "site_single.rows" in notes, page.S["mode"])
+                      "best_fit.filter_counts" in notes, page.S["mode"])
         shown[name] = (st.why.text().count("<li>"), st.why_head.text(), st.adv.summary.text(),
                        st.fold.summary.text()[:9])
     try:
-        _mode(places, "site_single")
-        look("Automatic")
+        look("Best fit")
         page.set_way("hand", remember=False)
         look("Manual")
         page.set_way("auto", remember=False)
         look("Automatic again")
-        _mode(places, "best_fit")
-        look("Best fit")
-        page.set_way("hand", remember=False)
-        look("Manual, from Best fit")
     finally:
         page.set_way("auto", remember=False)
-        _mode(places, "best_fit")
-    hand = ("------y-y", ["Saved files"], True, False)
-    site = ("---y--yyy", ["Website", "Saved files"], False, True, "site_single")
-    best = ("yyy-yyyyy", ["Best fit", "Website", "Saved files"], True, False, "best_fit")
+    hand = ("-----y-y", ["Saved files"], True, "best_fit")
+    best = ("yyyyyyyy", ["Best fit", "Saved files"], True, "best_fit")
     # (the user, 2026-12-02: Best fit's rows on Manual, the control audit's item E, were settings of a calculation
     # beside an EQ that you edit yourself. Calculate from these filters still runs Best fit with its automatic values)
-    # (the user, 2026-12-02: no Website tab there either)
-    check("settings: on Manual, Settings shows only the fit range and More settings only Saved files, whatever the "
-          "method chosen on Automatic, which stays; the automatic values are Best fit's there",
-          seen == {"Automatic": site, "Manual": hand + ("site_single",), "Automatic again": site,
-                   "Best fit": best, "Manual, from Best fit": hand + ("best_fit",)}, seen)
+    check("settings: on Manual, Settings shows only the fit range and More settings only Saved files (no Sample "
+          "rate, no CPU cores); Automatic shows them again; the automatic values are Best fit's on both",
+          seen == {"Best fit": best, "Manual": hand, "Automatic again": best}, seen)
     m, b = shown["Manual"], shown["Best fit"]
     check("settings: on Manual, About these settings lists only the settings in sight (the fit range's line), "
           "and More settings' summary names only the saved files",
           1 <= m[0] < b[0] and m[1] == f"About these settings ({m[0]})" and m[2] == "Saved files"
-          and b[2].startswith("Layout, limits, CPU") and m[3] == "Fit range" and shown["Manual"] ==
-          shown["Manual, from Best fit"], shown)
+          and b[2].startswith("Layout, limits, CPU") and m[3] == "Fit range", shown)
 
 
 def test_rig_change_in_the_target_card(places, check):
@@ -325,4 +268,4 @@ def test_every_number_box_steps_with_the_keys(places, check):
     without = sorted(p for p, f in boxes.items() if not f.step)
     buttons = sorted(p for p, f in boxes.items() if hasattr(f, "minus") or hasattr(f, "plus"))
     check("settings: every number box of Settings and More settings has a step for ↑ ↓ and the wheel, and none has "
-          "− and +", len(boxes) > 20 and without == [] and buttons == [], (len(boxes), without, buttons))
+          "− and +", len(boxes) >= 15 and without == [] and buttons == [], (len(boxes), without, buttons))

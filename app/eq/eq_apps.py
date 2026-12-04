@@ -5,7 +5,6 @@ Each app is one of:
                 within them (the app becomes a layout: layouts.DEVICES "app:<key>")
   "graphic"     fixed bands: only their gains are fitted, within the app's range and steps (layouts.FIXED "app:<key>")
   "curve"       the app takes a whole response curve (a GraphicEQ line or an impulse response): any filters
-  "site"        squig.link's own EQ: the Website methods make exactly what its AutoEQ makes
 and says which of the app's files it takes (exports.FORMATS; None: typed in by hand from the filter table).
 
 Limits are only what the app's maker (its source code, manual, help pages or store listing) states, with the source
@@ -30,7 +29,7 @@ here; the user, 2026-11-24): an app added, renamed or moved to another first pla
 (tests/eq_screen/test_help_tags.py compares them).
 """
 
-PLATFORMS = ("Web", "Windows", "macOS", "Linux", "Android", "iOS", "Devices")
+PLATFORMS = ("Windows", "macOS", "Linux", "Android", "iOS", "Devices")
 
 # The fixed-band layouts apps share (layouts.FIXED is made from these): key: (name, centre frequencies, each band's Q).
 # AutoEq's presets (vendor/autoeq/constants.py PEQ_CONFIGS), and 15 bands at ISO 266's 2/3-octave centres.
@@ -45,11 +44,6 @@ BAND_LAYOUTS = {
 }
 
 APPS = {
-    # ---------------------------------------------------------------- the web
-    "squiglink": {
-        "name": "squig.link (the website's EQ)", "platforms": ["Web"], "kind": "site", "file": "apo",
-        "source": "https://squig.link/",
-        "note": "Up to 20 bands · -20 to 20 dB (integers) · Q 0.1–5"},
     # ---------------------------------------------------------------- Windows
     "apo": {
         "name": "Equalizer APO", "platforms": ["Windows"], "kind": "parametric", "file": "apo",
@@ -242,7 +236,7 @@ def layout_key(key):
         return "any"
     if a.get("layout"):
         return a["layout"]
-    if a["kind"] in ("curve", "site") or (a["kind"] == "parametric" and not any(k in a for k in ("bands", "peaks", "gain", "q", "freq"))):
+    if a["kind"] == "curve" or (a["kind"] == "parametric" and not any(k in a for k in ("bands", "peaks", "gain", "q", "freq"))):
         return "any"
     return "app:" + key
 
@@ -259,8 +253,6 @@ def summary(key):
         return "No limits on the filters. The app saves an Equalizer APO file (most apps can read it)."
     if a["kind"] == "curve":
         return "It uses a full response curve: no limits on the filters."
-    if a["kind"] == "site":
-        return "The AutoEQ of the website (the Website methods), or a maximum of 20 imported filters."
     if a["kind"] == "graphic":
         # (an app with more than one band count: the count it starts with)
         n = (a["band_default"] if "band_sets" in a else

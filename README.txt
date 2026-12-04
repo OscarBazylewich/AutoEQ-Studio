@@ -160,9 +160,8 @@ One column, from the top to the bottom:
   and Save writes its file. Then select how to make the EQ, on two tabs: Automatic or Manual (it opens on the
   tab that you selected last). Below the tabs: Settings and More settings (click to open or close them), then
   Calculate or Start.
-  Automatic: the method, Settings to try and Calculate. The methods are Best fit for EQ apps, and the Website
-  methods for the AutoEQ of squig.link. Settings to try shows the number of EQs that the app tries, and the time that
-  is necessary on this PC. Its tooltip shows the settings.
+  Automatic: Settings to try and Calculate. Settings to try shows the number of EQs that the app tries, and the time
+  that is necessary on this PC. Its tooltip shows the settings.
   Best fit adds filters one at a time. It keeps the minimum number of filters for the same sound as the target. The
   same sound is a difference of 0.25 dB or less at all frequencies, as the ear hears it. The line below the numbers
   of the result tells you this. If the limits of your EQ app stop this, the line shows the error and its
@@ -177,7 +176,7 @@ One column, from the top to the bottom:
   is in Your result, the same as a calculated EQ. So, all the parts of Your result work for it.
   A measurement and a target are optional (if you select them, the graph shows your IEM with the EQ, and its error).
   On Manual, Settings has only the fit range, and More settings has only Saved files: a manual EQ has no other
-  setting. The Website values stay as they are: change them on Automatic.
+  setting.
   A calculation in progress continues when you start a manual EQ: its progress and Cancel stay in the card. When it
   ends, the manual EQ stays in Your result, and the calculated EQ is in "EQs that you made".
   The app reads files as Equalizer APO plays them (a shelf at its corner frequency moves to its center frequency, a
@@ -191,16 +190,13 @@ One column, from the top to the bottom:
 - Settings and More settings (in EQ method, click to open or close them): the default values, which the app sets
   for your files, or your values. Each label is above its box. "About these settings" (click to open it) tells you
   how the app sets each value. A value that you change shows "custom", and ↺ makes it default again. "Revert to
-  defaults" does this for all your values. More settings has a tab for each part (the tab of a method shows only
-  with that method). In a number box that you clicked, ↑ ↓ or the mouse wheel change the value by one step.
+  defaults" does this for all your values. More settings has two tabs: Best fit and Saved files. In a number box
+  that you clicked, ↑ ↓ or the mouse wheel change the value by one step.
   All lists are from A to Z (numbers in their sequence). A list with more than 15 items (More settings › Layout, the
   Source list of Find…, …) opens with a search box at the top. Best fit can start from your filters (More settings ›
   Best fit). Type them, or use "Edit as a table…" or "Load an EQ file…". The graph shows them as "With your filters".
-  More settings › Website › "Which website to copy" is "The database of the measurement" at first: the Website
-  methods use the values (smoothing, normalization, loudness tables) of the website that your measurement is from,
-  and a gray line below the list tells where they come from. You can also select a website by name, or "Other" (the
-  app changes none of the values). Best fit always uses the app's own values. Most websites have no gain or Q boxes
-  in their AutoEQ: for them, the Website methods use the website's fixed range, and those boxes are off.
+  More settings › Best fit › Sample rate: select the rate of the device that plays the EQ (48000 at first). It
+  changes only the highest treble.
 - Your result:
     - The error, the pre-amp, the maximum gain and the maximum Q.
     - "EQs that you made": open a different EQ that you made.
@@ -228,8 +224,6 @@ One column, from the top to the bottom:
                        uses the new EQ (a maximum of 3 names for each group, and the number of other devices). It
                        has Undo.
     Keep to compare    adds it to the EQs to compare of this IEM (on the graph as a dashed line, and in Listen)
-  The result of a Website method also shows the values to type in the AutoEQ part of squig.link ("Use these
-  settings" copies them).
   The EQ graph (below the graph) also edits the filters. Each filter has a handle there, with its number from the
   table, on its curve at its frequency:
     - Drag a handle left or right to change its frequency.

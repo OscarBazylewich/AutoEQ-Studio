@@ -35,7 +35,6 @@ from . import rigconv
 from . import rigmap
 from . import rigs
 from . import settings
-from . import site_values
 import textfile
 
 # What /api/compare answers while the database lists load (Which measurement waits and tries again when it gets
@@ -132,7 +131,6 @@ def state(body):
     cfg = settings.load()
     return {"settings": cfg, "defaults": settings.DEFAULTS, "inputs": inputs.state(cfg),
             "modes": settings.MODES, "presets": settings.list_presets(),
-            "site_choices": site_values.choices(cfg),  # (Which website to copy: every graph website, A to Z there)
             "layouts": layouts.listing(), "eq_apps": eq_apps.listing(), "cpu_count": pipeline.cpu_threads(),
             "limits": {**settings.LIMITS, **settings.UI_LIMITS}, "limit_pairs": settings.LIMIT_PAIRS,
             "auto_paths": settings.AUTO_PATHS,
@@ -166,12 +164,9 @@ def reset(body):
 def curves(body):
     """The measurement and target as the graph shows them, the error without EQ and the rig note. What the automatic
     settings make of them comes from /api/analysis: it needs SciPy, slow to load at the app's start, and the graph
-    mustn't wait for it. The Website values the curves are made with come first (site_values: the answer's
-    "site_values" says which and why, for the page's gray line and its automatic values); "site_as_is": the values
-    as they are (an EQ from History shown)."""
+    mustn't wait for it."""
     cfg = cfg_from(body)
     target, meas = inputs.selected(cfg)
-    info = _site_values(cfg, cfg["mode"], meas, body)
     c, _, _ = pipeline.load(cfg, target, meas)
     band = cfg["scoring"]["band_hz"]
     problem = pipeline.band_problem(c, band)
@@ -181,33 +176,13 @@ def curves(body):
             "name": inputs.device_name([os.path.basename(p) for p in meas]),
             "target_name": os.path.splitext(os.path.basename(target))[0],
             "no_eq_rms": None if problem else engines.rms_error(c["f"], c["meas"], c["target"], band),
-            "band_problem": problem, "rig": _rig_note(c), "site_values": info}
-
-
-def _site_values(cfg, mode, meas, body=None):
-    """site_values.apply for these measurement files (their paths): the values into cfg (the request's own copy:
-    never saved), and what it says. body's "site_as_is": the settings' values as they are (History's Show)."""
-    as_is = bool((body or {}).get("site_as_is"))
-    return site_values.apply(cfg, mode, [os.path.basename(p) for p in meas], as_is=as_is)
-
-
-def _graph_cfg(body):
-    """The request's settings with the Website values of the graph's curves (a preview or a comparison drawn beside
-    them is levelled the same way)."""
-    cfg = cfg_from(body)
-    try:
-        _target, meas = inputs.selected(cfg)
-    except (OSError, ValueError, KeyError):  # (no measurement selected: the values for no files)
-        meas = []
-    _site_values(cfg, cfg["mode"], meas, body)
-    return cfg
+            "band_problem": problem, "rig": _rig_note(c)}
 
 
 @route("/api/analysis")
 def analysis(body):
     cfg = cfg_from(body)
     target, meas = inputs.selected(cfg)
-    _site_values(cfg, cfg["mode"], meas, body)  # (the curves of /api/curves, so the key is the run's)
     c, meas_texts, target_text = pipeline.load(cfg, target, meas)
     an = autoset.analyse(cfg, c, meas_texts)
     an["key"] = autoset.analysis_key(cfg, meas_texts, target_text)  # (a run checks it's for its own curves)
@@ -227,10 +202,9 @@ def _rig_note(c):
 
 @route("/api/auto")
 def auto(body):
-    """The automatic values, their reasons, and the run-time estimate. "site_values": what /api/curves said of the
-    Website values of the curves on the graph (no file is read here: the window waits for this answer)."""
-    info = body.get("site_values") if isinstance(body.get("site_values"), dict) else None
-    return autoset.auto_result(cfg_from(body), body.get("analysis"), site=info)
+    """The automatic values, their reasons, and the run-time estimate (no file is read here: the window waits for
+    this answer)."""
+    return autoset.auto_result(cfg_from(body), body.get("analysis"))
 
 
 # ---------------------------------------------------------------- the app's files
@@ -268,8 +242,6 @@ def files_add(body):
     if src:
         # (its rig is known later, also for a name that the user changed or "… (2).txt")
         rigs.record_source(names, src)
-        if kind == "measurement":
-            _refresh_site_values(src["site_url"])
     else:
         # (new files: not the database a file of that name once came from; one the app already had keeps its record)
         rigs.forget_source([n for n in names if n not in had])
@@ -299,7 +271,6 @@ def target_save(body):
         raise ValueError("No target adjustments to save")
     plain = copy.deepcopy(cfg)
     plain["rig_convert"]["enabled"] = False
-    _site_values(plain, plain["mode"], meas, body)  # (the target as the graph shows it)
     c, _, _ = pipeline.load(plain, target, meas)
     text = "frequency,raw\n" + "".join(f"{f:.2f},{v:.3f}\n" for f, v in zip(c["f"], c["target"]))
     before = copy.deepcopy(cfg)
@@ -386,8 +357,6 @@ def use(body):
     if body.get("src") == "db":
         it = databases.item(body["id"])
         rigs.record_source(names, it)
-        if kind == "measurement":
-            _refresh_site_values(it.get("site_url"))
     elif created:
         rigs.forget_source(created)
     if kind == "target":
@@ -400,24 +369,19 @@ def use(body):
             "inputs": inputs.state(cfg)}
 
 
-def _refresh_site_values(url):
-    """The database's Website values read again when they are due (Online, older than 30 days), in a thread of their
-    own: the answer never waits for the website (site_values.refresh_soon)."""
-    try:
-        site_values.refresh_soon(url)
-    except Exception:  # noqa: BLE001 - the values in the app stay: nothing to tell
-        traceback.print_exc()
-
-
 @route("/api/preview")
 def preview(body):
-    """A picker entry's curve for the graph, without putting it in use."""
+    """A picker entry's curve for the graph, without putting it in use. "unsmoothed": the curve as its file has it
+    (the tracer's target of a graph: smoothing would round off its peaks; the settings' own smoothing is fixed)."""
     try:
         files, name, kind = _source_files(body)
     except databases.ListOnly as e:  # (its database refused the download: Find… shows its row again, with Use only)
         it = databases.item(e.entry_id)
         return {"list_only": {"id": e.entry_id, "message": databases.BROWSE_NOTE.format(site=it["site"])}}
-    vals = engines.preview_curve(_graph_cfg(body), [inputs.read_text(f) for f in files])
+    cfg = cfg_from(body)
+    if body.get("unsmoothed"):
+        cfg["site"]["smooth_level"] = 0
+    vals = engines.preview_curve(cfg, [inputs.read_text(f) for f in files])
     return {"name": name, "kind": kind, "vals": vals}
 
 
@@ -489,7 +453,7 @@ def compare_query(body):
 
 @route("/api/compare")
 def compare_run(body):
-    cfg = _graph_cfg(body)
+    cfg = cfg_from(body)
     st = inputs.state(cfg)
     q = body.get("query")  # (not text: as if none was typed)
     query = (q if isinstance(q, str) else "").strip() or compare.clean_query(st["device"] or "")
@@ -521,8 +485,7 @@ def compare_average(body):
     there = set(os.listdir(inputs.MEAS_DIR)) if os.path.isdir(inputs.MEAS_DIR) else set()
     name = inputs.add_file("measurement", fname, text)
     created = [] if name in there else [name]  # (it may be "… (2)": a different average had that name)
-    rigs.record_source([name], {"name": name, "site": "average", "rig": rig, "of": of,
-                                "of_sites": compare.average_sites(keys)})
+    rigs.record_source([name], {"name": name, "site": "average", "rig": rig, "of": of})
     _use_measurements(cfg, [name])
     settings.save(cfg)
     library.refresh_app()
@@ -536,7 +499,7 @@ JOB = {"id": None, "status": "idle"}  # id, status (idle, running, done, error, 
 CANCEL = threading.Event()
 
 
-def _run_job(job_id, mode, cfg, analysis=None, counts=None, site_as_is=False):
+def _run_job(job_id, mode, cfg, analysis=None, counts=None):
     def progress(done, total, msg=""):
         with JOB_LOCK:
             if JOB["id"] == job_id:
@@ -544,22 +507,15 @@ def _run_job(job_id, mode, cfg, analysis=None, counts=None, site_as_is=False):
     try:
         target, meas = inputs.selected(cfg)
         progress(0, 1, "Loading files…")
-        # (the Website values of the curves on the graph: those of the settings' method, so Calculate from these
-        # filters, Best fit while a Website method is selected, fits the curves the graph shows; after History's
-        # Show, the values as they are, as the graph has them)
-        info = _site_values(cfg, cfg["mode"], meas, {"site_as_is": site_as_is})
         curves, meas_texts, target_text = pipeline.load(cfg, target, meas)
         if cfg["auto"]["enabled"]:  # the same automatic values the window showed (in case it hadn't caught up)
             key = autoset.analysis_key(cfg, meas_texts, target_text)
             # (the page's analysis only when it's of these curves: files just changed, it's the IEM before's)
             an = analysis if isinstance(analysis, dict) and analysis.get("key") == key else autoset.analyse(cfg, curves, meas_texts)
             autoset.apply(cfg, autoset.plan(cfg, an, mode)["values"])
-        # (a Website run: the website's fixed gain and Q, its panel's clamps and its most rows, over any other value)
-        site_values.lock(cfg, info, mode)
         t0 = time.time()
         out = pipeline.run_mode(mode, cfg, curves, meas_texts, target_text, progress, CANCEL, counts=counts)
-        if not out.get("reused_sweep"):  # (a run that reused recent site runs says little about this PC's speed)
-            autoset.learn(cfg, mode, time.time() - t0)  # so the next estimate fits this PC
+        autoset.learn(cfg, mode, time.time() - t0)  # so the next estimate fits this PC
         payload = {"mode": mode, "results": [pipeline.result_summary(r) for r in out["results"]],
                    # (the IEM and target it was made for: the page may have another one on the graph by now)
                    "device": inputs.device_name([os.path.basename(p) for p in meas]),
@@ -568,7 +524,7 @@ def _run_job(job_id, mode, cfg, analysis=None, counts=None, site_as_is=False):
                    "pick": out["pick"]["id"], "best": out["best"]["id"], "seconds": round(time.time() - t0, 1),
                    # (the audible pick: did the EQ reach the target inaudibly, or only as close as the limits allow)
                    "pick_case": out.get("pick_case"), "ear_db": cfg["scoring"].get("ear_db"),
-                   "settings": {k: v for k, v in cfg.items() if k != "panel"}}  # (the clamps: the run's own)
+                   "settings": cfg}
         with JOB_LOCK:
             if JOB["id"] == job_id:
                 JOB.update(status="done", result=payload)
@@ -617,8 +573,8 @@ def run(body):
         JOB.clear()
         JOB.update(id=job_id, status="running", mode=body["mode"], done=0, total=1, message="In progress…",
                    started=time.time())
-    threading.Thread(target=_run_job, args=(job_id, body["mode"], cfg, body.get("analysis"), counts,
-                                            bool(body.get("site_as_is"))), daemon=True).start()
+    threading.Thread(target=_run_job, args=(job_id, body["mode"], cfg, body.get("analysis"), counts),
+                     daemon=True).start()
     return {"id": job_id}
 
 
