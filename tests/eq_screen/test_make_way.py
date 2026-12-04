@@ -164,3 +164,23 @@ def test_card_height_with_each_item(eq_screen, check):
           height)
     check("make the EQ: with Pasted filters in the smallest window (841 px) the page has no sideways scroll, and the "
           "Filters box ends inside the card", sideways == (0, True), sideways)
+
+
+def test_manual_has_no_time_of_the_last_calculation(eq_screen, check):
+    # (the user, 2026-12-03: "Done in 33.8 s" is about Calculate, which Manual does not show; the line of a
+    # calculation in progress stays, as its Cancel does)
+    page = eq_screen.page
+    was = (page.way, page.progress_text.text())
+    seen = {}
+    try:
+        for words in ("Done in 33.8 s", "Fitting 3 of 36 · 4 s"):
+            page.set_way("auto", remember=False)
+            page.say_progress(words)
+            page.set_way("hand", remember=False)
+            seen[words] = (page.progress_text.text(), page.progress_text.isHidden())
+    finally:
+        page.set_way(was[0], remember=False)
+        page.say_progress(was[1])
+    check("make the EQ: on Manual the line under Start does not keep the time of the last calculation, and keeps "
+          "the line of a calculation in progress",
+          seen == {"Done in 33.8 s": ("", True), "Fitting 3 of 36 · 4 s": ("Fitting 3 of 36 · 4 s", False)}, seen)

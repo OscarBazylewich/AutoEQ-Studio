@@ -78,3 +78,32 @@ def test_save_range_boxes_show_their_values(eq_screen, tmp_path, check):
           seen[("usual", "past")] == [] and seen[("smallest", "past")] == []
           and seen[("smallest", "past with your values")] == ([], "custom ↺"), seen)
 
+
+
+def test_save_range_has_one_tag_while_both_values_are_default(eq_screen, check):
+    # (the user, 2026-12-03: "20 to 20000 default", as a range of Make an EQ, not "20 default to 20000 default";
+    # with a custom value each box has its tag, so you see which one is yours)
+    page = eq_screen.page
+    page.open_trace()
+    tw = page.tracer
+    img, _s = sample_image()
+    tw.load_image(img, "Sample IEM")
+    qt.wait_for(lambda: not tw.reading, 60)
+    tw.show_tab(2)
+    seen = {}
+    try:
+        tw.make_auto(None)
+        qt.pump(50)
+        seen["default"] = [(tw.tags[k].isVisibleTo(tw), tw.tags[k].text()) for k in ("fmin", "fmax")]
+        tw.boxes["fmax"].setText("19000")
+        tw.value_typed("fmax", "trace.save")
+        qt.pump(50)
+        seen["custom"] = [(tw.tags[k].isVisibleTo(tw), tw.tags[k].text()) for k in ("fmin", "fmax")]
+    finally:
+        tw.make_auto(None)
+        tw.show_values()
+        tw.close()
+    check("tracer: Save from (Hz) has one tag, after the range, while both values are default, and a tag for each "
+          "box once a value is custom",
+          seen == {"default": [(False, "default"), (True, "default")],
+                   "custom": [(True, "default"), (True, "custom ↺")]}, seen)

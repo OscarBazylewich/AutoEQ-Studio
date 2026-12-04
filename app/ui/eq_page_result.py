@@ -645,6 +645,10 @@ class EqResult:
         self.way_stack.setCurrentWidget(self.auto_w if way == "auto" else self.hand_w)
         self.go_stack.setCurrentIndex(0 if way == "auto" else 1)
         if way == "hand":
+            # (the time of the last calculation is about Calculate, which Manual doesn't show; a calculation in
+            # progress keeps its line)
+            if self.progress_text.text().startswith("Done in "):
+                self.say_progress("")
             self.fill_manual_sources()  # (the profiles as they are now)
         else:
             self.show_hand_rows()

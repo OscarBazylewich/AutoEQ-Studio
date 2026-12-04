@@ -1280,6 +1280,9 @@ class TraceWindow(QWidget):
             b.setEnabled(yours)
             b.setText("custom ↺" if yours else "default")
             b.setToolTip("Click to revert to default" if yours else "Edit to make it custom")
+        # (Save from … to with both values default reads "20 to 20000 default", one tag after the range, as a range
+        # of Make an EQ; with a custom value each box has its tag)
+        self.tags["fmin"].setVisible(on and (t.is_your_value("fmin") or t.is_your_value("fmax")))
 
     def update_ui(self):
         t = self.t

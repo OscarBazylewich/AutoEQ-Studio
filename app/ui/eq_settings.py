@@ -256,6 +256,10 @@ class EqSettings:
         # ---------------------------------------------------------------- More settings (in two halves), a tab for
         # each section (the user's words, 2026-11-08: less height), a method's own only with that method
         self.adv = Fold("More settings", sub=True)
+        # (its line only while closed, as the Settings row's: open, its tabs say what it has. Emptied, not hidden:
+        # the line holds the row's spare room, and without it the title went to the middle)
+        self.adv_words, self.adv_open = "", False
+        self.adv.toggled.connect(self.show_adv_words)
         layouts = [(l["key"], layout_words(l)) for l in m.get("layouts", [])]
         load_mine = QPushButton("Load an EQ file…")
         load_mine.clicked.connect(self.load_your_filters)
@@ -781,7 +785,13 @@ class EqSettings:
         # ranges are Website AutoEQ: find the best settings', CPU cores both's; the first item with a capital letter)
         own = {"best_fit": "layout, limits, CPU, ", "site_sweep": "search ranges, CPU, "}.get(self.method(), "")
         words = "saved files" if self.method() == "manual" else own + "website values and saved files"
-        self.adv.summary.setText(words[0].upper() + words[1:])
+        self.adv_words = words[0].upper() + words[1:]
+        self.show_adv_words(self.adv_open)
+
+    def show_adv_words(self, open_):
+        """More settings' line, only while it is closed."""
+        self.adv_open = bool(open_)
+        self.adv.summary.setText("" if self.adv_open else self.adv_words)
 
     def method(self):
         """The method whose settings show: the one chosen on Automatic; on Manual "manual", no method: only

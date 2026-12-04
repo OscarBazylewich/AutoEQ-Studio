@@ -168,3 +168,23 @@ def test_settings_row_open_and_closed(eq_screen, check):
           "fit range and no button; About these settings is under the fields",
           seen == {True: (True, False, "Fit range"), False: (False, True, "Fit range")} and under and 0 < left < 40,
           (seen, under, left))
+
+
+def test_more_settings_line_only_while_closed(eq_screen, check):
+    # (the user, 2026-12-03: open, the tabs under the row say what More settings has, as the Settings row's fit
+    # range; the line is emptied, not hidden, so the title stays at the left)
+    from helpers import qt
+    st = eq_screen.page.settings
+    was = st.adv.btn.isChecked()
+    seen = {}
+    try:
+        for on in (True, False):
+            st.adv.btn.setChecked(on)
+            st.refresh()  # (a refresh while open does not put the line back)
+            qt.pump(5)
+            seen[on] = (st.adv.summary.text(), st.adv.btn.mapTo(st.adv, st.adv.btn.rect().topLeft()).x())
+    finally:
+        st.adv.btn.setChecked(was)
+    check("settings: the More settings row has its gray line only while it is closed, and its title stays at the "
+          "left when the line goes", seen[True][0] == "" and seen[False][0] == st.adv_words != ""
+          and seen[True][1] == seen[False][1], seen)
