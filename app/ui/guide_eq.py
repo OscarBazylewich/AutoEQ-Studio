@@ -371,6 +371,15 @@ def eq_steps(page):
             return
         api.say("Enter a gain: its slider, the numbers and the graph follow")
         old = [dict(x) for x in page.EDIT]
+
+        def back():
+            page.EDIT[:] = old
+            page.editor.rebuild()
+            page.live_update()
+            page.no_trial = False
+        # (before the first wait: a demo stopped while it types runs only the undos it has by then, and no_trial left
+        # on kept every later edit from a device that uses the EQ)
+        api.undo(back)
         page.no_trial = True  # (a demo never reaches a device: a profile that a device has on doesn't follow it)
         v = page.EDIT[0]["gain"]
         new = round(v - 2 if v > 0 else v + 2, 1)
@@ -378,13 +387,6 @@ def eq_steps(page):
         page.EDIT[0]["gain"] = new
         page.editor.show_values()  # (the slider at the gain typed; the box keeps the demo's words over it)
         page.live_update()
-
-        def back():
-            page.EDIT[:] = old
-            page.editor.rebuild()
-            page.live_update()
-            page.no_trial = False
-        api.undo(back)
         lg = getattr(page, "live_graph", None)
         if lg is not None and lg.isVisible():
             api.spot_on(lg)

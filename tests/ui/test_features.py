@@ -46,8 +46,8 @@ def test_the_settings_selection(check):
           read({}) is True and read({"features": {"defaults": False}}) is False
           and read({"features": {"defaults": "yes"}}) is True, "")
     pair = {"simple": False, "custom": False}
-    check("features: the pair of ticks that 1.7.11 to 1.7.13 kept reads as ticked",
-          read({"features": {"mode": "custom", "defaults": pair}}) is True
+    check("features: the pair of ticks that 1.7.11 to 1.7.13 kept reads as Custom's with Custom, else as ticked",
+          read({"features": {"mode": "custom", "defaults": pair}}) is False
           and read({"features": {"mode": "simple", "defaults": pair}}) is True, "")
     names = [n for _k, n, _g in features.FEATURES]
     check("features: each feature has a key and a name of its own",
@@ -269,3 +269,12 @@ def test_the_settings_row_and_the_window(devices_window, qapp, check):
         win._show_features()
         win.show_page("devices", remember=False)
         qapp.processEvents()
+
+
+def test_an_old_custom_pair_keeps_customs_tick(check):
+    # (the separate check, 2026-12-05: the pair read as ticked, so values that the user kept went aside with Simple)
+    sw = _Sw({"features": {"mode": "custom", "on": [], "defaults": {"simple": True, "custom": False}}})
+    features.load(sw.s, sw)
+    check("features: the pair of ticks of 1.7.11 to 1.7.13 with Custom selected loads as Advanced with Custom's tick",
+          sw.s["features"] == {"mode": "advanced", "defaults": False} and not features.defaults(), sw.s)
+    features.load({"features": {"mode": "advanced", "defaults": True}})

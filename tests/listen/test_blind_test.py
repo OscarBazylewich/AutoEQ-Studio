@@ -276,3 +276,28 @@ def test_the_guide_demo_leaves_the_card_as_it_was(card, monkeypatch, check):
           "was (its sequence, the names shown, the line and the counts)",
           ended and not errors and calls == [] and after == before, (ended, errors, calls, before, after))
     lis.choose("sel")
+
+
+def test_a_picked_version_removed_is_not_named_by_its_key(card, check):
+    # (the separate check, 2026-12-05: the counts kept a removed version, and the line showed its key; the line of
+    # the last pick stayed with the letters of the sequence before)
+    lis = card.lis
+    kept = list(lis.pins)
+    gone = kept[-1]
+    lis.blind_begin()
+    lis.choose(next(k for k, *_ in lis.versions() if k not in ("off", "sel") and gone["name"] in _names(lis)[k]))
+    key = lis.active
+    lis.blind_pick()
+    lis.pins = kept[:-1]
+    lis.save_pins()
+    lis.refresh()
+    hidden = lis.blind_said.isHidden()
+    lis.blind_pick()
+    text = lis.blind_said.text()
+    lis.blind_end()
+    lis.pins = kept
+    lis.save_pins()
+    lis.refresh()
+    check("blind test: a version removed during a test: the line of the last pick goes, and the next line counts "
+          "only versions that are there (no key shown)",
+          hidden and key not in text and gone["name"] not in text and "of 2 rounds" in text, (hidden, text))

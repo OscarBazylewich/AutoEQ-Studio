@@ -363,7 +363,8 @@ class EqResult:
                 "max_q": max([0] + [x["q"] for x in act]), "max_boost": max([0] + [x["gain"] for x in act])}
 
     def preamp_text(self, raw):
-        """The pre-amp as saved: less the extra headroom, rounded (safe: down; site: as squiglink)."""
+        """The pre-amp as saved: rounded down to 0.1 dB (the headroom and the rounding are fixed since 1.7.16:
+        eq\\settings.py's FIXED)."""
         e = self.S["export"]
         p = raw - float(e.get("extra_headroom") or 0)
         v = round(p * 10) / 10 if e.get("preamp_rounding") == "site" else np.floor(p * 10 + 1e-9) / 10

@@ -147,9 +147,10 @@ class FilterEditor(QWidget):
     @staticmethod
     def _read(box):
         try:
-            return float(box.text().replace(",", "."))
+            v = float(box.text().replace(",", "."))
         except ValueError:
             return None
+        return v if math.isfinite(v) else None  # ("nan" and "inf" are numbers to float(), and none to a filter)
 
     def _mark(self, box, msg):
         """A box red with the problem as its tooltip (msg), or as usual again (None). The usual tooltip (the filter

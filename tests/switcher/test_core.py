@@ -396,3 +396,28 @@ def test_a_trial_file_of_an_older_version_goes_at_start(tmp_path, check):
     got = (before, os.path.exists(old), core.OLD_TRIAL_FILE in after, mine in after)
     check("core: a _trying.txt left by a version before 1.7.16 is removed at start, and APO's file is written again "
           "without it (the device's own profile in its place)", got == (True, False, False, True), got)
+
+
+def test_a_profile_named_as_the_old_trial_file_stays(tmp_path, check):
+    # (the separate check, 2026-12-05: a profile named "_trying" had the file _trying.txt, which the next start
+    # removed; one named "_compare" had the file that the on/off hotkey writes)
+    top = str(tmp_path)
+    conf = stand_in.fake_apo(top)
+    data = os.path.join(top, "settings.json")
+    eps = [D.Endpoint("{5}", "Headset", "EarPods", D.ACTIVE, True)]
+    textfile.take_set_aside()
+    sw = core.Switcher(data, Apo(conf), endpoints=lambda: list(eps), playing=lambda: "{5}")
+    pid = sw.import_profile(os.path.join(conf, "EarPods.txt"), "_trying")
+    cmp_pid = sw.import_profile(os.path.join(conf, "EarPods.txt"), "_Compare")
+    files = (sw.profiles()[pid]["file"], sw.profiles()[cmp_pid]["file"])
+    check("core: a new profile named “_trying” or “_Compare” gets a file of another name than the switcher's own "
+          "two", all(f.lower() not in (core.OLD_TRIAL_FILE, core.COMPARE_FILE.lower()) for f in files)
+          and all(os.path.isfile(os.path.join(sw.apo.profiles, f)) for f in files), files)
+    # (a profile that an older version gave that file: its record names _trying.txt)
+    old = os.path.join(sw.apo.profiles, core.OLD_TRIAL_FILE)
+    os.replace(os.path.join(sw.apo.profiles, files[0]), old)
+    sw.s["profiles"][pid]["file"] = core.OLD_TRIAL_FILE
+    sw.save()
+    again = core.Switcher(data, Apo(conf), endpoints=lambda: list(eps), playing=lambda: "{5}")
+    check("core: a profile whose file is _trying.txt keeps its file at the next start",
+          os.path.isfile(old) and again.profiles()[pid]["file"] == core.OLD_TRIAL_FILE, os.listdir(sw.apo.profiles))

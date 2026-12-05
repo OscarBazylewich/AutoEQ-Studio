@@ -562,3 +562,26 @@ def test_names_of_the_column_controls_unique(own_editor, check):
     check("gain box: each control of the columns has a name of its own for a screen reader (the gain box “Filter 1 "
           "gain (dB)”, as the frequency's box; the slider “Filter 1 gain slider”, as the knobs)",
           not twice and kinds == (True, True) and len(names) == 3 * 9, (twice, kinds, len(names)))
+
+
+def test_nan_typed_in_a_box_is_no_number(own_editor, check):
+    # (the separate check, 2026-12-05: float("nan") passed the limits, the filter's gain became nan, and the slider
+    # and every later rebuild raised ValueError)
+    ed = own_editor
+    seen = {}
+    for name, key in (("Filter 1 gain (dB)", "gain"), ("Filter 1 frequency (Hz)", "freq"), ("Filter 1 Q", "q")):
+        box = ed.control(name)
+        if box is None:
+            continue
+        was = ed.filters[0][key]
+        for text in ("nan", "inf", "-inf"):
+            box.setText(text)
+            box.textEdited.emit(text)
+            seen[(key, text)] = (ed.filters[0][key] == was, box.property("bad"))
+        box.editingFinished.emit()
+        qt.pump(30)
+        seen[(key, "left")] = (ed.filters[0][key] == was, ed.control(name).property("bad"))
+    ed.rebuild()
+    check("filter editor: “nan” and “inf” typed in a box are marked and change no filter; the columns are made "
+          "again without an error", len(seen) >= 4 and all(same for same, _bad in seen.values())
+          and all(bad is True for (k, text), (_s, bad) in seen.items() if text != "left"), seen)

@@ -19,7 +19,7 @@ page's controls and data, joined here with QWidget last:
 - ui/eq_page_graph.py, EqGraph: the curves, the analysis and automatic settings, the graph, the curves shown from
   Find…, Listen's marker
 - ui/eq_page_handles.py, EqHandles: the EQ graph's handles (drag a filter, the wheel for its Q, right-click, a
-  double-click for a new one) and an EQ tried on a device following the edits
+  double-click for a new one) and an EQ that a device has on following the edits
 - ui/eq_page_files.py, EqFiles: the files, Find…'s call-backs, a picture pasted, the tracer, Other measurements of
   this model…
 - ui/eq_page_result.py, EqResult: running, the result, this session's runs, editing, Save, Use on device
@@ -308,7 +308,7 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         else:
             self._auto_timer.start()
         if self.current()[1]:
-            self.live_update()  # (e.g. the pre-amp's rounding and headroom: the result's numbers follow at once)
+            self.live_update()  # (the result's numbers follow at once)
         elif self.curves and not curves:
             self.draw()
 

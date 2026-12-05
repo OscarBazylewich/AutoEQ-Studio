@@ -55,7 +55,9 @@ def _file_name(name, suffix):
     cut never ends in " (" or "(2" and two numbered names keep two files."""
     m = re.fullmatch(r"(.*\S)( \(\d+\))", name, re.S)
     head, tail = (m.group(1), m.group(2)) if m and len(name) + len(suffix) > 80 else (name, "")
-    return textfile.safe_name(head, "EQ", 80 - len(tail + suffix), keep_ext=False) + tail + suffix + ".txt"
+    file = textfile.safe_name(head, "EQ", 80 - len(tail + suffix), keep_ext=False) + tail + suffix + ".txt"
+    # (never one of the switcher's own files: a profile named "_compare" was written over by the on/off hotkey)
+    return "EQ " + file if file.lower() in (OLD_TRIAL_FILE, COMPARE_FILE.lower()) else file
 
 
 DEFAULTS = {"profiles": {}, "devices": {}, "notify": True, "hotkey": "Ctrl+Alt+E", "autostart": False,
@@ -73,8 +75,10 @@ class Switcher:
         self._levels = {}  # {a profile's file: (its time and size, level.level of it)}: measured again when it changed
         self.refresh(quiet=True)
         old = os.path.join(self.apo.profiles, OLD_TRIAL_FILE)
-        if os.path.isfile(old) and not self.hold:  # (a file of versions before 1.7.16: APO's file written without it)
-            self.apply()
+        mine = any(p.get("file", "").lower() == OLD_TRIAL_FILE for p in self.s["profiles"].values())
+        # (a file of versions before 1.7.16, unless a profile of yours has that name: it goes once APO's file is
+        # written without it. Not written (the settings read-only): it stays, or the device played no EQ)
+        if os.path.isfile(old) and not self.hold and not mine and self.apply():
             try:
                 os.remove(old)
             except OSError:

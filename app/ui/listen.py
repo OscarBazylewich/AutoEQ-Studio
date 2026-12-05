@@ -362,7 +362,12 @@ class Listen(QGroupBox):
         if self.active not in keys or (not self.picked and has_sel):
             self.active = "sel" if has_sel else "off"
         if self.blind_order and sorted(self.blind_order) != sorted(keys):
-            self.shuffle_blind_order()
+            if len(keys) < 2:  # (one version left: nothing to compare)
+                self.blind_order, self.revealed = None, False
+            else:
+                self.shuffle_blind_order()
+                self.blind_picks = {k: n for k, n in self.blind_picks.items() if k in keys}
+            self.blind_said.hide()  # (its line named the letters of the sequence that went)
         self._apply_to_engine()
         self.render_versions()
         if rows and not self._rows_show_the_list():
@@ -501,7 +506,8 @@ class Listen(QGroupBox):
         text = f"You picked {chr(65 + self.blind_order.index(key))} = {names.get(key, key)}"
         if self.blind_rounds > 1:
             text += " · " + " · ".join(f"{names.get(k, k)}: {n} of {self.blind_rounds} rounds"
-                                       for k, n in sorted(self.blind_picks.items(), key=lambda x: -x[1]))
+                                       for k, n in sorted(self.blind_picks.items(), key=lambda x: -x[1])
+                                       if k in names)
         self.blind_said.setText(text)
         self.blind_said.show()
         self.render_versions()

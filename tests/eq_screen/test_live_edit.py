@@ -236,3 +236,37 @@ def test_a_new_eq_after_the_applied_one_was_removed(eq_screen, check):
     check("live edit: after the EQ that a device got was removed from the runs, an edit of a new EQ writes nothing "
           "into that device's profile", _raw(eq_screen, pid) == applied and not page.live_undo_btn.isVisible(),
           page.live_undo_btn.isVisible())
+
+
+def test_the_guides_demo_stopped_while_it_types_leaves_the_live_edit_on(eq_screen, check):
+    # (the separate check, 2026-12-05: the demo set no_trial before its first wait and gave its undo after it; the
+    # Guide stopped in between ran no undo, and no later edit reached a device)
+    from ui import guide_eq
+    page = eq_screen.page
+    if not page.EDIT:
+        eqpage.quick_run(eq_screen)
+    runs = []
+    for s in guide_eq.eq_steps(page):
+        demo = s.get("demo")
+        runs += [demo] if callable(demo) else [d.get("run") for d in demo or [] if isinstance(d, dict)]
+    run = next(r for r in runs if getattr(r, "__name__", "") == "edit_demo")
+    undos = []
+
+    class Api:
+        def say(self, *a, **k):
+            pass
+
+        def undo(self, fn):
+            undos.append(fn)
+
+        def type(self, *a, **k):
+            yield 100
+
+    gen = run(Api())
+    next(gen)  # (the demo waits while it types)
+    during = page.no_trial
+    gen.close()  # (the Guide stopped here: Next, Esc)
+    for fn in reversed(undos):
+        fn()
+    check("live edit: the Guide's demo of an edit, stopped while it types, puts the live edit back on",
+          during is True and len(undos) == 1 and page.no_trial is False, (during, len(undos), page.no_trial))

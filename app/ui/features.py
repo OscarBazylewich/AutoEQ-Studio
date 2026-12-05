@@ -65,6 +65,8 @@ def read_defaults(settings):
     """Do hidden features use their default values: the tick kept in the settings (anything else reads as ticked)."""
     f = settings.get("features") if isinstance(settings, dict) else None
     d = f.get("defaults") if isinstance(f, dict) else None
+    if isinstance(d, dict) and f.get("mode") == "custom" and isinstance(d.get("custom"), bool):
+        return d["custom"]  # (1.7.11 to 1.7.13 kept a tick each for Simple and Custom: Custom's, as it read then)
     return d if isinstance(d, bool) else DEFAULTS_AT_START
 
 

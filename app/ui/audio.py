@@ -8,7 +8,7 @@ Web Audio there, sounddevice and NumPy/SciPy here).
   (each filter as an IIR biquad with squiglink's formulas, eq.engines.biquad, at the sound card's rate: what you hear
   is exactly the EQ on the graph), so switching is instant; the switch fades over a few milliseconds (no click).
 - Level matching: every version at the same A-weighted pink-noise loudness, then one shared cut so none can clip
-  (off: each one only turned down by its own highest boost). Ears: both the same version, or one in each ear.
+  (off: each one only turned down by its own highest boost).
 Engine.render(frames) makes the sound without a sound card (checks); start()/stop() play it.
 """
 import threading
