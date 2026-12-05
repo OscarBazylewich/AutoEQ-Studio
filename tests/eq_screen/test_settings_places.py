@@ -167,7 +167,7 @@ def test_history_message_box_in_the_history_window(places, check):
 def test_manually_shows_only_a_manual_eqs_settings(places, check):
     page, st = places.page, places.page.settings
     rows = ("best_fit.filter_counts", "best_fit.layout", "best_fit.gain_max", "scoring.pick",
-            "performance.cores", "scoring.band_hz.0", "site.sample_rate", "export.q_decimals")
+            "performance.cores", "scoring.band_hz.0", "site.sample_rate", "export.apo")
     seen, shown = {}, {}
 
     def look(name):
@@ -239,6 +239,7 @@ def test_rig_change_in_the_target_card(places, check):
 def test_saved_files_file_types_as_a_group(places, check):
     from PySide6.QtCore import QPoint
     from PySide6.QtWidgets import QLabel
+    from eq import exports
     st = places.page.settings
     form = st.adv_form
     i = next(k for k, b in form.tab_btns.items() if b.text() == "Saved files")
@@ -250,22 +251,24 @@ def test_saved_files_file_types_as_a_group(places, check):
         tab = form.pages.currentWidget()
         heads = [w.text() for w in tab.findChildren(QLabel) if w.property("role") == "section" and w.isVisible()]
         y = lambda p: form.fields[p].mapTo(tab, QPoint(0, 0)).y()
-        last = max(y("export." + k) for k in ("apo", "convolution"))
-        after = y("export.preamp_rounding")
+        first = min(y("export." + k) for k in ("apo", "convolution"))
+        head = next(w for w in tab.findChildren(QLabel) if w.text() == "File types").mapTo(tab, QPoint(0, 0)).y()
+        own = sorted(p for p, f in form.fields.items() if tab.isAncestorOf(f))
     finally:
         form.show_tab(was)
         st.adv.btn.setChecked(False)
-    # (Pre-amp rounding sat beside the last file type, in the flow of the file types)
-    check("settings: More settings › Saved files has the heading “File types” over the tick boxes, and its other "
-          "settings start on a row under them", heads == ["File types"] and after > last, (heads, last, after))
+    # (its other settings, Pre-amp rounding and three more, went in 1.7.16: the user, 2026-12-05)
+    check("settings: More settings › Saved files has the heading “File types” over the tick boxes, and nothing else",
+          heads == ["File types"] and head < first and own == sorted("export." + k for k in exports.FORMATS),
+          (heads, head, first, own))
 
 
 def test_every_number_box_steps_with_the_keys(places, check):
     # (the debate's T44, 2026-11-28: every number box of Settings and More settings steps with ↑ ↓ and the wheel, with
-    # no − and +; the steps are eq_settings.KEY_STEPS)
+    # no − and +; the steps are eq_settings.KEY_STEPS. 11 boxes since four went in 1.7.16, eq.settings.FIXED)
     st = places.page.settings
     boxes = {p: f for form in (st.form, st.adv_form) for p, f in form.fields.items() if f.kind == "num"}
     without = sorted(p for p, f in boxes.items() if not f.step)
     buttons = sorted(p for p, f in boxes.items() if hasattr(f, "minus") or hasattr(f, "plus"))
     check("settings: every number box of Settings and More settings has a step for ↑ ↓ and the wheel, and none has "
-          "− and +", len(boxes) >= 15 and without == [] and buttons == [], (len(boxes), without, buttons))
+          "− and +", len(boxes) >= 11 and without == [] and buttons == [], (len(boxes), without, buttons))

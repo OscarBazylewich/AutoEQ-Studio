@@ -57,8 +57,8 @@ def test_growing_every_count_a_result(sample_curves, check):
     curves, mt, tt = sample_curves
     said = []
     cg = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "scoring": {"pick": "lowest"}, "best_fit": {
-        "filter_counts": list(range(1, 7)), "gain_max": [6], "q_max": [3], "low_shelf": False, "high_shelf": False,
-        "fight_penalty": [0.01]}})
+        "filter_counts": list(range(1, 7)), "gain_max": [6], "q_max": [3], "low_shelf": False, "high_shelf": False}})
+    cg["best_fit"]["fight_penalty"] = [0.01]  # (one penalty: no setting takes it since 1.7.16)
     out = pipeline.run_mode("best_fit", cg, curves, mt, tt, progress=lambda dn, t, m="": said.append((dn, t, m)))
     rs = sorted(out["results"], key=lambda r: r["rows"])
     grew = [m for _d, _t, m in said if m.startswith("Best fit (adding filters): ")]

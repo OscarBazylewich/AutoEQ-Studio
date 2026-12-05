@@ -150,7 +150,7 @@ def preamp_value(cfg, preamp, rounding=None):
 
 # ---------------------------------------------------------------- what each app does with the filters
 # The ranges each app takes (a value past one is set to its nearest end) and the precision its file holds: decimals
-# for frequency, gain and Q (None: as it is; "q": the Q decimals setting). The EQ methods give whole Hz, 0.1 dB and
+# for frequency, gain and Q (None: as it is; "q": export.q_decimals, 3). The EQ methods give whole Hz, 0.1 dB and
 # Q to 0.01, which every file holds exactly except Rockbox's Q (tenths). Sources: Rockbox's source code
 # (apps/menus/eq_menu.h), Voicemeeter Potato's manual (peaks -36 to +18 dB), autoeq.app's limits for Poweramp
 # (Q 0.1-12) and USB Audio Player PRO (the ToneBoosters EQ's ranges).
@@ -408,9 +408,9 @@ def impulse_response(filters, preamp, fs, notes=None):
     too_high = [f for f in on if float(f["freq"]) >= 0.49 * fs]
     if too_high:
         if notes is not None:
+            # (no setting changes the rate since 1.7.16: 48000, eq.settings.FIXED)
             notes.append(f"Skipped convolution file: filter at {float(too_high[0]['freq']):g} Hz is too high for "
-                         f"{fs} Hz. Raise the sample rate in More settings › Saved files › Impulse response sample "
-                         "rate.")
+                         f"{fs} Hz")
         return None
     n = 1 << (16 + (fs > 48000))  # 65,536 samples (1.4 s at 48 kHz); 131,072 at 96 kHz
     h = np.zeros(n)

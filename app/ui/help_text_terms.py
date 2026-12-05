@@ -92,7 +92,7 @@ TERMS = [{'title': 'Curves and sound',
                               '−6.3 dB.',
                               'The app sets it from the highest point of the EQ. Most saved files include it. In '
                               'other apps, you must set it. The music has a lower volume: increase the volume of '
-                              'your player. “Safe” rounding uses the lower value, to prevent clipping.'],
+                              'your player. The app rounds it down to 0.1 dB, to prevent clipping.'],
                      'see': ['eq-app']},
                     {'id': 'fixed-bands',
                      'title': 'Graphic EQ (layout)',
@@ -110,14 +110,14 @@ TERMS = [{'title': 'Curves and sound',
                               'Convolution EQs (Viper4Android, JamesDSP, the Convolver of EasyEffects, Roon, '
                               'foobar2000, HQPlayer, Equalizer APO) play music through it.',
                               'It keeps all the filters of an EQ accurately, with no limit on their number. Its '
-                              'sample rate must be the same as the sample rate of your device.'],
+                              'sample rate is 48000 Hz, the usual rate of a device.'],
                      'see': ['sample-rate', 'file-formats']},
                     {'id': 'sample-rate',
                      'title': 'Sample rate',
                      'body': ['The number of samples in each second of digital audio: 44100 (CD) or 48000 are '
                               'usual. At the top of the treble, digital filters change a little with it. '
                               'So, select the rate of the device that plays the EQ (More settings › Best fit › '
-                              'Sample rate). An impulse response uses its own rate.'],
+                              'Sample rate). An impulse response is always at 48000.'],
                      'see': ['impulse-response']}]},
          {'title': 'Rigs and measurements',
           'terms': [{'id': 'rig',
@@ -284,14 +284,15 @@ TERMS = [{'title': 'Curves and sound',
                      'see': ['error', 'unit-variation']},
                     {'id': 'penalties',
                      'title': 'Penalties and the treble limit',
-                     'body': [['Penalties for opposite filters (More settings): they help to prevent filters that cancel '
+                     'body': [['Penalties for opposite filters: they help to prevent filters that cancel '
                                'the effect of each other (+ gain on − gain). These filters only make the '
-                               'EQ more sensitive. The app tries each value in the list.',
+                               'EQ more sensitive. The app tries 0.003 and 0.01. In tests, 0.003 found the fewest '
+                               'filters for most IEMs and headphones, and 0.01 for some.',
                                'Gain penalty: it helps to prevent large gains that are not necessary.',
                                'Treble limit: it keeps the average effect of the EQ above the fit range near 0 '
                                'dB. So, filters do not go there without control.'],
                               'Each one makes the error a little larger when Best fit makes such filters. '
-                              'The app sets the gain penalty and the treble limit for you (the tests did not find better '
+                              'The app sets the three for you (the tests did not find better '
                               'values).'],
                      'see': ['best-fit']},
                     {'id': 'automatic-settings',
@@ -519,10 +520,7 @@ QUESTIONS = [{'id': 'q-error',
                         'Maximum Q: from the thinnest peak or notch, and also Q 3 to 5. With many filters, these '
                         'were closer to the target in tests, also on other units. Q 8-16 was worse.',
                         'Low shelf: on if all the bass is 3 dB or more from the target. (No high shelf: in tests, it '
-                        'made the result better and worse about the same number of times.)',
-                        'Penalties for opposite filters: 0.003 and 0.01, each limit with each penalty. In tests, the '
-                        'lower penalty found the minimum number of filters for most IEMs and headphones. The higher '
-                        'penalty found it for some (the HD600: 15 filters, not 19).']],
+                        'made the result better and worse about the same number of times.)']],
               'see': ['automatic-settings', 'speed-accuracy', 'simplest', 'treble-limit']},
              {'id': 'q-have-eq',
               'q': 'You have an EQ. Can the app make it better?',

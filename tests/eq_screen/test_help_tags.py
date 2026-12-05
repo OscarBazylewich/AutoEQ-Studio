@@ -16,7 +16,7 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#make-way", "#by-hand", "#hand-start
               "#hand-paste",
               # (area 13 of the survey: the row Settings to try, and 10 settings boxes of Make an EQ)
               "sa", "best_fit.filter_counts", "best_fit.freq_range", "best_fit.gain_min", "best_fit.gain_max",
-              "best_fit.q_min", "best_fit.q_max", "best_fit.low_shelf_freq", "best_fit.layout", "scoring.pick",
+              "best_fit.q_min", "best_fit.q_max", "best_fit.layout", "scoring.pick",
               # (area 14: the 4 numbers of Your result, Number of filters, 8 file formats, Sample rate and CPU cores)
               "res.error", "res.preamp", "res.maxq", "res.boost", "fcounts",
               "export.apo", "export.graphic", "export.poweramp", "export.uapp", "export.soundsource",
@@ -228,8 +228,7 @@ def test_settings_boxes_without_a_help_line(eq_screen, check):
         own = cell.findChildren(QLabel, options=Qt.FindDirectChildrenOnly)
         return own[0] if len(own) == 1 else None
     limits = ["best_fit.filter_counts", "best_fit.freq_range.0", "best_fit.freq_range.1", "best_fit.gain_min",
-              "best_fit.gain_max", "best_fit.q_min", "best_fit.q_max", "best_fit.low_shelf_freq.0",
-              "best_fit.low_shelf_freq.1"]
+              "best_fit.gain_max", "best_fit.q_min", "best_fit.q_max"]
     got = {p: fields[p].box.toolTip() for p in limits}
     check("help: a settings box whose Help line is removed shows only its limits, on one line",
           all(t.startswith("Allowed: ") and "\n" not in t for t in got.values()), got)
@@ -299,11 +298,11 @@ def test_more_settings_without_a_help_line(eq_screen, check):
     check("help: Number of filters shows no tooltip (no line of Help for it)",
           got == ("", "Number of filters", "", "fcounts"), got)
     # (the lines that the survey changed: on the box with its limits after it, and on a list alone)
-    got = {p: fields[p].box.toolTip().split("\n") for p in ("export.extra_headroom",)}
+    got = {p: fields[p].box.toolTip().split("\n") for p in ("scoring.ear_db",)}
     check("help: a number box whose line the survey changed shows the new line, then its limits",
-          [t[0] for t in got.values()] == ["For a player or effect that also adds gain"]
+          [t[0] for t in got.values()] == ["Smaller differences count as the same sound"]
           and all(len(t) == 2 and t[1].startswith("Allowed: ") for t in got.values()), got)
-    got = {p: fields[p].box.toolTip() for p in ("export.preamp_rounding",)}
+    got = {p: fields[p].box.toolTip() for p in ("best_fit.bands.step",)}
     check("help: a list or a tick box whose line the survey changed shows only the new line",
           got == {p: HELP[p][0] for p in got}, got)
     got = (page.name_edit.toolTip(), page.name_edit.accessibleName())
@@ -546,7 +545,7 @@ def test_numbers_of_your_result_without_a_help_line(eq_screen, check):
           got["boost"] == ("", "Maximum gain", "", "set-res-boost") and got["maxq"] == ("", "Maximum Q", "", "set-res-maxq"),
           got)
     error = "Average difference from the target in the fit range"
-    preamp = "Highest EQ boost plus More headroom, to prevent clipping"
+    preamp = "Highest EQ boost, to prevent clipping"
     check("help: Error and Pre-amp of Your result keep the tooltip of their own, which a screen reader reads (no line "
           "of Help), and their entry in Help",
           got["error"] == (error, "Error", error, "set-res-error")

@@ -365,8 +365,7 @@ class _Plan:
         self.note_filters(nmax, "best_fit.filter_counts")
         self.note_boost(gt, "best_fit.gain_max", cap_g)
         self.note_q(qt, "best_fit.q_max", qhi, cap_q)
-        if len(fights) > 1:
-            self.note("best_fit.fight_penalty", "Opposite-filter penalty: tries " + " and ".join(f"{x:g}" for x in fights))
+        # (no line for the penalties: they have no box since 1.7.16, and Settings to try says how many a run tries)
         if shelf:
             self.note("best_fit.low_shelf", f"Low shelf on: bass is {abs(an['bass_step']):.1f} dB "
                                             f"{'below' if an['bass_step'] > 0 else 'above'} target")

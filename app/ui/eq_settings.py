@@ -9,8 +9,8 @@ Settings (the ones used most):
   the fact about your files it comes from
 - Best fit's filter counts and shelves
 - Error and selection: the range the match is judged over, how a result is picked
-More settings, a tab for each section (less height): Best fit (its layout, bands, shelves, limits, penalties,
-the sample rate, CPU cores; not on Manual), Saved files.
+More settings, a tab for each section (less height): Best fit (its layout, bands, limits, the sample rate, CPU cores;
+not on Manual), Saved files (the file types). Six settings went in 1.7.16 (the user, 2026-12-05): eq.settings.FIXED.
 The Target's Adjust… (AutoEQ Local's Adjust): a window with tilt, bass, half-tilt, ear gain, treble and air, each
 with two small arrows (the user, 2026-12-02: less room than − and +), Clear adjustments and Save as a target…
 (the UI audit: in the page, the graph was out of view while you adjusted). The window has no graph of its own (the user, 2026-12-02: it had a small one of the target): the
@@ -62,9 +62,8 @@ CHECK_WORDS = {"best_fit.low_shelf": "Low shelf",
 # 2026-11-28. Frequencies: 10 Hz near the bass end, 500 Hz near the treble end; gains whole dB; Q 0.1)
 KEY_STEPS = {"scoring.band_hz.0": 10, "scoring.band_hz.1": 500, "scoring.ear_db": 0.05,
              "best_fit.bands.q": 0.1, "best_fit.bands.gain_min": 1, "best_fit.bands.gain_max": 1,
-             "best_fit.low_shelf_freq.0": 10, "best_fit.low_shelf_freq.1": 10,
              "best_fit.freq_range.0": 10, "best_fit.freq_range.1": 500, "best_fit.gain_min": 1, "best_fit.q_min": 0.1,
-             "performance.cores": 1, "export.extra_headroom": 0.5, "export.q_decimals": 1}
+             "performance.cores": 1}
 
 
 def label_checks(form):
@@ -229,28 +228,20 @@ class EqSettings:
                 ("Q of each band", [("best_fit.bands.q", "num")], lambda: fixed() and S()["best_fit"]["layout"] == "bands"),
                 ("Sliders from (dB)", [("best_fit.bands.gain_min", "num"), ("best_fit.bands.gain_max", "num")], fixed),
                 ("Slider step (dB)", [("best_fit.bands.step", "choice", _opts(C["best_fit.bands.step"]))], fixed),
-                ("Low shelf (Hz)", [("best_fit.low_shelf_freq.0", "num"), ("best_fit.low_shelf_freq.1", "num")],
-                 lambda: shelves() and S()["best_fit"]["low_shelf"]),
                 ("Filters from (Hz)", [("best_fit.freq_range.0", "num"), ("best_fit.freq_range.1", "num")], free),
                 # (a "from" and its list of "to" values in one cell, as every range: the control audit, 2026-11-27)
                 ("Gain from (dB)", [("best_fit.gain_min", "num"), ("best_fit.gain_max", "numlist")], free),
                 ("Q from", [("best_fit.q_min", "num"), ("best_fit.q_max", "numlist")], free),
-                ("Penalties for opposite filters", [("best_fit.fight_penalty", "numlist")], free),
                 # (the rate of the device that plays the EQ: a narrow filter near 10 kHz has another shape at another
                 # rate, BENCHMARKS.md, the curve values, 2026-12-04. It was in the Website tab, which went in 1.7.16
                 # with the five values that changed nothing for Best fit: the user, 2026-12-04)
                 ("Sample rate", [("site.sample_rate", "choice", _opts(C["site.sample_rate"]))], best),
                 # (it had a tab of its own, This PC: the control audit, 2026-11-27)
                 ("CPU cores (0 = all but 1)", [("performance.cores", "num")], best)]),
-            # (the file types as a group of their own, under a heading, the other settings on the rows under them: the
-            # control audit, 2026-11-27. Made in the second half's step, which places it)
+            # (the file types as a group of their own, under a heading: the control audit, 2026-11-27. The settings on
+            # the rows under them went in 1.7.16. Made in the second half's step, which places it)
             ("Saved files", lambda: [(_section_label("File types"), [])]
-             + [("", [("export." + k, "check")], None, {"ends_row": k == FORMATS[-1][0]}) for k, name in FORMATS] + [
-                ("Impulse response sample rate", [("export.convolution_rate", "choice", _opts(C["export.convolution_rate"]))],
-                 lambda: S()["export"]["convolution"]),
-                ("Pre-amp rounding", [("export.preamp_rounding", "choice", [("safe", "Safe (lower value)"), ("site", "Same as squig.link")])]),
-                ("More headroom (dB)", [("export.extra_headroom", "num")]),
-                ("Q decimals in saved files", [("export.q_decimals", "num")])]),
+             + [("", [("export." + k, "check")], None, {"ends_row": k == FORMATS[-1][0]}) for k, name in FORMATS]),
             # (History's two settings, History keeps and its tick box, are at the top of the History window: the
             # control audit, 2026-11-27, and Gemini's finding 7: a tab here for one tick box)
         ]

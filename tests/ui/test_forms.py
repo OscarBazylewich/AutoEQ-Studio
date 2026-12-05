@@ -397,10 +397,10 @@ def test_a_box_is_described_by_its_tooltip(qapp, check):
     from helpers import qt
     form = forms.Form([("Saved files", [("", [("export.apo", "check")]),
                                         ("Shelf", [("best_fit.low_shelf", "check")]),
-                                        ("More headroom (dB)", [("export.extra_headroom", "num")]),
+                                        ("Same sound below (dB)", [("scoring.ear_db", "num")]),
                                         ("Fit range (Hz)", [("scoring.band_hz.0", "num"), ("scoring.band_hz.1", "num")]),
                                         ("Layout", [("best_fit.layout", "choice", [("x", "Parametric")])])])],
-                      forms.Limits({"export.extra_headroom": {"min": 0, "max": 24, "unit": "dB"}}, []), lambda p: None,
+                      forms.Limits({"scoring.ear_db": {"min": 0.05, "max": 2, "unit": "dB"}}, []), lambda p: None,
                       lambda p, v: None, lambda p: None, lambda s: None)
     try:
         lines = {p: forms.help_of(p) for p in form.fields}
@@ -408,9 +408,9 @@ def test_a_box_is_described_by_its_tooltip(qapp, check):
         tips = {p: f.box.toolTip() for p, f in form.fields.items()}
         check("settings boxes: a screen reader reads the tooltip of a box, with its limits, after its name; nothing for "
               "a box with no tooltip",
-              got == tips and lines["export.extra_headroom"] and lines["scoring.band_hz.1"] and lines["export.apo"] == ""
+              got == tips and lines["scoring.ear_db"] and lines["scoring.band_hz.1"] and lines["export.apo"] == ""
               and tips["export.apo"] == "" and lines["best_fit.layout"] == ""
-              and tips["export.extra_headroom"].startswith(lines["export.extra_headroom"] + "\nAllowed: "), (got, tips))
+              and tips["scoring.ear_db"].startswith(lines["scoring.ear_db"] + "\nAllowed: "), (got, tips))
     finally:
         qt.close(form)
 

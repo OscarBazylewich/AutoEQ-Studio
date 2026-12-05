@@ -208,7 +208,8 @@ def test_uapp_preamp_too_low_said(check):
 
 def test_tiny_q_written_as_smallest_step(check):
     # saved files: a Q never rounds down to 0 (Q decimals 1 wrote "Q 0.0")
-    c1 = settings.with_auto({"export": {"q_decimals": 1}})
+    c1 = settings.with_auto({})
+    c1["export"]["q_decimals"] = 1  # (no setting takes it since 1.7.16: 3 always, eq.settings.FIXED)
     notes_q = []
     q_text = exports.apo_text(c1, [{"type": "PK", "freq": 1000, "gain": 2, "q": 0.04}], -2.0, notes_q)
     # was eq_checks.py:335

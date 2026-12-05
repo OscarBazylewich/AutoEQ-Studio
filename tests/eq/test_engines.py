@@ -22,8 +22,9 @@ from helpers.checks import raises  # (eq_checks.py's raises, line 50: the messag
 def fit_settings():
     """Best fit's settings the fits are counted on: 2 filter counts x 2 boosts x 2 Q limits (eq_checks.py lines
     309-310)."""
-    return dict(settings.with_auto({"best_fit": {"filter_counts": [4, 6], "gain_max": [6, 9], "q_max": [2, 3],
-                                                 "fight_penalty": [0.01]}})["best_fit"], build="scratch")
+    # (one penalty, as the automatic settings set it for such a run: no setting takes it since 1.7.16)
+    return dict(settings.with_auto({"best_fit": {"filter_counts": [4, 6], "gain_max": [6, 9], "q_max": [2, 3]}})
+                ["best_fit"], build="scratch", fight_penalty=[0.01])
 
 
 # ---------------------------------------------------------------- a filter's own response, against known values
@@ -181,8 +182,8 @@ def test_progress_counts_the_fits(sample_curves, check):
     curves, mt, tt = sample_curves
     said = []
     cm = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "best_fit": {
-        "filter_counts": [2, 3, 4], "gain_max": [6], "q_max": [2], "fight_penalty": [0.01]}})
-    cm["best_fit"]["build"] = "scratch"
+        "filter_counts": [2, 3, 4], "gain_max": [6], "q_max": [2]}})
+    cm["best_fit"].update(build="scratch", fight_penalty=[0.01])  # (as the automatic settings set it)
     rs = pipeline.run_mode("best_fit", cm, curves, mt, tt, progress=lambda d, t, m="": said.append((t, m)))["results"]
     totals = {t for t, m in said if m.startswith("Calculated EQs") or m.endswith("EQs to calculate")}
     # was eq_checks.py:262

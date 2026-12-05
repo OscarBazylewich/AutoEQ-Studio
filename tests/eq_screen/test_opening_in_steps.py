@@ -231,8 +231,10 @@ def test_each_part_placed_in_the_step_that_makes_it(ahead, check):
     from PySide6.QtWidgets import QVBoxLayout
     cl = cell.layout()  # (More settings is closed: its parts are placed by their layouts, not drawn yet)
     above = isinstance(cl, QVBoxLayout) and qt.layout_parts(cl)[:2] == [lab, adv.fields["site.sample_rate"].parentWidget()]
-    names = {p: adv.fields[p].box.accessibleName() if p in adv.fields else None
-             for p in ("best_fit.layout", "site.sample_rate", "export.extra_headroom", "performance.cores")}
+    # (a tick box is named by its words: Qt gives them as its name, eq_settings.label_checks)
+    names = {p: (adv.fields[p].box.accessibleName() or getattr(adv.fields[p].box, "text", str)())
+             if p in adv.fields else None
+             for p in ("best_fit.layout", "site.sample_rate", "export.apo", "performance.cores")}
     seen = {"cards in order": cards == want, "a stretch last": bool(parts) and parts[-1] is None,
             "Adjust… last on the Target row": target_last is page.settings.adjust_btn,
             "Settings and More settings in EQ method": slot == [page.settings.fold, page.settings.adv],
@@ -251,7 +253,7 @@ def test_each_part_placed_in_the_step_that_makes_it(ahead, check):
           and seen["More settings' tabs"] == ["Best fit", "Saved files"]
           and seen["a label above its box"]
           and names == {"best_fit.layout": "Layout", "site.sample_rate": "Sample rate",
-                        "export.extra_headroom": "More headroom (dB)",
+                        "export.apo": "Equalizer APO / squig.link filters (.txt)",
                         "performance.cores": "CPU cores (0 = all but 1)"}
           and seen["shown"] == [True] and seen["opening shown"] is False,
           ([k for k, v in seen.items() if v is False], seen["More settings' tabs"], seen["names"], seen["shown"]))

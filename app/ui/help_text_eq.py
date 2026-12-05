@@ -40,8 +40,6 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  'best_fit.gain_max': ['', 'preamp'],
  'best_fit.q_min': ['', 'q'],
  'best_fit.q_max': ['', 'q', 'unit-variation'],
- 'best_fit.low_shelf_freq': ['', 'shelf'],
- 'best_fit.fight_penalty': ['Penalizes overlapping boost and cut filters (0 = off)', 'penalties'],
  'best_fit.layout': ['', 'layout', 'fixed-bands'],
  'best_fit.bands.freqs': ['', 'fixed-bands'],
  'best_fit.bands.q': ['', 'q', 'fixed-bands'],
@@ -65,10 +63,6 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  'export.voicemeeter': ['', 'file-formats', 'preamp'],
  'export.rockbox': ['', 'file-formats'],
  'export.convolution': ['', 'impulse-response'],
- 'export.convolution_rate': ["Must match your playback device or player's sample rate", 'sample-rate'],
- 'export.preamp_rounding': ['Rounds pre-amp to 0.1 dB in exports, copied text, Use on device and the pre-amp shown', 'preamp'],
- 'export.extra_headroom': ['For a player or effect that also adds gain', 'preamp'],
- 'export.q_decimals': 'Also in copied text and Use on device',
  '#opt-view': ['', 'error'],
  '#opt-y': '',
  '#opt-files': 'Select which files Channels shows',
@@ -266,16 +260,6 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'A high Q can correct a sharp peak. But the position of your IEM or headphone can '
                                     'be different from the measurement. Then the filter can be at the wrong '
                                     'frequency.']},
-                          {'key': 'best_fit.low_shelf_freq',
-                           'title': 'Low shelf (Hz)',
-                           'body': ['The range in which Best fit can move the corner of the low shelf (from … to).']},
-                          {'key': 'best_fit.fight_penalty',
-                           'title': 'Penalties for opposite filters',
-                           'body': ['The penalty makes the error larger for a result with opposite filters. That is a '
-                                    'filter with + gain on a filter with − gain. These filters make the EQ more '
-                                    'sensitive, not more accurate. 0 = off. The app tries each value in the list with '
-                                    'each maximum gain and Q limit (automatic: 0.003 and 0.01). For most IEMs and headphones, but not all, a smaller penalty '
-                                    'gave a smaller number of filters.']},
                           {'key': 'site.sample_rate',
                            'title': 'Sample rate',
                            'body': ['The sample rate that the app uses to calculate the filters. Select the rate '
@@ -532,26 +516,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['The EQ as an impulse response (.wav, 32-bit float, stereo) for all convolution '
                                     'EQs. They include Viper4Android, JamesDSP, the Convolver of EasyEffects, Roon, '
                                     'foobar2000, HQPlayer and Equalizer APO. The accurate sound of the filters, with '
-                                    'no limit on their number, and the pre-amp.']},
-                          {'key': 'export.convolution_rate',
-                           'title': 'Impulse response sample rate',
-                           'body': ['It must be the same as the sample rate of your player or device (usually 48000 or '
-                                    '44100). If not, the frequencies of the EQ are not fully correct.']},
-                          {'key': 'export.preamp_rounding',
-                           'title': 'Pre-amp rounding',
-                           'body': ['The rounding of the pre-amp to 0.1 dB in saved files, copied text, Use on device and '
-                                    'the pre-amp shown. Safe (lower value): always '
-                                    'the lower value, to prevent clipping. Same as squig.link: the rounding of the '
-                                    'website (up to 0.05 dB too small).']},
-                          {'key': 'export.extra_headroom',
-                           'title': 'More headroom (dB)',
-                           'body': ['The app adds this value in dB to the pre-amp, and the volume decreases more. '
-                                    'It helps if your player or a different effect also increases the gain. 0 = '
-                                    'none.']},
-                          {'key': 'export.q_decimals',
-                           'title': 'Q decimals in saved files',
-                           'body': ['How many decimals Q has in saved files. 3 is enough: a 4th decimal changes an '
-                                    'EQ by a maximum of 0.003 dB.']}]},
+                                    'no limit on their number, and the pre-amp. Its sample rate is 48000 Hz.']}]},
                {'title': 'The graph and Listen',
                 'items': [{'key': '#opt-view',
                            'title': 'View',

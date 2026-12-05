@@ -41,12 +41,14 @@ DEFAULTS = {
                 "priority": ["n_filters", "max_q", "max_boost"]},
     "best_fit": {"filter_counts": list(range(1, 11)), "freq_range": [20, 16000], "gain_min": -12,
                  "gain_max": [6, 9], "q_min": 0.5, "q_max": [1, 2, 3, 5], "low_shelf": False, "high_shelf": False,
+                 # (where the low shelf's corner can go: fixed, FIXED)
                  "low_shelf_freq": [20, 400], "high_shelf_freq": [1000, 16000],
                  # (gain_penalty, treble_guard, high_shelf and scoring.priority: kept, not on the screens since 1.0.9:
                  # the tests never found better values)
                  "gain_penalty": 0.00005, "treble_guard": 0.02,
                  # each value is tried with every boost and Q limit (2026-10-13: the two penalties found the fewest
-                 # filters for different IEMs: BENCHMARKS.md, the combined search)
+                 # filters for different IEMs: BENCHMARKS.md, the combined search). No box since 1.7.16: the automatic
+                 # settings set it for each run (autoset), FIXED
                  "fight_penalty": [0.003, 0.01],
                  # what the filters are for (layouts.py): "any" (a parametric EQ), fixed bands (a graphic EQ: only the
                  # gains are fitted, within its sliders' range and step; "bands": your own frequencies and Q) or a
@@ -54,6 +56,7 @@ DEFAULTS = {
                  "layout": "any",
                  "bands": {"freqs": [31.25, 62.5, 125, 250, 500, 1000, 2000, 4000, 8000, 16000], "q": 1.41,
                            "gain_min": -12, "gain_max": 12, "step": 0.1}},
+    # (preamp_rounding, extra_headroom, q_decimals and convolution_rate: fixed, FIXED)
     "export": {"apo": True, "graphic": False, "preamp_rounding": "safe", "extra_headroom": 0.0, "q_decimals": 3,
                # Android: Poweramp / Poweramp Equalizer (.json), USB Audio Player PRO's ToneBoosters parametric EQ (.xml)
                "poweramp": False, "uapp": False,
@@ -84,6 +87,12 @@ AUTO_PATHS = {
 }
 ALL_AUTO_PATHS = list(dict.fromkeys(p for ps in AUTO_PATHS.values() for p in ps))
 
+# Settings whose boxes went in 1.7.16 (the user, 2026-12-05): each has its default value, whatever a settings file or
+# a backup has (clamp), and none is yours (with_auto). The penalties stay automatic: the automatic settings set them
+# for each run, as before. (Values put aside by Features come back only into boxes there are: ui\eq_page_kept.py)
+FIXED = ("best_fit.low_shelf_freq", "best_fit.fight_penalty", "export.convolution_rate", "export.preamp_rounding",
+         "export.extra_headroom", "export.q_decimals")
+
 # ---------------------------------------------------------------- limits and choices
 # Floors and ceilings for every numeric setting: each one is a measured need, a hard limit of the code or file that
 # uses the value, or a standard's range (the tools named below are AutoEQ Local's, in Downloads\AutoEQ Local\app\tools\
@@ -100,8 +109,6 @@ ALL_AUTO_PATHS = list(dict.fromkeys(p for ps in AUTO_PATHS.values() for p in ps)
 # - Best fit's filter counts: up to 32 (filter_count_test.py, fitted with up to 40: the simplest result within 0.1 dB
 #   never took more than 22, and 36-40 changed what another unit gets by 0.003 dB).
 # - Penalties: 1 is where a dB of penalty costs as much as a dB of error (beyond it the fit stops correcting).
-# - Saving: extra headroom up to Rockbox's +24 dB, the most any player the app writes for can boost; Q decimals up to
-#   4 (a 4th decimal changes an EQ by at most 0.003 dB, a 5th by nothing measurable).
 _HZ = {"min": 20, "max": 20000, "unit": "Hz"}
 _HZ_INT = {**_HZ, "int": True}
 _Q = {"min": 0.03, "max": 27}
@@ -116,29 +123,25 @@ LIMITS = {
     "best_fit.freq_range.0": _HZ, "best_fit.freq_range.1": _HZ,
     "best_fit.gain_min": _CUT, "best_fit.gain_max": {**_BOOST, "list": True},
     "best_fit.q_min": _Q, "best_fit.q_max": {**_Q, "list": True},
-    "best_fit.low_shelf_freq.0": _HZ, "best_fit.low_shelf_freq.1": _HZ,
     "best_fit.high_shelf_freq.0": _HZ, "best_fit.high_shelf_freq.1": _HZ,
-    "best_fit.gain_penalty": {"min": 0, "max": 1}, "best_fit.fight_penalty": {"min": 0, "max": 1, "list": True},
+    "best_fit.gain_penalty": {"min": 0, "max": 1},
     "best_fit.treble_guard": {"min": 0, "max": 1},
     "best_fit.bands.freqs": {**_HZ, "list": True}, "best_fit.bands.q": _Q,
     "best_fit.bands.gain_min": _CUT, "best_fit.bands.gain_max": _BOOST,
     "scoring.ear_db": {"min": 0.05, "max": 2, "unit": "dB"},
     "scoring.band_hz.0": _HZ, "scoring.band_hz.1": _HZ,
-    "export.extra_headroom": {"min": 0, "max": 24, "unit": "dB"},
-    "export.q_decimals": {"min": 1, "max": 4, "int": True},
     "performance.cores": {"min": 0, "max": os.cpu_count() or 1, "int": True},  # (0 = all but one)
 }
 # Pairs of "from" and "to" settings: (from, to, from must be strictly below to).
 LIMIT_PAIRS = [
     ("best_fit.freq_range.0", "best_fit.freq_range.1", True),
     ("best_fit.gain_min", "best_fit.gain_max", True), ("best_fit.q_min", "best_fit.q_max", True),
-    ("best_fit.low_shelf_freq.0", "best_fit.low_shelf_freq.1", True),
     ("best_fit.high_shelf_freq.0", "best_fit.high_shelf_freq.1", True),
     ("best_fit.bands.gain_min", "best_fit.bands.gain_max", True), ("scoring.band_hz.0", "scoring.band_hz.1", True),
 ]
 # What each pair is called, for the message when a run can't use it
 PAIR_NAMES = {"best_fit.freq_range.0": "Filter frequency range", "best_fit.gain_min": "Gain range",
-              "best_fit.q_min": "Q range", "best_fit.low_shelf_freq.0": "Low shelf frequencies",
+              "best_fit.q_min": "Q range",
               "best_fit.high_shelf_freq.0": "High shelf frequencies", "best_fit.bands.gain_min": "The sliders' range",
               "scoring.band_hz.0": "Fit range"}
 # What Settings calls each setting that can be automatic (Revert to defaults there counts them, and the notes of the automatic
@@ -147,12 +150,11 @@ AUTO_NAMES = {
     "scoring.band_hz.1": "Fit up to", "best_fit.filter_counts": "Filter counts",
     "best_fit.freq_range.1": "Filters up to", "best_fit.gain_min": "Gain from", "best_fit.gain_max": "Gain “to” values",
     "best_fit.q_max": "Q “to” values", "best_fit.low_shelf": "Low shelf", "best_fit.high_shelf": "High shelf",
-    "scoring.pick": "Best result", "scoring.ear_db": "Same sound below",
-    "best_fit.fight_penalty": "Penalties for opposite filters"}
+    "scoring.pick": "Best result", "scoring.ear_db": "Same sound below"}
 # Settings with a fixed set of values (the page's dropdowns): anything else goes back to the default
 CHOICES = {"mode": list(MODES), "eq_app": ["", eq_apps.OTHER, *eq_apps.APPS], "scoring.pick": ["audible", "lowest"],
            "site.sample_rate": [44100, 48000, 88200, 96000],
-           "export.preamp_rounding": ["safe", "site"], "export.convolution_rate": [44100, 48000, 96000], "history.keep": ["saved", "all"],
+           "history.keep": ["saved", "all"],
            "best_fit.layout": layouts.KEYS, "best_fit.bands.step": [0.1, 0.5, 1],
            "target_adjust.bass_q": [0.4, 0.5, 0.6, 0.707, 0.8], "target_adjust.ear_q": [0.4, 0.707, 1, 1.414, 2],
            "target_adjust.treble_q": [0.42, 0.5, 0.6, 0.707, 0.8], "target_adjust.air_q": [0.4, 0.707, 1, 1.414, 2]}
@@ -246,13 +248,12 @@ def clamp(cfg):
         if isinstance(cfg.get(sec), dict):
             for k in keys:
                 cfg[sec].pop(k, None)
-    bf = cfg.get("best_fit")
-    if isinstance(bf, dict) and _is_number(bf.get("fight_penalty")):  # (one penalty before 1.0.8: a list now)
-        bf["fight_penalty"] = [bf["fight_penalty"]]
     if isinstance(cfg.get("export"), dict):  # (Send to Equalizer APO's settings: the button was taken out)
         for k in ("apo_folder", "apo_on_save", "apo_enable"):
             cfg["export"].pop(k, None)
     _conform(cfg, DEFAULTS)
+    for path in FIXED:
+        set_path(cfg, path, copy.deepcopy(get_path(DEFAULTS, path)))
     for path in TEXT_LISTS:
         set_path(cfg, path, [x for x in get_path(cfg, path) if isinstance(x, str)])
     for path in LIMITS:  # from/to lists ("band_hz": [20, 10000]) have exactly two numbers
@@ -318,7 +319,8 @@ def with_auto(user):
     cfg = clamp(merge(DEFAULTS, user))
     if user and "auto" not in user:
         cfg["auto"]["manual"] = [p for p in ALL_AUTO_PATHS if get_path(cfg, p) != get_path(DEFAULTS, p)]
-    cfg["auto"]["manual"] = [p for p in dict.fromkeys(cfg["auto"].get("manual") or []) if p in ALL_AUTO_PATHS]
+    cfg["auto"]["manual"] = [p for p in dict.fromkeys(cfg["auto"].get("manual") or [])
+                             if p in ALL_AUTO_PATHS and p not in FIXED]
     return cfg
 
 
