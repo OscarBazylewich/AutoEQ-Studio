@@ -67,7 +67,7 @@ class SettingsScreen:
 
     # ---------------------------------------------------------------- Settings
     def _show_features(self):
-        """Features shows the selection in use (also after Select features…'s ticks made it Custom)."""
+        """Features shows the selection in use (also after Select features…'s own list changed it)."""
         c = self.features_combo
         c.setCurrentIndex(max(0, c.findData(features.mode())))
 
@@ -113,7 +113,7 @@ class SettingsScreen:
         bl.addWidget(self.chk_autostart)
         bl.addWidget(self.chk_notify)
         bl.addWidget(self.chk_offline)
-        # (the user, 2026-12-02: a simple app and an advanced one, and any part shown or hidden: ui\features.py)
+        # (the user, 2026-12-02: a simple app and an advanced one: ui\features.py)
         row = placed(bl, QHBoxLayout())
         row.addWidget(QLabel("Features"))
         from ui.search_combo import SearchCombo

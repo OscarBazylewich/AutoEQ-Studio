@@ -16,8 +16,8 @@ HELP_DEVICES = {'#dev-check': ['', 'q-applies'],
  '#onoff-hotkey': ['Active device; works in all apps', 'match-loudness'],
  '#onoff-matched': ['', 'match-loudness'],
  '#profiles-matched': ['', 'match-loudness'],
- '#features': 'Shows the basic steps, all features, or your selection',
- '#features-select': 'Shows or hides each feature',
+ '#features': 'Shows the basic steps or all features',
+ '#features-select': 'Lists the features that Simple hides',
  '#features-defaults': 'Hidden features work with their default values, and your values come back when they show'}
 
 SETTINGS_DEVICES = [{'title': 'Devices',
@@ -93,7 +93,7 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                 'title': 'Features',
                                 'body': ['Selects how much of the app shows. Simple shows the usual steps: select '
                                          'the files, calculate, save or use the EQ, and listen. Advanced shows all '
-                                         'the features. Custom shows the features that you selected.',
+                                         'the features.',
                                          'At the start, a hidden feature works with its default values. For '
                                          'example, a target has no adjustments. Your values come back when the '
                                          'feature shows again. A tick box in the window of “Select features…” '
@@ -105,16 +105,13 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'values come back when you show the feature again, or clear this box.',
                                          'Not ticked: a feature that you hide keeps its values. They stay in use, '
                                          'and you change them when the feature shows.',
-                                         'The box is for Simple and for Custom. At the start it is ticked. '
+                                         'The box is for Simple. At the start it is ticked. '
                                          'With Advanced you cannot change it: Advanced hides no feature.']},
                                {'key': '#features-select',
                                 'title': 'Select features…',
-                                'body': ['Opens a window with a tick box for each feature, in the parts of the '
-                                         'app. With Custom, a tick shows or hides the feature immediately. With '
-                                         'Simple or Advanced, the window shows the features of that selection, and '
-                                         'you cannot change them. The window has the Features list too: select '
-                                         'Custom there to tick your own, or another selection to see what it '
-                                         'shows.']},
+                                'body': ['Opens a window with the features that Simple hides, in the parts of the '
+                                         'app. They are gray while Simple is the selection. The window has the '
+                                         'Features list too, to change the selection there.']},
                                {'key': '#profiles-matched',
                                 'title': "Match loudness of a device's profiles",
                                 'body': ['On: all the profiles of a device have the same loudness. The app decreases '

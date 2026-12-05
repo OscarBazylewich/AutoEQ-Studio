@@ -1,14 +1,12 @@
-"""Select features… (Settings › Features): Features' own list at its top (Simple, Advanced, Custom: the user,
-2026-12-02, to change the selection or see what each shows without leaving the window), a tick box for each feature
-(ui\\features.py's FEATURES) in the parts of the app, and in its last row "Hidden features use their default values"
-(ui\\features.py's "defaults"), then Close. With Custom, a tick shows or hides its feature at once. With Simple or
-Advanced the window shows what that selection does, and no box can be used (the user, 2026-12-02: a tick there
-made the selection Custom, which was not clear): the line after the list says to select Custom. The last row's
-box can be used with Simple and with Custom (the user, 2026-12-03: one tick for the two; some want Simple with
-their own values kept). With Advanced it is gray: Advanced hides no feature."""
+"""Select features… (Settings › Features): Features' own list at its top (Simple, Advanced: the user, 2026-12-02, to
+change the selection or see what each shows without leaving the window), the features that Advanced adds
+(ui\\features.py's FEATURES) in the parts of the app, gray while Simple hides them, and in its last row "Hidden
+features use their default values" (ui\\features.py's "defaults"), then Close. The features had a tick box each, for
+Custom, which went in 1.7.16 (the user, 2026-12-05). The last row's box can be used with Simple. With Advanced it is
+gray: Advanced hides no feature."""
 from PySide6.QtWidgets import QCheckBox, QDialog, QGroupBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
-from ui import features, help_window, placed
+from ui import features, help_window, placed, theme
 from ui.search_combo import SearchCombo
 from ui.theme_sheet import CARD
 from ui.window_parts import muted
@@ -41,17 +39,15 @@ class FeaturesWindow(QDialog):
         cols = placed(v, QHBoxLayout())
         cols.setSpacing(12)
         columns = [placed(cols, QVBoxLayout()) for _ in COLUMNS]
-        self.boxes = {}
+        self.names = {}
         for part in dict.fromkeys(g for _k, _n, g in features.FEATURES):
             box = QGroupBox(part)
             bl = QVBoxLayout(box)
             for key, name, group in features.FEATURES:
                 if group == part:
-                    c = QCheckBox(name)
-                    c.toggled.connect(self.ticked)
-                    help_window.tag(c, "#features")
-                    bl.addWidget(c)
-                    self.boxes[key] = c
+                    lab = QLabel(name)
+                    bl.addWidget(lab)
+                    self.names[key] = lab
             columns[next(i for i, parts in enumerate(COLUMNS) if part in parts)].addWidget(box)
         for col in columns:
             col.addStretch(1)
@@ -69,26 +65,19 @@ class FeaturesWindow(QDialog):
         self.show_selection()
 
     def show_selection(self):
-        """The window as the selection in use is: its list, each box's tick, and whether the boxes can be used."""
+        """The window as the selection in use is: its list, each feature's name (gray while hidden), and whether the
+        last row's box can be used."""
         mode, on = features.mode(), features.keys_on()
-        custom = mode == "custom"
-        self._showing = True  # (the ticks set here are not yours: ticked() leaves them)
+        self._showing = True  # (the tick set here is not yours: defaults_ticked() leaves it)
         try:
             self.combo.setCurrentIndex(max(0, self.combo.findData(mode)))
-            for key, c in self.boxes.items():
-                c.setChecked(key in on)
-                c.setEnabled(custom)
+            for key, lab in self.names.items():  # (a disabled label is not gray in the app's look: its role is)
+                theme.mark(lab, role="" if key in on else "muted")
             self.chk_defaults.setChecked(features.defaults())
             self.chk_defaults.setEnabled(mode != "advanced")
         finally:
             self._showing = False
-        self.words.setText("Tick the features to show" if custom else
-                           f"{dict(features.MODES)[mode]} shows these features. To select your own, select Custom.")
-
-    def ticked(self):
-        if self._showing or features.mode() != "custom":  # (with Simple or Advanced its boxes can't be used)
-            return
-        features.choose(self.sw, "custom", [k for k, c in self.boxes.items() if c.isChecked()])
+        self.words.setText("Simple hides these features" if mode == "simple" else "Advanced shows these features")
 
     def defaults_ticked(self, on):
         if not self._showing:
