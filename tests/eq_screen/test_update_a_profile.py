@@ -1,9 +1,11 @@
 """Use on device › Update a profile on Make an EQ (ui\\eq_page_result.py over switcher\\core.py, 2026-11-10): any
 result (here a calculated one) goes into a profile that you have, with no question first. The menu keeps its device
-rows first, then a row Update “…” for each profile that is on for a device (the device in the keys' column), then the
-submenu Update a profile with every profile, A to Z. The profile keeps its name, its file's name, its id and its
-devices; the message names only the devices where it is on and offers Undo, which puts the old file back byte for
-byte (or says why it can't). Also: a graphic profile as the target, the profile an EQ by hand came from when it can't
+rows first (the connected ones; the others in the submenu Other devices), then the submenu Update a profile: the
+profiles that are on for a device first, in the device rows' sequence (the device in the keys' column), a separator,
+then the other profiles, A to Z (since 2026-12-04; before, each profile that was on had a row Update “…” in the menu
+itself). An EQ begun from a profile keeps its own row Update “…” at the top of the menu, and is first in Update a
+profile. The profile keeps its name, its file's name, its id and its devices; the message names only the devices
+where it is on and offers Undo, which puts the old file back byte for byte (or says why it can't). Also: a graphic profile as the target, the profile an EQ by hand came from when it can't
 show all of it (off), a device that plays an EQ for 5 minutes or has its EQ off to compare (kept, and said apart, as
 a device not connected and one without Equalizer APO), read-only settings (refused, Undo too), long names (cut, so the
 menu stays narrow), "&" in a device's name, the file's bytes (CRLF, not CR CR LF). One page for the
@@ -46,6 +48,11 @@ def _row(menu, start):
 def _sub(page, title):
     """The submenu of Use on device with this title."""
     return next((a.menu() for a in page.use_menu.actions() if a.menu() is not None and a.text() == title), None)
+
+
+def _update(page, name):
+    """The row of this profile in Use on device › Update a profile (the name, then a tab and where it is on)."""
+    return _row(_sub(page, "Update a profile"), name + "\t")
 
 
 def _profiles(sw, tmp, *specs, text=EQ):
@@ -104,26 +111,26 @@ def test_menu_has_the_update_rows(eq_screen, result, tmp_path, check):
     ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}), ("Beta", {KEY: "list"}), ("alpha & co", {}))
     page._fill_use_menu()
     rows = _rows(page.use_menu)
-    check("update a profile: the menu keeps the device rows first (one click), then a row Update “…” for each profile "
-          "that is on with its device in the keys' column, then Update a profile, then Use for 5 minutes on",
-          rows == ["Headset (EarPods)\tactive", "Update “Daily”\tactive on Headset (EarPods)", "Update a profile",
-                   "Use for 5 minutes on"], rows)
+    check("update a profile: the menu keeps the device rows first (one click), then Update a profile, then Use for 5 "
+          "minutes on; it has no row Update “…” for the profile that is on",
+          rows == ["Headset (EarPods)\tactive", "Update a profile", "Use for 5 minutes on"], rows)
     sub = _sub(page, "Update a profile")
-    check("update a profile: the submenu lists every profile A to Z, each with the devices where it is on, or “off”; "
-          "a name with & shows as it is",
-          sub is not None and _rows(sub) == ["alpha && co\toff", "Beta\toff", "Daily\tactive on Headset (EarPods)"]
+    check("update a profile: the submenu lists the profile that is on first, then a separator, then the others A to "
+          "Z, each with the devices where it is on, or “off”; a name with & shows as it is",
+          sub is not None and _rows(sub) == ["Daily\tactive on Headset (EarPods)", "alpha && co\toff", "Beta\toff"]
+          and [a.isSeparator() for a in sub.actions()] == [False, True, False, False]
           and all(a.isEnabled() for a in sub.actions()), sub and _rows(sub))
-    flat, beta = _row(page.use_menu, "Update “Daily”"), _row(sub, "Beta")
+    daily, beta = _update(page, "Daily"), _row(sub, "Beta")
     check("update a profile: each update row's tooltip says which devices use the EQ immediately and the profile's EQ "
           "at this time (no “it” or “its” that can be the EQ or the device)",
-          flat.toolTip() == "Updates this profile with this EQ. Headset (EarPods) uses the new EQ immediately. Current: "
-                            f"{profile_line(sw.profiles()[ids['Daily']], preamp_last=True)}."
-          and "Not active on any device" in beta.toolTip(), (flat.toolTip(), beta.toolTip()))
+          daily.toolTip() == "Updates this profile with this EQ. Headset (EarPods) uses the new EQ immediately. Current: "
+                             f"{profile_line(sw.profiles()[ids['Daily']], preamp_last=True)}."
+          and "Not active on any device" in beta.toolTip(), (daily.toolTip(), beta.toolTip()))
     from PySide6.QtGui import QAccessible
-    face = QAccessible.queryAccessibleInterface(page.use_menu)
+    face = QAccessible.queryAccessibleInterface(sub)
     names = [face.child(k).text(QAccessible.Name) for k in range(face.childCount())] if face else []
     check("update a profile: a screen reader reads an update row's profile name and where it is on",
-          any(n.startswith("Update “Daily”") and "active on Headset (EarPods)" in n for n in names), names)
+          any(n.startswith("Daily") and "active on Headset (EarPods)" in n for n in names), names)
 
 
 def test_one_row_for_a_profile_on_for_two_devices(eq_screen, result, tmp_path, check, monkeypatch):
@@ -133,19 +140,20 @@ def test_one_row_for_a_profile_on_for_two_devices(eq_screen, result, tmp_path, c
         ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on", KEY2: "on"}))
         page._fill_use_menu()
         flats = [r for r in _rows(page.use_menu) if r.startswith("Update “")]
-        tip = _row(page.use_menu, "Update “Daily”").toolTip()
-        _row(page.use_menu, "Update “Daily”").trigger()
+        ups = _rows(_sub(page, "Update a profile"))
+        tip = _update(page, "Daily").toolTip()
+        _update(page, "Daily").trigger()
         message = said[-1]
         eq_screen.undo()
     finally:
         _apart(sw, monkeypatch)
     # (since 2026-11-12 the row gives the first device and the count, the message up to 3 names: first_names)
-    check("update a profile: a profile that is on for two devices has one row, “active on … and 1 more device”; its "
-          "tooltip and the message name the two devices",
-          flats == ["Update “Daily”\tactive on Headset (EarPods) and 1 more device"]
+    check("update a profile: a profile that is on for two devices has one row in Update a profile, “active on … and 1 "
+          "more device”, and none in the menu itself; its tooltip and the message name the two devices",
+          flats == [] and ups == ["Daily\tactive on Headset (EarPods) and 1 more device"]
           and "Headset (EarPods) and Speakers (Realtek) use the new EQ immediately" in tip
           and "Headset (EarPods) and Speakers (Realtek) use the new EQ immediately" in message
-          and sw.record(KEY)["active"] == ids["Daily"], (flats, tip, message))
+          and sw.record(KEY)["active"] == ids["Daily"], (flats, ups, tip, message))
 
 
 def test_a_calculated_result_updates_a_profile(eq_screen, result, tmp_path, check, dialogs, monkeypatch):
@@ -161,7 +169,7 @@ def test_a_calculated_result_updates_a_profile(eq_screen, result, tmp_path, chec
         lists = {k: (list(sw.record(k)["profiles"]), sw.record(k)["active"]) for k in (KEY, KEY2)}
         dialogs.reset()
         page._fill_use_menu()
-        _row(page.use_menu, "Update “Daily”").trigger()
+        _update(page, "Daily").trigger()
         text = page._apo_text("Update the profile")
         now = _bytes(_file(sw, pid))
         p = sw.profiles()[pid]
@@ -210,7 +218,7 @@ def test_undo_after_delete_or_change(eq_screen, result, tmp_path, check):
     page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
     ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
     page._fill_use_menu()
-    _row(page.use_menu, "Update “Daily”").trigger()
+    _update(page, "Daily").trigger()
     gone = ids["Daily"]
     sw.remove_profile(gone)
     eq_screen.undo()
@@ -218,7 +226,7 @@ def test_undo_after_delete_or_change(eq_screen, result, tmp_path, check):
     still_gone = gone not in sw.profiles() and not any(d["active"] == gone for d in sw.s["devices"].values())
     ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
     page._fill_use_menu()
-    _row(page.use_menu, "Update “Daily”").trigger()
+    _update(page, "Daily").trigger()
     with open(_file(sw, ids["Daily"]), "ab") as fh:  # (another program changes the file after the update)
         fh.write(b"Filter 9: ON PK Fc 200 Hz Gain 1 dB Q 1\r\n")
     changed_bytes = _bytes(_file(sw, ids["Daily"]))
@@ -236,7 +244,7 @@ def test_a_graphic_profile_can_be_the_target(eq_screen, result, tmp_path, check)
     ids = _profiles(sw, str(tmp_path), ("Wavelet", {KEY: "on"}), text="GraphicEQ: 20 0; 1000 2; 20000 0\r\n")
     old = _bytes(_file(sw, ids["Wavelet"]))
     page._fill_use_menu()
-    row = _row(page.use_menu, "Update “Wavelet”")
+    row = _update(page, "Wavelet")
     on, tip = row.isEnabled(), row.toolTip()
     row.trigger()
     updated = _bytes(_file(sw, ids["Wavelet"])) != old
@@ -256,7 +264,7 @@ def test_update_refused_when_settings_are_read_only(eq_screen, result, tmp_path,
     boxes = []
     monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda parent, title, text, *a, **k: boxes.append((title, text))))
     monkeypatch.setattr(sw, "read_only", True)
-    _row(page.use_menu, "Update “Daily”").trigger()
+    _update(page, "Daily").trigger()
     monkeypatch.undo()
     check("update a profile: with the settings read-only the update is refused in a box titled Update the profile and "
           "the file stays",
@@ -270,7 +278,7 @@ def test_a_device_trying_an_eq_keeps_it(eq_screen, result, tmp_path, check):
     try:
         page.start_trial(KEY)
         page._fill_use_menu()
-        _row(page.use_menu, "Update “Daily”").trigger()
+        _update(page, "Daily").trigger()
         with open(os.path.join(sw.apo.own, "switcher.txt"), encoding="utf-8") as fh:
             sw_text = fh.read()
         trial = sw.trial and sw.trial["key"]
@@ -290,7 +298,7 @@ def test_a_device_with_its_eq_off_to_compare_keeps_it(eq_screen, result, tmp_pat
     try:
         off = sw.compare_toggle(KEY)
         page._fill_use_menu()
-        _row(page.use_menu, "Update “Daily”").trigger()
+        _update(page, "Daily").trigger()
         compare = sw.compare and sw.compare["key"]
     finally:
         sw.compare_end()
@@ -302,7 +310,7 @@ def test_a_device_with_its_eq_off_to_compare_keeps_it(eq_screen, result, tmp_pat
 
 
 def _without_the_app(eq_screen, tmp_path, monkeypatch, on, *endpoints, compare=None):
-    """The message and the tooltip of Update “Daily” (on for these devices; with none, the submenu's row) when
+    """The message and the tooltip of Daily's row in Update a profile (on for these devices, or for none) when
     Equalizer APO does not include AutoEQ Studio; compare: a device with its EQ off to compare meanwhile."""
     page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
     _two_devices(sw, monkeypatch, *endpoints)
@@ -313,7 +321,7 @@ def _without_the_app(eq_screen, tmp_path, monkeypatch, on, *endpoints, compare=N
             with monkeypatch.context() as mp:
                 mp.setattr(sw.apo, "includes_studio", lambda: False)
                 page._fill_use_menu()
-                row = _row(page.use_menu, "Update “Daily”") if on else _row(_sub(page, "Update a profile"), "Daily\t")
+                row = _update(page, "Daily")
                 tip = row.toolTip()
                 row.trigger()
         finally:
@@ -358,7 +366,7 @@ def test_undo_refused_when_settings_are_read_only(eq_screen, result, tmp_path, c
     page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
     ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
     page._fill_use_menu()
-    _row(page.use_menu, "Update “Daily”").trigger()
+    _update(page, "Daily").trigger()
     updated, n = _bytes(_file(sw, ids["Daily"])), len(said)
     boxes = []
     monkeypatch.setattr(QMessageBox, "warning",
@@ -379,7 +387,7 @@ def test_devices_not_connected_or_without_apo_are_said_apart(eq_screen, result, 
     try:
         _profiles(sw, str(tmp_path), ("Daily", {KEY: "on", KEY2: "on", "TV|NVIDIA": "on"}))
         page._fill_use_menu()
-        row = _row(page.use_menu, "Update “Daily”")
+        row = _update(page, "Daily")
         tip = row.toolTip()
         row.trigger()
         message = said[-1]
@@ -401,13 +409,14 @@ def test_a_device_name_with_and_sign_shows_as_it_is(eq_screen, result, tmp_path,
         _profiles(sw, str(tmp_path), ("Daily", {"TV|R&D Audio": "on"}))
         page._fill_use_menu()
         rows = _rows(page.use_menu)
+        ups = _rows(_sub(page, "Update a profile"))
         tries = _rows(_sub(page, "Use for 5 minutes on"))
     finally:
         _apart(sw, monkeypatch)
-    check("update a profile: a device name with & shows as it is in the device rows, the update rows and Use for 5 "
-          "minutes on (Qt reads one & as a key's mark)",
-          "TV (R&&D Audio)\tconnected" in rows and "Update “Daily”\tactive on TV (R&&D Audio)" in rows
-          and "TV (R&&D Audio)" in tries, (rows, tries))
+    check("update a profile: a device name with & shows as it is in the device rows, the rows of Update a profile and "
+          "Use for 5 minutes on (Qt reads one & as a key's mark)",
+          "TV (R&&D Audio)\tconnected" in rows and "Daily\tactive on TV (R&&D Audio)" in ups
+          and "TV (R&&D Audio)" in tries, (rows, ups, tries))
 
 
 def test_long_names_do_not_make_the_menu_wide(eq_screen, result, tmp_path, check, monkeypatch):
@@ -420,22 +429,22 @@ def test_long_names_do_not_make_the_menu_wide(eq_screen, result, tmp_path, check
         page._fill_use_menu()
         sub = _sub(page, "Update a profile")
         wide = (page.use_menu.sizeHint().width(), sub.sizeHint().width())
-        row = next(a for a in page.use_menu.actions() if a.text().startswith("Update “Truthear"))
+        row = _row(sub, "Truthear")
         text, tip = row.text(), row.toolTip()
-        short = _row(page.use_menu, "Update “Daily”").text()
+        short = _update(page, "Daily").text()
     finally:
         _apart(sw, monkeypatch)
     check("update a profile: a profile name of 80 characters and a long Windows device name are cut with “…” so the "
           "menu and Update a profile stay narrower than 700 px; the tooltip has the whole name and the device; a short "
           "name stays whole",
           len(sw.profiles()[ids[name]]["name"]) == 80 and max(wide) < 700 and "…" in text and name not in text
-          and text.startswith("Update “Truthear") and f"Updates “{name}” with this EQ." in tip
+          and text.startswith("Truthear") and f"Updates “{name}” with this EQ." in tip
           and "Speakers (Realtek(R) High Definition Audio) uses the new EQ immediately." in tip
-          and short == "Update “Daily”\tactive on Headset (EarPods)", (wide, text, tip, short))
+          and short == "Daily\tactive on Headset (EarPods)", (wide, text, tip, short))
     first = text.split("\t")[0]
     check("update a profile: a long profile name is cut in the middle: the row keeps its start and its end (the end, "
           "“… 10f”, tells automatic names apart)",
-          first.startswith("Update “" + name[:8]) and first.endswith(name[-5:] + "”") and "…" in first, first)
+          first.startswith(name[:8]) and first.endswith(name[-5:]) and "…" in first, first)
 
 
 def test_own_profile_with_items_left_out_stays_protected(eq_screen, result, tmp_path, check):
@@ -487,12 +496,15 @@ def test_an_eq_by_hand_updates_its_own_profile(eq_screen, result, tmp_path, chec
     page.hand_start.click()
     page._fill_use_menu()
     rows = _rows(page.use_menu)
+    ups = _rows(_sub(page, "Update a profile"))
     page.use_menu.actions()[0].trigger()
     check("update a profile: an EQ by hand begun from a profile that is on has its Update “…” row first (a name with & "
-          "as it is), with no second row for it; the update keeps the profile's From",
+          "as it is), with no second Update row in the menu, and is the one row of Update a profile; the update keeps "
+          "the profile's From",
           rows[0] == "Update “A && B”\tactive on Headset (EarPods)"
-          and not any(r.startswith("Update “A") for r in rows[1:]) and sw.profiles()[pid]["source"] == source
-          and "Updated “A & B”" in eq_screen.said[-1], (rows, sw.profiles()[pid]["source"], source))
+          and not any(r.startswith("Update “") for r in rows[1:]) and ups == ["A && B\tactive on Headset (EarPods)"]
+          and sw.profiles()[pid]["source"] == source
+          and "Updated “A & B”" in eq_screen.said[-1], (rows, ups, sw.profiles()[pid]["source"], source))
 
 
 def test_own_profile_off_with_a_long_name_gives_the_whole_name(eq_screen, result, tmp_path, check):
@@ -576,22 +588,21 @@ def test_cut_on_words_keep_the_count(eq_screen, result, tmp_path, check, monkeyp
     try:
         _profiles(sw, str(tmp_path), ("Night", {long_key: "on", "TV|NVIDIA": "on"}), ("Daily", {KEY: "on"}))
         page._fill_use_menu()
-        row = _row(page.use_menu, "Update “Night”")
         sub = _sub(page, "Update a profile")
-        sub_row = _row(sub, "Night\t")
+        row = _update(page, "Night")
         wide = (page.use_menu.sizeHint().width(), sub.sizeHint().width())
-        fm = page.use_menu.fontMetrics()
-        where, sub_where, tip = row.text().split("\t")[1], sub_row.text().split("\t")[1], row.toolTip()
+        fm = sub.fontMetrics()
+        where, tip = row.text().split("\t")[1], row.toolTip()
     finally:
         _apart(sw, monkeypatch)
     check("update a profile: on words too long for their room cut the first device's name, not the count: the row "
-          "ends with “and 1 more device”, has “…”, fits in its room, and the menus stay narrower than 700 px; the "
-          "tooltip names the two devices",
+          "of Update a profile ends with “and 1 more device”, has “…”, fits in its room, and the menus stay narrower "
+          "than 700 px; the tooltip names the two devices",
           where.startswith("active on Speakers (Realtek") and "…" in where and where.endswith("… and 1 more device")
-          and sub_where == where and fm.horizontalAdvance(where) <= fm.averageCharWidth() * UPDATE_ROOM
+          and fm.horizontalAdvance(where) <= fm.averageCharWidth() * UPDATE_ROOM
           and max(wide) < 700
           and "Speakers (Realtek(R) High Definition Audio) and TV (NVIDIA) use the new EQ immediately." in tip,
-          (where, sub_where, wide, tip))
+          (where, wide, tip))
     # (one device only, its name wider than the room: cut too, 2026-11-11: only names of two or more were tested)
     dock = D.Endpoint("{9}", "Speakers", "Realtek(R) High Definition Audio, the second output of the dock", D.ACTIVE,
                       True)
@@ -599,8 +610,8 @@ def test_cut_on_words_keep_the_count(eq_screen, result, tmp_path, check, monkeyp
     try:
         _profiles(sw, str(tmp_path), ("Solo", {"Speakers|" + dock.conn: "on"}))
         page._fill_use_menu()
-        fm = page.use_menu.fontMetrics()
-        one = _row(page.use_menu, "Update “Solo”").text().split("\t")[1]
+        fm = _sub(page, "Update a profile").fontMetrics()
+        one = _update(page, "Solo").text().split("\t")[1]
     finally:
         _apart(sw, monkeypatch)
     check("update a profile: the on words of one device with a name of 60 or more characters are cut too: “active on "
@@ -618,7 +629,7 @@ def test_two_held_devices_are_said_in_the_plural(eq_screen, result, tmp_path, ch
             page.start_trial(KEY)
             off = sw.compare_toggle(KEY2)
             page._fill_use_menu()
-            row = _row(page.use_menu, "Update “Daily”")
+            row = _update(page, "Daily")
             tip = row.toolTip()
             row.trigger()
             message = said[-1]
@@ -650,7 +661,7 @@ def test_the_groups_are_said_in_their_sequence(eq_screen, result, tmp_path, chec
         try:
             off = sw.compare_toggle(KEY)
             page._fill_use_menu()
-            row = _row(page.use_menu, "Update “Daily”")
+            row = _update(page, "Daily")
             tip = row.toolTip()
             row.trigger()
             message = said[-1]
@@ -677,28 +688,32 @@ def test_a_profile_on_only_for_a_device_that_windows_does_not_list(eq_screen, re
         sw.refresh(quiet=True)
         gone = sw.device(KEY2) is None and sw.record(KEY2)["active"] == ids["Daily"]
         page._fill_use_menu()
-        rows = _rows(page.use_menu)
-        row = next((a for a in page.use_menu.actions() if a.text().startswith("Update “Daily”")), None)
-        tip = row.toolTip() if row else ""
-        if row:
-            row.trigger()
+        other = _sub(page, "Other devices")
+        rows = _rows(other) if other else []
+        ups = _rows(_sub(page, "Update a profile"))
+        row = _update(page, "Daily")
+        tip = row.toolTip()
+        row.trigger()
         message = said[-1]
     finally:
         _apart(sw, monkeypatch)
     words = "Speakers (Realtek) uses the new EQ when you connect it"
-    check("update a profile: a profile that is on only for a device that Windows does not list has its Update row "
-          "(“active on” that device); its tooltip and the message say the device uses the new EQ when you connect it",
-          gone and "Speakers (Realtek)\tnot connected" in rows and "Update “Daily”\tactive on Speakers (Realtek)" in rows
+    check("update a profile: a profile that is on only for a device that Windows does not list has its row in Update a "
+          "profile (“active on” that device; the device in Other devices); its tooltip and the message say the device "
+          "uses the new EQ when you connect it",
+          gone and rows == ["Speakers (Realtek)\tnot connected"] and ups == ["Daily\tactive on Speakers (Realtek)"]
           and f"Updates this profile with this EQ. {words}. Current:" in tip
-          and message == f"Updated “Daily”. {words}", (gone, rows, tip, message))
+          and message == f"Updated “Daily”. {words}", (gone, rows, ups, tip, message))
 
 
 def test_submenu_sorts_numbers_as_numbers(eq_screen, result, tmp_path, check):
     page, sw = eq_screen.page, eq_screen.sw
-    _profiles(sw, str(tmp_path), ("EQ 10", {}), ("EQ 2", {}), ("EQ 1", {KEY: "on"}), ("alpha", {}), ("Beta", {}))
+    # (no profile on: they are all in the part of the submenu that goes A to Z)
+    _profiles(sw, str(tmp_path), ("EQ 10", {}), ("EQ 2", {}), ("EQ 1", {}), ("alpha", {}), ("Beta", {}))
     page._fill_use_menu()
     rows = [r.split("\t")[0] for r in _rows(_sub(page, "Update a profile"))]
-    check("update a profile: the submenu Update a profile sorts A to Z with numbers as numbers (EQ 2 before EQ 10)",
+    check("update a profile: the submenu Update a profile sorts the profiles that no device has on A to Z with "
+          "numbers as numbers (EQ 2 before EQ 10)",
           rows == ["alpha", "Beta", "EQ 1", "EQ 2", "EQ 10"], rows)
 
 
@@ -706,7 +721,7 @@ def test_undo_after_a_rename_says_the_new_name(eq_screen, result, tmp_path, chec
     page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
     ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
     page._fill_use_menu()
-    _row(page.use_menu, "Update “Daily”").trigger()
+    _update(page, "Daily").trigger()
     sw.rename_profile(ids["Daily"], "Evening")
     eq_screen.undo()
     check("update a profile: Undo of an update after a rename of the profile says its name at that time",
@@ -728,14 +743,82 @@ def test_each_device_row_uses_its_device(eq_screen, result, tmp_path, check, mon
           on == {KEY: False, KEY2: True}, (rows, on))
 
 
+def test_a_device_not_connected_is_in_other_devices(eq_screen, result, tmp_path, check, monkeypatch):
+    # (the user, 2026-12-04: a menu of 15 rows was too long; the devices that are not connected went into a submenu)
+    page, sw = eq_screen.page, eq_screen.sw
+    _two_devices(sw, monkeypatch, D.Endpoint("{6}", "Speakers", "Realtek", D.UNPLUGGED, True))
+    try:
+        _profiles(sw, str(tmp_path))
+        page._fill_use_menu()
+        rows = _rows(page.use_menu)
+        other = _sub(page, "Other devices")
+        away = _rows(other) if other else []
+        if other:
+            _row(other, "Speakers (Realtek)").trigger()
+        on = {k: sw.record(k)["active"] for k in (KEY, KEY2)}
+        name = sw.profile_name(on[KEY2]) if on[KEY2] else None
+    finally:
+        _apart(sw, monkeypatch)
+    check("use on device: a device that is not connected is in the submenu Other devices (“not connected” in the "
+          "keys' column), not in the menu itself, which keeps the connected device first",
+          rows == ["Headset (EarPods)\tactive", "Other devices", "Use for 5 minutes on"]
+          and away == ["Speakers (Realtek)\tnot connected"], (rows, away))
+    check("use on device: a device's row in Other devices makes the EQ that device's profile, switched on, and not "
+          "the profile of the connected device",
+          on[KEY2] and name and not on[KEY], (on, name))
+
+
+def test_with_every_device_disconnected_all_are_in_the_menu(eq_screen, result, tmp_path, check, monkeypatch):
+    page, sw = eq_screen.page, eq_screen.sw
+    monkeypatch.setattr(sw, "_endpoints", lambda: [D.Endpoint("{5}", "Headset", "EarPods", D.UNPLUGGED, True),
+                                                   D.Endpoint("{6}", "Speakers", "Realtek", D.UNPLUGGED, True)])
+    try:
+        sw.refresh(quiet=True)
+        _profiles(sw, str(tmp_path))
+        live = [d.key for d in sw.devices if d.connected]
+        page._fill_use_menu()
+        rows = _rows(page.use_menu)
+    finally:
+        _apart(sw, monkeypatch)
+    check("use on device: with every device disconnected, all the devices stay in the menu itself, A to Z, and there "
+          "is no Other devices (nor Use for 5 minutes on)",
+          live == [] and [r.split("\t")[0] for r in rows] == ["Headset (EarPods)", "Speakers (Realtek)"]
+          and rows[1] == "Speakers (Realtek)\tnot connected" and _sub(page, "Other devices") is None
+          and _sub(page, "Use for 5 minutes on") is None, (live, rows))
+
+
+def test_update_a_profile_lists_the_profiles_that_are_on_first(eq_screen, result, tmp_path, check, monkeypatch):
+    # (the user, 2026-12-04: the rows Update “…” of the profiles that are on left the menu for Update a profile)
+    page, sw = eq_screen.page, eq_screen.sw
+    _two_devices(sw, monkeypatch)
+    try:
+        # (Night on the first device, Morning on the second: the device rows' sequence, not A to Z)
+        _profiles(sw, str(tmp_path), ("Beta", {}), ("Night", {KEY: "on"}), ("alpha", {KEY: "list"}),
+                  ("Morning", {KEY2: "on"}))
+        page._fill_use_menu()
+        rows = _rows(page.use_menu)
+        sub = _sub(page, "Update a profile")
+        ups = [None if a.isSeparator() else a.text() for a in sub.actions()] if sub else []
+    finally:
+        _apart(sw, monkeypatch)
+    check("update a profile: the menu has no row Update “…” for a profile that a device has on: the device rows, "
+          "then Update a profile, then Use for 5 minutes on",
+          rows == ["Headset (EarPods)\tactive", "Speakers (Realtek)\tconnected", "Update a profile",
+                   "Use for 5 minutes on"], rows)
+    check("update a profile: Update a profile lists the profiles that are on first, in the device rows' sequence, "
+          "then a separator, then the other profiles A to Z",
+          ups == ["Night\tactive on Headset (EarPods)", "Morning\tactive on Speakers (Realtek)", None, "alpha\toff",
+                  "Beta\toff"], ups)
+
+
 def _devices(n, conn=D.ACTIVE, apo=True, start=20):
     """n stand-in endpoints "Dev NN (Maker)", from start."""
     return [D.Endpoint("{%d}" % k, f"Dev {k:02d}", "Maker", conn, apo) for k in range(start, start + n)]
 
 
 def _message_for(eq_screen, tmp_path, monkeypatch, eps, *, unused=False, held=False):
-    """The message, the row's tooltip and the row's words after Update “Daily”, on for these endpoints only (held: the
-    first has its EQ off to compare)."""
+    """The message, the row's tooltip and the row's words after Update a profile › Daily, on for these endpoints only
+    (held: the first has its EQ off to compare)."""
     page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
     _two_devices(sw, monkeypatch, *eps)
     try:
@@ -747,7 +830,7 @@ def _message_for(eq_screen, tmp_path, monkeypatch, eps, *, unused=False, held=Fa
                 if unused:
                     mp.setattr(sw.apo, "includes_studio", lambda: False)
                 page._fill_use_menu()
-                row = _row(page.use_menu, "Update “Daily”")
+                row = _update(page, "Daily")
                 text, tip = row.text(), row.toolTip()
                 row.trigger()
         finally:
@@ -789,7 +872,7 @@ def test_the_message_gives_three_names_and_the_count(eq_screen, result, tmp_path
     if n == 3:  # (from test_three_devices_named_in_the_message, the test audit of 2026-11-25: the row's words too)
         check("update a profile: a profile on for three devices: its row names the first and “2 more devices”; its "
               "tooltip and the message name the three, “A, B, and C”",
-              text == "Update “Daily”\tactive on Dev 20 (Maker) and 2 more devices"
+              text == "Daily\tactive on Dev 20 (Maker) and 2 more devices"
               and f"{names} use the new EQ immediately." in tip and f"{names} use the new EQ immediately." in now,
               (text, tip, now))
     # (the tooltip halves of the next two checks are from test_the_message_of_twelve_devices, the test audit of
@@ -840,14 +923,14 @@ def test_config_is_read_one_time_for_a_menu(eq_screen, result, tmp_path, check, 
             mp.setattr(sw.apo, "includes_studio", lambda: reads.append(1) or real())
             page._fill_use_menu()
             fill = len(reads)
-            rows = [r for r in _rows(page.use_menu) if r.startswith("Update “")]
+            rows = _rows(_sub(page, "Update a profile"))
             del reads[:]
-            _row(page.use_menu, "Update “EQ 0”").trigger()
+            _update(page, "EQ 0").trigger()
             message = len(reads)
     finally:
         _apart(sw, monkeypatch)
-    check("update a profile: a menu with 12 Update rows (and 12 rows in Update a profile) reads config.txt one time; "
-          "the message after an update one time", len(rows) == 12 and fill == 1 and message == 1,
+    check("update a profile: a menu with 12 rows in Update a profile, each a profile that is on, reads config.txt one "
+          "time; the message after an update one time", len(rows) == 12 and fill == 1 and message == 1,
           (len(rows), fill, message))
 
 
@@ -915,7 +998,7 @@ def test_the_message_is_true_after_keep_it(eq_screen, result, tmp_path, check, k
         page.start_trial(KEY)
         sw.trial_update(tried)  # (the EQ for 5 minutes differs from the result that goes into the profile)
         page._fill_use_menu()
-        _row(page.use_menu, "Update “Daily”").trigger()
+        _update(page, "Daily").trigger()
         message = said[-1]
         new = _bytes(_file(sw, ids["Daily"]))
     finally:
@@ -946,7 +1029,7 @@ def test_the_message_is_true_after_the_compare(eq_screen, result, tmp_path, chec
     try:
         off = sw.compare_toggle(KEY)
         page._fill_use_menu()
-        _row(page.use_menu, "Update “Daily”").trigger()
+        _update(page, "Daily").trigger()
         message = said[-1]
         during = _uses(sw, KEY)[0]
         on = sw.compare_toggle(KEY)
@@ -976,7 +1059,7 @@ def test_a_device_with_an_eq_for_5_minutes_and_its_eq_off_to_compare(eq_screen, 
         off = sw.compare_toggle(KEY)
         both = (sw.trial and sw.trial["key"], sw.compare and sw.compare["key"])
         page._fill_use_menu()
-        row = _row(page.use_menu, "Update “Daily”")
+        row = _update(page, "Daily")
         tip = row.toolTip()
         row.trigger()
         message = said[-1]
@@ -1018,7 +1101,7 @@ def test_picture_of_the_longest_message(eq_screen, result, tmp_path, check, monk
             page.start_trial(KEY)
             sw.compare_toggle(KEY2)
             page._fill_use_menu()
-            _row(page.use_menu, "Update “Daily”").trigger()
+            _update(page, "Daily").trigger()
             message = said[-1]
         finally:
             sw.end_trial()

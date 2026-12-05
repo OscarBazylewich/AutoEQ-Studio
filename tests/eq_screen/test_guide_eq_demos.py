@@ -214,8 +214,8 @@ def test_menus_drawn_with_the_real_submenu_arrow(eq_screen, check, monkeypatch):
 
     def pick(api, m, i, *a, **k):  # (each menu as the demo picks from it: shown for a while, laid out)
         if tasks.alive(m):
-            # (the Guide's menu draws a submenu's: tour.Mock; Use on device's has two, Update a profile and Use for 5
-            # minutes on)
+            # (the Guide's menu draws a submenu's: tour.Mock; Use on device's has Update a profile and Use for 5
+            # minutes on, and Other devices with a device that is not connected)
             arrows = m.findChildren(QLabel, "tourMockArrow")
             labels = [r for r in m.rows if isinstance(r, QLabel)]
             seen.append({"rows": [r.text() for r in labels],
@@ -238,7 +238,7 @@ def test_menus_drawn_with_the_real_submenu_arrow(eq_screen, check, monkeypatch):
           "“not connected”)",
           all(ended and not errors for ended, errors in played.values()) and len(seen) >= 1
           and not any("▸" in row for s in seen for row in s["rows"]) and not any(s["cut"] for s in seen)
-          and all(s["arrow in"] and set(s["arrow in"]) <= {"Update a profile", "Use for 5 minutes on"}
+          and all(s["arrow in"] and set(s["arrow in"]) <= {"Other devices", "Update a profile", "Use for 5 minutes on"}
                   and s["arrow"] for s in seen)
           and any(s["arrow in"] == ["Update a profile", "Use for 5 minutes on"] for s in seen)
           and pictures[0] is not None and pictures[0] == pictures[1], (played, seen, pictures))
@@ -253,8 +253,8 @@ def test_menus_drawn_with_the_real_submenu_arrow(eq_screen, check, monkeypatch):
 
 
 def test_use_on_device_demo_rows_as_the_real_menu(eq_screen, check, monkeypatch, tmp_path):
-    # (2026-11-11: the demo's Update rows came in the sequence of the profiles, or of Windows' device names, where the
-    # real menu has the sequence of its device rows (a nickname too); nothing checked the two, or the cut words)
+    # (2026-11-11: the demo's rows came in the sequence of the profiles, or of Windows' device names, where the real
+    # menu has the sequence of its device rows (a nickname too); nothing checked the two, or the cut words)
     import copy
     import os
     from PySide6.QtCore import QPoint, QRect
@@ -268,7 +268,8 @@ def test_use_on_device_demo_rows_as_the_real_menu(eq_screen, check, monkeypatch,
     eps = [D.Endpoint("{5}", "Headset", "EarPods", D.ACTIVE, True),
            D.Endpoint("{6}", "Speakers", dock, D.ACTIVE, True),
            D.Endpoint("{7}", "TV", "NVIDIA", D.ACTIVE, True),
-           D.Endpoint("{9}", "Zone", "Dell", D.ACTIVE, True)]  # (last, A to Z: the long name on for two devices)
+           D.Endpoint("{9}", "Zone", "Dell", D.ACTIVE, True),  # (last, A to Z: the long name on for two devices)
+           D.Endpoint("{10}", "Radio", "Sony", D.UNPLUGGED, True)]  # (not connected: in Other devices)
     long_name = "Daily, a profile with a long name that the menu cuts in the middle, as the Guide does"[:80]
     headset = copy.deepcopy(sw.record(key))
     seen = []
@@ -276,12 +277,14 @@ def test_use_on_device_demo_rows_as_the_real_menu(eq_screen, check, monkeypatch,
 
     def pick(api, m, i, *a, **k):  # (the demo's Use on device menu, and the real one filled at the same time)
         rows = [r.text() for r in m.rows if isinstance(r, QLabel)]
-        first = any(r.startswith("Update “") for r in rows) and len(seen) < runs[0]
+        first = "Update a profile" in rows and len(seen) < runs[0]
         if first:
             page._fill_use_menu()
             real = [a.text().replace("&&", "&").replace("\t", "  ·  ") for a in page.use_menu.actions()
-                    if not a.isSeparator() and a.menu() is None]
-            seen.append({"mock": rows, "real": real})
+                    if not a.isSeparator()]
+            other = next((a.menu() for a in page.use_menu.actions() if a.menu() and a.text() == "Other devices"), None)
+            seen.append({"mock": rows, "real": real,
+                         "other": [a.text().replace("\t", "  ·  ") for a in other.actions()] if other else []})
         yield from real_pick(api, m, i, *a, **k)
         if first and tasks.alive(m):  # (the row pointed at: what the tour draws over its card, the lit parts and the
             # words a demo typed, 2026-11-11: the wider menu put the card over File name and its typed “New EQ”)
@@ -296,10 +299,9 @@ def test_use_on_device_demo_rows_as_the_real_menu(eq_screen, check, monkeypatch,
     sw.refresh(quiet=True)
     made = []
     try:
-        # (made in the opposite sequence: the profiles' own sequence is not the menu's)
-        # (the long name on for Speakers and Zone: its on words, "active on Speakers (Realtek(R) … and 1 more device",
-        # are cut too, 2026-11-11: a Guide that did not cut them passed)
-        for name, ons in (("Zeta", ["TV|NVIDIA"]), (long_name, [speakers, "Zone|Dell"]), ("Night", [key])):
+        # (profiles on the devices, so the real menu has Update a profile, as the demo draws it)
+        for name, ons in (("Zeta", ["TV|NVIDIA", "Radio|Sony"]), (long_name, [speakers, "Zone|Dell"]),
+                          ("Night", [key])):
             path = os.path.join(str(tmp_path), f"{len(made)}.txt")
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write("Preamp: -3 dB\nFilter 1: ON PK Fc 1000 Hz Gain 3 dB Q 1\n")
@@ -321,32 +323,28 @@ def test_use_on_device_demo_rows_as_the_real_menu(eq_screen, check, monkeypatch,
             del sw.s["devices"][k]
         sw.s["devices"][key] = headset
         sw.apply()
-    ok = len(seen) == 2
-    for s in seen:
-        ups = lambda rows: [r for r in rows if r.startswith("Update “")]
-        devices = lambda rows: rows[:4]
-        s["same"] = (ups(s["mock"]) == ups(s["real"])[:2] and len(ups(s["mock"])) == 2
-                     and devices(s["mock"]) == devices(s["real"]))
-        s["cut"] = any(r.startswith("Update “Daily, a") and "…" in r.split("  ·  ")[0]
-                       and r.split("  ·  ")[-1].startswith("active on Speakers (Realtek")
-                       and r.endswith("… and 1 more device") for r in ups(s["mock"]))
-        ok = ok and s["same"]
-    ok = ok and seen[0]["cut"]  # (the long name: on the second device, an Update row of the first play)
-    check("guide: the Use on device demo's device rows and Update rows are the real menu's, in its sequence (the "
-          "profiles made in the opposite sequence; a device with a nickname first), with the same words, a long name "
-          "and the on words of two devices, the first with a long name, cut as the menu cuts them (a long device name "
-          "too)",
+    # (since 2026-12-04 the menu has no Update rows of its own (they are in Update a profile, which the demo does not
+    # open), so the check of a long profile name and its on words cut in the demo's rows went: no such row is drawn)
+    ok = len(seen) == 2 and all(s["mock"] == s["real"] for s in seen)
+    check("guide: the Use on device demo's rows are the real menu's, in its sequence (a device with a nickname first), "
+          "with the same words, a long device name cut as the menu cuts it: the connected devices, Other devices, "
+          "Update a profile and Use for 5 minutes on",
           ok and all(e and not err for e, err in played)
-          and seen[0]["mock"][:4:2] == ["Headset (EarPods)  ·  active", "TV (NVIDIA)  ·  connected"]
-          and seen[0]["mock"][3] == "Zone (Dell)  ·  connected"
+          and seen[0]["mock"][2:5] == ["TV (NVIDIA)  ·  connected", "Zone (Dell)  ·  connected", "Other devices"]
+          and seen[0]["mock"][0] == "Headset (EarPods)  ·  active"
           and seen[0]["mock"][1].startswith("Speakers (Realtek(R) Hi") and "…" in seen[0]["mock"][1]
           and seen[0]["mock"][1].endswith("dock)  ·  connected")
-          and seen[1]["mock"][0] == "A TV  ·  connected" and seen[1]["mock"][4].startswith("Update “Zeta”"),
-          (played, seen))
-    check("guide: while the Use on device demo points at its wide menu, nothing that the Guide draws over its card "
-          "(a lit part, a typed name) is under the card",
-          len(seen) == 2 and all(s.get("over the card") == [] for s in seen)
-          and seen[0]["card, menu"][1][2] > 1000 - 400, seen)  # (the menu wider than the room beside a card)
+          and seen[0]["mock"][5:] == ["Update a profile", "Use for 5 minutes on"]
+          and seen[1]["mock"][0] == "A TV  ·  connected", (played, seen))
+    check("guide: the device that is not connected is in the real menu's Other devices, not in the demo's rows",
+          len(seen) == 2 and all(s["other"] == ["Radio (Sony)  ·  not connected"]
+                                 and not any(r.startswith("Radio") for r in s["mock"]) for s in seen), seen)
+    # (until 2026-12-04 the menu's Update rows made it wider than 600 px, and the check asked for that width too; with
+    # those rows in Update a profile the menu is about 430 px wide, so only the card's room is checked)
+    check("guide: while the Use on device demo points at its menu, nothing that the Guide draws over its card (a lit "
+          "part, a typed name) is under the card",
+          len(seen) == 2 and all(s.get("over the card") == [] for s in seen),
+          [(s.get("over the card"), s.get("card, menu")) for s in seen])
 
 
 def _chevron_right(img):

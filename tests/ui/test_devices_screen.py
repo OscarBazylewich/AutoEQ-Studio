@@ -1250,11 +1250,15 @@ def test_use_on_device_and_the_tray_do_not_list_a_removed_device(devices_window,
     win, sw = w.win, w.sw
     sw.s["devices"]["Speakers|Old"] = {"label": "Speakers (Old)", "guids": ["{8}"], "profiles": [], "active": None}
     win.render_all()
-    agree = (use_menu_order(sw)[0], _rows(win))  # (a device that Windows does not list, with no profiles: in neither)
+    # (a device that Windows does not list, with no profiles: in neither; Use on device's rows: the connected devices,
+    # then the others in its submenu Other devices)
+    keys, others, _ = use_menu_order(sw)
+    agree = (keys + others, _rows(win))
     _select(win, qapp, AWAY)
     _remove_button(win).click()
     qapp.processEvents()
-    keys, _ = use_menu_order(sw)
+    keys, others, _ = use_menu_order(sw)
+    keys += others
     fake = types.SimpleNamespace(sw=sw, menu=QMenu(), win=win, on_onoff=lambda: None,
                                  end_trial=lambda keep=False: None, quit=lambda: None)
     try:

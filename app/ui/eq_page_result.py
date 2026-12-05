@@ -837,23 +837,35 @@ class EqResult:
             self._update_row(m, pid, unused=unused)
             m.addSeparator()
         from switcher.core import shown
-        keys, ups = use_menu_order(self.sw, pid)  # (as the Devices screen lists them; the Guide's picture the same)
-        for key in keys:
-            rec, d = self.sw.record(key), self.sw.device(key)
-            where = "active" if key == self.sw.playing_key else "connected" if d and d.connected else "not connected"
-            # (the condition in a column at the right, as a menu's keys: the UI audit, 2026-11-08)
-            a = self._device_row(m, shown(rec), where)
-            a.triggered.connect(lambda _=False, k=key: self.use_on(k))
+        # (as the Devices screen lists them; the Guide's picture the same)
+        keys, others, ups = use_menu_order(self.sw, pid)
+
+        def device_rows(menu, some):
+            for key in some:
+                rec, d = self.sw.record(key), self.sw.device(key)
+                where = ("active" if key == self.sw.playing_key else "connected" if d and d.connected
+                         else "not connected")
+                # (the condition in a column at the right, as a menu's keys: the UI audit, 2026-11-08)
+                a = self._device_row(menu, shown(rec), where)
+                a.triggered.connect(lambda _=False, k=key: self.use_on(k))
+        device_rows(m, keys)
+        if others:  # (the devices that are not connected, out of the way)
+            device_rows(m.addMenu("Other devices"), others)
         if not keys:
             m.addAction("No playback devices").setEnabled(False)
-        if profiles and features.shown("update_profile"):  # (into a profile you have: the ones that are on, one
-            # click; all of them, A to Z, in a submenu)
+        if profiles and features.shown("update_profile"):  # (into a profile you have, in a submenu: the ones that
+            # are on first, in the device rows' sequence, then the others A to Z)
             m.addSeparator()
-            for on in ups:  # (every device's, in the device rows' sequence)
-                self._update_row(m, on, unused=unused)
             u = m.addMenu("Update a profile")
             u.setToolTipsVisible(True)
-            for other, _ in sorted(profiles.items(), key=lambda x: natural_key(x[1]["name"])):  # (UI-RULES 22)
+            first = [x for x in ([pid] if pid in profiles else []) + ups]
+            for on in first:
+                self._update_row(u, on, quoted=False, unused=unused)
+            rest = sorted((x for x in profiles.items() if x[0] not in first),
+                          key=lambda x: natural_key(x[1]["name"]))  # (UI-RULES 22)
+            if first and rest:
+                u.addSeparator()
+            for other, _ in rest:
                 self._update_row(u, other, quoted=False, unused=unused)
         live = [d.key for d in self.sw.devices if d.connected]
         if live and features.shown("use_5_min"):  # (hear it in every app for a few minutes before keeping it)

@@ -421,11 +421,11 @@ def eq_steps(page):
                 (", or it goes into a profile that you have" if up else ""))
         yield from api.click(page.use_btn)
         from switcher.core import shown
-        from ui.eq_page_parts import row_name, update_row_words, use_menu_order
+        from ui.eq_page_parts import row_name, use_menu_order
         sw = page.sw
-        # (the real menu's rows, in its sequence (one function for the two): the devices, then the profiles that are
-        # on, then Update a profile; the mock's rows have no keys' column; the words cut as the real menu cuts them)
-        keys, seen = use_menu_order(sw)
+        # (the real menu's rows, in its sequence (one function for the two): the devices, Other devices, then Update
+        # a profile; the mock's rows have no keys' column; the words cut as the real menu cuts them)
+        keys, others, _seen = use_menu_order(sw)
         page.use_menu.ensurePolished()
         fm = page.use_menu.fontMetrics()
         names = []
@@ -434,16 +434,11 @@ def eq_steps(page):
             names.append(f"{row_name(fm, shown(sw.record(k)))[0]}  ·  " + ("active" if k == sw.playing_key else
                                                                           "connected" if d and d.connected else
                                                                           "not connected"))
-        ups = []
-        for pid in seen[:2]:
-            text, where, _ = update_row_words(fm, sw.profiles()[pid]["name"],
-                                              [shown(sw.record(k)) for k in sw.on_for(pid)])
-            ups.append(f"{text}  ·  {where}")
-        rows = ((names or ["Headphones  ·  active"]) + ([None] + ups + ["Update a profile ▸"] if up else [])
+        rows = ((names or ["Headphones  ·  active"]) + (["Other devices ▸"] if others else [])
+                + ([None, "Update a profile ▸"] if up else [])
                 + ([None, "Use for 5 minutes on ▸"] if five else []))
-        # (only Use on device lit, and the typed name taken away, while its menu shows: with the Update rows the menu is
-        # wider, so at 1000 x 900 the card's only room is over File name, and the field's light and the typed “New EQ”
-        # showed over the card's words and buttons, 2026-11-11)
+        # (only Use on device lit, and the typed name taken away, while its menu shows: where the card's only room is
+        # over File name, the field's light and the typed “New EQ” showed over the card's words and buttons, 2026-11-11)
         api.spot_to(page.use_btn)
         api.untype(page.name_edit)
         m = yield from mock_menu(api, page.use_btn, rows)

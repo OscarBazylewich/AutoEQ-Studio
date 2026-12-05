@@ -168,8 +168,9 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                 'body': ['Use on device is a button of the result in Make an EQ. Its menu has 3 types '
                                          'of rows:',
                                          ['A row with the name of a device makes the EQ a new profile of that device, '
-                                          'and the profile is on.',
-                                          'A row Update “name” puts the EQ into a profile that you have (refer to '
+                                          'and the profile is on. The devices that are not connected are in Other '
+                                          'devices.',
+                                          'Update a profile puts the EQ into a profile that you have (refer to '
                                           '“Update a profile (Use on device)”).',
                                           'Use for 5 minutes on uses the EQ on a device for 5 minutes (refer to “Use '
                                           'for 5 minutes on (Use on device)”).'],
@@ -184,12 +185,12 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'Studio stops, the device has its EQ again.']},
                                {'key': '#use-update',
                                 'title': 'Update a profile (Use on device)',
-                                'body': ['In the menu of Use on device, each row Update “name” is for a profile that '
-                                         'you have. It puts the EQ of the result into that profile. The row shows the '
+                                'body': ['In the menu of Use on device, Update a profile shows all your profiles. The '
+                                         'profiles that a device has on are first. A row puts the EQ of the result '
+                                         'into that profile. The row shows the '
                                          'first device that has the profile on, and the number of other devices. Its '
                                          'tooltip shows all of them. The message after the update shows each group of '
-                                         'devices with a maximum of 3 names, and the number of other devices. Update a '
-                                         'profile shows all your profiles.',
+                                         'devices with a maximum of 3 names, and the number of other devices.',
                                          'The profile keeps its name, its file name, and its devices. A device that '
                                          'has the profile only in its list does not change. The conditions that follow '
                                          'tell when a device that has the profile on uses the new EQ:',

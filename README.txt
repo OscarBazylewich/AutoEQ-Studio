@@ -213,14 +213,15 @@ One column, from the top to the bottom:
     - File name, then:
     Save filters       writes the files that your EQ app uses into the Saved EQs folder
     Copy               copies the filters to the clipboard, as Equalizer APO text
-    Use on device      makes this EQ a new profile of a device and enables it on that device (refer to Devices). Or
+    Use on device      makes this EQ a new profile of a device and enables it on that device (refer to Devices). The
+                       devices that are not connected are in "Other devices". Or
                        "Use for 5 minutes on" a device: the EQ operates in all apps. Then click Keep it (the bar at
                        the top, or the menu of the tray icon). If you do not, the device gets its EQ again
                        automatically.
-    Update a profile   (in the menu of Use on device, also the rows Update "name") puts the EQ into a profile that
-                       you have. The profile keeps its name and its devices. The message tells you when each device
-                       uses the new EQ (a maximum of 3 names for each group, and the number of other devices). It
-                       has Undo.
+    Update a profile   (in the menu of Use on device) puts the EQ into a profile that you have. The profiles that a
+                       device has on are first. The profile keeps its name and its devices. The message tells you
+                       when each device uses the new EQ (a maximum of 3 names for each group, and the number of
+                       other devices). It has Undo.
     Keep to compare    adds it to the EQs to compare of this IEM (on the graph as a dashed line, and in Listen)
   The EQ graph (below the graph) also edits the filters. Each filter has a handle there, with its number from the
   table, on its curve at its frequency:
@@ -345,7 +346,7 @@ device › Update puts it into the profile again, and its devices keep it. If yo
 an EQ for 5 minutes uses the change when the EQ for 5 minutes stops. A device with its EQ off to compare uses the
 change when its EQ is on again. If Equalizer APO uses AutoEQ Studio, all other connected devices with Equalizer APO
 use the change immediately.
-The rows Update "name" and "Update a profile" of Use on device put the EQ of a result into a profile that you have.
+"Update a profile" of Use on device puts the EQ of a result into a profile that you have.
 Rename… gives the selected profile a different name. Its file in the folder of Equalizer APO gets that name too,
 and so does the file in the From column, if it is still there. Delete… (the last button) deletes the file in the
 folder of Equalizer APO, after a message.

@@ -121,14 +121,17 @@ def use_menu_order(sw, own=None):
     (ui/guide_eq.py): the keys of the devices that the Devices screen lists, in its sequence (sw.listed: connected ones
     first, then A to Z by the name shown, a nickname too; a device that Windows does not list only with profiles, as
     there: one that you removed is in neither), and the ids of the profiles that are on for them, in that sequence,
-    each one time (own: the profile the EQ came from, left out: it has its own row at the top). Returns (keys, ids)."""
-    keys = sw.listed()
+    each one time (own: the profile the EQ came from, left out: it has its own row at the top). The devices that are
+    not connected are apart, for the submenu Other devices (the user, 2026-12-04: a menu of 15 rows was too long);
+    with none connected they all stay in the menu. Returns (keys, other keys, ids)."""
+    listed = sw.listed()
     profiles, ids = sw.profiles(), []
-    for key in keys:
+    for key in listed:
         on = sw.record(key)["active"]
         if on and on != own and on in profiles and on not in ids:
             ids.append(on)
-    return keys, ids
+    here = [k for k in listed if sw.device(k) and sw.device(k).connected]
+    return (here, [k for k in listed if k not in here], ids) if here else (listed, [], ids)
 
 
 class Elided(QLabel):
