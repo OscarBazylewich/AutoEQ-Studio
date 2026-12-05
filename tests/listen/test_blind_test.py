@@ -211,7 +211,7 @@ def test_blind_test_hidden_ends_a_test(card, check, defaults):
     lis.blind_begin()
     lis.blind_pick()
     try:
-        features.choose(sw, "simple", defaults=defaults)
+        features.choose(sw, "custom", [k for k in features.KEYS if k != "hide_names"], defaults=defaults)
         qt.pump(60)
         seen = (lis.blind_order, lis.blind_part.isVisibleTo(lis), lis.blind_said.isVisibleTo(lis), _texts(lis))
     finally:

@@ -62,6 +62,11 @@ def test_simple_hides_the_less_used_parts_and_advanced_shows_them(eq_screen, che
     rows = [a.text() for a in page.use_menu.actions()] + [a.menu().title() for a in page.use_menu.actions()
                                                           if a.menu()]
     check("features: Simple's Use on device has no Update a profile", not any("Update" in r for r in rows), rows)
+    features.choose(sw, "custom", ["handles", "history"])
+    qt.pump(120)
+    check("features: Custom shows the ticked features only (the handles and History…)",
+          len(page._handles) == handles and page.hist_btn.isVisible() and not page.trace_btn.isVisible(),
+          len(page._handles))
     features.choose(sw, "advanced")
     qt.pump(120)
     after = [n for n, w in parts.items() if not w.isVisible()]
@@ -107,10 +112,10 @@ def test_a_hidden_features_values_are_the_defaults(eq_screen, check):
         check("hidden values: nothing more is put aside while they stay hidden (the automatic values are not yours)",
               set(kept()) == {"eq adjust", "eq settings", "eq graph"}
               and kept()["eq settings"]["values"].get("best_fit.q_min") == 0.7, kept().get("eq settings"))
-        features.choose(sw, "simple", defaults=False)
+        features.choose(sw, "custom", [], defaults=False)
         qt.pump(200)
         same = {k: S[k] == mine[k] for k in ("target_adjust", "scoring", "mode")}
-        check("hidden values: Simple, the box not ticked, brings your values back, with every feature hidden",
+        check("hidden values: Custom, the box not ticked, brings your values back, with every feature hidden",
               all(same.values())
               and S["best_fit"]["q_min"] == 0.7 and S["best_fit"]["filter_counts"] == [3, 4]
               and "best_fit.filter_counts" in S["auto"]["manual"] and kept() == {}

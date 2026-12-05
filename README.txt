@@ -386,8 +386,8 @@ when you go from one profile to the next, you compare the sound, not the volume.
 change. One profile with a large negative pre-amp decreases the volume of all the profiles of that device.
 
 Features (Settings): how much of the app shows. Simple shows the usual steps: select the files, calculate, save or
-use the EQ, and listen. Advanced shows all the features. "Select features…" lists the features that Simple hides.
-That window has the tick box "Hidden features use their default values", ticked at the start. Ticked, a
+use the EQ, and listen. Advanced shows all the features. Custom shows the features that you tick in "Select
+features…". That window has the tick box "Hidden features use their default values", ticked at the start. Ticked, a
 hidden feature works with its default values, and your values come back when the feature shows again or you clear
 the box. Not ticked, a hidden feature keeps its values. A new installation starts with Simple. An installation that
 you had before shows all the features.
