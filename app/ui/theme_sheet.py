@@ -378,15 +378,14 @@ def eq_screen(t, img):
 
 
 def eq_windows(t, img):
-    """Make an EQ's own windows: All results, Compare, History (the filter editor's sliders, scale and pre-amp draw
+    """Make an EQ's own windows: All results, History (the filter editor's sliders, scale and pre-amp draw
     themselves in the theme's colours: filter_editor.py). Their controls by object names of their own (eqw…): the
     error grid's corner as its headings; room at the left of the tables' cells, so their words start under their
-    headings (All results' grid and table, Compare's numbers and filters: Windows 11's table look, no grid lines)."""
+    headings (All results' grid and table: Windows 11's table look, no grid lines)."""
     return f"""
     QTableWidget#eqwGrid QTableCornerButton::section {{ background: {t['card']}; border: none;
         border-bottom: 1px solid {t['line']}; }}
-    QTableWidget#eqwNumbers::item, QTableWidget#eqwGrid::item,
-    QTableWidget#eqwResults::item, QTableWidget#eqwCmpFilters::item {{ padding: 0px 5px; }}
+    QTableWidget#eqwGrid::item, QTableWidget#eqwResults::item {{ padding: 0px 5px; }}
 """
 
 

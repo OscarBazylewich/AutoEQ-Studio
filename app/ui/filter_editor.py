@@ -447,7 +447,7 @@ class FilterEditor(QWidget):
 # ---------------------------------------------------------------- the sliders' own parts, drawn in the theme's colours
 THUMB_R = 9              # (the thumb's radius: 18 px across, as every slider's in the app, theme_sheet's sliders)
 TRACK_PAD = THUMB_R + 3  # (room at the track's ends for the thumb)
-SLIDER_H = 210           # (a gain slider's height, its scale's and the pre-amp's alike: their dB at one height)
+SLIDER_H = 180           # (a gain slider's height, its scale's and the pre-amp's alike: their dB at one height)
 COLUMN_W = 2 * THUMB_R + 14
 PRE_ROOM = 8             # (px more at each side of the pre-amp's column, before the line that sets it apart)
 

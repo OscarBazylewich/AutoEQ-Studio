@@ -151,7 +151,7 @@ class Engine:
     def __init__(self, sr=48000):
         self.sr, self.lock = sr, threading.Lock()
         self.slots = []            # [{"key", "label", "filters", "sig", "sos", "zi", "gain" (linear), "now": [L, R]}]
-        self.active, self.ears, self.left, self.right = "off", "both", "off", "sel"
+        self.active = "off"
         self.level_match, self.volume_db = True, -24.0
         self._vol_now, self._mute, self._muted = None, False, False  # (the volume as applied; Stop's fade-out)
         self.source, self.pos, self.kind = None, 0, ""
@@ -206,8 +206,6 @@ class Engine:
         """[L, R] gain the version should have now (0: not heard)."""
         if s.get("fading"):
             return [0.0, 0.0]
-        if self.ears == "split":
-            return [s["gain"] if s["key"] == self.left else 0.0, s["gain"] if s["key"] == self.right else 0.0]
         return [s["gain"], s["gain"]] if s["key"] == self.active else [0.0, 0.0]
 
     # ---------------------------------------------------------------- the source
@@ -232,8 +230,8 @@ class Engine:
         return self.source[idx]
 
     def render(self, n):
-        """The next n frames, stereo float32: the source through every version, each version's ears faded to where
-        they should be over the block."""
+        """The next n frames, stereo float32: the source through every version, each version faded to where
+        it should be over the block."""
         with self.lock:
             x = self._source_block(n).astype(float)
             out = np.zeros((n, 2))

@@ -65,16 +65,6 @@ def test_switch_fades_then_silent(engine, check):
           (rms(y[:1200]), rms(y[-1200:])))
 
 
-def test_version_in_each_ear(engine, check):
-    eng = engine
-    eng.ears, eng.left, eng.right = "split", "off", "sel"
-    eng.render(4800)
-    y = eng.render(4800)
-    # was eq_checks.py:2919
-    check("listen: a different version in each ear (left EQ off, right the EQ: louder at 1 kHz, level-matched)",
-          rms(y[:, 1]) - rms(y[:, 0]) > 1, (rms(y[:, 0]), rms(y[:, 1])))
-
-
 def test_filter_above_card_and_music_loop(check):
     # was eq_checks.py:2921
     check("listen: a filter above what the sound card can play is left out; the music loop at 44.1 and 48 kHz",
