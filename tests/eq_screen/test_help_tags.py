@@ -10,7 +10,7 @@ from helpers import eqpage, qt
 # The keys of HELP whose line is empty on purpose: the text survey of 2026-11-24 removed the tooltip of their
 # controls (ui\help_texts.py tells the mechanism). This is the one list of them: a key whose tooltip is removed
 # later is added here, and a line that becomes empty by accident fails test_controls_without_a_tooltip.
-NO_TOOLTIP = {"#opt-view", "#target-save", "#compare-results", "#make-way", "#by-hand", "#hand-start",
+NO_TOOLTIP = {"#opt-view", "#target-save", "#make-way", "#by-hand", "#hand-start",
               "#use-device", "#use-try", "#use-update",
               # (2026-11-25: Manual's Name and Filters boxes; their labels say what they take, the ⓘ the formats)
               "#hand-paste",
@@ -144,13 +144,11 @@ def test_controls_without_a_tooltip(eq_screen, check):
           btn.property("help_key") == "#use-device" and entry == "set-use-device" and btn.toolTip() == ""
           and e.get("title") == "Use on device (Make an EQ)" and e.get("see") == ["set-use-update", "set-use-try"],
           (btn.property("help_key"), entry, btn.toolTip(), e.get("title"), e.get("see")))
-    own = {"Compare…": page.cmp_btn, "Automatic": page.way_btns["auto"], "Manual": page.way_btns["hand"]}
+    own = {"Automatic": page.way_btns["auto"], "Manual": page.way_btns["hand"]}
     got = {n: (w.toolTip(), bool(w.accessibleName()), qt.description(w)) for n, w in own.items()}
     # (2026-11-27: the tabs' own tooltips removed, both AIs' text audits)
-    check("help: Compare… keeps the tooltip of its own, which a screen reader reads after its name (no line of Help); "
-          "the tabs Automatic and Manual show no tooltip and keep their name",
-          got["Compare…"][0] and got["Compare…"][1] and got["Compare…"][2] == got["Compare…"][0]
-          and got["Automatic"] == ("", True, "") and got["Manual"] == ("", True, ""), got)
+    check("help: the tabs Automatic and Manual show no tooltip and keep their name",
+          got["Automatic"] == ("", True, "") and got["Manual"] == ("", True, ""), got)
     adj = page.settings.adjust()
     plain = {"Trace a graph image…": page.trace_btn, "History…": page.hist_btn, "Hide previews": page.clear_prev_btn,
              "Show in History…": page.eqd_show, "Clear adjustments": adj.reset_btn}

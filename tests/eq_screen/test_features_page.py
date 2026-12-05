@@ -29,7 +29,7 @@ def _gated(page):
     st, L = page.settings, page.listen
     return {"Trace a graph image…": page.trace_btn, "History…": page.hist_btn, "View": page.view_combo,
             "Y range": page.yrange_combo, "All results…": page.all_btn,
-            "Compare…": page.cmp_btn, "Settings": st.fold,
+            "Settings": st.fold,
             "More settings": st.adv, "Adjust…": st.adjust_btn, "Automatic": page.way_btns["auto"],
             "Manual": page.way_btns["hand"], "Table": page.view_btns["table"],
             "Sliders": page.view_btns["sliders"], "the ears": L.ears,

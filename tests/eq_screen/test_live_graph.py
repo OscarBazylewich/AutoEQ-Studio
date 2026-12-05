@@ -101,7 +101,7 @@ def test_clear_of_the_filters_at_the_top(eq_screen, check):
 
 
 def test_beside_the_table_in_a_wide_window(eq_screen, check):
-    # (shown without an edit, at the top of what's shown it stayed over Compare… and the result's line)
+    # (shown without an edit, at the top of what's shown it stayed over All results… and the result's line)
     page = eq_screen.page
     _ready(eq_screen)
     area = page.page_area
@@ -123,7 +123,7 @@ def test_beside_the_table_in_a_wide_window(eq_screen, check):
         e = _rect(page, page.editor)
         place = {"it floats": shown,
                  "clear of the table": shown and not r.intersects(_rect(page, page.editor.table)),
-                 "clear of Compare…": shown and not r.intersects(_rect(page, page.cmp_btn)),
+                 "clear of All results…": shown and not r.intersects(_rect(page, page.all_btn)),
                  "at the right of the filters' part": shown and r.right() == e.right() and r.top() >= e.top(),
                  "all in what the page shows": shown and area.viewport().rect().contains(r)}
         page.set_view("sliders", remember=False)  # (the sliders fill that part: the usual places)
@@ -135,7 +135,7 @@ def test_beside_the_table_in_a_wide_window(eq_screen, check):
         page.resize(size)
         qt.pump(200)
     check("live graph: in a window 1500 px wide with the table of the filters in sight, it floats in the empty part "
-          "at the table's right, over nothing: not the table, not Compare…", all(place.values()), place)
+          "at the table's right, over nothing: not the table, not All results…", all(place.values()), place)
     check("live graph: in the Sliders view, which fills that part, it has left that place", sliders, sliders)
 
 

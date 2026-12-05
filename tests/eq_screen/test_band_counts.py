@@ -135,20 +135,13 @@ def test_all_results_of_five_band_counts_has_no_grid(eq_screen, five_counts, che
         ar.deleteLater()
 
 
-def test_compare_and_history_say_bands(eq_screen, five_counts, check):
-    from ui.compare_results import options
+def test_history_says_bands(eq_screen, five_counts, check):
     from ui.history_window import HistoryWindow
     page, run = eq_screen.page, five_counts
     page.run_result = run
     page.show_result(run["pick"])
     shown = next(r for r in run["results"] if r["id"] == run["pick"])
-    labels = [o["label"] for o in options(page) if o["run"] is run and not o["label"].startswith("Shown: ")]
-    want = [f"#{run.get('n', '?')} · {r['n_filters']} bands · {r['rms']:.2f} dB"
-            for r in sorted(run["results"], key=lambda r: r["n_filters"]) if r["id"] != run["pick"]]
-    check("compare: the other results of a run of band counts read “#n · N bands · error”",
-          len(want) == 4 and labels == want, (labels, want))
     entry = eqpage.save_result(eq_screen, "Band counts check")
-    hist = [o["label"] for o in options(page) if o["run"] is None]
     hw = HistoryWindow(page, False)
     kept = []
     add = page.listen.add
@@ -163,9 +156,8 @@ def test_compare_and_history_say_bands(eq_screen, five_counts, check):
         hw.close()
         hw.deleteLater()
     n = shown["n_filters"]
-    check("history: a saved result of a graphic EQ reads “N bands” in Compare's list and in the History window",
-          entry["result"].get("engine") == "graphic" and any(h.endswith(f" · {n} bands") for h in hist)
-          and any(f"· {n} bands ·" in t for t in lines), (hist, lines))
+    check("history: a saved result of a graphic EQ reads “N bands” in the History window",
+          entry["result"].get("engine") == "graphic" and any(f"· {n} bands ·" in t for t in lines), lines)
     # (its engine too: Listen's row of the EQ counts bands with it, 2026-11-24)
     check("history: Keep to compare names the EQ of a graphic result “Best fit, N bands (day time)” and "
           "gives Listen its engine",

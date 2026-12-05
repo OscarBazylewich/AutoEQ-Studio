@@ -307,7 +307,7 @@ class EqLive:
         """The floating graph's place in the empty part at the right of the filters' table, as far up as that part and
         what the page shows let it be, narrower than w if that part is (to BESIDE_MIN_W); None if it does not fit there
         (a narrow window, few filters, the Sliders view).
-        Shown without an edit, at the top of what the page shows it stayed over Compare… and the result's line."""
+        Shown without an edit, at the top of what the page shows it stayed over All results… and the result's line."""
         ed = self.editor
         if ed.view() != "table" or not ed.isVisible():
             return None

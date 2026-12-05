@@ -201,8 +201,7 @@ One column, from the top to the bottom:
     - "EQs that you made": open a different EQ that you made.
     - "Number of filters": the best result for each number of filters. For FxSound, the list has one result for
       each band count ("10 bands"). "All results…" shows each result that the app tried, with a grid of the error
-      for each filter count and maximum Q (not for FxSound). "Compare…" shows this EQ and a second EQ at the same
-      time. The second EQ has a different number of filters, or it is from a different # or from History.
+      for each filter count and maximum Q (not for FxSound).
     - The filters, to edit: a table, or Sliders (a graphic EQ). Each slider shows the gain of its filter from 0 dB, on
       a dB scale. Under each slider, a knob sets the frequency and a knob sets the Q: drag it up or down, or type the
       number in the box under it. It also has Undo all. ✕ removes a filter (Undo is

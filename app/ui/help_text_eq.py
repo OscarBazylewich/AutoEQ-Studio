@@ -1,5 +1,5 @@
 """The help words for Make an EQ and its windows (Find…, Other measurements of this model, Listen, History,
-Compare…, the target's Adjust): HELP_EQ, each setting's or control's line by its key (its tooltip, with the ids
+the target's Adjust): HELP_EQ, each setting's or control's line by its key (its tooltip, with the ids
 of its "See also" entries in Help), and SETTINGS_EQ, their groups in Help's All settings (the first 18, in the
 page's order). help_texts.py joins them with the other screens'. Words only: nothing is imported here.
 """
@@ -103,7 +103,6 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  '#target-adjust': ['Adjust target tilt, bass, half-tilt, ear gain, treble, and air',
                     'target-adjustments'],
  '#target-save': '',
- '#compare-results': '',
  '#live-graph': ['Only when the graph is scrolled out of view',
                  'by-hand'],
  '#live-apply': ['Restore the EQ from before the changes, here and on the device',
@@ -738,17 +737,6 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'database: one from the list of squig.link, or a page of the same type. A database '
                                     'that you added stays in the list when disabled; its ✕ removes it (with Undo). '
                                     'The ↗ website button of a row, or Enter on the row, opens its website.']}]},
-               {'title': 'Your result: compare',
-                'items': [{'key': '#compare-results',
-                           'title': 'Compare… (two EQs at the same time)',
-                           'body': ['Each of the two EQs can be the EQ in Your result (with your changes). Or it can '
-                                    'be an EQ in the History of this measurement. It can also be an EQ that you made (the best '
-                                    'result for each filter count).',
-                                    'The app shows the two EQs on your measurement and target. It shows their error in '
-                                    'the fit range, filters, pre-amp, maximum gain and Q. It also shows the maximum '
-                                    'difference between them. It also shows their filters at the same time. Show A and '
-                                    'Show B show that EQ in Your result again. For an EQ from History, they do as '
-                                    "History's Show does."]}]},
                {'title': 'Target › Adjust: your target',
                 'items': [{'key': '#target-adjust',
                            'title': 'Adjust… (on the Target row)',

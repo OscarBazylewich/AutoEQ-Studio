@@ -586,7 +586,7 @@ class EqCards:
         self.count_combo = SearchCombo()
         help_window.tag(self.count_combo, "fcounts")
         self.count_combo.activated.connect(lambda _i: self.show_result(self.count_combo.currentData()))
-        # (one width, as wide as its longest line can be: All results… and Compare… directly after it, UI-RULES 33.
+        # (one width, as wide as its longest line can be: All results… directly after it, UI-RULES 33.
         # As wide as the lines of each result, it changed width from one result to the next and moved them; a code
         # review, 2026-11-10)
         self.count_combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
@@ -597,12 +597,6 @@ class EqCards:
         self.all_btn.clicked.connect(self.open_all_results)
         pick.addWidget(self.all_btn)
         features.gate(self.all_btn, "all_results")
-        self.cmp_btn = QPushButton("Compare…")
-        self.cmp_btn.setToolTip("Compare two EQs on one graph")
-        self.cmp_btn.clicked.connect(self.open_compare)
-        help_window.tag(self.cmp_btn, "#compare-results")
-        pick.addWidget(self.cmp_btn)
-        features.gate(self.cmp_btn, "compare")
         pick.addStretch(1)
         # (the filters' tools, the card's widest row: in a narrower window the tick box on a second line; in a plain
         # row they made the page scroll sideways)

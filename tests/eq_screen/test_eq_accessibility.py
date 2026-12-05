@@ -30,7 +30,6 @@ def test_every_control_named_and_reachable(eq_screen, as_old, check):
     import net
     from helpers import paths
     from ui.all_results import AllResults
-    from ui.compare_results import CompareResults
     from ui.history_window import HistoryWindow
     from ui.picker import Picker
     from ui.sources_window import Sources
@@ -54,7 +53,7 @@ def test_every_control_named_and_reachable(eq_screen, as_old, check):
     was_off = net.offline()
     net.set_offline(True)
     try:
-        for name, make in (("All results", lambda: AllResults(page)), ("Compare", lambda: CompareResults(page)),
+        for name, make in (("All results", lambda: AllResults(page)),
                            ("History", lambda: HistoryWindow(page, False)),
                            ("Find…", lambda: Picker(page, "measurement")), ("Sources", lambda: Sources(page))):
             w = make()

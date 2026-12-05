@@ -804,21 +804,19 @@ def eq_steps(page):
          + ([{"click": lambda: page.channels_chk, "x": 0.1, "say": "Channels: the curve of each file and their average",
               "then": lambda: page.demo_graph(channels=True)}] if page.channels_chk.isVisible() else [])},
         {"chapter": "3 · Calculate and check", "title": "Your result",
-         "target": lambda: [page.res_title, page.res_sub] + list(page.chips.values()) + [page.count_combo, page.cmp_btn]
+         "target": lambda: [page.res_title, page.res_sub] + list(page.chips.values()) + [page.count_combo]
          + ([page.pick_lab] if page.pick_lab.isVisible() else []),
          "before": result_before, "after": result_after, "ready": has_curves,
          "text": lambda: "After you calculate, Your result shows the error, the pre-amp for your EQ app and "
                          "the filters. The line below tells if it sounds like the target (within "
                          f"{page.S['scoring'].get('ear_db', 0.25):g} dB, as the ear hears it). “Number of "
-                         "filters” shows the best result for each count, and Compare… shows two EQs side by "
-                         "side." + example(),
+                         "filters” shows the best result for each count." + example(),
          "demo": lambda: [{"at": lambda: page.chips["error"], "say": "The difference from the target, in the fit range"},
                           *([{"at": lambda: page.pick_lab, "x": 0.2,
                               "say": "If the sound is the same as the target, as the ear hears it"}]
                             if page.pick_lab.isVisible() else []),
                           {"at": lambda: page.chips["preamp"], "say": "Set this pre-amp in your EQ app"},
-                          {"run": result_demo, "say": "The best result for each number of filters"},
-                          {"at": lambda: page.cmp_btn, "say": "Compare…: two EQs at the same time"}]},
+                          {"run": result_demo, "say": "The best result for each number of filters"}]},
         {"chapter": "3 · Calculate and check", "title": "Edit the filters",
          "target": lambda: [page.editor, page.live_check],
          "before": result_before, "after": result_after, "ready": has_curves,

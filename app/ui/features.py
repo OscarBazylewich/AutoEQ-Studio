@@ -36,7 +36,7 @@ FEATURES = (
     ("sliders", "Sliders", "Your result"),
     ("handles", "The handles on the EQ graph", "Your result"),
     ("all_results", "All results…", "Your result"),
-    ("compare", "Compare… and Keep to compare", "Your result"),
+    ("compare", "Keep to compare", "Your result"),
     ("use_5_min", "Use for 5 minutes on", "Your result"),
     ("update_profile", "Update a profile", "Your result"),
     ("two_ears", "Different in each ear", "Listen"),

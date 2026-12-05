@@ -135,7 +135,7 @@ def test_pick_note(eq_screen, check):
 
 def test_number_of_filters_keeps_one_width(eq_screen, chain, check):
     # (a code review, 2026-11-10: Number of filters was as wide as its lines, so its width changed from one result to
-    # the next and moved All results… and Compare…; its line for 1 filter said "1 filters")
+    # the next and moved All results…; its line for 1 filter said "1 filters")
     from PySide6.QtWidgets import QComboBox
     from ui.eq_page_cards import COUNT_LONGEST
     from ui.eq_page_parts import combo_width
@@ -164,10 +164,9 @@ def test_number_of_filters_keeps_one_width(eq_screen, chain, check):
 
 def test_one_word_for_the_apps_pick(eq_screen, chain, check, dialogs):
     # (the owner, 2026-11-24: the result card's title said "recommended" for the app's pick, and Number of filters,
-    # All results… and Compare… said "selected for you": one word for it everywhere)
+    # and All results… said "selected for you": one word for it everywhere)
     from PySide6.QtCore import Qt
     from ui.all_results import AllResults
-    from ui.compare_results import options
     page = eq_screen.page
     first = page.sel
     run, _r = page.current()
@@ -179,17 +178,10 @@ def test_one_word_for_the_apps_pick(eq_screen, chain, check, dialogs):
     cells = [ar.table.item(i, 0) for i in range(ar.table.rowCount())]
     found["All results"] = next((c.text() for c in cells if c.data(Qt.UserRole) == run["pick"]), "")
     ar.close()
-    # (Compare… lists the pick of another run of this session: the result shown has the line "Shown: …")
-    extra = dict(run, n=99, pick="pick-99", best="pick-99", device=(page.curves or {}).get("name"),
-                 results=[dict(r, id="pick-99")])
-    page.session_runs.append(extra)
-    found["Compare"] = next((o["label"] for o in options(page) if o["rid"] == "pick-99"), "")
-    page.session_runs.remove(extra)
     page.show_result(first)
-    check("result: the app's pick has one word, “recommended”, in the title, Number of filters, All results… and "
-          "Compare…",
+    check("result: the app's pick has one word, “recommended”, in the title, Number of filters and All results…",
           "·  recommended" in found["the title"]
-          and all(found[k].endswith("  ✓ recommended") for k in ("Number of filters", "All results", "Compare")), found)
+          and all(found[k].endswith("  ✓ recommended") for k in ("Number of filters", "All results")), found)
 
 
 def test_file_name_shows_its_start(eq_screen, chain, check):

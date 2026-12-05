@@ -14,7 +14,7 @@ order_checks (2324-2380), on one page (the eq_screen fixture), offline throughou
   the studio's samples (This PC's search is set to them): the old run found the user's own files there too.
 - The old checks from line 1528 on had a result on the card and a saved EQ in History (two runs, Save, History's
   Show), and by the A to Z check the page also owned windows earlier checks had left there (Which measurement,
-  Sources, the tracer, Compare…), whose drop-downs its sweep of every drop-down went through. Both are built here
+  Sources, the tracer), whose drop-downs its sweep of every drop-down went through. Both are built here
   before those checks (the `as_old` fixture, and _windows_as_old)."""
 import os
 
@@ -241,9 +241,8 @@ def test_enter_presses_no_button(eq_screen, as_old, check):
 
 def _windows_as_old(s):
     """The windows the old checks had made on the page by the A to Z check, closed but still there (each a child of
-    the page): Which measurement (line 1475), Sources (2032), the tracer (2079) and Compare… (2485). The check's sweep
+    the page): Which measurement (line 1475), Sources (2032), and the tracer (2079). The check's sweep
     of every drop-down the page owns went through theirs too."""
-    from ui.compare_results import CompareResults
     from ui.compare_window import CompareWindow
     from ui.sources_window import Sources
     page = s.page
@@ -256,9 +255,6 @@ def _windows_as_old(s):
     src.reject()
     page.open_trace()
     page.tracer.close()
-    cr = CompareResults(page)
-    cr.show()
-    cr.close()
 
 
 @pytest.mark.timeout(900)  # (as above, when it runs first)

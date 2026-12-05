@@ -1,5 +1,5 @@
 """Make an EQ's run and result (a part of EqPage, ui/eq_page.py): Calculate (Cancel) and
-its progress, the result shown (its numbers, Number of filters, All results…, Compare…), the
+its progress, the result shown (its numbers, Number of filters, All results…), the
 EQs that you made, the filters being edited (Table, Sliders, Add filter, Sort, Undo all), Save filters, and
 Use on device (a new profile of a device; Update a profile: into a profile you have, with Undo; or Use for 5 minutes
 on).
@@ -256,14 +256,6 @@ class EqResult:
         if self.current()[1]:
             modal(AllResults(self))
 
-    def open_compare(self):
-        from ui.compare_results import CompareResults, options
-        if len(options(self)) < 2:  # (what's needed first: a bubble at the button, as Calculate's, UI-RULES 25)
-            bubble.tell(None, "No other EQ to compare. Calculate another, pick a different filter count, or load one "
-                        "from History.", near=self.cmp_btn)
-            return
-        modal(CompareResults(self))
-
     def keep_run(self, run):
         self.session_runs = [x for x in self.session_runs if x is not run][-19:] + [run]
 
@@ -385,7 +377,7 @@ class EqResult:
             return
         st, ed = self.stats(), self.edited()
         manual = run.get("mode") == "manual"
-        # (the title says "recommended" for the app's pick, as the filter counts' list, All results… and Compare…
+        # (the title says "recommended" for the app's pick, as the filter counts' list and All results…
         # do: one word for it everywhere, the owner, 2026-11-24)
         tag = "" if manual else "recommended" if r["id"] == run["pick"] else "lowest error" if r["id"] == run["best"] else ""
         self.res_title.setText(MODE_SHORT.get(run["mode"], run["mode"]) + (f"  ·  {tag}" if tag else "")
