@@ -37,6 +37,8 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#make-way", "#by-hand", "#hand-start
               "#dev-check", "#dev-rename", "#dev-eq-rename", "#prof-edit", "#dev-remove",
               # (2026-12-04: Reset all settings…, the button below More settings' tabs: its words name it)
               "#reset-settings",
+              # (2026-12-04: the sliders' gain boxes and sliders, which have a tooltip of their own; F1 opens Sliders)
+              "#sliders",
               # (2026-11-27: the lines that both AIs' text audits call bloat; the owner let the survey's choices go)
               "slot:target", "slot:measurement", "target_adjust.bass_gain", "target_adjust.bass_freq",
               "target_adjust.bass_q", "target_adjust.halftilt_freq", "target_adjust.ear_gain",

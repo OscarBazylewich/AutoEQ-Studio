@@ -221,7 +221,7 @@ def stage_manual(page):
             page.run_result = run
             page.show_result(sel)  # (its card again, then your edits on it as they were)
             page.EDIT, page.ORIG = edit, orig
-            page.set_view(page.sw.s.get("filters_view", "table"), remember=False)
+            page.show_filters()
             page.live_update()
         else:
             page.run_result, page.sel, page.EDIT, page.ORIG = run, sel, edit, orig

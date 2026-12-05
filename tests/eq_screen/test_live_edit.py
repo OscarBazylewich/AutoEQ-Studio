@@ -26,7 +26,7 @@ def _raw(s, pid):
 
 
 def _gain(s, gain):
-    """One edit, as the table makes it."""
+    """One edit, as a box of the filters makes it."""
     s.page.EDIT[0]["gain"] = gain
     s.page.live_update()
 
@@ -70,6 +70,25 @@ def test_a_profile_that_a_device_has_on_follows_the_edits(eq_screen, tmp_path, c
     check("live edit: the next edit goes into the file too, with no second message", second == (True, 1), second)
     check("live edit: Undo changes puts the profile's file back byte for byte and the filters as they were, says "
           "so, and goes", undone == (True, 3.0, False, "Restored previous EQ for “Live”"), undone)
+
+
+def test_a_gain_typed_in_its_box_follows(eq_screen, tmp_path, check):
+    # (2026-12-04: the gain box of each slider, the table's gain box before)
+    page = eq_screen.page
+    pid = _profile(eq_screen, tmp_path, "Typed")
+    was = _raw(eq_screen, pid)
+    page.manual_from_profile(pid)
+    _quiet(eq_screen)
+    box = page.editor.control("Filter 1 gain (dB)")
+    box.setText("-4.5")
+    box.textEdited.emit("-4.5")
+    box.editingFinished.emit()
+    eq_screen.wait_for(lambda: b"Gain -4.5 dB" in _raw(eq_screen, pid), 5)
+    typed = (b"Gain -4.5 dB" in _raw(eq_screen, pid), page.live_undo_btn.isVisible())
+    page.live_undo_btn.click()
+    _quiet(eq_screen)
+    check("live edit: a gain typed in a filter's gain box goes into the file of the profile that a device has on, "
+          "and Undo changes puts the file back", typed == (True, True) and _raw(eq_screen, pid) == was, typed)
 
 
 def test_a_profile_that_no_device_has_on_stays(eq_screen, tmp_path, check):

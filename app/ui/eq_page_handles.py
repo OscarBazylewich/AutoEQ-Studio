@@ -3,11 +3,11 @@
 middle: half its gain), with its number (over it; under it at the graph's top). Drag one: left and right its
 frequency, up and down its gain; the mouse wheel over it: its Q; right-click it: its type, Remove.
 Double-click the graph where there's no handle: a new peak there (with no EQ shown, it starts one by hand). While a
-handle is held only what follows it changes (the EQ's curves, the numbers, the table's values, Listen's sound) and the
+handle is held only what follows it changes (the EQ's curves, the numbers, the sliders' values, Listen's sound) and the
 graph's scale stays as it was until it's let go: a scale that moved under the pointer made the handle run away from
 it. A full draw asked for meanwhile (curves loaded in the background, a timer) waits for the let-go too: it would take
 the handle away from under the pointer. An EQ in a profile that a device has on plays each change there too, in every
-app (sync_applied). The table and the sliders stay the way in by keyboard.
+app (sync_applied). The sliders and their boxes stay the way in by keyboard.
 EqHandles is a plain class (no __init__, no signals); EqPage (ui/eq_page.py) joins it with the other parts.
 """
 import math
@@ -111,7 +111,7 @@ class EqHandles:
         return self.editor.limits.clamp("edit." + key, v)
 
     def handle_moved(self, h):
-        """A handle held and moved: its filter's frequency and gain, within the filter table's limits (the handle kept
+        """A handle held and moved: its filter's frequency and gain, within the filter editor's limits (the handle kept
         there), then what follows it, soon (LIGHT_MS)."""
         if getattr(self, "_placing", False) or h.i >= len(self.EDIT):
             return
@@ -137,7 +137,7 @@ class EqHandles:
             self._light_timer.start()
 
     def follow(self):
-        """What follows a held handle (or the mouse wheel): the EQ's curves, the numbers, the table's values and
+        """What follows a held handle (or the mouse wheel): the EQ's curves, the numbers, the sliders' values and
         Listen's sound; nothing drawn again, so the handle in hand stays and the scale doesn't move."""
         run, r = self.current()
         if not r:
@@ -206,7 +206,7 @@ class EqHandles:
 
     def handle_menu(self, i, screen_pos):
         """Right-click on a handle: Peak, Low shelf, High shelf (its type with the check mark), then Remove. No On (the
-        user's answer, 2026-11-08: the On tick box of the table and of Sliders turns a filter off)."""
+        user's answer, 2026-11-08: the On tick box under each slider turns a filter off)."""
         if i >= len(self.EDIT):
             return
         import shiboken6
@@ -234,7 +234,7 @@ class EqHandles:
 
     def _remove_filter(self, i):
         if i < len(self.EDIT):
-            self.editor.delete(i, x=False)  # (as the table's ✕: said with Undo)
+            self.editor.delete(i, x=False)  # (as the ✕ under its slider: said with Undo)
 
     def eq_graph_clicked(self, ev):
         """A double-click on the EQ graph where there's no handle: a new peak there."""

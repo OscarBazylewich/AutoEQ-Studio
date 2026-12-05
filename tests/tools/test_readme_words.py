@@ -12,7 +12,7 @@ def test_readme_words_of_update_and_the_filters(check):
     with open(os.path.join(paths.PROJECT, "README.txt"), encoding="utf-8") as fh:
         text = " ".join(fh.read().split())
     check("readme: the On tick box disables a filter, and the message of Update has its rule",
-          "the On tick box of the table disables a filter" in text
+          "the On tick box under a slider disables a filter" in text
           and "(a maximum of 3 names for each group, and the number of other devices)" in text
           and "If Equalizer APO uses AutoEQ Studio, all other connected devices with Equalizer APO use the change "
           "immediately." in text and "A device with its EQ off to compare uses the change when its EQ is on again."

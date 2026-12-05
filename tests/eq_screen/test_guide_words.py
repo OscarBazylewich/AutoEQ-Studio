@@ -1,5 +1,5 @@
 """The words of the Guide of Make an EQ (ui\\guide_eq.py), read from its source: the text of the steps tells what On
-in the table, Copy and Open the Saved EQs folder do. Of an f-string, its fixed parts are read ("X" for each value).
+under a slider, Copy and Open the Saved EQs folder do. Of an f-string, its fixed parts are read ("X" for each value).
 The source of the module that the page (the eq_screen fixture) loaded is read."""
 import ast
 import inspect
@@ -42,8 +42,8 @@ def test_guide_words_of_the_filters_and_the_files(eq_screen, check):
     # check of the literal words of 2026-11-12).
     copy_parts = [re.split(r",? and Open the Saved EQs folder", s[re.search(r"\bCopy\b", s).start():])[0]
                   for s in sentences if re.search(r"\bCopy\b[^.]*\bclipboard\b", s)]
-    check("guide: On in the table disables a filter; Open the Saved EQs folder opens the folder, not Copy",
-          any("On in the table" in s and "disables a filter" in s for s in sentences)
+    check("guide: On, under its slider, disables a filter; Open the Saved EQs folder opens the folder, not Copy",
+          any("On, under its slider," in s and "disables a filter" in s for s in sentences)
           and bool(copy_parts) and all("clipboard" in p and "folder" not in p for p in copy_parts)
           and any(re.search(r"Open the Saved EQs folder opens\b", s) for s in sentences),
-          (copy_parts, [s for s in sentences if "Copy" in s or "On in the table" in s]))
+          (copy_parts, [s for s in sentences if "Copy" in s or "On, under its slider," in s]))

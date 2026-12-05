@@ -59,9 +59,8 @@ control's own parent (measured), and its place and shape come from the style, no
 A control with no padding at its sides (the property flush: the tabs in a card or a window, whose words start at the
 left edge of the labels under them) has its frame further out at its left and right (FLUSH, side_margin): at MARGIN,
 the frame's lines touched the words (2026-11-17). The frame keeps clear of the other controls of the tab's row, so
-it is less far out when one is near (Your filters' Table and Sliders were 6 px apart: 4 px; they are 14 px apart
-now, as on the result card). The tracer's tabs take no keyboard focus (trace_window.py's _no_focus), so they get no
-frame (measured with real Tab keys, 2026-11-17).
+it is less far out when one is near (two tabs 6 px apart: 4 px). The tracer's tabs take no keyboard focus
+(trace_window.py's _no_focus), so they get no frame (measured with real Tab keys, 2026-11-17).
 """
 import weakref
 

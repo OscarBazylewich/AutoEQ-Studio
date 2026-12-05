@@ -1,8 +1,8 @@
 """Make an EQ's graph while you edit the filters (a part of EqPage, ui/eq_page.py; the user's ask, 2026-10-27: changing
 a slider or a table's value far below the graph, its result couldn't be seen): a copy of the graph (the target, your
 IEM, with the EQ) floating over the page while the graph itself is out of sight, out of the way of what you're
-changing: in the empty part at the right of the filters' table when it fits there, else at the top of what the page
-shows, or at its bottom when the control in use is up there.
+changing: at the top of what the page shows, or at its bottom when the control in use is up there. (Until
+2026-12-04 it went beside the filters' table when it fitted there: the table went, the sliders fill that part.)
 
 It shows as soon as the filters are in sight and the graph is not (the user's ask, 2026-11-30: it waited for an edit
 of the filters), and follows each edit (the page's draw, and a handle held on the EQ graph: follow); it goes when the
@@ -31,7 +31,6 @@ LIVE_W, LIVE_H = 560, 250  # (its size: the graph's shape at a glance, over the 
 MIN_W, MIN_H = 320, 180    # (the smallest size you can give it: the curves and the numbers still read)
 EDGE = 12                  # (from the edges of what the page shows)
 GRIP = 8                   # (px at each edge that give it a size: the card's own margin, no part of it is there)
-BESIDE_MIN_W = 400         # (beside the filters' table it may be this narrow: the curves still read)
 MOVE_TIP = "Drag: move · Drag edge: resize · Double-click: automatic place and size"
 _CURSORS = {"l": Qt.SizeHorCursor, "r": Qt.SizeHorCursor, "t": Qt.SizeVerCursor, "b": Qt.SizeVerCursor,
             "lt": Qt.SizeFDiagCursor, "rb": Qt.SizeFDiagCursor, "rt": Qt.SizeBDiagCursor, "lb": Qt.SizeBDiagCursor}
@@ -250,7 +249,7 @@ class EqLive:
 
     def watch_for_live_graph(self):
         """The page's filters are made: from now each scroll and each new size of the page's view or of the filters (a
-        filter added: the part beside the table is then tall enough) gives the floating graph its place, or shows
+        filter added) gives the floating graph its place, or shows
         that it goes."""
         area = self.page_area
         area.verticalScrollBar().valueChanged.connect(lambda _v: self.place_live_graph())
@@ -303,27 +302,10 @@ class EqLive:
         under = seen.intersected(over)
         return under.width() * under.height() * 2 < seen.width() * seen.height()
 
-    def _beside_the_table(self, vp, r, w, h):
-        """The floating graph's place in the empty part at the right of the filters' table, as far up as that part and
-        what the page shows let it be, narrower than w if that part is (to BESIDE_MIN_W); None if it does not fit there
-        (a narrow window, few filters, the Sliders view).
-        Shown without an edit, at the top of what the page shows it stayed over All results… and the result's line."""
-        ed = self.editor
-        if ed.view() != "table" or not ed.isVisible():
-            return None
-        e = QRect(ed.mapTo(vp, QPoint(0, 0)), ed.size())
-        table_right = ed.table.mapTo(vp, QPoint(0, 0)).x() + ed.table.width()
-        w = min(w, e.right() - table_right - EDGE)
-        top, bottom = max(e.top(), r.top() + EDGE), min(e.bottom(), r.bottom() - EDGE)
-        if w < BESIDE_MIN_W or bottom - top + 1 < h:
-            return None
-        return QRect(e.right() - w + 1, top, w, h)
-
     def place_live_graph(self):
         """Where the floating graph goes now, or that it goes: none while the graph is in sight, or with the filters
         out of sight and Adjust…'s window closed, or no room. Its place: the one you gave it (live_graph_place), kept
-        inside what the page shows; else beside the filters' table if it fits there; else at the top of what the
-        page shows, right-aligned, or at its bottom when the control in use (or, with none, the filters) is under the
+        inside what the page shows; else at the top of what the page shows, right-aligned, or at its bottom when the control in use (or, with none, the filters) is under the
         top place; with Adjust…'s window open, a corner clear of that window if there is one.
         None while a job runs if that place is over Cancel."""
         lg = getattr(self, "live_graph", None)
@@ -357,20 +339,17 @@ class EqLive:
             held = rect_of(focus) if focus is not None and self.editor.isAncestorOf(focus) else None
             x = r.right() - EDGE - w + 1
             places = [QRect(x, EDGE, w, h), QRect(x, r.bottom() - EDGE - h + 1, w, h)]
-            beside = self._beside_the_table(vp, r, w, h)
             if over is not None:  # (clear of Adjust…'s window: the left corners too; else where the least is under it)
                 places += [QRect(EDGE, EDGE, w, h), QRect(EDGE, r.bottom() - EDGE - h + 1, w, h)]
                 under = lambda p: p.intersected(over).width() * p.intersected(over).height()
                 places = [p for p in places if not p.intersects(over)] or [min(places, key=under)]
-                beside = beside if beside is not None and not beside.intersects(over) else None
             # (clear of the filters if it can be, the top first; else clear of the control in use; else where it
             # covers the least of them: with the filters at the top of what's shown, it went over the sliders beside
             # the one held)
             editor = rect_of(self.editor) if editor_seen > 0.0 else QRect()
             clear = ([p for p in places if not p.intersects(editor)]
                      or [p for p in places if held is not None and not p.intersects(held)])
-            pick = beside or (clear[0] if clear else
-                              min(places, key=lambda p: (p.intersected(editor).height(), places.index(p))))
+            pick = clear[0] if clear else min(places, key=lambda p: (p.intersected(editor).height(), places.index(p)))
         # (never over Cancel while a job runs: in a window 841 px wide the top place covered all 90 px of Cancel, and
         # no click could stop the job: measured, 2026-11-16. run() and _poll_job place it again)
         if self.cancel_btn.isVisible() and pick.intersects(rect_of(self.cancel_btn)):

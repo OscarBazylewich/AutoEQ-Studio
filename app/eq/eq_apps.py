@@ -5,7 +5,7 @@ Each app is one of:
                 within them (the app becomes a layout: layouts.DEVICES "app:<key>")
   "graphic"     fixed bands: only their gains are fitted, within the app's range and steps (layouts.FIXED "app:<key>")
   "curve"       the app takes a whole response curve (a GraphicEQ line or an impulse response): any filters
-and says which of the app's files it takes (exports.FORMATS; None: typed in by hand from the filter table).
+and says which of the app's files it takes (exports.FORMATS; None: typed in by hand from the filter editor).
 
 Limits are only what the app's maker (its source code, manual, help pages or store listing) states, with the source
 in "source". A limit nobody states is left out, so the app's own measured limits (settings.LIMITS) apply there.

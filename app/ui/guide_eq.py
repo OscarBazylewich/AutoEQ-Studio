@@ -365,26 +365,25 @@ def eq_steps(page):
             yield from api.at(page.count_combo, 0.5, 0.5, 900)
 
     def edit_demo(api):
-        t = page.editor.table
-        box = t.cellWidget(0, 4) if t.rowCount() else None
-        if box is None:
+        box = page.editor.control("Filter 1 gain (dB)")
+        if box is None or not page.EDIT:
             yield 300
             return
-        api.say("Change a value: the numbers and the graph change with it")
+        api.say("Enter a gain: its slider, the numbers and the graph follow")
         old = [dict(x) for x in page.EDIT]
-        try:
-            v = float(box.text())
-        except ValueError:
-            v = 0.0
+        page.no_trial = True  # (a demo never reaches a device: a profile that a device has on doesn't follow it)
+        v = page.EDIT[0]["gain"]
         new = round(v - 2 if v > 0 else v + 2, 1)
         yield from api.type(box, f"{new:g}", keep=True, hold=200)
         page.EDIT[0]["gain"] = new
+        page.editor.show_values()  # (the slider at the gain typed; the box keeps the demo's words over it)
         page.live_update()
 
         def back():
             page.EDIT[:] = old
             page.editor.rebuild()
             page.live_update()
+            page.no_trial = False
         api.undo(back)
         lg = getattr(page, "live_graph", None)
         if lg is not None and lg.isVisible():
@@ -394,13 +393,7 @@ def eq_steps(page):
             yield from api.at(lg.close_btn, 0.5, 0.5, 1200, say="Its ✕ hides it, with Undo in the message")
         else:
             yield 1400
-        if not features.shown("sliders"):
-            return
-        api.say("Or as sliders: a graphic EQ, with the gain of each filter filled from 0 dB")
-        yield from api.click(page.view_btns["sliders"])
-        was = page.sw.s.get("filters_view", "table")
-        page.set_view("sliders", remember=False)
-        api.undo(lambda: page.set_view(was, remember=False))
+        api.say("A slider for each filter: its gain, filled from 0 dB")
         api.spot_on(page.editor)
         yield 1500
         knobs = page.editor.knobs()
@@ -452,7 +445,7 @@ def eq_steps(page):
 
     def drag_actions():
         """The EQ graph's step: the first filter's handle dragged (right and up or down: its frequency and gain, the
-        table and the numbers following), then where a double-click adds one. Put back after."""
+        sliders and the numbers following), then where a double-click adds one. Put back after."""
         from PySide6.QtCore import QPointF
         from ui.eq_page_handles import handle_y
         if not page.EDIT or not getattr(page, "_handles", None):
@@ -490,7 +483,7 @@ def eq_steps(page):
         return [{"drag": lambda: page.eqplot, "from": frac(x0, y0), "to": frac(x1, y1), "set": put, "undo": back,
                  "label": words, "ms": 1300,
                  "say": "Drag a handle: left and right for its frequency, up and down for its gain"},
-                {"at": lambda: page.editor, "x": 0.5, "y": 0.15, "say": "The table, the numbers and Listen change with it"},
+                {"at": lambda: page.editor, "x": 0.5, "y": 0.15, "say": "The sliders, the numbers and Listen change with it"},
                 {"at": lambda: page.eqplot, "x": 0.9, "y": 0.2,
                  "say": "The mouse wheel on a handle: its Q. Right-click: its type, Remove"},
                 {"at": lambda: page.eqplot, "x": 0.12, "y": 0.8,
@@ -540,8 +533,8 @@ def eq_steps(page):
         # its height without the card, and EQ method with Pasted filters was 64 px shorter for a moment)
         for _ in range(6):
             QApplication.sendPostedEvents(None, QEvent.LayoutRequest)
-        yield from api.at(page.editor.table, 0.5, 0.75, 1500, say="The new filter (1 kHz, 0 dB) is in the table of "
-                                                                  "Your result")
+        new = page.editor.control(f"Filter {len(page.EDIT)} gain slider") or page.editor
+        yield from api.at(new, 0.5, 0.5, 1500, say="The new filter (1 kHz, 0 dB) is in Your result")
         yield from api.at(page.res_title, 0.1, 0.5, 1500, say="A manual EQ in Your result: you add filters, then "
                                                               "you save it or use it on a device")
         yield from api.at(page.hand_close, 0.5, 0.5, 1500, say="Close: Your result shows the previous EQ again")
@@ -785,18 +778,18 @@ def eq_steps(page):
         {"chapter": "3 · Calculate and check", "title": "Edit the filters",
          "target": lambda: [page.editor, page.live_check],
          "before": result_before, "after": result_after, "ready": has_curves,
-         "text": lambda: "Change a filter in the table or with the sliders: the numbers and the graph follow. "
-                         "“Show the graph while you edit” shows a copy of the graph when it is out of sight. "
+         "text": lambda: "Drag a filter's slider or knobs, or enter its gain, frequency or Q in a box: the graph "
+                         "follows. “Show the graph while you edit” shows a copy of the graph when it is out of sight. "
                          "Drag the copy to move it, and drag its edge to change its size. Undo all "
                          "shows the calculated filters again." + example(),
          "demo": [{"run": edit_demo, "say": "Change a value: the numbers and the graph change with it"},
-                  {"at": lambda: page.editor.table.cellWidget(0, 6) or page.editor,
+                  {"at": lambda: page.editor.control("Remove filter 1") or page.editor,
                    "say": "✕ removes a filter, with Undo in the message"}]},
         {"chapter": "3 · Calculate and check", "title": "Edit on the EQ graph", "target": lambda: page.eqplot,
          "before": result_before, "after": result_after, "ready": has_curves,
          "text": lambda: "Each filter has a numbered handle on the EQ graph, below the graph: drag it for frequency "
                          "and gain. The mouse wheel on a handle changes its Q, and a right-click gives its type "
-                         "and Remove. Double-click an empty spot to add a filter; On in the table disables a "
+                         "and Remove. Double-click an empty spot to add a filter; On, under its slider, disables a "
                          "filter." + example(),
          "demo": lambda: drag_actions()},
         {"chapter": "3 · Calculate and check", "title": "Save it, or use it on a device",

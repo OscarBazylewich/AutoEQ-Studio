@@ -1,45 +1,51 @@
-"""Editing filters: a table or sliders over the same list (AutoEQ Local's result card, natively).
+"""Editing filters: sliders over the list (AutoEQ Local's result card, natively; its table went on 2026-12-04, the user:
+Sliders is the one view).
 
-Table: per filter on/off, type (Peak, Low shelf, High shelf), frequency, gain and Q (checked as typed against the EQ
-part's limits for edits: edit.freq, edit.gain, edit.q; red and not used when wrong, moved to the limit on leaving),
-and ✕ to delete it; Tab goes through each row's controls, then to the control after the table. Sliders: one per
-filter: its gain by dragging, arrow keys or the wheel (0.1 dB steps), double-click for 0 dB; under it a knob for its
-frequency and one for its Q (the user, 2026-12-02: after three ways drawn), each with its box for an exact value; the
-pre-amp in its own column (set for you).
+One column per filter, as a graphic EQ (2026-10-27): its number, its gain in a box, its slider (drag, arrow keys or
+the wheel: 0.1 dB steps; double-click for 0 dB), under it a knob for its frequency and one for its Q (the user,
+2026-12-02: after three ways drawn), each with its box, then its type, On and ✕. Every box is checked as typed
+against the EQ part's limits for edits (edit.freq, edit.gain, edit.q): red and not used when wrong, moved to the limit
+on leaving. A box and its slider or knob follow each other at once. The pre-amp in its own column (set for you).
 changed is emitted after every edit (the caller works out the error, pre-amp and graph again); the caller calls
 rebuild() after it changes the list itself (adds or sorts filters; delete() rebuilds by itself, and says it with Undo
 through say(text, undo=…));
-show_values() puts the values back in the boxes and sliders without making anything again or saying it changed (a
-filter dragged on the EQ graph, ui/eq_page_handles.py). The editor is as tall as the view shown (a short table leaves
-no empty band under it).
-Its look is the theme's (ui\\theme_sheet.py's eq_windows, by the object names eqw…): the table's boxes a little apart
-without grid lines, Type's heading at the left over its drop-downs' words (the numbers' headings centred over them),
-✕ as Windows 11's subtle buttons. The Sliders view is a graphic EQ's (2026-10-27): its sliders (_Slider), knobs
-(_Knob), the pre-amp's bar (_Meter), the dB scale (_Scale) and the lines across them (_SliderGrid) draw themselves in
-the theme's colours, as the app's own sliders look; each filter's number as its handle on the EQ graph has it.
+show_values() puts the values back in the boxes, sliders and knobs without making anything again or saying it changed
+(a filter dragged on the EQ graph, ui/eq_page_handles.py). The editor is as tall as its columns.
+Its parts draw themselves in the theme's colours, as the app's own sliders look: the sliders (_Slider), knobs
+(_Knob), the pre-amp's bar (_Meter), the dB scale (_Scale) and the lines across them (_SliderGrid); each filter's
+number as its handle on the EQ graph has it.
 """
 import math
 
-from PySide6.QtCore import QEvent, QPointF, QRectF, QSignalBlocker, QSize, QTimer, Qt, Signal
+from PySide6.QtCore import QPointF, QRectF, QSignalBlocker, QSize, QTimer, Qt, Signal
 from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPen
-from PySide6.QtWidgets import (QAbstractItemView, QAbstractSlider, QCheckBox, QGridLayout, QHBoxLayout, QHeaderView,
-                               QLabel, QLineEdit, QScrollArea, QSlider, QStackedWidget, QStyle, QStyleOptionButton,
-                               QTableWidget, QToolButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractSlider, QCheckBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QScrollArea,
+                               QSlider, QStyle, QStyleOptionButton, QToolButton, QVBoxLayout, QWidget)
 
-from ui import theme
+from ui import help_window, theme
 from ui.eq_page_parts import tab_order
 from ui.forms import Limits, number_text
 from ui.search_combo import SearchCombo
 
 TYPES = [("PK", "Peak"), ("LSQ", "Low shelf"), ("HSQ", "High shelf")]
-SLIDERS_HEIGHT = 500  # (the Sliders view at most, with its sideways scroll bar: never one up and down)
-TYPE_W, NUMBER_W = 130, 100  # (px: the table's Type column and each number column)
-TABLE_MOST = 560  # (px: the table at most; more rows scroll in it)
-EMPTY = "No filters. Click Add filter."  # (the gray line of both views with no filters, UI-RULES 21)
+SLIDERS_HEIGHT = 500  # (the sliders at most, with their sideways scroll bar: never one up and down)
+EMPTY = "No filters. Click Add filter."  # (the gray line with no filters, UI-RULES 21)
 
 
 def _hz(v):
     return f"{v / 1000:g}k" if v >= 1000 else f"{v:g}"
+
+
+def gain_text(v):
+    """A gain as its box shows it: with its sign and at least one decimal ("+2.5", "-3.0", "+0.0"), all the decimals
+    of one typed ("+3.25")."""
+    v = float(v) or 0.0  # (no "-0.0")
+    return f"{v:+.1f}" if round(v, 1) == v else "+" * (v > 0) + number_text(v)
+
+
+def _shown(key, v):
+    """A value as its box shows it."""
+    return gain_text(v) if key == "gain" else number_text(v)
 
 
 class FilterEditor(QWidget):
@@ -55,53 +61,10 @@ class FilterEditor(QWidget):
         self._removals = 0         # (forget_removed counts up: an Undo made before it does nothing)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
-        self.stack = QStackedWidget()
-        self.table = QTableWidget(0, 7)
-        self.table.setObjectName("eqwFilters")  # (its look: ui\theme_sheet.py's eq_windows)
-        self.table.setShowGrid(False)  # (each row's boxes stand a little apart instead, as Windows 11's rows)
-        self.table.setAccessibleName("Filters")
-        self.table.setHorizontalHeaderLabels(["On", "#", "Type", "Frequency (Hz)", "Gain (dB)", "Q", ""])
-        # (Type's heading at the left, over its drop-downs' words, as Windows 11's tables have them: centred, it sat in
-        # the middle of its column, 2026-10-23; the number columns' headings stay centred, as their values are)
-        self.table.horizontalHeaderItem(2).setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        self.table.verticalHeader().hide()
-        self.table.setSelectionMode(QAbstractItemView.NoSelection)
-        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        # (Tab goes through the rows' controls in the window's own sequence, where _build_table puts them, and then to
-        # the control after the table. With Qt's own Tab in a table, the focus went from cell to cell, and from the
-        # last cell to the first again: Tab never left the table, the focus was on no control in each row's first 2
-        # cells, and no On box got it, 2026-11-16)
-        self.table.setTabKeyNavigation(False)
-        # (each column only as wide as necessary, the table at the left: on a wide window a number box was 250 px wide
-        # and ✕ far from its row's values; the UI audit, 2026-11-08)
-        h = self.table.horizontalHeader()
-        h.setSectionResizeMode(QHeaderView.Fixed)
-        for c in (0, 1, 6):
-            h.setSectionResizeMode(c, QHeaderView.ResizeToContents)
-        self.table.ensurePolished()
-        fm = QFontMetrics(h.font())  # (a column never narrower than its title: "Frequency (Hz)" was cut)
-        for c, w in ((2, TYPE_W), (3, NUMBER_W), (4, NUMBER_W), (5, NUMBER_W)):
-            h.resizeSection(c, max(w, fm.horizontalAdvance(self.table.horizontalHeaderItem(c).text()) + 32))
-        # (the table as wide as its columns, without a scroll bar across: the width was read before Qt had sized the
-        # columns to their boxes, 10 px too narrow, so a bar across showed, took the rows' room and the ✕ was cut;
-        # a code review, 2026-11-10. Now kept to the columns each time one changes size, the bar up and down's room
-        # in it when the rows need one)
-        self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        h.sectionResized.connect(lambda *_a: self._fit_width())
-        self.table.setCornerWidget(QWidget())  # (the corner between two scroll bars: Qt's own was white in light)
-        self.table_box = QWidget()
-        tb = QHBoxLayout(self.table_box)
-        tb.setContentsMargins(0, 0, 0, 0)
-        tb.addWidget(self.table)
-        tb.addStretch(1)
-        self.stack.addWidget(self.table_box)
-        from ui.window_parts import EmptyText
-        self.empty = EmptyText(self.table, EMPTY)
         self.sliders_scroll = QScrollArea()
         self.sliders_scroll.setWidgetResizable(True)
         self.sliders_scroll.setFixedHeight(SLIDERS_HEIGHT)
-        self.stack.addWidget(self.sliders_scroll)
-        lay.addWidget(self.stack, 0, Qt.AlignTop)  # (in a taller window: at the top)
+        lay.addWidget(self.sliders_scroll, 0, Qt.AlignTop)  # (in a taller window: at the top)
 
     # ---------------------------------------------------------------- the list
     def set_filters(self, filters, preamp_text="0.0"):
@@ -109,26 +72,16 @@ class FilterEditor(QWidget):
         self.preamp_text = preamp_text
         self.rebuild()
 
-    def set_view(self, view):
-        self.stack.setCurrentIndex(1 if view == "sliders" else 0)
-        self.rebuild()
-
-    def view(self):
-        return "sliders" if self.stack.currentIndex() == 1 else "table"
-
     def rebuild(self):
         had = self._focus_name()
-        if self.view() == "sliders":
-            self._build_sliders()
-        else:
-            self._build_table()
+        self._build_sliders()
         self._focus_again(had)
 
     def _focus_name(self):
         """The name of the row's or column's control that has the focus ("Remove filter 2", "Filter 2 on"), or None.
         A rebuild deletes it, and the focus went to no control (a keyboard user's place lost, 2026-11-13)."""
         w = self.window().focusWidget()
-        if w is None or w is self.table or not self.isAncestorOf(w):
+        if w is None or not self.isAncestorOf(w):
             return None
         return w.accessibleName() or None
 
@@ -142,12 +95,16 @@ class FilterEditor(QWidget):
         if num is not None and int(num) > 1:
             names.append(name.replace(num, str(int(num) - 1), 1))
         for n in names:
-            w = next((c for c in self.findChildren(QWidget) if c.accessibleName() == n and c.isVisibleTo(self)), None)
+            w = self.control(n)
             if w is not None:
                 w.setFocus(Qt.OtherFocusReason)
                 return
         if self.empty_focus is not None and self.empty_focus.isVisible():
             self.empty_focus.setFocus(Qt.OtherFocusReason)
+
+    def control(self, name):
+        """The control of that name in the columns ("Filter 2 gain (dB)", "Remove filter 2"), or None."""
+        return next((c for c in self.findChildren(QWidget) if c.accessibleName() == name and c.isVisibleTo(self)), None)
 
     def _edited(self):
         self.changed.emit()
@@ -157,8 +114,7 @@ class FilterEditor(QWidget):
         filter back in its place (UI-RULES 20: it came back only with Undo all, which also lost every other edit)."""
         if x:  # (the focus on the ✕ clicked, which a click doesn't give a tool button: after the rebuild it is on the
             # next filter's ✕ (rebuild), so the message shows at the filters, not at a control far from them)
-            w = next((c for c in self.findChildren(QToolButton) if c.accessibleName() == f"Remove filter {i + 1}"
-                      and c.isVisibleTo(self)), None)
+            w = self.control(f"Remove filter {i + 1}")
             if w is not None:
                 w.setFocus(Qt.MouseFocusReason)
         filters = self.filters
@@ -187,91 +143,7 @@ class FilterEditor(QWidget):
         putting a removed filter back would show it twice."""
         self._removals += 1
 
-    # ---------------------------------------------------------------- the table
-    def _build_table(self):
-        t = self.table
-        t.setRowCount(0)
-        for i, f in enumerate(self.filters):
-            t.insertRow(i)
-            on = QCheckBox()
-            on.setAccessibleName(f"Filter {i + 1} on")
-            on.setChecked(f.get("enabled", True) is not False)
-            on.toggled.connect(lambda v, f=f, i=i: (f.__setitem__("enabled", v), self._dim(i), self._edited()))
-            on.installEventFilter(self)  # (its row into the table's sight when Tab gives it the focus: eventFilter)
-            cell = QWidget()
-            cl = QHBoxLayout(cell)
-            cl.setContentsMargins(11, 0, 0, 0)  # (under its heading, “On”: the headings' room at the sides, 11 px)
-            cl.addWidget(on)
-            t.setCellWidget(i, 0, cell)
-            num = QLabel(str(i + 1))
-            num.setAlignment(Qt.AlignCenter)
-            t.setCellWidget(i, 1, num)
-            typ = SearchCombo()
-            for k, name in TYPES:
-                typ.addItem(name, k)
-            typ.sort_items(pinned=1)  # ("Peak" on top, the user's ask: TYPES starts with it)
-            typ.setCurrentIndex(max(0, typ.findData(f.get("type", "PK"))))
-            typ.setAccessibleName(f"Filter {i + 1} type")
-            typ.activated.connect(lambda _x, f=f, typ=typ: (f.__setitem__("type", typ.currentData()), self._edited()))
-            t.setCellWidget(i, 2, typ)
-            for c, key in ((3, "freq"), (4, "gain"), (5, "q")):
-                box = QLineEdit(number_text(f[key]))
-                box.setAccessibleName(f"Filter {i + 1} " + {"freq": "frequency (Hz)", "gain": "gain (dB)", "q": "Q"}[key])
-                box.setAlignment(Qt.AlignCenter)
-                lim = self.limits.text("edit." + key)
-                box.setToolTip(f"Allowed: {lim}" if lim else "")
-                box.textEdited.connect(lambda text, f=f, key=key, box=box: self._typed(f, key, box))
-                box.editingFinished.connect(lambda f=f, key=key, box=box: self._edit_finished(f, key, box))
-                t.setCellWidget(i, c, box)
-            x = QToolButton()
-            theme.mark(x, quiet=True)  # (a row's ✕: every list's one look, UI-RULES 18)
-            x.setText("✕")
-            # (no tooltip: the text survey, 2026-11-24. In every list ✕ removes the item. The name is for a screen
-            # reader, and the editor finds the control by it after a rebuild)
-            x.setAccessibleName(f"Remove filter {i + 1}")
-            x.clicked.connect(lambda _=False, i=i: self.delete(i))
-            t.setCellWidget(i, 6, x)
-            self._dim(i)
-        for i in range(t.rowCount()):  # (in the theme's sizes before the columns are sized to them)
-            for c in (0, 6):
-                t.cellWidget(i, c).ensurePolished()
-        for c in (0, 1, 6):
-            t.resizeColumnToContents(c)
-        t.resizeRowsToContents()
-        rows = sum(t.rowHeight(i) for i in range(t.rowCount())) or 44  # (no filters: room for the line that says so)
-        need = t.horizontalHeader().height() + rows + 2 * t.frameWidth() + 2
-        height = min(TABLE_MOST, need)
-        self._rows_scroll = need > height  # (more rows than its height: the bar up and down needs its room)
-        t.setFixedHeight(height)
-        self._fit_width()
-        self.stack.setFixedHeight(height)  # (as tall as the table: the Sliders view's height left no empty band)
-        self.empty.refresh()
-        # (the new rows' controls directly after the table in the Tab sequence, row by row: Qt puts new controls at
-        # the end of the window's sequence, after the controls under the table)
-        tab_order(t)
-
-    def eventFilter(self, obj, ev):
-        """Tab gave the focus to a row's On box: the table shows that row (with more rows than its height, the box
-        was out of its sight). Qt does this for a control that is a cell's own widget, as the row's other controls
-        are; the On box is in a holder, for its place under its heading. Not for a click: the row would move under
-        the pointer."""
-        if ev.type() == QEvent.FocusIn and ev.reason() in (Qt.TabFocusReason, Qt.BacktabFocusReason):
-            self.table.setCurrentIndex(self.table.indexAt(obj.parentWidget().geometry().center()))
-        return False
-
-    def _fit_width(self):
-        """The table as wide as its columns, and the bar up and down when its rows need one (_build_table)."""
-        t = self.table
-        bar = t.style().pixelMetric(QStyle.PM_ScrollBarExtent, None, t) if getattr(self, "_rows_scroll", False) else 0
-        t.setFixedWidth(t.horizontalHeader().length() + 2 * t.frameWidth() + 2 + bar)
-
-    def _dim(self, i):
-        off = self.filters[i].get("enabled", True) is False
-        for c in range(1, 6):
-            w = self.table.cellWidget(i, c)
-            if w:
-                w.setEnabled(not off)
-
+    # ---------------------------------------------------------------- the boxes
     @staticmethod
     def _read(box):
         try:
@@ -280,8 +152,8 @@ class FilterEditor(QWidget):
             return None
 
     def _mark(self, box, msg):
-        """A box red with the problem as its tooltip (msg), or as usual again (None). The usual tooltip (the limits;
-        in the Sliders view the filter too) is kept on the box while the problem shows, and put back with the next
+        """A box red with the problem as its tooltip (msg), or as usual again (None). The usual tooltip (the filter
+        and the limits) is kept on the box while the problem shows, and put back with the next
         correct value: before 2026-11-24 the problem stayed as the tooltip of a correct value."""
         box.setProperty("bad", True if msg else None)
         box.style().unpolish(box)
@@ -312,27 +184,50 @@ class FilterEditor(QWidget):
             f[key] = c
             self.say(f"Adjusted to {number_text(c)} (allowed: {self.limits.text('edit.' + key)})")
             self._edited()
-        box.setText(number_text(f[key]))
+        box.setText(_shown(key, f[key]))
         self._mark(box, None)
 
     def knobs(self):
-        """The Sliders view's knobs, filter after filter: its frequency's, then its Q's."""
+        """The knobs, filter after filter: its frequency's, then its Q's."""
         return [k for pair in getattr(self, "_knobs", []) for k in pair.values()]
 
     def _turned(self, f, key, box, knob):
-        """A knob of the Sliders view turned: its filter's value, shown in its box."""
+        """A knob turned: its filter's value, shown in its box."""
         v = knob.number()
         f[key] = int(v) if key == "freq" and v == int(v) else v
         box.setText(number_text(f[key]))
         self._mark(box, None)
         self._edited()
 
+    def _slid(self, f, box, v):
+        """A gain slider moved (dragged, a key, the wheel, a double-click): its filter's gain, shown in its box."""
+        f["gain"] = round(v / 10, 1)
+        box.setText(gain_text(f["gain"]))
+        self._mark(box, None)
+        self._edited()
+
+    @staticmethod
+    def _slide_to(s, gain):
+        """The slider at a gain typed in its box, with nothing said (its own signal would write the box again while
+        it is typed in). A gain past the slider's ends shows at that end until the columns are made again."""
+        with QSignalBlocker(s):
+            s.setValue(int(round(gain * 10)))
+        s.update()
+
+    def _gain_finished(self, f, s):
+        """Enter in a gain box, or the box left: the slider at the gain; a gain past the scale's top (the scale is
+        made for the gains it has) makes the columns again with a taller scale, the focus where it is now (rebuild).
+        Not inside the box's own signal: the box goes with the rebuild."""
+        self._slide_to(s, f["gain"])
+        if round(abs(f["gain"]) * 10) > s.maximum():
+            QTimer.singleShot(0, self, self.rebuild)
+
     # ---------------------------------------------------------------- the sliders
     def _build_sliders(self):
-        """The Sliders view, as a graphic EQ (the user's ask, 2026-10-27: more polished): the dB at the left and a line
-        across at each, every filter a column (its number as on the EQ graph, its gain, its slider filled from 0 dB,
-        a knob and a box for its frequency and for its Q, its type, on and ✕), the pre-amp's column first (set for
-        you)."""
+        """The columns, as a graphic EQ (the user's ask, 2026-10-27: more polished): the dB at the left and a line
+        across at each, every filter a column (its number as on the EQ graph, its gain's box, its slider filled from
+        0 dB, a knob and a box for its frequency and for its Q, its type, on and ✕), the pre-amp's column first (set
+        for you)."""
         holder = _SliderGrid()
         g = QGridLayout(holder)
         g.setContentsMargins(4, 6, 12, 6)
@@ -342,8 +237,8 @@ class FilterEditor(QWidget):
         top = max(12.0, *(abs(f["gain"]) * 1.2 for f in self.filters)) if self.filters else 12.0
         top = float(min(top, max(abs(lim["min"]), lim["max"])))
         top = max(6.0, (int(top + 5.999) // 6) * 6)  # (a whole number of the scale's steps: its lines at the ends)
-        # rows: 0 the numbers, 1 the gain, 2 the sliders (the scale at their left), 3 the knobs of frequency and Q
-        # (each names itself: "Hz", "Q") with their boxes, 4 type, 5 on and ✕
+        # rows: 0 the numbers, 1 the gain's boxes, 2 the sliders (the scale at their left), 3 the knobs of frequency
+        # and Q (each names itself: "Hz", "Q") with their boxes, 4 type, 5 on and ✕
         for row, name in ((1, "Gain (dB)"), (4, "Type"), (5, "On")):
             lab = QLabel(name)
             theme.mark(lab, role="muted")
@@ -366,8 +261,7 @@ class FilterEditor(QWidget):
         # (set apart from the filters by a line and room on its sides, so its bar reads as a meter: Gemini's finding 19)
         g.setColumnMinimumWidth(1, max(cap.sizeHint().width(), COLUMN_W) + 2 * PRE_ROOM)
         holder.apart = 1
-        self.slider_vals = []
-        self._slider_rows = []  # (per filter: its gain's words, its slider, its frequency and Q boxes: show_values)
+        self._slider_rows = []  # (per filter: its gain's box, its slider, its frequency and Q boxes: show_values)
         self._knobs = []        # (per filter: {"freq": its knob, "q": its knob})
         eq = theme.graph_colours()["eq"]
         for i, f in enumerate(self.filters):
@@ -380,26 +274,35 @@ class FilterEditor(QWidget):
             theme.mark(num, role="muted")
             num.setAccessibleName(f"Filter {i + 1}")
             g.addWidget(num, 0, col, Qt.AlignHCenter)
-            val = QLabel(f"{f['gain']:+.1f}")
-            val.setObjectName("eqwGainValue")  # (semibold: theme_sheet's eq_windows)
-            val.setAlignment(Qt.AlignCenter)
-            if not on:
-                theme.mark(val, role="muted")
-            g.addWidget(val, 1, col)
+            # (its gain's box, typed in as the frequency's and the Q's boxes, with the same limits; the slider under
+            # it follows a value typed, and the box the slider. Made before the slider: Tab goes from it to the slider)
+            gbox = QLineEdit(gain_text(f["gain"]))
+            gbox.setAccessibleName(f"Filter {i + 1} gain (dB)")
+            gbox.setAlignment(Qt.AlignCenter)
+            gbox.setFixedWidth(KNOB_BOX_W)
+            lim_text = self.limits.text("edit.gain")
+            gbox.setToolTip(f"Filter {i + 1} gain" + (f" ({lim_text})" if lim_text else ""))
+            help_window.tag(gbox, "#sliders")
+            gbox.setEnabled(on)
+            g.addWidget(gbox, 1, col, Qt.AlignHCenter)
             s = _Slider()
             s.setObjectName("eqwGain")
-            s.setAccessibleName(f"Filter {i + 1} gain (dB)")
+            s.setAccessibleName(f"Filter {i + 1} gain slider")
             s.setRange(int(round(-top * 10)), int(round(top * 10)))
             s.setValue(int(round(f["gain"] * 10)))
             s.setSingleStep(1)
             s.setPageStep(10)
             s.setEnabled(on)
             s.setToolTip(f"Filter {i + 1} gain · double-click: 0 dB · arrow keys: ±0.1 dB")
-            s.valueChanged.connect(lambda v, f=f, val=val: (f.__setitem__("gain", round(v / 10, 1)),
-                                                             val.setText(f"{v / 10:+.1f}"), self._edited()))
+            help_window.tag(s, "#sliders")
+            s.valueChanged.connect(lambda v, f=f, box=gbox: self._slid(f, box, v))
+            gbox.textEdited.connect(lambda _t, f=f, box=gbox: self._typed(f, "gain", box))
+            gbox.textEdited.connect(lambda _t, f=f, s=s: self._slide_to(s, f["gain"]))
+            gbox.editingFinished.connect(lambda f=f, box=gbox: self._edit_finished(f, "gain", box))
+            gbox.editingFinished.connect(lambda f=f, s=s: self._gain_finished(f, s))
             g.addWidget(s, 2, col, Qt.AlignHCenter)
             holder.last = s
-            # (frequency and Q: a knob each, side by side, and under it its box, typed in as in the table, with the
+            # (frequency and Q: a knob each, side by side, and under it its box, typed in as the gain's, with the
             # same limits. The two knobs are made first: Tab goes through them, then through the boxes)
             part = QWidget()
             kg = QGridLayout(part)
@@ -439,7 +342,7 @@ class FilterEditor(QWidget):
                 box.textEdited.connect(lambda _t, f=f, key=key, knob=knob: knob.set_number(f[key]))
                 box.editingFinished.connect(lambda f=f, key=key, knob=knob: knob.set_number(f[key]))
             g.addWidget(part, 3, col, Qt.AlignHCenter)
-            self._slider_rows.append((val, s, boxes["freq"], boxes["q"]))
+            self._slider_rows.append((gbox, s, boxes["freq"], boxes["q"]))
             self._knobs.append(knobs)
             typ = _TypeBox()
             for k, name in TYPES:
@@ -483,28 +386,29 @@ class FilterEditor(QWidget):
         # user, 2026-12-02. They shared the card's width before: one filter was in the middle, far from its dB scale)
         g.setColumnStretch(len(self.filters) + 2, 1)
         self.sliders_empty = None
-        if not self.filters:  # (the table's gray line, in the room right of the pre-amp: the view was blank there)
+        if not self.filters:  # (the gray line, in the room right of the pre-amp: it was blank there)
             from ui.window_parts import EmptyText
             room = QWidget()
             g.addWidget(room, 0, 2, 6, 1)
             g.setColumnStretch(2, 1)
             self.sliders_empty = EmptyText(room, EMPTY, count=lambda: len(self.filters))
         self.sliders_scroll.setWidget(holder)
-        tab_order(self.sliders_scroll)  # (the new columns' controls directly after the view, as _build_table's rows)
+        # (the new columns' controls directly after the view in the Tab sequence: Qt puts new controls at the end of the
+        # window's sequence, after the controls under the view)
+        tab_order(self.sliders_scroll)
         self._fit_sliders()
 
     def _fit_sliders(self):
-        """The Sliders view as high as its rows, and its sideways scroll bar when it shows (the UI audit, 2026-11-08:
-        an empty band was under them)."""
+        """The view as high as its rows, and its sideways scroll bar when it shows (the UI audit, 2026-11-08: an empty
+        band was under them)."""
         holder = self.sliders_scroll.widget()
-        if holder is None or self.view() != "sliders":
+        if holder is None:
             return
         need = holder.sizeHint().height() + 2 * self.sliders_scroll.frameWidth()
         if holder.sizeHint().width() > self.sliders_scroll.viewport().width() > 0:
             need += self.sliders_scroll.horizontalScrollBar().sizeHint().height()
         need = min(need, SLIDERS_HEIGHT)
         self.sliders_scroll.setFixedHeight(need)
-        self.stack.setFixedHeight(need)
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
@@ -521,29 +425,21 @@ class FilterEditor(QWidget):
     def show_values(self):
         """Every filter's values shown again where they are (a filter dragged on the EQ graph): nothing made again and
         no edit said (a box being typed in is left as it is)."""
-        if self.view() == "sliders":
-            for f, knobs in zip(self.filters, getattr(self, "_knobs", [])):
-                for key, knob in knobs.items():
-                    knob.set_number(f[key])
-            for f, (val, s, fbox, qbox) in zip(self.filters, getattr(self, "_slider_rows", [])):
-                with QSignalBlocker(s):
-                    if s.minimum() <= round(f["gain"] * 10) <= s.maximum():
-                        s.setValue(int(round(f["gain"] * 10)))
-                val.setText(f"{f['gain']:+.1f}")
-                for box, key in ((fbox, "freq"), (qbox, "q")):
-                    if box is not None and not box.hasFocus():
-                        box.setText(number_text(f[key]))
-            return
-        t = self.table
-        for i, f in enumerate(self.filters[:t.rowCount()]):
-            for c, key in ((3, "freq"), (4, "gain"), (5, "q")):
-                box = t.cellWidget(i, c)
-                if box is not None and not box.hasFocus():
-                    box.setText(number_text(f[key]))
+        for f, knobs in zip(self.filters, getattr(self, "_knobs", [])):
+            for key, knob in knobs.items():
+                knob.set_number(f[key])
+        for f, boxes in zip(self.filters, getattr(self, "_slider_rows", [])):
+            gbox, s = boxes[0], boxes[1]
+            with QSignalBlocker(s):
+                if s.minimum() <= round(f["gain"] * 10) <= s.maximum():
+                    s.setValue(int(round(f["gain"] * 10)))
+            for box, key in ((gbox, "gain"), (boxes[2], "freq"), (boxes[3], "q")):
+                if not box.hasFocus():
+                    box.setText(_shown(key, f[key]))
 
     def set_preamp_text(self, text):
         self.preamp_text = text
-        if getattr(self, "pre_label", None) is not None and self.view() == "sliders":
+        if getattr(self, "pre_label", None) is not None:
             self.pre_label.setText(text)
             self.pre_meter.set_value(self._read_db(text))
 
@@ -855,7 +751,7 @@ class _Scale(QWidget):
 
 
 class _SliderGrid(QWidget):
-    """The Sliders view's page: under its parts, a line across at each dB the scale marks (0 dB a little stronger),
+    """The sliders' page: under its parts, a line across at each dB the scale marks (0 dB a little stronger),
     from the scale to the last slider, so the gains can be read and compared as on a graphic EQ."""
 
     def __init__(self):

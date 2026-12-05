@@ -601,17 +601,6 @@ class EqCards:
         # (the filters' tools, the card's widest row: in a narrower window the tick box on a second line; in a plain
         # row they made the page scroll sideways)
         tools = placed(v, WrapRow())
-        self.view_btns = {}
-        for key, name in (("table", "Table"), ("sliders", "Sliders")):
-            b = QPushButton(name)
-            b.setCheckable(True)
-            theme.mark(b, nav=True, flush=True)  # (its words at the card's left edge, as every tab's: the UI audit)
-            b.clicked.connect(lambda _=False, k=key: self.set_view(k))
-            tools.addWidget(b)
-            features.gate(b, "sliders")  # (with Sliders hidden the table is the one view: no tabs)
-            tools.space(8)
-            self.view_btns[key] = b
-        tools.space(12)
         # (Add filter and Undo all have no tooltip: their names tell what they do; the text survey, 2026-11-24)
         for text, symbol, fn, tip in (("Add filter", "add", self.add_filter, ""),
                                       ("Sort", "sort", self.sort_filters, "Sort filters by frequency"),

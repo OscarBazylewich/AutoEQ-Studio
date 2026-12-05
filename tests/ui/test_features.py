@@ -33,6 +33,10 @@ def test_the_settings_selection(check):
     check("features: Custom's keys that aren't features are left out",
           features.read({"features": {"mode": "custom", "on": ["history", "nothing"]}})
           == ("custom", frozenset({"history"})), "")
+    # (Sliders was a feature until 2026-12-04, when the sliders became the filters' one view)
+    check("features: a selection kept with Sliders still loads, without it",
+          features.read({"features": {"mode": "custom", "on": ["sliders", "trace"]}})
+          == ("custom", frozenset({"trace"})) and "sliders" not in features.KEYS, "")
     new, old = {}, {"features": {"mode": "custom", "on": ["trace"]}}
     features.first_start(new)
     features.first_start(old)

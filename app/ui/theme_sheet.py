@@ -378,17 +378,11 @@ def eq_screen(t, img):
 
 
 def eq_windows(t, img):
-    """Make an EQ's own windows: the filter editor, All results, Compare, History. Their controls by object names
-    of their own (eqw…): the filter table's boxes a little apart (the table has no grid lines) and its headings 3 px
-    further in, so Type's (at the left) starts where its drop-downs' words do, inside their border and padding (the
-    centred ones stay centred over their values); the Sliders view's gains in semibold (its sliders, scale and pre-amp
-    draw themselves in the theme's colours: filter_editor.py); the error grid's corner as its headings; room at the left
-    of the tables' cells, so their words start under their headings (All results' grid and table, Compare's
-    numbers and filters: Windows 11's table look, no grid lines)."""
+    """Make an EQ's own windows: All results, Compare, History (the filter editor's sliders, scale and pre-amp draw
+    themselves in the theme's colours: filter_editor.py). Their controls by object names of their own (eqw…): the
+    error grid's corner as its headings; room at the left of the tables' cells, so their words start under their
+    headings (All results' grid and table, Compare's numbers and filters: Windows 11's table look, no grid lines)."""
     return f"""
-    QTableWidget#eqwFilters QLineEdit, QTableWidget#eqwFilters QComboBox {{ margin: 1px 2px; }}
-    QTableWidget#eqwFilters QHeaderView::section {{ padding-left: 11px; padding-right: 11px; }}
-    QLabel#eqwGainValue {{ font-weight: 600; }}
     QTableWidget#eqwGrid QTableCornerButton::section {{ background: {t['card']}; border: none;
         border-bottom: 1px solid {t['line']}; }}
     QTableWidget#eqwNumbers::item, QTableWidget#eqwGrid::item,

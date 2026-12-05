@@ -166,7 +166,7 @@ One column, from the top to the bottom:
   of the result tells you this. If the limits of your EQ app stop this, the line shows the error and its
   frequencies.
   For FxSound (1.2.14 or later), Best fit calculates one EQ for each band count (5, 10, 15, 20 and 31): select one
-  in Number of filters. With 5 or 10 bands, set each band of FxSound to the frequency in the filter table.
+  in Number of filters. With 5 or 10 bands, set each band of FxSound to the frequency in Your result.
   Manual: you make the EQ. Start from: an empty EQ, a copy of the selected EQ, an EQ file, pasted filters or a
   device's profile. An EQ file can be from Equalizer APO, AutoEq, squig.link, Room EQ Wizard ("Export filter settings
   as text") or Peace (a preset). An empty EQ: click Start, or Add filter (beside Start) for its first filter. An EQ
@@ -202,9 +202,9 @@ One column, from the top to the bottom:
     - "Number of filters": the best result for each number of filters. For FxSound, the list has one result for
       each band count ("10 bands"). "All results…" shows each result that the app tried, with a grid of the error
       for each filter count and maximum Q (not for FxSound).
-    - The filters, to edit: a table, or Sliders (a graphic EQ). Each slider shows the gain of its filter from 0 dB, on
-      a dB scale. Under each slider, a knob sets the frequency and a knob sets the Q: drag it up or down, or type the
-      number in the box under it. It also has Undo all. ✕ removes a filter (Undo is
+    - The filters, to edit, as a graphic EQ. Each slider shows the gain of its filter from 0 dB, on a dB scale: drag
+      it, or type the gain in the box above it. Under each slider, a knob sets the frequency and a knob sets the Q:
+      drag it up or down, or type the number in the box under it. It also has Undo all. ✕ removes a filter (Undo is
       in the message). When the filters are on the screen and the graph is not, a copy of the graph is above the page.
       The copy is not on the control that you change. If you clear "Show the graph while you edit", the copy does
       not show. The ✕ of the copy clears it too (Undo is in the message). Drag the copy to move it, and drag its
@@ -221,13 +221,13 @@ One column, from the top to the bottom:
                        other devices). It has Undo.
     Keep to compare    adds it to the EQs to compare of this IEM (on the graph as a dashed line, and in Listen)
   The EQ graph (below the graph) also edits the filters. Each filter has a handle there, with its number from the
-  table, on its curve at its frequency:
+  sliders, on its curve at its frequency:
     - Drag a handle left or right to change its frequency.
     - Drag it up or down to change its gain.
     - Turn the mouse wheel on it to change its Q.
-    - Right-click it for Peak, Low shelf, High shelf and Remove (the On tick box of the table disables a filter).
+    - Right-click it for Peak, Low shelf, High shelf and Remove (the On tick box under a slider disables a filter).
     - Double-click where there is no handle to add a filter.
-  The curves, the numbers, the table and Listen change while you drag. The scale does not change until you release
+  The curves, the numbers, the sliders and Listen change while you drag. The scale does not change until you release
   the handle. If a device uses the EQ (after Use on device, or a profile from "Edit in Make an EQ"), each change goes
   to that device while you edit, in all apps. Then Undo changes (at the right of the filters' tools) puts back the EQ
   from before your changes.

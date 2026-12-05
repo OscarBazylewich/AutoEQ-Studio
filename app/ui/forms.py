@@ -42,7 +42,7 @@ def fmt_list(a, dash="-"):
 
 
 def number_text(v):
-    """A number as a box shows it: 0.5, 16000, 0.00005 (never 5e-05). Public: the filter table shows its numbers
+    """A number as a box shows it: 0.5, 16000, 0.00005 (never 5e-05). Public: the filter editor shows its numbers
     the same way."""
     if not isinstance(v, float):
         return str(v)
@@ -564,7 +564,7 @@ class Form(QWidget):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(10)
-        if tabs:  # (the tabs in the app's look: Table / Sliders, Find…'s sources; the page as high as its own cells)
+        if tabs:  # (the tabs in the app's look, as Find…'s sources; the page as high as its own cells)
             self.tab_row = placed(lay, QHBoxLayout())
             self.tab_row.setSpacing(20)
             self.tab_row.addStretch(1)

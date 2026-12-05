@@ -2,13 +2,11 @@
 keys and clicks (QTest, on the window's native part, as Windows sends them) and what shows read from the pixels of the
 window's picture: Tab shows the frame on Calculate; Space on Calculate starts the job and the frame shows on Cancel,
 which the page gives the focus (UI-RULES 30), then on Calculate again when the job is done; after a click on Calculate
-none of that shows; a ✕ button and a drop-down list in the first row of the filter table have a whole frame (the
-table's view has no room above that row); the filter editor's sliders keep their own ring; the graph that floats
-over the page is above the frame; the Guide shows no frame on the page under it, and the frame is back at its end
-when a key ended it; in each window of the page (Find…, Sources, History, All results, Which
-measurement, the wait for a picture, the tracer, a question) each control that gets the frame has it, whole, with the
-keyboard in use; Table and Sliders of the result card have the frame 8 px out at their sides; one move of the
-focus takes less than 1 ms. One page for the file (the eq_screen fixture).
+none of that shows; a ✕ button and a drop-down list in the first column of the sliders have a whole frame; the
+filter editor's sliders keep their own ring; the graph that floats over the page is above the frame; the Guide shows
+no frame on the page under it, and the frame is back at its end when a key ended it; in each window of the page
+(Find…, Sources, History, All results, Which measurement, the wait for a picture, the tracer, a question) each control that gets the frame has it, whole, with the
+keyboard in use; one move of the focus takes less than 1 ms. One page for the file (the eq_screen fixture).
 
 A click outside the menu of a button and a notch of the mouse wheel on a drop-down list: tests\\ui\\test_focus_frame.py
 (a QPushButton with its QMenu and a SearchCombo, as the page's Use on device and Target list, with the theme's own
@@ -21,7 +19,7 @@ import pytest
 from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QPushButton, QSlider, QToolButton, QWidget
+from PySide6.QtWidgets import QApplication, QPushButton, QSlider, QWidget
 
 from helpers import eqpage, qt
 
@@ -244,41 +242,33 @@ def test_tab_shows_it_on_calculate_and_space_on_cancel(eq_screen, qapp, check):
           "the keyboard was used: light and dark", seen == {"light": want, "dark": want}, seen)
 
 
-def test_the_first_row_of_the_filter_table(eq_screen, check):
-    from ui.search_combo import SearchCombo
+def test_the_first_column_of_the_sliders(eq_screen, check):
+    # (until 2026-12-04 the first row of the filter table, whose view had no room above it)
     page = eq_screen.page
     _quick(page)
     if not page.current()[1]:
         eqpage.quick_run(eq_screen)
-    page.set_view("table", remember=False)
     page.resize(1000, 900)
     qt.pump(150)
     page.activateWindow()
     _mouse_up(page)
-    crosses = [b for b in page.editor.findChildren(QToolButton) if b.text() == "✕" and b.isVisible()]
-    types = [c for c in page.editor.findChildren(SearchCombo) if c.isVisible()]
+    ed = page.editor
     seen = {}
-    # (Tab reaches the ✕; from there Tab goes on in the table's next row, so the type's list of the first row is
-    # reached with Shift+Tab from the frequency box after it)
-    for name, w, reach in (("the ✕ of the first row", crosses[0] if crosses else None, _tab_to),
-                           ("the type of the first row", types[0] if types else None, _backtab_to)):
+    # (Tab reaches the ✕; the type's list is reached with Shift+Tab from the On tick box after it. A box takes no
+    # frame: its own line under it shows its focus)
+    for name, w, reach in (("the ✕ of the first column", ed.control("Remove filter 1"), _tab_to),
+                           ("the type of the first column", ed.control("Filter 1 type"), _backtab_to)):
         if w is None:
             seen[name] = "not there"
             continue
         got = reach(w)
         page.page_area.ensureWidgetVisible(w, 0, 120)
         qt.pump(60)
-        ring = _rings(page)
-        view = w.parentWidget()
-        seen[name] = {"a key got there": got, "frame, whole": _frame_on(w),
-                      "no room above it in the table's view": w.mapTo(view, QPoint(0, 0)).y() < 3,
-                      "the frame is in the table's view": bool(ring) and ring[0].parentWidget() is view}
-    want = {"a key got there": True, "frame, whole": True, "no room above it in the table's view": True,
-            "the frame is in the table's view": True}
-    check("eq page: the ✕ button (Tab) and the type's drop-down list (Shift+Tab) in the first row of the filter "
-          "table get the focus frame, whole on its four sides, in the table's view (the view has no room above its "
-          "first row: the frame's top line comes in to the view's edge)",
-          seen == {"the ✕ of the first row": want, "the type of the first row": want}, seen)
+        seen[name] = {"a key got there": got, "frame, whole": _frame_on(w)}
+    want = {"a key got there": True, "frame, whole": True}
+    check("eq page: the ✕ button (Tab) and the type's drop-down list (Shift+Tab) in the first column of the sliders "
+          "get the focus frame, whole on its four sides",
+          seen == {"the ✕ of the first column": want, "the type of the first column": want}, seen)
 
 
 def test_sliders_keep_their_own_ring_and_the_floating_graph_is_above(eq_screen, check):
@@ -291,7 +281,6 @@ def test_sliders_keep_their_own_ring_and_the_floating_graph_is_above(eq_screen, 
     page.activateWindow()
     _mouse_up(page)
     page.set_live_graph_on(True)
-    page.set_view("sliders", remember=False)
     qt.pump(100)
     area = page.page_area
     try:
@@ -305,19 +294,18 @@ def test_sliders_keep_their_own_ring_and_the_floating_graph_is_above(eq_screen, 
         qt.pump(120)
         lg = getattr(page, "live_graph", None)
         floats = lg is not None and lg.isVisible()
-        table_tab = page.view_btns["table"]
-        table_tab.setFocus(Qt.OtherFocusReason)  # (the keyboard is in use: the frame goes to a control of the page)
+        add_btn = page.editor.empty_focus  # (Add filter)
+        add_btn.setFocus(Qt.OtherFocusReason)  # (the keyboard is in use: the frame goes to a control of the page)
         qt.pump(60)
         ring = _rings(page)
         kids = area.viewport().findChildren(QWidget, options=Qt.FindDirectChildrenOnly)
         above = {"the graph floats": floats and lg.isVisible(),
                  "a frame on a control of the page": bool(ring) and (_frame_module() is not None
-                                                                     and _frame_module().framed() is table_tab),
+                                                                     and _frame_module().framed() is add_btn),
                  "both in the page's view": bool(ring) and ring[0].parentWidget() is area.viewport()
                  and lg is not None and lg.parentWidget() is area.viewport(),
                  "the graph is above the frame": bool(ring) and lg in kids and kids.index(lg) > kids.index(ring[0])}
     finally:
-        page.set_view("table", remember=False)
         page.undo_all()
         area.verticalScrollBar().setValue(0)
         qt.pump(80)
@@ -370,51 +358,6 @@ def test_the_guide_and_the_frame(eq_screen, check):
           "its next step; ended with Esc, the control of the page that gets the focus has the frame (the keyboard "
           "is in use); ended with a click on its ✕, there is no frame",
           all(all(d.values()) for d in seen.values()) and len(seen) == 2, seen)
-
-
-def _frame_out(w, got):
-    """How far out the focus frame is at w's left, top, right and bottom (px), with the frame whole on w in the
-    window's picture; else what is wrong."""
-    if not got:
-        return "Tab did not get there"
-    if not _frame_on(w):
-        return "no whole frame"
-    win = w.window()
-    ring, b = _rings(win)[0], _box(w)
-    g = QRect(ring.mapTo(win, QPoint(0, 0)), ring.size())
-    return [b.left() - g.left(), b.top() - g.top(), g.right() - b.right(), g.bottom() - b.bottom()]
-
-
-def test_table_and_sliders_on_the_result_card(eq_screen, check):
-    # (the user, 2026-11-17: Table and Sliders were 6 px apart in a window with the same editor, and 14 px apart on the
-    # result card. The frame of a tab keeps clear of the next tab, so it was 4 px out at their sides there: 1 px from
-    # the words)
-    page = eq_screen.page
-    _quick(page)
-    if not page.current()[1]:
-        eqpage.quick_run(eq_screen)
-    page.set_view("table", remember=False)
-    page.resize(1000, 900)
-    qt.pump(150)
-    page.activateWindow()
-    _mouse_up(page)
-    area = page.page_area
-    tabs = [page.view_btns["table"], page.view_btns["sliders"]]
-    seen = {}
-    try:
-        for b in tabs:
-            got = _tab_to(b)
-            area.ensureWidgetVisible(b, 0, 120)
-            qt.pump(60)
-            seen[b.text()] = _frame_out(b, got)
-    finally:
-        _mouse_in_use(page)
-        area.verticalScrollBar().setValue(0)
-        qt.pump(60)
-    check("eq page: on the result card a real Tab key shows the focus frame on Table and on Sliders whole, 8 px out at "
-          "its left and right, and 3 px out above and below (the frame keeps clear of the next tab: it was 4 px out "
-          "at the sides, 1 px from the words)",
-          all(seen.get(tab) == [8, 3, 8, 3] for tab in ("Table", "Sliders")), seen)
 
 
 @pytest.mark.timeout(600)

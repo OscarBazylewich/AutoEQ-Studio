@@ -108,6 +108,7 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
                'Double-click graph: add filter',
                'by-hand',
                'q'],
+ '#sliders': ['', 'by-hand', 'peaking-filter', 'shelf', 'q'],
  '#make-way': ['', 'by-hand'],
  '#by-hand': ['', 'by-hand', 'peaking-filter', 'shelf'],
  '#hand-start': ['', 'by-hand'],
@@ -142,7 +143,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'the filters to the target for your EQ app. You click '
                                     'Calculate. Manual: you set the filters. You select the '
                                     'start (Start from) and click Start (Import an EQ file… for an EQ file). Then you '
-                                    'change the filters on the EQ graph or in the table.',
+                                    'change the filters on the EQ graph or with the sliders.',
                                     'Your EQ app, above the tabs, is for the two tabs. The EQ stays in its limits, and '
                                     'Save filters writes its file. The card opens on the tab that you selected last. A '
                                     'manual EQ from Profiles shows Manual, and Calculate shows Automatic.']},
@@ -366,6 +367,19 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'number of filters (easier to enter) or a closer result. Some graphic EQ apps have '
                                     'more than one band count (FxSound). For these, the list has the best result for '
                                     'each band count.']},
+                          {'key': '#sliders',
+                           'title': 'Sliders (Your result)',
+                           'body': ['The filters of Your result, as a graphic EQ: a column for each filter. Its '
+                                    'number is the number of its handle on the EQ graph.',
+                                    'Drag a slider for the gain, or enter the gain in the box above it (e.g., -3 or '
+                                    '+2.5). Double-click a slider for 0 dB. The arrow keys move it by 0.1 dB.',
+                                    'Under each slider, a knob and a box for the frequency, and a knob and a box for '
+                                    'the Q. Drag a knob up or down. Then the type, On and ✕ (Remove, with Undo).',
+                                    'A box and its slider or knob follow each other. A value out of the limits of '
+                                    "Your EQ app turns the box red and isn't used. When you leave the box, it "
+                                    'moves to the limit.',
+                                    'The pre-amp at the left is set for you. A gain above the scale makes the scale '
+                                    'taller.']},
                           {'key': '#live-graph',
                            'title': 'Show the graph while you edit',
                            'body': ['This tick box is adjacent to the tools of the filters (on at the start). If you '
@@ -373,7 +387,6 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'change of the filters is necessary.',
                                     'The copy shows the target, your measurement and, in blue, your measurement with the EQ. It also '
                                     'shows the error and the pre-amp. It is not on the control that you change. It is '
-                                    'adjacent to the table of the filters if there is space. If not, it is '
                                     'at the top of the window, or at the bottom if the control is at the top. It '
                                     'follows each change. It closes when you scroll to the graph or to a part with no '
                                     'filters. Its ✕ (with Undo in the message) or this tick box disables it.',
@@ -387,18 +400,18 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': '#eq-graph',
                            'title': 'The EQ graph: edit on the curve',
                            'body': ['Below the graph: the EQ in Your result, with a handle for each filter. Each '
-                                    'handle has the number of its filter in the table. It is on the curve of its '
+                                    'handle has the number of its filter, as in the sliders. It is on the curve of its '
                                     'filter, at its frequency. For a shelf, it is at the center of the shelf.',
                                     'Drag a handle horizontally to change its frequency. Drag it vertically to change '
                                     'its gain. Turn the mouse wheel on a handle to change its Q (up: a higher Q). '
                                     'Right-click a handle for Peak, Low shelf, High shelf and Remove. The On tick box '
-                                    'of the table turns a filter off. Remove, as ✕ in the table, says so with Undo, '
+                                    'under a slider turns a filter off. Remove, as ✕ under a slider, says so with Undo, '
                                     'which puts the filter back. Double-click where there is no handle to add a '
                                     'filter. With no EQ, a manual EQ starts with it (the EQ graph tells you this).',
-                                    'While you drag, the curves, the values, the table and the sound of Listen change. '
+                                    'While you drag, the curves, the values, the sliders and the sound of Listen change. '
                                     'The scale does not change until you release the handle. You can use an EQ on a '
                                     'device (Use on device). Then it changes there too, in all '
-                                    'apps. The table and the sliders do the same with the keyboard.']},
+                                    'apps. The sliders and their boxes do the same with the keyboard.']},
                           {'key': '#live-apply',
                            'title': 'Undo changes (an EQ that a device uses)',
                            'body': ['An EQ can be in a profile that a device has on. This is so after Use on device, '

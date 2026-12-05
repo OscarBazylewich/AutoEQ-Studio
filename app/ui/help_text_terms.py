@@ -342,8 +342,8 @@ TERMS = [{'title': 'Curves and sound',
                      'title': 'A manual EQ',
                      'body': ['An EQ that you make (EQ method › Manual). Add filter starts an empty one, and '
                               'Import an EQ file… reads a file. Start reads the lines pasted in the Filters box. You '
-                              'add the filters. Then you set the frequency, gain and Q of each filter, in the table or '
-                              'with the sliders. You can start from an EQ file, pasted lines or a profile. The app '
+                              'add the filters. Then you set the frequency, gain and Q of each filter with its slider, '
+                              'knobs and boxes. You can start from an EQ file, pasted lines or a profile. The app '
                               'reads them as Equalizer APO plays them. Some shelves are at their corner frequency (“LS '
                               '… Q”, “LS 6dB” of Room EQ Wizard). It moves such a shelf to its center frequency. It '
                               'changes a slope or a width in octaves to the Q with the same sound.',
@@ -361,7 +361,7 @@ TERMS = [{'title': 'Curves and sound',
                               'for Save filters. The ⓘ after the label Your EQ app tells you its limits, with '
                               'a link to their source.',
                               'For apps without a file (Qudelix, FiiO, Moondrop…), enter the filters manually from '
-                              'the filter table. Save filters writes them as a text file (.txt). '
+                              'the boxes in Your result. Save filters writes them as a text file (.txt). '
                               '“Not in the list, or not sure”: no limits, saved as '
                               'an Equalizer APO file, which many apps read.'],
                      'see': ['load-eq', 'file-formats', 'layout', 'preamp']},
@@ -495,7 +495,7 @@ QUESTIONS = [{'id': 'q-error',
                        ['Check the seal and the tips first (less bass is the usual sign).',
                         'Use a different measurement of the model.',
                         'Compare the versions in Listen, with Same level on.',
-                        'Adjust the filters while you listen. You can edit the table and the sliders.']],
+                        'Adjust the filters while you listen. You can edit the sliders and their boxes.']],
               'see': ['unit-variation', 'seal', 'match-loudness']},
              {'id': 'q-yours',
               'q': 'A setting shows “custom”.',
@@ -527,7 +527,7 @@ QUESTIONS = [{'id': 'q-error',
              {'id': 'q-have-eq',
               'q': 'You have an EQ. Can the app make it better?',
               'body': ['Yes, manually. On the Manual tab, Start › Import an EQ file… loads its filters. Then '
-                       'change them in the table or with the sliders: the graph and the error change with them. '
+                       'change them with the sliders and their boxes: the graph and the error change with them. '
                        'A calculation does not start from your EQ.'],
               'see': ['by-hand']},
              {'id': 'q-load',
@@ -535,7 +535,7 @@ QUESTIONS = [{'id': 'q-error',
               'body': ['Select it as Your EQ app. '
                        'Save filters '
                        'writes its file to your Saved EQs folder (“Open the Saved EQs folder” in Your result). '
-                       'For apps without a file, type the filters from the table into the app.',
+                       'For apps without a file, enter the filters from the boxes in Your result into the app.',
                        'The steps for each app are in “Load the EQ in your EQ app” (the first link below).'],
               'see': ['load-eq', 'eq-app', 'file-formats']},
              {'id': 'q-graph',

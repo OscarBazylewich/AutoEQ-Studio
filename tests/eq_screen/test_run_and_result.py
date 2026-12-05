@@ -34,7 +34,7 @@ def test_run_button_makes_a_result(eq_screen, chain, check):
     chain.update(run=run, r=r)
     # was eq_checks.py:1533
     check("ui: the Run button makes a result: its numbers, its filters, the best for each count",
-          done and r and page.editor.table.rowCount() == len(r["filters"]) and page.count_combo.count() >= 1
+          done and r and len(page.editor.knobs()) == 2 * len(r["filters"]) and page.count_combo.count() >= 1
           and page.result_box.isVisible() and "dB" in page.chips["error"].text(), page.progress_text.text())
 
 
@@ -86,12 +86,13 @@ def test_runs_this_session_newest_first(eq_screen, chain, check):
 def test_max_q_and_the_sliders_view(eq_screen, chain, check):
     page = eq_screen.page
     page.show_result(page.run_result["pick"])  # (line 1827: the run's picked result shown again)
-    page.set_view("sliders")
     boxes = page.editor.sliders_scroll.widget().findChildren(QLineEdit)
-    page.set_view("table")
     # was eq_checks.py:1831
     check("review: the result shows Max Q; the Sliders view edits each filter's frequency and Q",
           page.chips["maxq"].text().startswith("Maximum Q") and len(boxes) >= 2 * len(page.EDIT), (page.chips["maxq"].text(), len(boxes)))
+    check("review: the sliders have a box for each filter's gain, frequency and Q",
+          len(boxes) == 3 * len(page.EDIT) and all(page.editor.control(f"Filter {i + 1} gain (dB)") in boxes
+                                                    for i in range(len(page.EDIT))), len(boxes))
 
 
 def test_tooltips_of_the_filter_tools(eq_screen, check):

@@ -31,8 +31,7 @@ def _gated(page):
             "Y range": page.yrange_combo, "All results…": page.all_btn,
             "Settings": st.fold,
             "More settings": st.adv, "Adjust…": st.adjust_btn, "Automatic": page.way_btns["auto"],
-            "Manual": page.way_btns["hand"], "Table": page.view_btns["table"],
-            "Sliders": page.view_btns["sliders"], "Blind test": L.blind_part}
+            "Manual": page.way_btns["hand"], "Blind test": L.blind_part}
 
 
 def test_simple_hides_the_less_used_parts_and_advanced_shows_them(eq_screen, check):
@@ -55,10 +54,10 @@ def test_simple_hides_the_less_used_parts_and_advanced_shows_them(eq_screen, che
                                                             page.listen.src)), "")
     check("features: Simple shows no handle on the EQ graph, and the EQ stays", handles > 0 and page._handles == []
           and page.current()[1] is not None, (handles, len(page._handles)))
-    page.set_view("sliders")
     page.set_way("hand")
-    check("features: a hidden tab is not gone to (the table and Automatic stay)",
-          page.view_btns["table"].isChecked() and page.way == "auto", page.way)
+    check("features: a hidden tab is not gone to (Automatic stays)", page.way == "auto", page.way)
+    check("features: Simple keeps the sliders of the filters (their one view since 2026-12-04)",
+          page.editor.isVisible() and page.editor.control("Filter 1 gain (dB)") is not None, "")
     page._fill_use_menu()
     rows = [a.text() for a in page.use_menu.actions()] + [a.menu().title() for a in page.use_menu.actions()
                                                           if a.menu()]

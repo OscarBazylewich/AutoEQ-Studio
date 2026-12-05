@@ -60,7 +60,7 @@ def _clean_filter(f):
         g[k] = v
         if not math.isfinite(g[k]):
             raise ValueError(f"{what} must be a number")
-        lim = settings.UI_LIMITS["edit." + k]  # (the filter table's own limits: Q 0 or 0 Hz would break an EQ app)
+        lim = settings.UI_LIMITS["edit." + k]  # (the filter editor's own limits: Q 0 or 0 Hz would break an EQ app)
         if not lim["min"] <= v <= lim["max"]:
             raise ValueError(f"{what} ({_plain(v)}) must be between {lim['min']:g} and {lim['max']:g}"
                              f"{' ' + lim['unit'] if lim.get('unit') else ''}")
@@ -95,7 +95,7 @@ _FORMATS_HINT = ("Use Equalizer APO format (Filter 1: ON PK Fc 100 Hz Gain 3 dB 
 def parse_filters(text, fs=eqtext.FS):
     """Filters from text a person pastes: Equalizer APO lines, or one filter per line as "frequency gain Q" (with the
     type first if it isn't a peaking filter: "LSQ 105 4 0.7"). Pre-amp lines, comments and switched-off filters are
-    skipped. Raises ValueError naming the line it can't read, or the filter outside the filter table's limits
+    skipped. Raises ValueError naming the line it can't read, or the filter outside the filter editor's limits
     ("Your filters: Filter 2: …": the filter's number, not its line. The owner kept these words in the text survey
     of 2026-11-24 and did not select the form with the line, so the limits are checked after all lines are read).
     (Make an EQ's "By hand" reads whole files with eqtext.read, which names what it leaves out instead.)"""
@@ -208,7 +208,7 @@ def note_change(app, filters, applied, past, preamp, notes):
         if app == "rockbox" and not past:
             why = "Q rounds to 0.1 steps"
         notes.append(f"{name}: {why}. This changes the EQ by up to {d[i]:.1f} dB (at around {_fmt_hz(f[i])}).")
-    # (only what the app's limits add: a pre-amp chosen too small by hand is the filter table's to show)
+    # (only what the app's limits add: a pre-amp chosen too small by hand is the filter editor's to show)
     clip = float(np.max(new)) + preamp - max(0.0, float(np.max(old)) + preamp) if len(new) else 0.0
     if clip > 0.05:
         notes.append(f"{name}: format limits cause up to {clip:.1f} dB of clipping. Lower the pre-amp by "
@@ -225,7 +225,7 @@ def _num(v, digits):
 
 def apo_text(cfg, filters, preamp, notes=None):
     """squiglink "Export" layout: readable by its Import, Equalizer APO, Peace and EasyEffects. Whole Hz unless a
-    frequency has decimals (typed in the filter table)."""
+    frequency has decimals (typed in the filter editor)."""
     qd = int(cfg["export"].get("q_decimals", 3))
     kind = {"PK": "PK", "LSQ": "LSC", "HSQ": "HSC"}
     applied, past = for_app("apo", filters, qd)

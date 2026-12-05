@@ -1,7 +1,7 @@
 """Make an EQ's EQ graph as a place to edit the filters (ui\\eq_page_handles.py, 2026-10-26): a handle for each filter
 on its own curve (a shelf's half way up), numbered, a switched-off one hollow; dragged with the mouse (real mouse
-events sent to the graph: the pointer itself never moves) its filter's frequency and gain follow, and the table and
-numbers with it, while the handle stays in hand and the scale stays put; let go, the graph is drawn again with it
+events sent to the graph: the pointer itself never moves) its filter's frequency and gain follow, and the sliders
+and numbers with it, while the handle stays in hand and the scale stays put; let go, the graph is drawn again with it
 there; the mouse wheel over one changes its Q; right-click gives its type, on or off and Delete; a double-click where
 there's none adds a filter (with no EQ shown, an EQ by hand begins with it). One page for the file (the eq_screen
 fixture)."""
@@ -15,7 +15,16 @@ FILTERS = [{"type": "PK", "freq": 1000, "gain": 4, "q": 1.0}, {"type": "LSQ", "f
 
 def _fresh(page):
     page.start_manual([dict(f) for f in FILTERS], "pasted", "Handles")
-    page.set_view("table", remember=False)
+
+
+def _box(page, name):
+    """Filter 1's box of that name in the sliders ("frequency (Hz)", "gain (dB)", "Q")."""
+    return page.editor.control(f"Filter 1 {name}")
+
+
+def _columns(page):
+    from PySide6.QtWidgets import QSlider
+    return len(page.editor.sliders_scroll.widget().findChildren(QSlider))
 
 
 def _px(page, x, y):
@@ -42,7 +51,7 @@ def test_handles_on_their_curves(eq_screen, check):
     got = [(round(h.pos().x(), 4), round(h.pos().y(), 4), h.label().toPlainText() if h.label() else "") for h in page._handles]
     off = page._handles[2].brush.color().name() != page._handles[0].brush.color().name()
     check("handles: one per filter of the EQ shown, on its own curve at its frequency (a shelf half way up: half its "
-          "gain), numbered as in the table; a switched-off one drawn hollow",
+          "gain), numbered as in the sliders; a switched-off one drawn hollow",
           got == [(3.0, 4.0, "1"), (2.0, 3.0, "2"), (round(math.log10(8000), 4), -1.5, "3")] and off, (got, off))
 
 
@@ -95,16 +104,16 @@ def test_dragging_a_handle(eq_screen, check):
         eqpage.qt.pump(gap)
         if k == 6:  # (as when curves loading in the background arrive mid-drag: their draw waits for the let-go)
             page.draw()
-    # (the table follows at most every 30 ms: its value caught up with the last move)
-    eqpage.qt.wait_for(lambda: page.editor.table.cellWidget(0, 3).text() == str(page.EDIT[0]["freq"]), 2)
+    # (the boxes follow at most every 30 ms: their value caught up with the last move)
+    eqpage.qt.wait_for(lambda: _box(page, "frequency (Hz)").text() == str(page.EDIT[0]["freq"]), 2)
     held = (page._handles == before, page.eqplot.getPlotItem().vb.viewRange()[1] == y_range, dict(page.EDIT[0]),
-            page.editor.table.cellWidget(0, 3).text(), page.editor.table.cellWidget(0, 4).text(),
+            _box(page, "frequency (Hz)").text(), _box(page, "gain (dB)").text(),
             page.chips["boost"].text())
     _mouse(page, QEvent.MouseButtonRelease, p1, Qt.NoButton, Qt.LeftButton)
     qapp.processEvents()
     f = page.EDIT[0]
     want = 10 ** 3.2
-    check("handles: dragged with the mouse, a filter's frequency and gain follow it (the table and numbers too) while "
+    check("handles: dragged with the mouse, a filter's frequency and gain follow it (the sliders and numbers too) while "
           "the same handle stays in hand and the scale stays put (a draw asked for meanwhile, e.g. curves loaded in "
           "the background, waits); let go, the graph is drawn again with it there",
           held[0] and held[1] and abs(f["freq"] - want) / want < 0.03 and abs(f["gain"] - 2.0) < 0.3
@@ -141,9 +150,9 @@ def test_mouse_wheel_changes_q(eq_screen, check):
                          Qt.NoModifier, Qt.NoScrollPhase, False)
         QApplication.sendEvent(vp, ev)
         qapp.processEvents()
-    check("handles: the mouse wheel over a handle changes its filter's Q (10 % a notch, up: narrower), the table "
-          "following", abs(page.EDIT[0]["q"] - 1.21) < 0.011 and page.editor.table.cellWidget(0, 5).text() == "1.21",
-          (page.EDIT[0], page.editor.table.cellWidget(0, 5).text()))
+    check("handles: the mouse wheel over a handle changes its filter's Q (10 % a notch, up: narrower), its Q box "
+          "following", abs(page.EDIT[0]["q"] - 1.21) < 0.011 and _box(page, "Q").text() == "1.21",
+          (page.EDIT[0], _box(page, "Q").text()))
 
 
 def test_right_click_menu(eq_screen, check):
@@ -157,11 +166,11 @@ def test_right_click_menu(eq_screen, check):
     shelf = page.EDIT[0]["type"]
     page.handle_menu(1, QPointF(10, 10))
     next(a for a in page.handle_menu_now.actions() if a.text() == "Remove").trigger()
-    # (the user's answer, 2026-11-08: no On in the menu; the On tick box of the table and of Sliders turns a filter off)
+    # (the user's answer, 2026-11-08: no On in the menu; the On tick box under each slider turns a filter off)
     check("handles: right-click shows the filter's type with its check mark, and no On; choosing changes it, and "
-          "Remove takes the filter away (the table and the handles follow)",
+          "Remove takes the filter away (the sliders and the handles follow)",
           ticked == ["Peak"] and "On" not in acts and shelf == "LSQ" and len(page.EDIT) == 2
-          and len(page._handles) == 2 and page.editor.table.rowCount() == 2, (ticked, list(acts), shelf, page.EDIT))
+          and len(page._handles) == 2 and _columns(page) == 2, (ticked, list(acts), shelf, page.EDIT))
 
 
 def test_remove_said_with_undo(eq_screen, check):
@@ -176,9 +185,9 @@ def test_remove_said_with_undo(eq_screen, check):
     said = (eq_screen.said[n:], eq_screen.undo_offered(), len(page.EDIT))
     eq_screen.undo()
     check("handles: Remove in a handle's menu says “Removed filter 2” with Undo, and Undo puts that filter back in its "
-          "place (the table and the handles follow)",
+          "place (the sliders and the handles follow)",
           said == (["Removed filter 2"], True, len(was) - 1) and page.EDIT == was and len(page._handles) == len(was)
-          and page.editor.table.rowCount() == len(was), (said, page.EDIT, was))
+          and _columns(page) == len(was), (said, page.EDIT, was))
 
 
 def test_double_click_adds_a_filter(eq_screen, check):

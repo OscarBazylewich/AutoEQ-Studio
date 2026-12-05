@@ -64,35 +64,44 @@ def _done(eq_screen):
 def test_a_click_on_calculate_keeps_the_page(eq_screen, check):
     page = eq_screen.page
     _quick(page)
+    # (a window 1100 px high, where all of the card fits: with the sliders only, since 2026-12-04, a card of 5
+    # filters is 922 px high, more than the view of a window 900 px high)
+    page.resize(1000, 1100)
+    qt.pump(200)
     bar = page.page_area.verticalScrollBar()
     at = _at_calculate(page)
     calc_y = page.run_btn.mapTo(page.page_area.viewport(), QPoint(0, 0)).y()
     seen = {}
-    QTest.mouseClick(page.run_btn, Qt.LeftButton, Qt.NoModifier, QPoint(10, 10))
-    seen["after the click"] = bar.value()
-    qt.pump(100)
-    seen["the run started"] = bar.value()
-    focus = QApplication.focusWidget()
-    cancel_seen = _in_sight(page, page.cancel_btn)
-    eq_screen.wait_for(lambda: page.progress.value() > 0 or page.run_btn.isEnabled(), 60)
-    seen["while it runs"] = bar.value()
-    done = _done(eq_screen)
-    seen["when it is done"] = bar.value()  # (the result card is scrolled to 0 ms after this)
-    qt.pump(150)
+    try:
+        QTest.mouseClick(page.run_btn, Qt.LeftButton, Qt.NoModifier, QPoint(10, 10))
+        seen["after the click"] = bar.value()
+        qt.pump(100)
+        seen["the run started"] = bar.value()
+        focus = QApplication.focusWidget()
+        cancel_seen = _in_sight(page, page.cancel_btn)
+        eq_screen.wait_for(lambda: page.progress.value() > 0 or page.run_btn.isEnabled(), 60)
+        seen["while it runs"] = bar.value()
+        done = _done(eq_screen)
+        seen["when it is done"] = bar.value()  # (the result card is scrolled to 0 ms after this)
+        qt.pump(150)
+        card_seen = _in_sight(page, page.result_box)
+        card = (bar.value(), page.result_box.mapTo(page.page_area.viewport(), QPoint(0, 0)).y(),
+                page.result_box.height(), page.page_area.viewport().height())
+        last_focus = QApplication.focusWidget()
+    finally:
+        page.resize(1000, 900)
+        qt.pump(200)
     check("eq page: a click on Calculate leaves the page where it was while the run goes on (it went to the page's "
           "top, to the Target row's Adjust…)",
           at > 0 and calc_y > 0 and done and set(seen.values()) == {at}, (at, calc_y, seen))
     check("eq page: while a run goes on, the keyboard focus is on its Cancel, in sight (it went to the Target row's "
           "Adjust…)", focus is page.cancel_btn and cancel_seen, (_name(focus), cancel_seen))
-    focus = QApplication.focusWidget()
     # (all of the card in sight, not only its top: the page is at Calculate, 200 px above the view's bottom, and the
     # card's top is under Calculate, so it was in sight with no scroll at all, and the check passed with the scroll to
-    # the result taken out; the test audit, 2026-11-25. All of the card fits in the view of 900 px:
+    # the result taken out; the test audit, 2026-11-25. All of the card fits in the view of 1100 px:
     # test_run_focus_in_sight.py)
     check("eq page: a run done, its result card is scrolled into sight, and the focus is on Calculate again",
-          _in_sight(page, page.result_box) and focus is page.run_btn,
-          (bar.value(), page.result_box.mapTo(page.page_area.viewport(), QPoint(0, 0)).y(), page.result_box.height(),
-           page.page_area.viewport().height(), _name(focus)))
+          card_seen and last_focus is page.run_btn, (*card, _name(last_focus)))
 
 
 def test_space_on_calculate_keeps_the_page(eq_screen, check, tmp_path):

@@ -1,5 +1,5 @@
-"""The focus in the filters' editor of Make an EQ (ui\\filter_editor.py's rebuild) when a filter's ✕ or the Sliders
-view's On tick box makes the rows again (2026-11-13, measured with the fault of Calculate: the page went to its top).
+"""The focus in the filters' editor of Make an EQ (ui\\filter_editor.py's rebuild) when a filter's ✕ or its On
+tick box makes the columns again (2026-11-13, measured with the fault of Calculate: the page went to its top).
 The rebuild deleted the control with the focus, and the focus went to no control (a keyboard user's place lost).
 Now the focus goes to the new control of the same name ("Remove filter 1": the next filter's ✕), else to
 the filter before it (the last filter's ✕), else to Add filter (no filters left). One page for the file (the
@@ -15,13 +15,11 @@ FILTERS = [{"type": "PK", "freq": f, "gain": g, "q": 1.0} for f, g in ((100, -2.
 
 @pytest.fixture
 def hand(eq_screen):
-    """An EQ by hand with 3 filters on the result card, in this view; the window active (a key goes to an active window
-    only)."""
+    """An EQ by hand with 3 filters on the result card; the window active (a key goes to an active window only)."""
     page = eq_screen.page
 
-    def make(view):
+    def make():
         page.start_manual([dict(f) for f in FILTERS], "pasted", "Focus")
-        page.set_view(view, remember=False)
         page.activateWindow()
         page.page_area.ensureWidgetVisible(page.editor, 0, 40)
         qt.pump(80)
@@ -44,7 +42,7 @@ def _press(page, name):
     bar = page.page_area.verticalScrollBar()
     at = bar.value()
     w.click()
-    qt.pump(120)  # (the Sliders view's On makes the rows again 0 ms later)
+    qt.pump(120)  # (On makes the columns again 0 ms later)
     QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)  # (the old rows gone, as Qt deletes them)
     qt.pump(30)
     return at, bar.value(), _said(QApplication.focusWidget())
@@ -58,12 +56,12 @@ def _said(w):
     return type(w).__name__, w.accessibleName() or (w.text() if hasattr(w, "text") else ""), w.isVisible()
 
 
-def test_table_x_gives_the_focus_to_the_next_filter(hand, check):
-    page = hand("table")
+def test_x_gives_the_focus_to_the_next_filter(hand, check):
+    page = hand()
     first = _press(page, "Remove filter 1")
     last = _press(page, "Remove filter 2")  # (2 filters left: the last one's ✕)
     only = _press(page, "Remove filter 1")  # (1 filter left)
-    check("filters: ✕ in the table gives the focus to the next filter's ✕, or to the filter before it for the last "
+    check("filters: ✕ gives the focus to the next filter's ✕, or to the filter before it for the last "
           "filter, or to Add filter when no filters are left; the page stays where it is (the focus went to no "
           "control)",
           [f[2] for f in (first, last, only)] == [("QToolButton", "Remove filter 1", True),
@@ -74,10 +72,10 @@ def test_table_x_gives_the_focus_to_the_next_filter(hand, check):
 
 
 def test_sliders_on_and_x_keep_the_focus(hand, check):
-    page = hand("sliders")
+    page = hand()
     on = _press(page, "Filter 2 on")
     x = _press(page, "Remove filter 3")
-    check("filters: in the Sliders view, On keeps the focus on the filter's new On tick box, and ✕ of the last filter "
+    check("filters: On keeps the focus on the filter's new On tick box, and ✕ of the last filter "
           "gives it to the filter before it; the page stays where it is (the focus went to no control)",
           on[2] == ("QCheckBox", "Filter 2 on", True) and x[2] == ("QToolButton", "Remove filter 2", True)
           and page.EDIT[1].get("enabled") is False and len(page.EDIT) == 2 and on[0] == on[1] and x[0] == x[1],
@@ -92,7 +90,7 @@ def test_a_focus_out_of_the_editor_stays_there(hand, check):
     from PySide6.QtCore import QPointF
     from PySide6.QtGui import QMouseEvent
     from PySide6.QtTest import QTest
-    page = hand("table")
+    page = hand()
     graph = page.eqplot
     page.page_area.ensureWidgetVisible(graph, 0, 40)
     qt.pump(50)

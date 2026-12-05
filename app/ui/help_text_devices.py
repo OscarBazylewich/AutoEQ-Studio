@@ -129,7 +129,7 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                {'key': '#prof-edit',
                                 'title': 'Edit in Make an EQ (Profiles)',
                                 'body': ['Edit in Make an EQ opens the selected profile in Make an EQ as a manual EQ. You '
-                                         'can change its filters in the table, in the sliders or on the graph, and '
+                                         'can change its filters with the sliders, their boxes or on the graph, and '
                                          'listen to it. A device that has this profile on plays each change while you '
                                          'edit, and Undo changes puts back the EQ from before. But some conditions can '
                                          'prevent this (refer to “Update a profile (Use on device)”). If no device has '

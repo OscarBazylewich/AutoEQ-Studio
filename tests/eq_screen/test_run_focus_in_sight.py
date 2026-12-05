@@ -67,17 +67,19 @@ def test_a_run_done_keeps_the_focus_and_the_cards_top_in_sight(eq_screen, check)
     _quick(page)
     seen, moved = {}, {}
     try:
-        for size in ((1000, 900), (1000, 768), (1000, 650)):
+        # (the card of 5 filters is 922 px high since 2026-12-04, the sliders only: all of it fits in the view of a
+        # window 1100 px high, not in one of 900 px)
+        for size in ((1000, 1100), (1000, 900), (1000, 768), (1000, 650)):
             d = _run_at(eq_screen, size)
             seen[size] = {"done": d["done"], "focus is Calculate": d["focus"] is page.run_btn,
                           "focus in sight": d["focus in sight"], "card top in sight": d["card top in sight"],
-                          "all the card in sight in the view of 900 px": size[1] != 900 or d["all the card in sight"]}
+                          "all the card in sight in the view of 1100 px": size[1] != 1100 or d["all the card in sight"]}
             moved[size] = (d["scrolled to"], d["at the end"])
     finally:
         page.resize(1000, 900)
         qt.pump(200)
     check("eq page: a run done, the result card is scrolled into sight with its top, and Calculate, with the focus, "
-          "stays in sight, in views of 900, 768 and 650 px (the card was centered, Calculate out of sight)",
+          "stays in sight, in windows of 1100, 900, 768 and 650 px (the card was centered, Calculate out of sight)",
           all(all(v.values()) for v in seen.values()), seen)
     # (2026-11-15, round 3: the page scrolled before Qt's last layout for the new result. After the scroll, the graph
     # above Calculate grew 19 px at the first run of a page, and the card moved 10 px up at each run)
@@ -124,7 +126,8 @@ def test_a_focus_out_of_sight_does_not_keep_the_card_away(eq_screen, check):
 
 def test_a_card_in_sight_keeps_the_page_where_it_is(eq_screen, check):
     # (2026-11-15, round 3: the verifier's mutation D4 took the page up to the card's end also when all the card was
-    # in sight: 192 px in a window of 1100 px. No test found it. A result first, so that the card is there)
+    # in sight: 192 px in a window of 1100 px. No test found it. A result first, so that the card is there. A window
+    # of 1300 px since 2026-12-04: the card of the sliders, 922 px, under Calculate did not fit in one of 1100 px)
     page = eq_screen.page
     _quick(page)
     area = page.page_area
@@ -132,7 +135,7 @@ def test_a_card_in_sight_keeps_the_page_where_it_is(eq_screen, check):
     try:
         if page.current()[1] is None:
             _run_at(eq_screen, (1000, 900))
-        page.resize(1000, 1100)
+        page.resize(1000, 1300)
         qt.pump(200)
         page.activateWindow()
         bar.setValue(page.run_btn.mapTo(area.widget(), QPoint(0, 0)).y() - 60)  # (Calculate at 60 px, the card under)

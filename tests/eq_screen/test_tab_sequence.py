@@ -1,10 +1,10 @@
 """The Tab sequence of Make an EQ's page (ui\\eq_page_parts.py's tab_order; found by the verifier of the focus work,
 2026-11-16: Tab on EQ method's last button gave the focus to the Target row's Adjust…, and the page went to its top, 597 px to 0, as a
 click on Calculate had). Qt puts a new control at the end of its window's Tab sequence, wherever it is on the page.
-The page makes Adjust…, Settings and More settings after the cards under them, and it makes the filters' rows, the
-versions' buttons and the rows of the EQs to compare again with each change: each came after the controls under it.
-In one more place the keys stopped: Qt's own Tab in the filters' table went from cell to cell and never left the
-table.
+The page makes Adjust…, Settings and More settings after the cards under them, and it makes the filters' columns,
+the versions' buttons and the rows of the EQs to compare again with each change: each came after the controls under
+it. In one more place the keys stopped: Qt's own Tab in the filters' table (gone since 2026-12-04) went from cell to
+cell and never left the table.
 What's checked, in each state of the page that a person can get: real Tab keys go down the page (never back up, nor
 back to the left in a row), stop at every control that shows, leave the page after its last control, and Shift+Tab
 goes the opposite way.
@@ -71,7 +71,7 @@ def _box(w, top):
 def _goes_back(page, a, b):
     """Why the step from control a to control b goes back on the page (None: it goes on). The two parts of their
     nearest common parent that hold them are compared: b's part is above a's part, or left of it in the same row. In
-    the Sliders view each filter is a column: there, b's part is left of a's part, or above it in the same column."""
+    the sliders each filter is a column: there, b's part is left of a's part, or above it in the same column."""
     inner = page.page_area.widget()
     up_a, up_b = [a], [b]
     for up in (up_a, up_b):
@@ -291,17 +291,18 @@ def test_tab_sequence_while_a_run_goes_on(eq_screen, check):
 
 @pytest.fixture(scope="module")
 def result(eq_screen):
-    """A result on the result card (a quick Best fit run, 3 and 5 filters), its filters as a table."""
+    """A result on the result card (a quick Best fit run, 3 and 5 filters), its filters on the sliders."""
     page = _open(eq_screen)
     eqpage.quick_run(eq_screen)
-    page.set_view("table", remember=False)
     return page
 
 
-def _rows(n):
-    """The names of the controls of n filters' rows in the table, as Tab goes through them."""
-    return [f"Filter {i} {part}" if part != "x" else f"Remove filter {i}" for i in range(1, n + 1)
-            for part in ("on", "type", "frequency (Hz)", "gain (dB)", "Q", "x")]
+PARTS = ("gain (dB)", "gain slider", "frequency knob", "Q knob", "frequency (Hz)", "Q", "type", "on", "x")
+
+
+def _columns(n):
+    """The names of the controls of n filters' columns, as Tab goes through them (in the table until 2026-12-04)."""
+    return [f"Filter {i} {part}" if part != "x" else f"Remove filter {i}" for i in range(1, n + 1) for part in PARTS]
 
 
 @pytest.mark.timeout(900)  # (the result made first, and a second run: each run allowed 180 s)
@@ -317,29 +318,27 @@ def test_tab_sequence_with_a_result(eq_screen, result, check):
             wrong[state] = bad
         return seq
     try:
-        seq = measure("the filters as a table")
-        # (through the table with real keys: from the table itself to the control after its last row)
+        seq = measure("the filters on the sliders")
+        # (through the columns with real keys: from the first filter's gain box to the control after the last column)
         names = [w.accessibleName() for w in seq]
-        table = names.index("Filters")
-        in_table = names[table + 1:table + 1 + 6 * len(page.EDIT)]
-        after_table = seq[table + 1 + 6 * len(page.EDIT)] if len(seq) > table + 1 + 6 * len(page.EDIT) else None
+        first = names.index("Filter 1 gain (dB)")
+        n = len(PARTS) * len(page.EDIT)
+        in_columns = names[first:first + n]
+        after_columns = seq[first + n] if len(seq) > first + n else None
         last_x = _tab(page, page.name_edit, Qt.Key_Backtab)[0].accessibleName()
         filters = len(page.EDIT)
-        page.set_view("sliders", remember=False)
-        measure("the filters as sliders")
-        page.set_view("table", remember=False)
-        for _ in range(20 - len(page.EDIT)):  # (more rows than the table shows: its rows scroll in it)
+        for _ in range(20 - len(page.EDIT)):  # (more columns than the view shows: they scroll in it)
             page.add_filter()
-        measure("20 filters in the table")
-        # (Tab from the last row in the table's sight to the next row, the first one out of its sight)
-        t = page.editor.table
-        t.verticalScrollBar().setValue(0)
+        measure("20 filters")
+        # (Tab from the last column in the view's sight to the next column, the first one out of its sight)
+        sc = page.editor.sliders_scroll
+        sc.horizontalScrollBar().setValue(0)
         qt.pump(30)
-        view = t.viewport()
+        view = sc.viewport()
         out = next((i for i in range(2, 21)
-                    if not view.rect().intersects(_box(_named(page, f"Filter {i} on"), view))), 0)
+                    if not view.rect().intersects(_box(_named(page, f"Filter {i} gain (dB)"), view))), 0)
         f = _tab(page, _named(page, f"Remove filter {out - 1}"))[0] if out else None
-        in_sight = (out, f is not None and f.accessibleName() == f"Filter {out} on",
+        in_sight = (out, f is not None and f.accessibleName() == f"Filter {out} gain (dB)",
                     f is not None and view.rect().contains(_box(f, view)))
         page.undo_all()
         run = page.run_result
@@ -369,18 +368,17 @@ def test_tab_sequence_with_a_result(eq_screen, result, check):
         if len(lis.pins) > pins:  # (taken out again: the card as it was)
             lis.pins = lis.pins[:pins]
             lis.save_pins()
-    check("eq page: with a result, Tab goes through the filters' table row by row (On, Type, Frequency, Gain, Q and ✕ "
-          "of each filter), then to File name; Shift+Tab on File name goes to the last filter's ✕ (Tab went from "
-          "cell to cell and never left the table, and no On box got the focus)",
-          filters >= 3 and in_table == _rows(filters) and after_table is page.name_edit
-          and last_x == f"Remove filter {filters}", (filters, in_table[:8], _name(after_table), last_x))
+    check("eq page: with a result, Tab goes through the sliders column by column (the gain box, the slider, the two "
+          "knobs, the frequency and Q boxes, Type, On and ✕ of each filter), then to File name; Shift+Tab on File "
+          "name goes to the last filter's ✕",
+          filters >= 3 and in_columns == _columns(filters) and after_columns is page.name_edit
+          and last_x == f"Remove filter {filters}", (filters, in_columns[:10], _name(after_columns), last_x))
     check("eq page: with a result, the Tab sequence goes down the page, stops at every control that shows, and "
-          "Shift+Tab goes the opposite way: the filters as a table and as sliders, 20 filters in the table, after "
-          "a second run, an EQ to compare on Listen's card, the versions' buttons and the rows of the EQs to compare "
-          "made again, and a blind test (before and after a pick)", again and not wrong, (again, wrong))
-    check("eq page: in a table with more filters than it shows, Tab to a filter out of the table's sight brings its "
-          "On box into sight (the focus was on a box that did not show)",
-          all(in_sight), in_sight)
+          "Shift+Tab goes the opposite way: the filters on the sliders, 20 filters, after a second run, an EQ to "
+          "compare on Listen's card, the versions' buttons and the rows of the EQs to compare made again, and a "
+          "blind test (before and after a pick)", again and not wrong, (again, wrong))
+    check("eq page: with more filters than the sliders show, Tab to a filter out of their sight brings its gain box "
+          "into sight", all(in_sight), in_sight)
 
 
 @pytest.mark.timeout(900)  # (the result made first, when this test runs alone)
@@ -396,17 +394,14 @@ def test_tab_sequence_with_an_eq_by_hand(eq_screen, result, check):
     page.manual_from_shown()  # (Start from: a copy of the EQ on the result card)
     try:
         manual = page.current()[0].get("mode") == "manual"
-        measure("its filters as a table")
+        measure("its filters")
         page.add_filter()
         measure("a filter added")
-        page.set_view("sliders", remember=False)
-        measure("its filters as sliders")
-        page.set_view("table", remember=False)
         _named(page, "Remove filter 1").click()
         measure("a filter removed")
     finally:
         page.close_manual()
         page.set_way("auto", remember=False)
     check("eq page: with an EQ by hand, the Tab sequence goes down the page, stops at every control that shows, and "
-          "Shift+Tab goes the opposite way: its filters as a table, a filter added, its filters as sliders, and a "
-          "filter removed", manual and not wrong, (manual, wrong))
+          "Shift+Tab goes the opposite way: its filters, a filter added, and a filter removed", manual and not wrong,
+          (manual, wrong))

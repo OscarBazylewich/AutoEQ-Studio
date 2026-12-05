@@ -15,8 +15,7 @@ from PySide6.QtWidgets import QPushButton
 from helpers import eqpage, qt
 
 # (px: the main window's smallest width with Make an EQ shown, at 100 % scale; a width where the floating graph's place
-# is beside the filters' table; a height in which Calculate's row
-# and the filters are in view together)
+# is clear of Cancel; a height in which Calculate's row and the filters are in view together)
 NARROW, WIDE, HIGH = 841, 1200, 700
 SIZE = (1000, 900)  # (the page's size in the eq_screen fixture)
 WIDE_CANCEL = 200  # (px: a Cancel this wide reaches into the floating graph's place in the smallest width)
@@ -40,7 +39,6 @@ def _edited(eq_screen, width):
     if page.run_result is None or page.run_result.get("mode") != "best_fit":
         eqpage.quick_run(eq_screen)
     page.set_live_graph_on(True)
-    page.set_view("table", remember=False)
     page.resize(width, HIGH)
     page.activateWindow()
     qt.pump(250)
@@ -158,8 +156,8 @@ def test_the_floating_graph_stays_beside_cancel_in_a_wide_window(eq_screen, chec
         seen = _while_it_runs(page, lg)
     finally:
         _tidy(page)
-    # (since 2026-11-30 its place there is beside the filters' table: it goes up or down with the table when the
-    # job's progress line comes, and keeps its size and its place from the left)
+    # (its place there keeps its size and its place from the left when the job's progress line comes; from 2026-11-30
+    # to 2026-12-04 that place was beside the filters' table)
     during = seen["graph"]
     check("live graph: in a window 1200 px wide, where its place is clear of Cancel, the floating graph stays shown "
           "while a job runs, the same size and as far from the left, and a click at Cancel's middle would go to Cancel",

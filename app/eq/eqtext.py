@@ -95,7 +95,7 @@ def plain_line(s):
 
 
 def outside_limits(f):
-    """Why a filter can't be in the app's EQs (its value outside the filter table's limits), or "". The words
+    """Why a filter can't be in the app's EQs (its value outside the filter editor's limits), or "". The words
     follow "a filter " in the list of what an EQ file has that the app leaves out."""
     for key, what in (("freq", "frequency"), ("gain", "gain"), ("q", "Q")):
         lim = settings.UI_LIMITS["edit." + key]

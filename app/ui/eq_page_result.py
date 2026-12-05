@@ -1,6 +1,6 @@
 """Make an EQ's run and result (a part of EqPage, ui/eq_page.py): Calculate (Cancel) and
 its progress, the result shown (its numbers, Number of filters, All results…), the
-EQs that you made, the filters being edited (Table, Sliders, Add filter, Sort, Undo all), Save filters, and
+EQs that you made, the filters being edited (their sliders, Add filter, Sort, Undo all), Save filters, and
 Use on device (a new profile of a device; Update a profile: into a profile you have, with Undo).
 Manual (EQ method's second way, set_way: its tab beside Automatic): an EQ of your own, begun empty, from an EQ
 file (Equalizer APO's lines, a Room EQ Wizard export, a Peace preset: read as Equalizer APO plays them,
@@ -216,7 +216,7 @@ class EqResult:
         self.all_btn.setVisible(len(run["results"]) > 1)
         self.result_box.show()
         self.render_runs()
-        self.set_view(self.sw.s.get("filters_view", "table"), remember=False)
+        self.show_filters()
         self.live_update()
 
     def manual_sub(self, run, r):
@@ -421,22 +421,14 @@ class EqResult:
             return
         if self.way == "hand" and not features.shown("manual"):
             self.set_way("auto", remember=False)
-        if not features.shown("sliders") and self.view_btns["sliders"].isChecked():
-            self.set_view("table", remember=False)
         self.draw_handles_again()
         self.kept_changed()
 
-    def set_view(self, view, remember=True):
-        if view == "sliders" and not features.shown("sliders"):  # (Sliders is hidden: the table, your choice kept)
-            view, remember = "table", False
-        for k, b in self.view_btns.items():
-            b.setChecked(k == view)
+    def show_filters(self):
+        """The filters of the EQ shown (EDIT) in the editor, made again."""
         self.editor.set_filters(self.EDIT, self.preamp_text(self.stats()["preamp_raw"]) if self.current()[1] else "0.0")
-        self.editor.set_view(view)
-        # (the floating graph's place is another with the sliders: once the page has given the view its place)
+        # (the floating graph's place: once the page has given the editor its new height)
         QTimer.singleShot(0, self, self.place_live_graph)
-        if remember and self.sw.s.get("filters_view") != view:
-            self.sw.set("filters_view", view)
 
     def add_filter(self):
         self.EDIT.append({"enabled": True, "type": "PK", "freq": 1000, "gain": 0.0, "q": 1.0})

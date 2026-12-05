@@ -33,7 +33,6 @@ FEATURES = (
     ("trace", "Trace a graph image…", "Graph"),
     ("manual", "Manual", "EQ method"),
     ("settings", "Settings and More settings", "EQ method"),
-    ("sliders", "Sliders", "Your result"),
     ("handles", "The handles on the EQ graph", "Your result"),
     ("all_results", "All results…", "Your result"),
     ("compare", "Keep to compare", "Your result"),
@@ -60,6 +59,7 @@ def read(settings):
     f = f if isinstance(f, dict) else {}
     mode = f.get("mode") if f.get("mode") in ("simple", "advanced", "custom") else "advanced"
     on = f.get("on") if isinstance(f.get("on"), (list, tuple)) else ()
+    # (a key no longer in FEATURES is left out: "sliders" until 2026-12-04, when the sliders became the one view)
     return mode, frozenset(k for k in on if k in KEYS)
 
 

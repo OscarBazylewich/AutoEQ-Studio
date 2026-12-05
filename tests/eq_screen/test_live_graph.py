@@ -16,12 +16,11 @@ def _rect(page, w):
 
 
 def _ready(eq_screen):
-    """A result on the card, the Sliders view, the floating graph on; its sliders."""
+    """A result on the card, the floating graph on; its sliders."""
     page = eq_screen.page
     if not page.current()[1]:
         eqpage.quick_run(eq_screen)
     page.set_live_graph_on(True)
-    page.set_view("sliders", remember=False)
     qt.pump(100)
     return page.editor.sliders_scroll.widget().findChildren(QSlider)
 
@@ -66,7 +65,6 @@ def test_floats_over_the_page_while_the_graph_is_out_of_sight(eq_screen, check):
         ticked = lg.isVisible()
     finally:
         page.set_live_graph_on(True)
-        page.set_view("table", remember=False)
         page.undo_all()
     check("live graph: scrolled to the filters with the graph out of sight, the graph floats over the page at once, "
           "with no edit, and has the page's own curves", at_once, at_once)
@@ -93,50 +91,10 @@ def test_clear_of_the_filters_at_the_top(eq_screen, check):
         r, vp = _rect(page, lg), area.viewport().rect()
         place = (lg.isVisible(), r.bottom() > vp.center().y(), r.intersects(_rect(page, page.editor).intersected(vp)))
     finally:
-        page.set_view("table", remember=False)
         page.undo_all()
         page.hide_live_graph()
     check("live graph: with the filters at the top of what's shown, it floats at the bottom, clear of them",
           place[0] and place[1] and not place[2], place)
-
-
-def test_beside_the_table_in_a_wide_window(eq_screen, check):
-    # (shown without an edit, at the top of what's shown it stayed over All results… and the result's line)
-    page = eq_screen.page
-    _ready(eq_screen)
-    area = page.page_area
-    size = page.size()
-    try:
-        page.set_view("table", remember=False)
-        page.resize(1500, 900)
-        qt.pump(200)
-        for _ in range(12):  # (the part beside the table as tall as the floating graph)
-            if page.editor.height() >= 300:
-                break
-            page.add_filter()
-            qt.pump(60)
-        area.ensureWidgetVisible(page.editor, 0, 20)
-        qt.pump(120)
-        lg = getattr(page, "live_graph", None)
-        shown = lg is not None and lg.isVisible()
-        r = _rect(page, lg) if shown else QRect()
-        e = _rect(page, page.editor)
-        place = {"it floats": shown,
-                 "clear of the table": shown and not r.intersects(_rect(page, page.editor.table)),
-                 "clear of All results…": shown and not r.intersects(_rect(page, page.all_btn)),
-                 "at the right of the filters' part": shown and r.right() == e.right() and r.top() >= e.top(),
-                 "all in what the page shows": shown and area.viewport().rect().contains(r)}
-        page.set_view("sliders", remember=False)  # (the sliders fill that part: the usual places)
-        qt.pump(120)
-        sliders = shown and (not lg.isVisible() or _rect(page, lg) != r)
-    finally:
-        page.set_view("table", remember=False)
-        page.undo_all()
-        page.resize(size)
-        qt.pump(200)
-    check("live graph: in a window 1500 px wide with the table of the filters in sight, it floats in the empty part "
-          "at the table's right, over nothing: not the table, not All results…", all(place.values()), place)
-    check("live graph: in the Sliders view, which fills that part, it has left that place", sliders, sliders)
 
 
 def test_turned_off_and_kept(eq_screen, check):
@@ -163,7 +121,6 @@ def test_turned_off_and_kept(eq_screen, check):
         back = (page.live_graph.isVisible(), page.live_check.isChecked(), sw.s.get("live_graph"))
     finally:
         page.set_live_graph_on(True)
-        page.set_view("table", remember=False)
         page.undo_all()
     check("live graph: unticked, an edit shows nothing and that's kept; ticked again it floats; "
           "its ✕ hides it and turns it off (the tick box unticked, kept)",
