@@ -91,9 +91,10 @@ def test_rows_say_the_condition(eq_screen, check, monkeypatch):
     check("ui: settings: the Settings row says the fit range, with no \"automatic\" or \"manual\" before it, and the "
           "code's switch puts no message in the status line",
           all(r.startswith("Fit range ") and " · " not in r for r in rows.values()) and said == [], (rows, said))
-    check("ui: settings: the More settings row lists the layout, the limits, the CPU and the saved files",
-          # (History has no tab there since 2026-11-27: its tick box is at the top of the History window)
-          more == "Layout, limits, CPU, and saved files", more)
+    check("ui: settings: the More settings row lists the limits, the CPU and the saved files",
+          # (History has no tab there since 2026-11-27: its tick box is at the top of the History window; no Layout
+          # since 2026-12-05: Your EQ app sets it)
+          more == "Limits, CPU, and saved files", more)
     check("ui: Adjust…: the column title Value has no tooltip (the ⓘ after it has the words); Hz and Q have theirs",
           tips == {"Value": "", "Hz": "Shelf start frequency, or center frequency for half-tilt and ear gain",
                    "Q": "Shelf slope, or ear gain width"}, tips)

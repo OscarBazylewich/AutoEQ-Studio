@@ -304,7 +304,8 @@ def test_long_choice_of_any_drop_down_ends_in_dots(eq_screen, check):
 
 def test_your_eq_app_placeholder(eq_screen, check):
     # (the control audit, 2026-11-27, 2-3: "Select your EQ app" was the list's first row, a choice that did what "Not
-    # in the list, or not sure" does; now the box's gray placeholder while no app is chosen)
+    # in the list, or not sure" does; now the box's gray placeholder while no app is chosen. That row is "Other
+    # parametric EQ, or not sure" since 2026-12-05, the first of the entries for an EQ that isn't listed)
     page = eq_screen.page
     combo, was = page.app_combo, page.S.get("eq_app") or ""
     rows = [combo.itemText(k) for k in range(combo.count())]
@@ -327,15 +328,15 @@ def test_your_eq_app_placeholder(eq_screen, check):
         page.S["eq_app"] = was
         page.show_settings()
     check("Your EQ app: with no app chosen the box shows the gray placeholder “Select your EQ app”, which is no row of "
-          "the list (“Not in the list, or not sure” is its first row); choosing that row works as before; with no app "
-          "again (Reset all settings…) the placeholder shows again",
-          "Select your EQ app" not in rows and rows[0].startswith("Not in the list, or not sure")
+          "the list (“Other parametric EQ, or not sure” is its first row); choosing that row works as before; with no "
+          "app again (Reset all settings…) the placeholder shows again",
+          "Select your EQ app" not in rows and rows[0] == "Other parametric EQ, or not sure  ·  no limits"
           and none == (-1, True, "Select your EQ app") and other == ("other", False, "best_fit")
           and back == (-1, True), (rows[:2], none, other, back))
     # (2026-11-28, the debate with Gemini: the ⓘ's sentence for no app chosen removed, so the ⓘ hides until a row is
     # chosen)
-    check("Your EQ app: the ⓘ after its label is hidden while no app is chosen, and shows for “Not in the list, or "
-          "not sure”", marks == [True, False, True], marks)
+    check("Your EQ app: the ⓘ after its label is hidden while no app is chosen, and shows for “Other parametric EQ, "
+          "or not sure”", marks == [True, False, True], marks)
 
 
 def test_about_these_settings_hidden_while_automatic_settings_is_off(eq_screen, check):
@@ -604,27 +605,26 @@ def test_your_eq_app_shows_one_line_of_limits(eq_screen, check):
         page = SimpleNamespace(eq_app=lambda key: dict(app, layout="its own"),
                                S={"eq_app": "k", "best_fit": {"layout": layout}})
         return html.unescape(words(page, "k"))
+    # (no words about a layout of your own since 2026-12-05: Your EQ app is the one control of the layout, and a
+    # stale layout loads as the app's own, eq.settings.app_sets_layout)
     found = {"alone": note({"note": "10 fixed bands"}, "its own"),
              "shapes": note({"note": "10 fixed bands", "approx": True}, "its own"),
              "no steps": note({"note": "10 fixed bands", "approx": True, "how": "Set its sliders."}, "its own"),
-             "then the layout": note({"note": "10 fixed bands"}, "yours"),
-             "shapes, then the layout": note({"note": "10 fixed bands", "approx": True}, "yours"),
-             "no app": words(eq_screen.page, ""), "not in the list": words(eq_screen.page, "other")}
+             "another layout": note({"note": "10 fixed bands", "approx": True}, "yours"),
+             "no app": words(eq_screen.page, ""),
+             "not in the list": html.unescape(words(eq_screen.page, "other"))}
     check("make the EQ: the ⓘ of Your EQ app shows the one line of limits of the app and no steps to load the EQ; "
-          "the sentence about band shapes that are not published follows it for an app with “approx” only, with a "
-          "period only before the note about a custom layout",
+          "the sentence about band shapes that are not published follows it for an app with “approx” only; no words "
+          "about another layout",
           found == {"alone": "10 fixed bands", "shapes": f"10 fixed bands. {shapes}",
-                    "no steps": f"10 fixed bands. {shapes}",
-                    "then the layout": "10 fixed bands (Custom Best fit layout overrides this EQ app's limits.)",
-                    "shapes, then the layout": f"10 fixed bands. {shapes}. (Custom Best fit layout overrides this EQ "
-                                               "app's limits.)",
+                    "no steps": f"10 fixed bands. {shapes}", "another layout": f"10 fixed bands. {shapes}",
                     "no app": "",
-                    "not in the list": "No filter limits. Exports in Equalizer APO format, supported by most EQ "
-                                       "apps."}, found)
+                    "not in the list": "No limits · Equalizer APO file (most EQ apps read it)"}, found)
     # each app of the list, as the page shows it: its line, the sentence about band shapes for the apps whose maker
     # does not publish them, then the link to the source, and nothing else
     page = eq_screen.page
-    shown = {a["key"]: words(page, a["key"]) for a in page.meta["eq_apps"] if a["key"] != (page.S.get("eq_app") or "")}
+    shown = {a["key"]: words(page, a["key"]) for a in page.meta["eq_apps"]
+             if a["key"] != (page.S.get("eq_app") or "") and not a.get("generic")}
     wrong = {k: t for k, t in shown.items()
              if t != html.escape(eq_apps.APPS[k]["note"] + (f". {shapes}" if eq_apps.APPS[k].get("approx") else ""))
              + f' <a href="{html.escape(eq_apps.APPS[k]["source"])}">Source</a>'}

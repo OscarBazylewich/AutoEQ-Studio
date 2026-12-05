@@ -263,6 +263,14 @@ def eq_steps(page):
         api.spot_on(page.app_note)
         api.say("The EQ stays in its limits, and Save filters saves the file that the app imports")
         yield from api.at(page.app_note, 0.5, 0.5, 1700, say="The ⓘ after its label: its limits and their source")
+        # (an EQ that isn't listed: the entries pinned on top, which took the place of More settings' Layout)
+        other = next((k for k in ("other_graphic_10", "other_graphic_15") if k != now and combo.findData(k) >= 0),
+                     None)
+        if other:
+            api.say("Not in the list: an “Other” entry at the top, parametric or graphic")
+            yield from mock_combo(api, combo, combo.findData(other))
+            api.stage(lambda: page.app_note.text(), page.app_note.setText, page.app_note_text(other))
+            yield from api.at(page.app_note, 0.5, 0.5, 1500, say="A graphic EQ: its bands")
 
     def values_open():
         """Settings open, and Revert to defaults usable for the step: with no custom value it is gray, and the
@@ -679,12 +687,12 @@ def eq_steps(page):
         {"chapter": "2 · Settings", "title": "Your EQ app",
          "target": lambda: [page.app_combo, page.app_note] if page.app_note.text() else None,
          "alt": lambda: [page.app_combo],
-         "text": "Select the app or device that will play the EQ (Windows, Mac, Android or a DAC). "
+         "text": "Select the app or device that plays the EQ, or an “Other” entry at the top if it isn't listed. "
                  "The EQ stays in its limits, and Save filters saves its file type. The ⓘ after the label "
                  "shows the limits.",
-         "alt_text": "Select the app or device that will play the EQ (Windows, Mac, Android or a DAC). "
-                     "The EQ stays in its limits, and Save filters saves its file type. With an app selected, an ⓘ "
-                     "after the label shows its limits.",
+         "alt_text": "Select the app or device that plays the EQ, or an “Other” entry at the top if it isn't "
+                     "listed. The EQ stays in its limits, and Save filters saves its file type. With an app "
+                     "selected, an ⓘ after the label shows its limits.",
          "demo": [{"click": lambda: page.app_combo, "say": "Click Your EQ app", "then": app_demo}]},
         # (About these settings is hidden while the automatic settings are off, which only the code and the tests
         # can do: then the step lights the rest, "alt")

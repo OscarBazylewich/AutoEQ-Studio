@@ -16,7 +16,7 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#make-way", "#by-hand", "#hand-start
               "#hand-paste",
               # (area 13 of the survey: the row Settings to try, and 10 settings boxes of Make an EQ)
               "sa", "best_fit.filter_counts", "best_fit.freq_range", "best_fit.gain_min", "best_fit.gain_max",
-              "best_fit.q_min", "best_fit.q_max", "best_fit.layout", "scoring.pick",
+              "best_fit.q_min", "best_fit.q_max", "scoring.pick",
               # (area 14: the 4 numbers of Your result, Number of filters, 8 file formats, Sample rate and CPU cores)
               "res.error", "res.preamp", "res.maxq", "res.boost", "fcounts",
               "export.apo", "export.graphic", "export.poweramp", "export.uapp", "export.soundsource",
@@ -232,15 +232,16 @@ def test_settings_boxes_without_a_help_line(eq_screen, check):
     got = {p: fields[p].box.toolTip() for p in limits}
     check("help: a settings box whose Help line is removed shows only its limits, on one line",
           all(t.startswith("Allowed: ") and "\n" not in t for t in got.values()), got)
-    got = {p: fields[p].box.toolTip() for p in ("best_fit.layout", "scoring.pick")}
-    check("help: Layout and Best result (no limits) show no tooltip",
+    # (Layout's box went on 2026-12-05: Your EQ app sets the layout)
+    got = {p: fields[p].box.toolTip() for p in ("scoring.pick",)}
+    check("help: Best result (no limits) shows no tooltip",
           set(got.values()) == {""}, got)
     labels = {p: label(p) for p in limits + list(got) if not p.endswith(".1")}
     got = {p: (w.text(), w.toolTip()) if w is not None else None for p, w in labels.items()}
     check("help: the label of each of these boxes shows no tooltip",
           all(v and v[0] and v[1] == "" for v in got.values()), got)
     got = {p: (fields[p].box.property("help_key"), help_window.entry_for(p), bool(fields[p].box.accessibleName()))
-           for p in limits + ["best_fit.layout", "scoring.pick"]}
+           for p in limits + ["scoring.pick"]}
     check("help: each of these boxes keeps its tag for F1, its entry in Help and its name for a screen reader",
           all(k == p and e and named for p, (k, e, named) in got.items()), got)
     got = (page.sa.toolTip(), page.sa.accessibleName(), qt.description(page.sa), bool(page.estimate.toolTip()))

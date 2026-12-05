@@ -288,6 +288,8 @@ class Field(QWidget):
             self.box.setPlainText("\n".join(v or []))
         elif self.kind in ("intlist", "numlist"):
             self.box.setText(fmt_list(v))
+            if not self.editing():  # (a list longer than its box shows its start: it showed its end, "5, 62.5, …")
+                self.box.setCursorPosition(0)
         else:
             self.box.setText("" if v is None else number_text(v))
         self.box.blockSignals(False)

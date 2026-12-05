@@ -9,8 +9,9 @@ Settings (the ones used most):
   the fact about your files it comes from
 - Best fit's filter counts and shelves
 - Error and selection: the range the match is judged over, how a result is picked
-More settings, a tab for each section (less height): Best fit (its layout, bands, limits, the sample rate, CPU cores;
-not on Manual), Saved files (the file types). Six settings went in 1.7.16 (the user, 2026-12-05): eq.settings.FIXED.
+More settings, a tab for each section (less height): Best fit (a graphic EQ's bands, limits, the sample rate, CPU
+cores; not on Manual; the layout has no row: Your EQ app sets it, 2026-12-05), Saved files (the file types). Six
+settings went in 1.7.16 (the user, 2026-12-05): eq.settings.FIXED.
 The Target's Adjust… (AutoEQ Local's Adjust): a window with tilt, bass, half-tilt, ear gain, treble and air, each
 with two small arrows (the user, 2026-12-02: less room than − and +), Clear adjustments and Save as a target…
 (the UI audit: in the page, the graph was out of view while you adjusted). The window has no graph of its own (the user, 2026-12-02: it had a small one of the target): the
@@ -88,16 +89,6 @@ def _section_label(text):
 
 def _opts(values, names=None):
     return [(v, (names or {}).get(v, f"{v:g}" if isinstance(v, float) else str(v))) for v in values]
-
-
-def layout_words(layout):
-    """A layout's row in the Layout list: its name. Only a graphic EQ whose name does not say so has its group first
-    ("Graphic EQ: Your bands"). An EQ app's row is the app's name only (the user, 2026-11-10: "EQ apps (Your EQ app): "
-    before each of 23 names was text to read past)."""
-    name = layout["name"]
-    if layout["group"] == "Graphic EQ" and "graphic" not in name.casefold():
-        return f"Graphic EQ: {name}"
-    return name
 
 
 def _adjust_part(part):
@@ -219,10 +210,9 @@ class EqSettings:
         # the line holds the row's spare room, and without it the title went to the middle)
         self.adv_words, self.adv_open = "", False
         self.adv.toggled.connect(self.show_adv_words)
-        layouts = [(l["key"], layout_words(l)) for l in m.get("layouts", [])]
         sections = [
+            # (no Layout row since 2026-12-05, the user: Your EQ app sets the layout, and the rows below follow it)
             ("Best fit", [
-                ("Layout", [("best_fit.layout", "choice", layouts)], mode("best_fit")),
                 ("Band frequencies (Hz)", [("best_fit.bands.freqs", "numlist", None, "e.g. 31, 62, 125, 250…")],
                  lambda: fixed() and S()["best_fit"]["layout"] == "bands"),
                 ("Q of each band", [("best_fit.bands.q", "num")], lambda: fixed() and S()["best_fit"]["layout"] == "bands"),
@@ -489,10 +479,6 @@ class EqSettings:
         self.eq_settings.set_path(S, path, value)
         if self.is_auto_path(path) and path not in self.your_values():
             self.your_values().append(path)
-        if path == "best_fit.layout":  # (a graphic EQ app's layout chosen here: its sliders too)
-            a = next((x for x in self.page.meta.get("eq_apps", []) if x["kind"] == "graphic" and x["layout"] == value), None)
-            if a:
-                self.page.apply_bands(a)
         self.page.changed(curves=any(path.startswith(k) for k in CURVE_KEYS))
         self.refresh()
 
@@ -555,12 +541,14 @@ class EqSettings:
         self.adjust_summary.setText(("Adjusted: " + self._adjust_summary_text()) if adj else "")
         self.adjust_summary.setVisible(adj)
         lay = next((l for l in self.page.meta.get("layouts", []) if l["key"] == S["best_fit"]["layout"]), {})
-        self.fixed_note.setText(f"{lay.get('name', '')}: Best fit adjusts band gains only. Edit range and step in "
+        # (your own bands: where to enter them, as the Layout row that went was beside them)
+        what = "bands, range and step" if lay.get("key") == "bands" else "range and step"
+        self.fixed_note.setText(f"{lay.get('name', '')}: Best fit adjusts band gains only. Edit {what} in "
                                 "More settings › Best fit." if lay.get("fixed") else "")
         hz = lambda v: f"{v / 1000:g} kHz" if v >= 1000 else f"{v:g} Hz"
         self.fold.summary.setText(f"Fit range {hz(S['scoring']['band_hz'][0])}–{hz(S['scoring']['band_hz'][1])}")
         # (only what the tab in use has in More settings: Manual has no Best fit tab)
-        self.adv_words = "Saved files" if self.method() == "manual" else "Layout, limits, CPU, and saved files"
+        self.adv_words = "Saved files" if self.method() == "manual" else "Limits, CPU, and saved files"
         self.show_adv_words(self.adv_open)
 
     def show_adv_words(self, open_):

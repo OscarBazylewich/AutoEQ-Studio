@@ -326,26 +326,22 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
             self.settings.refresh()
 
     def app_note_text(self, key):
-        """The words of the ⓘ after Your EQ app for an app (its limits in one line, the sentence about band shapes
-        that are not published, its source), as rich text."""
-        a = self.eq_app(key) if key not in ("", "other") else None
-        if a:
-            import html
-            # (another app, as the Guide shows it: its own limits)
-            own = self.S["best_fit"].get("layout") == a.get("layout") or key != (self.S.get("eq_app") or "")
-            # (the text survey, 2026-11-23: the app's one line of limits, eq_apps "note", with no steps to load the
-            # EQ. For an app with "approx" the sentence about band shapes follows, in the user's words of area 2 of
-            # the survey. The line and that sentence have no period of their own: each gets one only when more
-            # words follow it)
-            shapes = ("Band shapes for this app aren't published, so the actual EQ may differ slightly from the "
-                      "preview") if a.get("approx") else ""
-            text = html.escape(f"{a.get('note') or a.get('summary')}"
-                               + (f". {shapes}" + ("" if own else ".") if shapes else "")
-                               + ("" if own else " (Custom Best fit layout overrides this EQ app's limits.)")).strip()
-            return text + (f' <a href="{html.escape(a["source"])}">Source</a>' if a.get("source") else "")
-        # (no app chosen yet: no words, so the ⓘ is hidden, InfoMark.set_text)
-        return ("No filter limits. Exports in Equalizer APO format, supported by most EQ apps."
-                if key == "other" else "")
+        """The words of the ⓘ after Your EQ app for an entry of its list (its limits in one line, the sentence about
+        band shapes that are not published, its source), as rich text. No entry chosen yet: no words, so the ⓘ is
+        hidden (InfoMark.set_text)."""
+        a = self.eq_app(key) if key else None
+        if not a:
+            return ""
+        import html
+        # (the text survey, 2026-11-23: the app's one line of limits, eq_apps "note", with no steps to load the
+        # EQ. For an app with "approx" the sentence about band shapes follows, in the user's words of area 2 of
+        # the survey. The line and that sentence have no period of their own: each gets one only when more words
+        # follow it. No words about a layout of your own: Your EQ app is the one control of the layout since
+        # 2026-12-05, eq.settings.app_sets_layout)
+        shapes = ("Band shapes for this app aren't published, so the actual EQ may differ slightly from the "
+                  "preview") if a.get("approx") else ""
+        text = html.escape(f"{a.get('note') or a.get('summary')}" + (f". {shapes}" if shapes else "")).strip()
+        return text + (f' <a href="{html.escape(a["source"])}">Source</a>' if a.get("source") else "")
 
     def open_link(self, url):
         import net

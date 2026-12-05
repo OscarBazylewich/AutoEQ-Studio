@@ -78,11 +78,14 @@ def test_each_eq_app_described(check):
 
 
 def test_eq_app_choice_kept(check):
-    c_app = settings.with_auto({"eq_app": "poweramp", "best_fit": {"layout": "moondrop_free_dsp"}})
+    # (an old device key with no app chosen: the app's layout, and the app; since 2026-12-05 a listed app keeps its
+    # own layout, eq.settings.app_sets_layout)
+    c_app = settings.with_auto({"eq_app": "", "best_fit": {"layout": "moondrop_free_dsp"}})
     bf_vm = dict(settings.DEFAULTS["best_fit"], layout="app:voicemeeter", filter_counts=[3, 6, 20], low_shelf=True, high_shelf=True)
     # was eq_checks.py:519
     check("EQ apps: a choice is kept, an old device key becomes the app's; an app's shelves take its bands (Voicemeeter 6)",
-          c_app["eq_app"] == "poweramp" and c_app["best_fit"]["layout"] == "app:moondrop_free_dsp"
+          c_app["eq_app"] == "moondrop_free_dsp" and c_app["best_fit"]["layout"] == "app:moondrop_free_dsp"
+          and settings.with_auto({"eq_app": "poweramp"})["eq_app"] == "poweramp"
           and settings.with_auto({"eq_app": "nope"})["eq_app"] == ""
           and layouts.device_settings(bf_vm)["filter_counts"] == [3, 4], (c_app["eq_app"], layouts.device_settings(bf_vm)["filter_counts"]))
 

@@ -355,11 +355,16 @@ class EqCards:
         # (what to choose, in gray while nothing is: no row of the list, which had it as a choice that did the same as
         # "Not in the list"; the control audit, 2026-11-27, UI-RULES 38. Reset all settings… shows it again)
         self.app_combo.setPlaceholderText("Select your EQ app")
-        self.app_combo.addItem("Not in the list, or not sure: no limits, an Equalizer APO file", "other")
-        for a in sorted(self.meta.get("eq_apps", []), key=lambda a: a["name"].lower()):
+        # (the entries for an EQ that isn't listed first, in their order, pinned on top: they took the place of More
+        # settings › Best fit › Layout, the user, 2026-12-05. Then the apps, each with its platforms)
+        apps = self.meta.get("eq_apps", [])
+        generic = [a for a in apps if a.get("generic")]
+        for a in generic:
+            self.app_combo.addItem(f"{a['name']}  ·  {a['spec']}", a["key"])
+        for a in sorted((a for a in apps if not a.get("generic")), key=lambda a: a["name"].lower()):
             self.app_combo.addItem(f"{a['name']}  ·  {', '.join(a['platforms'])}", a["key"])
         self.app_combo.setCurrentIndex(-1)
-        self.app_combo.sort_items(pinned=1)  # ("Not in the list" on top: it was among the apps)
+        self.app_combo.sort_items(pinned=len(generic))
         self.app_combo.activated.connect(lambda _i: self.choose_app(self.app_combo.currentData()))
         help_window.tag(self.app_combo, "eq_app")
         self.app_combo.setFixedWidth(CHOICE_MOST)  # (one width for the drop-downs: their edges on one line, UI-RULES 26)

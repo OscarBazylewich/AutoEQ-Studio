@@ -99,11 +99,11 @@ TERMS = [{'title': 'Curves and sound',
                      'body': ['For an EQ with sliders at specified frequencies. Best fit adjusts only their gains. It '
                               'keeps them in the range of the sliders and in their steps (1 dB, 0.5 dB…). So, the app '
                               'calculates the error with the values that you set on the sliders.',
-                              'Your EQ app sets this for graphic EQ apps. More settings › Best fit › Layout has '
-                              'the usual 10, 15 and 31-band layouts, the Spotify layout, and Your bands. For '
+                              'Your EQ app sets this for graphic EQ apps. For another graphic EQ, select “Other '
+                              'graphic EQ” with 10, 15 or 31 bands, or your own bands. For '
                               'FxSound, the app calculates one EQ for each band count: select one in Number of '
                               'filters.'],
-                     'see': ['eq', 'layout', 'eq-app']},
+                     'see': ['eq', 'eq-app']},
                     {'id': 'impulse-response',
                      'title': 'Impulse response and convolution',
                      'body': ['A different method to save an EQ: a short sound file (.wav) that is the EQ. '
@@ -262,7 +262,7 @@ TERMS = [{'title': 'Curves and sound',
                               'the result is closer to the target than the AutoEQ of squig.link, or it has fewer '
                               'filters.',
                               'Save or copy its filters.'],
-                     'see': ['simplest', 'layout']},
+                     'see': ['simplest', 'eq-app']},
                     {'id': 'simplest',
                      'title': 'Fewest filters for the same sound',
                      'body': ['From all results, the app selects the one with the fewest filters for the same sound as '
@@ -321,15 +321,6 @@ TERMS = [{'title': 'Curves and sound',
                               'and headphones in the tests. For most, it uses a few seconds. The EQ cannot make some '
                               'headphones the same as the target. For these, it uses a maximum of about 1.5 minutes.'],
                      'see': ['automatic-settings', 'best-fit']},
-                    {'id': 'layout',
-                     'title': 'Layout',
-                     'body': ['The type of EQ, to keep Best fit in its limits:',
-                              ['Parametric filters (an app with no limits).',
-                               'A graphic EQ (its sliders).',
-                               'The limits of an EQ app (its number of filters, shelves, and gain, Q and frequency '
-                               'ranges).'],
-                              'Your EQ app sets it. More settings › Best fit › Layout shows it.'],
-                     'see': ['eq-app', 'fixed-bands']},
                     {'id': 'limits',
                      'title': 'Limits (permitted range)',
                      'body': ['Each value has a minimum and a maximum. You see them when you put the cursor on a '
@@ -363,9 +354,10 @@ TERMS = [{'title': 'Curves and sound',
                               'a link to their source.',
                               'For apps without a file (Qudelix, FiiO, Moondrop…), enter the filters manually from '
                               'the boxes in Your result. Save filters writes them as a text file (.txt). '
-                              '“Not in the list, or not sure”: no limits, saved as '
-                              'an Equalizer APO file, which many apps read.'],
-                     'see': ['load-eq', 'file-formats', 'layout', 'preamp']},
+                              'Not in the list: “Other parametric EQ, or not sure” has no limits. “Other graphic '
+                              'EQ” has 10, 15 or 31 bands, or your own bands. They save an Equalizer APO file, '
+                              'which many apps read.'],
+                     'see': ['load-eq', 'file-formats', 'fixed-bands', 'preamp']},
                     {'id': 'file-formats',
                      'title': 'Saved file formats',
                      'body': [['Equalizer APO / squig.link (.txt): Equalizer APO, Peace, EasyEffects, the Import of '

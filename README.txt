@@ -156,7 +156,10 @@ One column, from the top to the bottom:
   History… (near the title of the graph) has the EQs that you saved or copied. Show opens one, and its ⋯ has Copy,
   Keep to compare and Remove from History.
 - EQ method: first Your EQ app, for the two tabs. The EQ stays in its limits (the ⓘ after its label shows them),
-  and Save writes its file. Then select how to make the EQ, on two tabs: Automatic or Manual (it opens on the
+  and Save writes its file. An EQ that is not in the list: the "Other" entries at the top. "Other parametric EQ, or
+  not sure" has no limits. "Other graphic EQ" has 10, 15 or 31 bands, or your own bands (More settings › Best fit ›
+  Band frequencies). These save an Equalizer APO file.
+  Then select how to make the EQ, on two tabs: Automatic or Manual (it opens on the
   tab that you selected last). Below the tabs: Settings and More settings (click to open or close them), then
   Calculate or Start.
   Automatic: Settings to try and Calculate. Settings to try shows the number of EQs that the app tries, and the time
@@ -192,8 +195,8 @@ One column, from the top to the bottom:
   how the app sets each value. A value that you change shows "custom", and ↺ makes it default again. "Revert to
   defaults" does this for all your values. More settings has two tabs: Best fit and Saved files. In a number box
   that you clicked, ↑ ↓ or the mouse wheel change the value by one step.
-  All lists are from A to Z (numbers in their sequence). A list with more than 15 items (More settings › Layout, the
-  Source list of Find…, …) opens with a search box at the top.
+  All lists are from A to Z (numbers in their sequence). A list with more than 15 items (Your EQ app, the Source
+  list of Find…, …) opens with a search box at the top. The "Other" entries of Your EQ app stay at its top.
   More settings › Best fit › Sample rate: select the rate of the device that plays the EQ (48000 at first). It
   changes only the highest treble.
 - Your result:

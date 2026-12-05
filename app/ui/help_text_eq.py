@@ -12,7 +12,7 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
                       'compare-measurements'],
  'eq_app': ['Sets the filter limits and the file type',
             'eq-app',
-            'layout',
+            'fixed-bands',
             'file-formats'],
  'sa': ['', 'speed-accuracy', 'best-fit'],
  '#auto-on': ['Makes all your custom values default again', 'automatic-settings', 'q-yours'],
@@ -40,7 +40,6 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  'best_fit.gain_max': ['', 'preamp'],
  'best_fit.q_min': ['', 'q'],
  'best_fit.q_max': ['', 'q', 'unit-variation'],
- 'best_fit.layout': ['', 'layout', 'fixed-bands'],
  'best_fit.bands.freqs': ['', 'fixed-bands'],
  'best_fit.bands.q': ['', 'q', 'fixed-bands'],
  'best_fit.bands.gain_min': '',
@@ -147,9 +146,11 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'number of bands, the gain, Q and frequency ranges, and the sliders of a graphic '
                                     'EQ. Save filters writes the file that the app imports. Of the EQ files, only its file type stays '
                                     'ticked in More settings › Saved files. A message names the ones unticked. The ⓘ '
-                                    'after the label Your EQ app tells its limits, with a link to their source. Not in '
-                                    'the list, or not sure: no limits, and an Equalizer APO file, which many apps can '
-                                    'read.']},
+                                    'after the label Your EQ app tells its limits, with a link to their source.',
+                                    'An EQ that is not in the list: the entries at the top. “Other parametric EQ, or '
+                                    'not sure” has no limits. “Other graphic EQ” has 10, 15 or 31 bands, or your own '
+                                    'bands. Enter your own in More settings › Best fit › Band frequencies. These '
+                                    'entries save an Equalizer APO file, which many apps can read.']},
                           {'key': 'sa',
                            'title': 'Settings to try',
                            'body': ['The settings that Calculate tries, and the time that is necessary on this PC. '
@@ -279,17 +280,13 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'More settings. Your files do not change: the target and the measurement stay. '
                                     'Undo, adjacent to the message at the bottom, loads the previous settings again.',
                                     'In More settings, below its tabs.']}]},
-               {'title': 'More settings › Best fit: the layout and the bands of a graphic EQ',
-                'items': [{'key': 'best_fit.layout',
-                           'title': 'Layout',
-                           'body': ['The type of EQ, for Best fit. Parametric filters: an app with no limits '
-                                    '(Equalizer APO…). Graphic EQ: the sliders of a graphic EQ, and Best fit '
-                                    'adjusts only their gains. The layout of an EQ app: its number of filters and its '
-                                    'ranges. Your EQ app sets this.']},
-                          {'key': 'best_fit.bands.freqs',
+               {'title': 'More settings › Best fit: the bands of a graphic EQ',
+                'items': [{'key': 'best_fit.bands.freqs',
                            'title': 'Band frequencies (Hz)',
                            'body': ['The slider frequencies of your graphic EQ in Hz, as the EQ shows them below its '
-                                    'sliders. For example: 31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000.']},
+                                    'sliders. For example: 31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000.',
+                                    'It shows when Your EQ app is “Other graphic EQ · your own bands”, with Q of '
+                                    'each band.']},
                           {'key': 'best_fit.bands.q',
                            'title': 'Q of each band',
                            'body': ['How wide each band is (Q). It is 1.41 for sliders 1 octave apart (10 bands) and '
@@ -297,7 +294,8 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'for its bands, use that value.']},
                           {'key': 'best_fit.bands.gain_min',
                            'title': 'Sliders from (dB)',
-                           'body': ['The lowest value of the sliders, in dB (for example, −12).']},
+                           'body': ['The lowest value of the sliders, in dB (for example, −12). The slider rows show '
+                                    'when Your EQ app is a graphic EQ.']},
                           {'key': 'best_fit.bands.gain_max',
                            'title': 'Sliders to (dB)',
                            'body': ['The highest value of the sliders, in dB (for example, +12).']},

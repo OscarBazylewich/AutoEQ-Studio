@@ -26,7 +26,9 @@ MODES = {"best_fit": "Best fit"}
 
 DEFAULTS = {
     "mode": "best_fit",
-    "eq_app": "",  # the EQ app or device the EQ is for (eq_apps.py); "" = not chosen yet, "other" = not listed
+    # the EQ app or device the EQ is for (eq_apps.py); "" = not chosen yet, "other" and the other entries of
+    # eq_apps.GENERIC = not listed
+    "eq_app": "",
     "files": {"active_target": "", "excluded": []},
     # (how the curves are made before a fit, engines.load_curves: the level of the two curves set equal around
     # norm_hz, a light smoothing. Only the sample rate has a box: the others are fixed, clamp(); no other value did
@@ -52,7 +54,7 @@ DEFAULTS = {
                  "fight_penalty": [0.003, 0.01],
                  # what the filters are for (layouts.py): "any" (a parametric EQ), fixed bands (a graphic EQ: only the
                  # gains are fitted, within its sliders' range and step; "bands": your own frequencies and Q) or a
-                 # device (its number of filters and ranges)
+                 # device (its number of filters and ranges). Only Your EQ app sets it (app_sets_layout)
                  "layout": "any",
                  "bands": {"freqs": [31.25, 62.5, 125, 250, 500, 1000, 2000, 4000, 8000, 16000], "q": 1.41,
                            "gain_min": -12, "gain_max": 12, "step": 0.1}},
@@ -152,7 +154,7 @@ AUTO_NAMES = {
     "best_fit.q_max": "Q “to” values", "best_fit.low_shelf": "Low shelf", "best_fit.high_shelf": "High shelf",
     "scoring.pick": "Best result", "scoring.ear_db": "Same sound below"}
 # Settings with a fixed set of values (the page's dropdowns): anything else goes back to the default
-CHOICES = {"mode": list(MODES), "eq_app": ["", eq_apps.OTHER, *eq_apps.APPS], "scoring.pick": ["audible", "lowest"],
+CHOICES = {"mode": list(MODES), "eq_app": ["", *eq_apps.GENERIC, *eq_apps.APPS], "scoring.pick": ["audible", "lowest"],
            "site.sample_rate": [44100, 48000, 88200, 96000],
            "history.keep": ["saved", "all"],
            "best_fit.layout": layouts.KEYS, "best_fit.bands.step": [0.1, 0.5, 1],
@@ -270,6 +272,7 @@ def clamp(cfg):
         v = get_path(cfg, path)
         if isinstance(v, bool) or v not in options:
             set_path(cfg, path, get_path(DEFAULTS, path))
+    app_sets_layout(cfg)
     priority = cfg["scoring"]["priority"]
     if not (len(priority) == len(PRIORITIES) and sorted(map(str, priority)) == sorted(PRIORITIES)):
         cfg["scoring"]["priority"] = list(DEFAULTS["scoring"]["priority"])
@@ -290,6 +293,20 @@ def clamp(cfg):
                 set_path(cfg, hi, copy.deepcopy(get_path(DEFAULTS, hi)))
         except (KeyError, IndexError, TypeError, ValueError):
             pass
+    return cfg
+
+
+def app_sets_layout(cfg):
+    """Your EQ app is the one control of the layout since the Layout setting went (the user, 2026-12-05). Settings
+    saved before, with no app or "other" and a layout chosen in Layout, get the entry that sets that layout (an
+    "Other graphic EQ" entry, or the listed app whose layout it was), so a run gives the same EQ. Any other entry
+    gets its own layout. Changes cfg and returns it."""
+    key = cfg.get("eq_app")
+    if key in ("", eq_apps.OTHER) and cfg["best_fit"].get("layout") != "any":
+        key = eq_apps.for_layout(cfg["best_fit"].get("layout")) or key
+        cfg["eq_app"] = key
+    if key:
+        cfg["best_fit"]["layout"] = eq_apps.layout_key(key)
     return cfg
 
 

@@ -84,6 +84,9 @@ LOAD_EQ_TERM = {
              "file” is the file that Save filters writes to your Saved EQs folder. Refer to Saved file formats.",
              "An app for more than one platform is in the list of its first platform. The Your EQ app list shows the "
              "platforms after each name. To find an app quickly, type its name in Search Help…",
+             # (the entries pinned on top of the list, eq_apps.GENERIC: no platform, so not in LOAD_EQ)
+             "Not in the list: “Other parametric EQ, or not sure” saves an Equalizer APO file. Import it, or enter "
+             "the filters from Your result. “Other graphic EQ”: set its sliders to the gains in Your result.",
              *[part for platform, apps in LOAD_EQ
                for part in (f"{platform}:", [f"{name}: {steps}" for _key, name, steps in apps])]],
     "see": ["eq-app", "file-formats", "preamp"],

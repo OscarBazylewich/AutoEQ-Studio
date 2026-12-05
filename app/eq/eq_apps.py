@@ -223,14 +223,40 @@ APPS = {
 }
 OTHER = "other"  # not listed / not sure: any filters, the Equalizer APO file
 
+# The entries of Your EQ app for an EQ that isn't listed, pinned at the top of the list in this order (the user,
+# 2026-12-05: they replaced the Layout setting of More settings › Best fit, so each layout that no listed app gives
+# is here; Spotify's is the app Spotify's). Each saves the Equalizer APO file, as "other" always did. "spec" is the
+# list row's words after the name; "note" is the ⓘ's line, in the apps' form. A graphic entry's sliders (range and
+# step) are the defaults, set in More settings › Best fit; "bands" adds your own frequencies and Q there.
+GENERIC = {
+    OTHER: {"name": "Other parametric EQ, or not sure", "spec": "no limits", "kind": "parametric", "layout": "any",
+            "note": "No limits · Equalizer APO file (most EQ apps read it)"},
+    "other_graphic_10": {"name": "Other graphic EQ", "spec": "10 bands", "kind": "graphic", "layout": "graphic_10",
+                         "note": "10 fixed bands (1-octave) · 31.25 Hz–16 kHz · Q 1.41"},
+    "other_graphic_15": {"name": "Other graphic EQ", "spec": "15 bands", "kind": "graphic", "layout": "graphic_15",
+                         "note": "15 fixed bands (2/3-octave) · 25 Hz–16 kHz · Q 2.15"},
+    "other_graphic_31": {"name": "Other graphic EQ", "spec": "31 bands", "kind": "graphic", "layout": "graphic_31",
+                         "note": "31 fixed bands (1/3-octave) · 20 Hz–20 kHz · Q 4.32"},
+    "other_bands": {"name": "Other graphic EQ", "spec": "your own bands", "kind": "graphic", "layout": "bands",
+                    "note": "Your band frequencies and Q (More settings › Best fit)"},
+}
+
 
 def app(key):
     return APPS.get(key)
 
 
+def for_layout(layout):
+    """The entry of Your EQ app that sets this layout: a generic entry first (GENERIC), then a listed app; None for a
+    layout that none sets."""
+    return next((k for k in (*GENERIC, *APPS) if layout_key(k) == layout), None)
+
+
 def layout_key(key):
     """The Best fit layout the app sets (layouts.py): "any" for apps without limits or that take a curve, a fixed
-    band layout, or the app's own."""
+    band layout, or the app's own; a generic entry's (GENERIC)."""
+    if key in GENERIC:
+        return GENERIC[key]["layout"]
     a = APPS.get(key)
     if not a:
         return "any"
@@ -278,9 +304,12 @@ def summary(key):
 
 def listing():
     """For the page: [{key, name, platforms, kind, layout, file, summary, note, source, approx, bands_gain,
-    bands_step}]."""
-    return [{"key": k, "name": a["name"], "platforms": a["platforms"], "kind": a["kind"], "layout": layout_key(k),
-             "file": a.get("file"), "summary": summary(k), "note": a.get("note", ""),
-             "source": a.get("source", ""), "approx": bool(a.get("approx")),
-             "bands_gain": list(a["gain"]) if a["kind"] == "graphic" and "gain" in a else None,
-             "bands_step": a.get("step")} for k, a in APPS.items()]
+    bands_step, generic}]: the generic entries (GENERIC: "spec" too, no platforms), then the apps."""
+    generic = [{"key": k, "name": g["name"], "spec": g["spec"], "platforms": [], "kind": g["kind"],
+                "layout": g["layout"], "file": None, "summary": g["note"], "note": g["note"], "source": "",
+                "approx": False, "bands_gain": None, "bands_step": None, "generic": True} for k, g in GENERIC.items()]
+    return generic + [{"key": k, "name": a["name"], "platforms": a["platforms"], "kind": a["kind"],
+                       "layout": layout_key(k), "file": a.get("file"), "summary": summary(k),
+                       "note": a.get("note", ""), "source": a.get("source", ""), "approx": bool(a.get("approx")),
+                       "bands_gain": list(a["gain"]) if a["kind"] == "graphic" and "gain" in a else None,
+                       "bands_step": a.get("step"), "generic": False} for k, a in APPS.items()]

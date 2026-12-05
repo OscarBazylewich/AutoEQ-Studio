@@ -98,9 +98,16 @@ class EqKept:
         if not isinstance(was, dict):
             return
         S, es, paths = self.S, self.settings.eq_settings, set(self._settings_paths())
-        for p, v in (was.get("values") or {}).items():
+        values = was.get("values") or {}
+        for p, v in values.items():
             if p in paths:
                 es.set_path(S, p, copy.deepcopy(v))
+        # (a layout put aside by 1.7.16 or older, chosen in More settings › Layout, which went: with no app or
+        # "other", the entry of Your EQ app that sets it, as for a settings file; a listed app keeps its own)
+        if values.get("best_fit.layout") in self.settings.eq_settings.CHOICES["best_fit.layout"] \
+                and S.get("eq_app") in ("", "other"):
+            S["best_fit"]["layout"] = values["best_fit.layout"]
+            es.app_sets_layout(S)
         S["auto"] = dict(S["auto"], enabled=True,  # (values put aside by 1.7.14 or older may have them off)
                          manual=[p for p in was.get("manual") or [] if p in paths])
         self._kept_dirty = True

@@ -252,7 +252,8 @@ def test_each_part_placed_in_the_step_that_makes_it(ahead, check):
           and seen["Settings' sections"] == ["Best fit", "Error and selection"]
           and seen["More settings' tabs"] == ["Best fit", "Saved files"]
           and seen["a label above its box"]
-          and names == {"best_fit.layout": "Layout", "site.sample_rate": "Sample rate",
+          # (no Layout row since 2026-12-05: Your EQ app sets the layout)
+          and names == {"best_fit.layout": None, "site.sample_rate": "Sample rate",
                         "export.apo": "Equalizer APO / squig.link filters (.txt)",
                         "performance.cores": "CPU cores (0 = all but 1)"}
           and seen["shown"] == [True] and seen["opening shown"] is False,

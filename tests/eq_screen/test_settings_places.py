@@ -166,7 +166,7 @@ def test_history_message_box_in_the_history_window(places, check):
 
 def test_manually_shows_only_a_manual_eqs_settings(places, check):
     page, st = places.page, places.page.settings
-    rows = ("best_fit.filter_counts", "best_fit.layout", "best_fit.gain_max", "scoring.pick",
+    rows = ("best_fit.filter_counts", "best_fit.q_min", "best_fit.gain_max", "scoring.pick",
             "performance.cores", "scoring.band_hz.0", "site.sample_rate", "export.apo")
     seen, shown = {}, {}
 
@@ -197,7 +197,7 @@ def test_manually_shows_only_a_manual_eqs_settings(places, check):
     check("settings: on Manual, About these settings lists only the settings in sight (the fit range's line), "
           "and More settings' summary names only the saved files",
           1 <= m[0] < b[0] and m[1] == f"About these settings ({m[0]})" and m[2] == "Saved files"
-          and b[2].startswith("Layout, limits, CPU") and m[3] == "Fit range", shown)
+          and b[2].startswith("Limits, CPU") and m[3] == "Fit range", shown)
 
 
 def test_rig_change_in_the_target_card(places, check):
