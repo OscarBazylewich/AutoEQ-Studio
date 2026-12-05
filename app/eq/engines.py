@@ -290,15 +290,11 @@ def graphic_eq_text(cfg, filters):
 MAX_FITS = 2000
 
 
-def fit_count(bf, n_mine=0):
-    """How many fits a Best fit run makes, as bestfit() builds them: one per filter count × boost limit × Q limit, and
-    with n_mine filters of your own one more of yours alone (kept as they are) or one per limit (adjusted); only
-    those when nothing is added (start_add off)."""
+def fit_count(bf):
+    """How many fits a Best fit run makes, as bestfit() builds them: growing, one per boost limit × Q limit × penalty
+    (each makes every filter count); else one per filter count for each of those."""
     limits = len(bf["gain_max"]) * len(bf["q_max"]) * len(fight_penalties(bf))
-    if grows(bf, n_mine):  # (growing: one task per limit makes every count; yours alone, kept, one more)
-        return limits + (1 if n_mine else 0)
-    added = len(bf["filter_counts"]) if not n_mine or bf.get("start_add", True) else 0
-    return added * limits + ((1 if bf.get("start_keep", True) else limits) if n_mine else 0)
+    return limits if grows(bf) else len(bf["filter_counts"]) * limits
 
 
 # ---------------------------------------------------------------- best-fit engine
@@ -349,9 +345,8 @@ def _residual(x, types):
              # filters cancelling each other (boost and cut on top of each other): dB of EQ that sums to nothing
              np.sqrt(b["mu"]) * (np.abs(gains).sum(axis=0) - np.abs(total))]
     if len(b["fa"]):
-        # above the scored band only the average matters: keep the EQ's average effect there near 0 dB (your own
-        # filters kept as they are count too: "ga")
-        parts.append([np.sqrt(b["nb"] * b["tg"]) * (g_all[:, b["nb"]:].sum(axis=0).mean() + b.get("ga", 0.0))])
+        # above the scored band only the average matters: keep the EQ's average effect there near 0 dB
+        parts.append([np.sqrt(b["nb"] * b["tg"]) * g_all[:, b["nb"]:].sum(axis=0).mean()])
     return np.concatenate(parts)
 
 
@@ -472,63 +467,25 @@ def _params_to_filters(types, x, lb=None, ub=None):
     return filters
 
 
-def _mine_params(mine):
-    """Your own filters as the fit's parameters (log10 fc, gain, ln Q) and their types."""
-    return (tuple(f["type"] for f in mine),
-            np.array([[np.log10(f["freq"]), f["gain"], np.log(f["q"])] for f in mine]).reshape(-1, 3))
-
-
-FREQ_LO, FREQ_HI = (float(settings.UI_LIMITS["edit.freq"][k]) for k in ("min", "max"))
-
-
-def _mine_bounds(mine, t):
-    """Bounds for your filters when the fit may adjust them: the fit's own limits, widened to take in your values;
-    frequency within an octave of yours and within the device's range (widened to take in yours too)."""
-    lb, ub = [], []
-    for f in mine:
-        qlo, qhi = (t["q_min"], t["q_max"]) if f["type"] == "PK" else shelf_q(t)
-        flo = min(max(FREQ_LO, t.get("freq_low", FREQ_LO)), f["freq"])
-        fhi = max(min(FREQ_HI, t.get("freq_high", FREQ_HI)), f["freq"])
-        lb += [np.log10(max(flo, f["freq"] / 2)), min(t["gain_min"], f["gain"]), np.log(min(qlo, f["q"]))]
-        ub += [np.log10(min(fhi, f["freq"] * 2)), max(t["gain_max"], f["gain"]), np.log(max(qhi, f["q"]))]
-    return np.array(lb), np.array(ub), np.tile([0.1, 1.0, 0.3], len(mine))
-
-
 def _bf_worker_run(task):
     """One Best fit task (a filter count within one set of limits): the best of all its starting points.
-    With your own filters (task["mine"]): kept as they are, they're part of the measurement the fit works on and
-    it adds task["n"] filters (n 0: your filters alone, scored); else they're fitted too, starting from your values.
     Returns (the task without its seeds, filters)."""
     from scipy.optimize import least_squares  # loaded here so the app starts faster
-    b, mine, keep = _bf, task.get("mine") or [], task.get("keep", True)
+    b = _bf
     b["mu"] = task.get("fight", b["mu"])  # (this task's fighting-filter penalty)
     shelves = task["shelves"]
-    added = tuple((["LSQ"] if shelves["low"] else []) + ["PK"] * task["n"] + (["HSQ"] if shelves["high"] else []))
+    types = tuple((["LSQ"] if shelves["low"] else []) + ["PK"] * task["n"] + (["HSQ"] if shelves["high"] else []))
     done = {k: v for k, v in task.items() if k != "seeds"}
-    mine_types, mine_p = _mine_params(mine)
-    fitted_mine = mine and not keep
-    types = (mine_types if fitted_mine else ()) + added
-    if not types:  # your filters alone, as they are
-        return done, [dict(f) for f in mine]
-    lb, ub, scale = _bounds(added, task)
-    if fitted_mine:
-        mlb, mub, mscale = _mine_bounds(mine, task)
-        lb, ub, scale = np.concatenate([mlb, lb]), np.concatenate([mub, ub]), np.concatenate([mscale, scale])
+    lb, ub, scale = _bounds(types, task)
 
     def with_shelves(peaking):  # a start's peaking filters, with the shelves' own starting values in place
         it = iter(peaking)
-        return [next(it) if ft == "PK" else (105.0, 0.0, 0.7) if ft == "LSQ" else (10000.0, 0.0, 0.7) for ft in added]
+        return [next(it) if ft == "PK" else (105.0, 0.0, 0.7) if ft == "LSQ" else (10000.0, 0.0, 0.7) for ft in types]
 
-    saved = b["mb"], b.get("ga", 0.0)
-    if mine and keep:  # (the measurement with your filters on; the AutoEq starting point fits what's left too)
-        g = _gains(mine_types, mine_p)
-        b["mb"], b["ga"] = b["mb"] + g[:, :b["nb"]].sum(axis=0), float(g[:, b["nb"]:].sum(axis=0).mean()) if len(b["fa"]) else 0.0
     best = None
     try:
         for start in _starting_points(task):
             x0 = np.array([[np.log10(fc), g, np.log(q)] for fc, g, q in with_shelves(start)]).ravel()
-            if fitted_mine:
-                x0 = np.concatenate([mine_p.ravel(), x0])
             x0 = np.clip(x0, lb + 1e-9, ub - 1e-9)
             try:
                 sol = least_squares(_residual, x0, jac=_jacobian, args=(types,), bounds=(lb, ub), x_scale=scale,
@@ -537,16 +494,12 @@ def _bf_worker_run(task):
                 continue  # a start that ran into numerical trouble (e.g. "SVD did not converge"): the others still count
             if np.isfinite(sol.cost) and (best is None or sol.cost < best.cost):
                 best = sol
-            if not added:  # (only your filters to adjust: one start is enough)
-                break
     finally:
-        b["mb"], b["ga"] = saved
         b["last"] = None
-    filters = _params_to_filters(types, best.x, lb, ub) if best is not None else []
-    return done, ([dict(f) for f in mine] + filters if mine and keep else filters)
+    return done, (_params_to_filters(types, best.x, lb, ub) if best is not None else [])
 
 
-RANDOM_STARTS = 13  # starting points when each count is fitted on its own (your own filters adjusted): Standard's,
+RANDOM_STARTS = 13  # starting points when each count is fitted on its own (build "scratch"): Standard's,
 # BENCHMARKS.md, "How many random starts" (16 within 0.02 dB of the best in 90% of fits; past 16 almost nothing more)
 GROW_TRIES = 2     # places tried for each new filter (the method test's)
 GROW_NFEV = 600    # the fit's steps after each new filter (it starts close: the filters before are fitted already)
@@ -557,20 +510,10 @@ NO_BEST = 10 ** 6  # (the shared "fewest filters that reached the target" before
 PLATEAU_COUNTS, PLATEAU_DB, PLATEAU_FROM = 6, 0.02, 8
 
 
-def grows(bf, n_mine=None):
-    """Does a Best fit run with these settings grow its EQs? Not when your own filters are adjusted by the fit or
-    nothing is added to them: those fit every count from scratch. n_mine: how many filters of your own (when the caller
-    has counted them already; else they're read from the settings). bf["build"] "scratch": every count from scratch
-    (not a setting since 1.0.9: the benchmarks' way to compare)."""
-    from . import exports
-    if bf.get("build", "grow") != "grow" or not bf.get("start_add", True):
-        return False
-    if n_mine is None:
-        try:
-            n_mine = len(exports.parse_filters(bf.get("start_filters", "")))
-        except ValueError:
-            n_mine = 0
-    return not n_mine or bf.get("start_keep", True)
+def grows(bf):
+    """Does a Best fit run with these settings grow its EQs? Always in the app. bf["build"] "scratch": every count
+    fitted from scratch (not a setting since 1.0.9: the benchmarks' way to compare)."""
+    return bf.get("build", "grow") == "grow"
 
 
 def fight_penalties(bf):
@@ -601,10 +544,9 @@ def _grow_run(task):
     a task that doesn't get there stops once more filters stop helping (PLATEAU_*).
     The method test (BENCHMARKS.md, 15 IEMs and headphones at Thorough): as many reached the target as
     fitting every count from scratch, with 12.7 filters instead of 16.1 (never more), in a twelfth of the time.
-    Your own filters kept as they are: in the measurement, the fit adds filters on top (as _bf_worker_run).
     Returns (the task, {count: filters})."""
     from scipy.optimize import least_squares
-    b, mine = _bf, task.get("mine") or []
+    b = _bf
     b["mu"] = task.get("fight", b["mu"])  # (this task's fighting-filter penalty)
     best_n, steps = b.get("shared") or (None, None)
     sh = task["shelves"]
@@ -618,11 +560,6 @@ def _grow_run(task):
     lows = [(np.log10(105.0), 0.0, np.log(0.7))] if lo_t else []
     highs = [(np.log10(10000.0), 0.0, np.log(0.7))] if hi_t else []
     peaks, out, lowest = [], {}, []
-    saved = b["mb"], b.get("ga", 0.0)
-    if mine:  # (the measurement with your filters on, as _bf_worker_run)
-        mine_types, mine_p = _mine_params(mine)
-        g = _gains(mine_types, mine_p)
-        b["mb"], b["ga"] = b["mb"] + g[:, :nb].sum(axis=0), float(g[:, nb:].sum(axis=0).mean()) if len(b["fa"]) else 0.0
     counted = 0
     try:
         for n in range(1, top + 1):
@@ -673,7 +610,7 @@ def _grow_run(task):
             if n not in keep:
                 continue
             filters = _params_to_filters(types, sol.x, lb, ub)
-            out[n] = [dict(f) for f in mine] + filters
+            out[n] = filters
             if stop_ear is not None:
                 # (as score_result() will judge it: the filters as they're saved, on the scored range)
                 ear = ear_error(fb, b["mb"] + eq_gain(fb, filters, b["fs"]) - b["tb"], (fb[0], fb[-1]))[0]
@@ -687,7 +624,6 @@ def _grow_run(task):
                 if n >= PLATEAU_FROM and stalled:
                     break
     finally:
-        b["mb"], b["ga"] = saved
         b["last"] = None
         if steps is not None:  # (stopped early, at a plateau or with no place left: its steps still to come counted done,
             # so the bar reaches the end; it sat at half on targets out of reach)
@@ -712,33 +648,24 @@ def _seeds_within(site_results, gain_min, gain_max, q_max):
 def bestfit(pool, cfg, curves, site_results=(), progress=None, cancel=None, shared=None):
     """Best fit: one fit per filter count × boost limit × Q limit, in the pool's worker processes; or, growing
     (grows()), one task per boost limit × Q limit that makes every count (_grow_run; shared: the pool's
-    grow_shared() values). With your own filters (best_fit.start_filters) the counts are filters added to yours, and
-    one more result is yours alone (as they are, or adjusted by the fit)."""
-    from . import exports  # (reads the filters you typed or brought in)
+    grow_shared() values)."""
     bf, band, fs = cfg["best_fit"], cfg["scoring"]["band_hz"], cfg["site"]["sample_rate"]
     lo, hi = bf["freq_range"]
-    mine, keep = exports.parse_filters(bf.get("start_filters", "")), bf.get("start_keep", True)
     shelves = {"low": bf.get("low_shelf", False), "high": bf.get("high_shelf", False),
                "low_freq": bf.get("low_shelf_freq", [20, 400]), "high_freq": bf.get("high_shelf_freq", [1000, 16000])}
-    if grows(bf, len(mine)):
-        return _bestfit_grown(pool, cfg, curves, mine, shelves, progress, cancel, shared)
-    no_shelves = dict(shelves, low=False, high=False)
+    if grows(bf):
+        return _bestfit_grown(pool, cfg, curves, shelves, progress, cancel, shared)
     tasks = []
     for gmax in bf["gain_max"]:
         for qmax in bf["q_max"]:
             seeds = _seeds_within(site_results, bf["gain_min"], gmax, qmax)
-            added = list(bf["filter_counts"]) if not mine or bf.get("start_add", True) else []  # (else: yours only)
             for fp in fight_penalties(bf):
-                for n in ([0] if mine else []) + added:
+                for n in bf["filter_counts"]:
                     tasks.append({"n": n, "freq_low": lo, "freq_high": hi, "gain_min": bf["gain_min"],
-                                  "gain_max": gmax, "q_min": bf["q_min"], "q_max": qmax,
-                                  "shelves": shelves if n else no_shelves, "starts": RANDOM_STARTS,
-                                  "seeds": seeds, "mine": mine, "keep": keep, "fight": fp})
-    if mine and keep:  # your filters as they are don't depend on the limits: scored once
-        alone = [t for t in tasks if t["n"] == 0]
-        tasks = [t for t in tasks if t["n"]] + alone[:1]
-    tasks.sort(key=lambda t: -(t["n"] + (0 if keep else len(mine))))  # biggest fits first so the cores stay busy
-    if progress:  # (the real count: your own filters' fit is one more, and some counts aren't run with them)
+                                  "gain_max": gmax, "q_min": bf["q_min"], "q_max": qmax, "shelves": shelves,
+                                  "starts": RANDOM_STARTS, "seeds": seeds, "fight": fp})
+    tasks.sort(key=lambda t: -t["n"])  # biggest fits first so the cores stay busy
+    if progress:
         progress(0, len(tasks))
     out = run_tasks(pool, _bf_worker_run, tasks, progress, cancel)
     results = []
@@ -746,21 +673,21 @@ def bestfit(pool, cfg, curves, site_results=(), progress=None, cancel=None, shar
         results.append(score_result({"engine": "bestfit", "rows": t["n"], "freq_low": t["freq_low"], "freq_high": t["freq_high"],
                                "gain_min": t["gain_min"], "gain_max": t["gain_max"], "q_min": t["q_min"],
                                "q_max": t["q_max"], "low_shelf": t["shelves"]["low"], "high_shelf": t["shelves"]["high"],
-                               "yours": len(mine), "keep": keep, "layout": cfg["best_fit"].get("layout", "any"),
+                               "layout": cfg["best_fit"].get("layout", "any"),
                                "fight": t.get("fight"), "filters": filters}, curves, band, fs))
     return results
 
 
-def _bestfit_grown(pool, cfg, curves, mine, shelves, progress, cancel, shared):
-    """bestfit() growing: one _grow_run per boost limit × Q limit; with your own filters (kept), one more result is
-    yours alone. The progress: the filters added so far of the most every task can still add."""
+def _bestfit_grown(pool, cfg, curves, shelves, progress, cancel, shared):
+    """bestfit() growing: one _grow_run per boost limit × Q limit × penalty. The progress: the filters added so far
+    of the most every task can still add."""
     bf, band, fs, sc = cfg["best_fit"], cfg["scoring"]["band_hz"], cfg["site"]["sample_rate"], cfg["scoring"]
     lo, hi = bf["freq_range"]
     stop = float(sc.get("ear_db", 0.25)) if sc.get("pick") == "audible" else None
     counts = sorted(set(bf["filter_counts"]))
     # (the widest limits first: they reach the target with the fewest filters, so the others can stop there sooner)
     tasks = [{"counts": counts, "freq_low": lo, "freq_high": hi, "gain_min": bf["gain_min"], "gain_max": gmax,
-              "q_min": bf["q_min"], "q_max": qmax, "shelves": shelves, "mine": mine, "stop_ear": stop, "fight": fp}
+              "q_min": bf["q_min"], "q_max": qmax, "shelves": shelves, "stop_ear": stop, "fight": fp}
              for gmax in sorted(bf["gain_max"], reverse=True) for qmax in sorted(bf["q_max"], reverse=True)
              for fp in fight_penalties(bf)]
     best_n, steps = shared or (None, None)
@@ -777,27 +704,23 @@ def _bestfit_grown(pool, cfg, curves, mine, shelves, progress, cancel, shared):
     def add(t, n, filters):
         results.append(score_result({"engine": "bestfit", "rows": n, "freq_low": lo, "freq_high": hi, "gain_min": bf["gain_min"],
                                "gain_max": t["gain_max"], "q_min": bf["q_min"], "q_max": t["q_max"],
-                               "low_shelf": shelves["low"], "high_shelf": shelves["high"], "yours": len(mine),
-                               "keep": True, "layout": bf.get("layout", "any"), "fight": t.get("fight"),
+                               "low_shelf": shelves["low"], "high_shelf": shelves["high"],
+                               "layout": bf.get("layout", "any"), "fight": t.get("fight"),
                                "filters": filters}, curves, band, fs))
     for t, by_count in out:
         for n, filters in sorted(by_count.items()):
             add(t, n, filters)
-    if mine:  # (your filters as they are: one result, scored)
-        add(tasks[0] if tasks else {"gain_max": max(bf["gain_max"]), "q_max": max(bf["q_max"])}, 0,
-            [dict(f) for f in mine])
     if not results:  # (no task could place a filter: an EQ with none, so there's still a result to show)
         add(tasks[0], 0, [])
     return results
 
 
 # ---------------------------------------------------------------- fixed bands (a graphic EQ)
-def graphic_run(cfg, curves, progress=None, cancel=None, counts=None):
+def graphic_run(cfg, curves, progress=None, cancel=None):
     """Best fit for a fixed-band layout (layouts.py): one result, the gains of its bands (_graphic_fit). A layout
     with several band counts (an EQ app such as FxSound: layouts.counts): one result for each count, in rising
     order, each at the frequencies and the Q of its count; the pick among them is the caller's (pipeline.run_mode,
-    engines.pick: the rule of every layout, n_filters is the band count). counts: only these counts of the layout
-    ("Calculate from these filters" on the card of one count: service.run); None: all of them.
+    engines.pick: the rule of every layout, n_filters is the band count).
     The fits run here, one after the other, in the caller's process: FxSound's 5 counts take 0.15 to 0.31 s together
     (measured 2026-11-24 on the 4 sample pairs of the samples folder, 3 runs each), less than starting a pool of
     workers. progress(done, total) is called before the first fit and after each; cancel (an Event) stops the run
@@ -805,7 +728,7 @@ def graphic_run(cfg, curves, progress=None, cancel=None, counts=None):
     from . import layouts
     bf = cfg["best_fit"]
     offered = layouts.counts(bf["layout"])
-    sets = [layouts.bands(bf, n) for n in offered if counts is None or n in counts] or [layouts.bands(bf)]
+    sets = [layouts.bands(bf, n) for n in offered] or [layouts.bands(bf)]
     say = progress or (lambda *a: None)
     results = []
     for i, (freqs, q) in enumerate(sets):

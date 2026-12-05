@@ -117,10 +117,9 @@ def check_run(mode, cfg, curves):
         raise ValueError(f"Too many Best fit EQs to calculate: {engines.fit_count(bf):,} (max "
                          f"{engines.MAX_FITS:,}). Reduce the number of values in More settings › Best fit.")
 
-def run_mode(mode, cfg, curves, meas_texts, target_text, progress=None, cancel=None, seeds=(), counts=None):
+def run_mode(mode, cfg, curves, meas_texts, target_text, progress=None, cancel=None, seeds=()):
     """Run one EQ method. progress(done, total, message) reports as it goes; cancel (an Event) stops it (raises
     engines.Cancelled). seeds: EQs for Best fit to start from ([{"filters", "rms"}]; the app gives none).
-    counts: for a graphic EQ app with several band counts, only these (engines.graphic_run; None: all).
     Returns {"results": [...], "pick": the one picked, "best": the lowest error}."""
     say = progress or (lambda *a: None)
     check_run(mode, cfg, curves)
@@ -128,11 +127,11 @@ def run_mode(mode, cfg, curves, meas_texts, target_text, progress=None, cancel=N
         # (one fit, or one for each band count of an EQ app with several: the count in done/total, the same
         # message; in this process, they take a fraction of a second together)
         msg = f"Best fit: adjusting band gains ({layouts.name(cfg['best_fit']['layout'])})"
-        results = engines.graphic_run(cfg, curves, lambda d, t: say(d, t, msg), cancel, counts)
+        results = engines.graphic_run(cfg, curves, lambda d, t: say(d, t, msg), cancel)
     elif mode == "best_fit":
         cfg = copy.deepcopy(cfg)  # (a device layout: Best fit's settings within the device's)
         bf = cfg["best_fit"]
-        cfg["best_fit"] = layouts.device_settings(bf, 0)
+        cfg["best_fit"] = layouts.device_settings(bf)
         results = _best_fit(cfg, curves, say, cancel, seeds)
     else:
         raise ValueError(f"Unknown EQ method: {mode}")
@@ -165,5 +164,5 @@ def result_summary(r):
     """JSON-safe view of a result (no curves)."""
     keys = ["id", "mode", "engine", "rows", "freq_low", "freq_high", "gain_min", "gain_max", "q_min", "q_max",
             "q_max_effective", "layout", "step", "low_shelf", "high_shelf", "filters", "preamp", "rms", "n_filters",
-            "max_q", "max_boost", "yours", "keep", "ear", "ear_at"]
+            "max_q", "max_boost", "ear", "ear_at"]
     return {k: (float(r[k]) if isinstance(r.get(k), (np.floating,)) else r[k]) for k in keys if k in r}

@@ -1,5 +1,5 @@
 """The EQ apps and their layouts (eq\\eq_apps.py, eq\\layouts.py): a device's limits leave ranges to fit in, a run
-outside them still makes filters, your own filters take a device's room first, a graphic EQ app's sliders, a shared
+outside them still makes filters, the shelves in use take a device's bands, a graphic EQ app's sliders, a shared
 layout's band count, each EQ app described with a known layout and file, and a choice kept (an old device key
 becoming the app's). Moved from eq_checks.py's module_checks.
 
@@ -8,10 +8,9 @@ The run on a device (a range outside it) starts a pool of worker processes, as t
 from eq import autoset, eq_apps, exports, layouts, pipeline, settings
 
 
-def dv(lay, n=0, **bf):
-    """Best fit's settings for a layout, kept within the device's (with n filters of your own: eq_checks.py line
-    265)."""
-    return layouts.device_settings(settings.with_auto({"best_fit": {"layout": lay, **bf}})["best_fit"], n)
+def dv(lay, **bf):
+    """Best fit's settings for a layout, kept within the device's (eq_checks.py line 265)."""
+    return layouts.device_settings(settings.with_auto({"best_fit": {"layout": lay, **bf}})["best_fit"])
 
 
 def test_ranges_outside_a_device_become_its_own(check):
@@ -36,14 +35,16 @@ def test_a_run_outside_the_device_makes_filters(sample_curves, check):
     check("devices: a run with a range outside the device's makes filters", all(r["filters"] for r in rs), rs[:1])
 
 
-def test_your_filters_take_room_first(check):
-    # your own filters and the shelves never overfill a device (Voicemeeter: 6 cells, 5 of yours + 2 shelves + 1 = 8)
-    vm = lambda n: dv("app:voicemeeter", n, low_shelf=True, high_shelf=True, filter_counts=[1, 2, 3])
-    v5, v6 = vm(5), vm(6)
-    # was eq_checks.py:279
-    check("devices: your filters take room first, then the shelves go, then nothing is added",
-          (v5["low_shelf"], v5["high_shelf"], v5["filter_counts"], v5.get("start_add", True)) == (False, False, [1], True)
-          and v6.get("start_add") is False, (v5, v6))
+def test_shelves_in_use_take_bands(check):
+    # the shelves never overfill a device whose bands hold them too (Voicemeeter: 6 cells, 2 shelves + 4 peaking)
+    vm = lambda **shelves: dv("app:voicemeeter", filter_counts=[1, 5, 9], **shelves)
+    both, one, none = (vm(low_shelf=True, high_shelf=True), vm(low_shelf=True, high_shelf=False),
+                       vm(low_shelf=False, high_shelf=False))
+    check("devices: the shelves in use take bands from the peaking filters, and stay on (Voicemeeter's 6 bands: 4 "
+          "peaking filters with both shelves, 5 with one, 6 with none)",
+          [(v["low_shelf"], v["high_shelf"], v["filter_counts"]) for v in (both, one, none)]
+          == [(True, True, [1, 4]), (True, False, [1, 5]), (False, False, [1, 5, 6])] and "start_add" not in both,
+          (both, one, none))
 
 
 def test_graphic_eq_apps_keep_their_sliders(check):
@@ -93,7 +94,7 @@ def test_notes_of_peace_and_neutron(check):
     check("EQ apps: the note of Peace is “Up to 31 bands · ±30 dB” and that of Neutron “4–130 bands”, and Peace "
           "stays a device of 31 bands and ±30 dB",
           notes == {"peace": "Up to 31 bands · ±30 dB", "neutron": "4–130 bands"}
-          and layouts.capacity("app:peace") == 31 and layouts.DEVICES["app:peace"]["gain"] == (-30, 30), notes)
+          and layouts.DEVICES["app:peace"]["bands"] == 31 and layouts.DEVICES["app:peace"]["gain"] == (-30, 30), notes)
 
 
 # ---------------------------------------------------------------- FxSound's band counts
@@ -145,21 +146,3 @@ def test_fxsound_bands_are_the_tables_of_its_source(check):
     check("FxSound: its 10 bands are 62.5 Hz × 256^(i/9), within 0.01 Hz",
           all(abs(a - b) < 0.01 for a, b in zip(sets[10][0], by_formula)),
           [(a, round(b, 3)) for a, b in zip(sets[10][0], by_formula)])
-
-
-def test_count_of_a_card(check):
-    sets = eq_apps.band_sets("fxsound")
-    shown = lambda n: [round(f, 1) for f in sets[n][0]]  # (as the filter table shows a frequency: 115.7)
-    found = {"each count": [layouts.count_of("app:fxsound", sets[n][0]) for n in sorted(sets)],
-             "as shown, another order": layouts.count_of("app:fxsound", list(reversed(shown(10)))),
-             "one band moved": layouts.count_of("app:fxsound", [70.0, *sets[10][0][1:]]),
-             "a filter added": layouts.count_of("app:fxsound", [*sets[15][0], 300.0]),
-             "a band removed": layouts.count_of("app:fxsound", sets[10][0][:-1]),
-             "10 other filters": layouts.count_of("app:fxsound", [100.0 + 100 * i for i in range(10)]),
-             "no filters": layouts.count_of("app:fxsound", []), "not numbers": layouts.count_of("app:fxsound", ["x"]),
-             "a layout with no counts": layouts.count_of("graphic_10", sets[10][0])}
-    check("layouts: the band count of a card is known by the frequencies of all its filters: exactly the bands of one "
-          "count, else none",
-          found == {"each count": [5, 10, 15, 20, 31], "as shown, another order": 10, "one band moved": None,
-                    "a filter added": None, "a band removed": None, "10 other filters": None, "no filters": None,
-                    "not numbers": None, "a layout with no counts": None}, found)

@@ -499,7 +499,7 @@ JOB = {"id": None, "status": "idle"}  # id, status (idle, running, done, error, 
 CANCEL = threading.Event()
 
 
-def _run_job(job_id, mode, cfg, analysis=None, counts=None):
+def _run_job(job_id, mode, cfg, analysis=None):
     def progress(done, total, msg=""):
         with JOB_LOCK:
             if JOB["id"] == job_id:
@@ -514,7 +514,7 @@ def _run_job(job_id, mode, cfg, analysis=None, counts=None):
             an = analysis if isinstance(analysis, dict) and analysis.get("key") == key else autoset.analyse(cfg, curves, meas_texts)
             autoset.apply(cfg, autoset.plan(cfg, an, mode)["values"])
         t0 = time.time()
-        out = pipeline.run_mode(mode, cfg, curves, meas_texts, target_text, progress, CANCEL, counts=counts)
+        out = pipeline.run_mode(mode, cfg, curves, meas_texts, target_text, progress, CANCEL)
         autoset.learn(cfg, mode, time.time() - t0)  # so the next estimate fits this PC
         payload = {"mode": mode, "results": [pipeline.result_summary(r) for r in out["results"]],
                    # (the IEM and target it was made for: the page may have another one on the graph by now)

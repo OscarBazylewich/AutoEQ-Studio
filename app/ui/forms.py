@@ -1,8 +1,8 @@
 """Settings boxes, built from a list (AutoEQ Local's [data-path] boxes and limits.js, natively).
 
 A Field shows and edits one setting (a dotted path in the EQ part's settings: "best_fit.filter_counts",
-"scoring.band_hz.1"). Kinds: num, intlist ("4-10" or "4, 6, 8"), numlist, lines (one per line), block (one text of
-many lines), check, choice ([(value, label)]), text. A value is checked as it's typed against the EQ part's own limits
+"scoring.band_hz.1"). Kinds: num, intlist ("4-10" or "4, 6, 8"), numlist, lines (one per line), check, choice
+([(value, label)]), text. A value is checked as it's typed against the EQ part's own limits
 (eq.settings LIMITS and LIMIT_PAIRS: a "from" below its "to"): a wrong one turns the box red with the reason (and isn't
 used); leaving a box with a value past a limit moves it to the limit and says so. A box's tooltip is its Help line and
 its limits (help_texts.HELP; a "to" box shares its "from" box's).
@@ -207,9 +207,9 @@ class Field(QWidget):
                 self.box.addItem(label, value)
             self.box.sort_items()
             self.box.activated.connect(lambda _i: self._commit(self.box.currentData()))
-        elif kind in ("lines", "block"):  # (lines: a list, one per line; block: one text, e.g. EQ file lines)
+        elif kind == "lines":  # (a list, one per line)
             self.box = QPlainTextEdit()
-            self.box.setFixedHeight(70 if kind == "lines" else 110)
+            self.box.setFixedHeight(70)
             self.box.setPlaceholderText(placeholder)
             self.box.textChanged.connect(self._typed)
         else:
@@ -286,8 +286,6 @@ class Field(QWidget):
             self.box.setCurrentIndex(max(0, i))
         elif self.kind == "lines":
             self.box.setPlainText("\n".join(v or []))
-        elif self.kind == "block":
-            self.box.setPlainText(v or "")
         elif self.kind in ("intlist", "numlist"):
             self.box.setText(fmt_list(v))
         else:
@@ -299,8 +297,6 @@ class Field(QWidget):
         """The box's value, or the reason it isn't one ("bad", message)."""
         if self.kind == "lines":
             return [s.strip() for s in self.box.toPlainText().splitlines() if s.strip()]
-        if self.kind == "block":
-            return self.box.toPlainText()
         t = self.box.text().strip()
         if self.kind == "intlist":
             v = parse_list(t, True)

@@ -240,8 +240,7 @@ def clamp(cfg):
     cfg.pop("app", None)  # (AutoEQ Local's browser and window: not used here; settings taken out in 1.0.9)
     for k in ("site_single", "site_sweep", "panel"):  # (the two Website AutoEQ methods' settings: out in 1.7.16)
         cfg.pop(k, None)
-    # (start_filters, start_keep, start_add: "Start from your filters", out in 1.7.16. Dropped, not only unused: the
-    # fit still starts from a start_filters that it is given)
+    # (start_filters, start_keep, start_add: "Start from your filters", out in 1.7.16)
     own = ("start_filters", "start_keep", "start_add")
     for sec, keys in (("best_fit", ("build", "random_starts", "seed_with_site", *own)), ("scoring", ("tolerance_db",))):
         if isinstance(cfg.get(sec), dict):
