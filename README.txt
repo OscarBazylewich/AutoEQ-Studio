@@ -182,7 +182,8 @@ One column, from the top to the bottom:
   slope becomes its Q). An EQ here has peaking filters and shelf filters. So, the app removes other filter types, a
   graphic EQ or a convolution, and it tells you.
   If the EQ started from a profile, Use on device › Update puts it into that profile again. "Edit in Make an EQ" in
-  Profiles does the same. Use on device can also put a result into a profile that you have (Update a profile).
+  Profiles does the same. If a device has that profile on, each change goes into the profile while you edit. Use on
+  device can also put a result into a profile that you have (Update a profile).
   Close (on the right side of its title) shows the result that was there before the manual EQ, or no result. If you
   changed the EQ, it stays in "EQs that you made", and you can open it again. If it is empty, it closes. If it has no
   changes, it closes, and Undo in the message can open it again.
@@ -231,6 +232,8 @@ One column, from the top to the bottom:
     - Double-click where there is no handle to add a filter.
   The curves, the numbers, the table and Listen change while you drag. The scale does not change until you release
   the handle. With Use for 5 minutes on, each change goes to that device while you edit, in all apps.
+  An EQ that a device uses (after Use on device, or a profile from "Edit in Make an EQ") does the same, with no time
+  limit. Then Undo changes (at the right of the filters' tools) puts back the EQ from before your changes.
 - Listen: listen to the EQ through your IEM or headphone. Start with a low volume. Play plays music (short, the app
   makes it, and it starts again at the end). It can also play pink noise, white noise, a sweep, a tone (the graph
   shows its frequency) or your audio file. You hear it through the version that you select: EQ off, the selected EQ
@@ -337,11 +340,12 @@ Use on device does this in one step, from the result of Make an EQ. The profiles
 Studio\profiles"). So, if you change the file that you imported, the profile does not change: import it again.
 The buttons of Profiles are above its table. Import EQ files… and Open the profiles folder are first. A line and the
 buttons for one profile follow them. These buttons are enabled when you select a profile.
-"Edit in Make an EQ" opens the selected profile there as a manual EQ. When you change its filters, Use on device ›
-Update puts it into the profile again, and its devices keep it. If you do not click Keep it, a device with an EQ for
-5 minutes uses the change when the EQ for 5 minutes stops. A device with its EQ off to compare uses the change when
-its EQ is on again. If Equalizer APO uses AutoEQ Studio, all other connected devices with Equalizer APO use the change
-immediately.
+"Edit in Make an EQ" opens the selected profile there as a manual EQ. If a device has the profile on, each change of
+its filters goes into the profile while you edit, and Undo changes puts back the EQ from before. If not, Use on
+device › Update puts it into the profile again, and its devices keep it. If you do not click Keep it, a device with
+an EQ for 5 minutes uses the change when the EQ for 5 minutes stops. A device with its EQ off to compare uses the
+change when its EQ is on again. If Equalizer APO uses AutoEQ Studio, all other connected devices with Equalizer APO
+use the change immediately.
 The rows Update "name" and "Update a profile" of Use on device put the EQ of a result into a profile that you have.
 Rename… gives the selected profile a different name. Its file in the folder of Equalizer APO gets that name too,
 and so does the file in the From column, if it is still there. Delete… (the last button) deletes the file in the
