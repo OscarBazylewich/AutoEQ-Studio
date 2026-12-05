@@ -15,7 +15,7 @@ import math
 import numpy as np
 import pyqtgraph as pg
 from PySide6.QtCore import QPoint, QPointF, Qt, QTimer
-from PySide6.QtWidgets import QMenu
+from PySide6.QtWidgets import QMenu, QMessageBox
 
 from ui import features, theme
 
@@ -161,6 +161,7 @@ class EqHandles:
         if hasattr(self, "listen"):
             self.listen.update_sound()
         self.sync_trial()
+        self.sync_applied()
 
     def handle_let_go(self):
         """The handle let go: the whole page again (the graph drawn, its scale fitted to the EQ now)."""
@@ -287,6 +288,133 @@ class EqHandles:
                 self.sw.trial_update(res["apo"])
             except OSError as e:
                 self.status(f"Couldn't update the 5-minute preview EQ: {e}", 6000)
+
+    # ---------------------------------------------------------------- an EQ that a device has on follows the edits
+    def applied_pid(self):
+        """The profile that holds the EQ shown and that a device has switched on, or None. The EQ is in a profile when
+        Use on device put it there (a device's row, or an Update row: `_applied`), or when it is an EQ by hand begun
+        from the profile (not one with items that an EQ here can't show: its file stays as it is)."""
+        run, r = self.current()
+        if not r:
+            return None
+        a = getattr(self, "_applied", None)
+        if a and a["run"] is run and a["rid"] == r["id"]:
+            pid = a["pid"]
+        elif run.get("profile") and not run.get("left_out"):
+            pid = run["profile"]
+        else:
+            return None
+        return pid if pid in self.sw.profiles() and self.sw.on_for(pid) else None
+
+    def live_shown(self):
+        """The changes written so far for the EQ shown (`_live`), or None."""
+        run, r = self.current()
+        live = getattr(self, "_live", None)
+        return live if live and r and live["run"] is run and live["rid"] == r["id"] else None
+
+    def sync_applied(self):
+        """The EQ shown is in a profile that a device has on: each change written into the profile's file (TRY_MS at
+        most), so the device plays it as you edit, with no time limit. Undo changes (shown from the first written
+        change) puts the file and the filters back."""
+        self.live_undo_btn.setVisible(self.live_shown() is not None)
+        if getattr(self, "no_trial", False) or self.applied_pid() is None:  # (no_trial: the Guide's demo)
+            return
+        if not hasattr(self, "_live_timer"):
+            self._live_timer = QTimer(self, singleShot=True, interval=TRY_MS, timeout=self._write_applied)
+        if not self._live_timer.isActive():
+            self._live_timer.start()
+
+    def _write_applied(self):
+        from ui.eq_page_result import filters_key, sentences
+        pid, live = self.applied_pid(), self.live_shown()
+        if pid is None or (live and live["pid"] != pid) or getattr(self, "no_trial", False):
+            return  # (no_trial: the Guide's demo began after an edit started the wait)
+        # (`_calm`: the filters when the EQ was shown, or when Use on device took it. Nothing is written until an edit
+        # after that: an EQ that is only shown never changes a file. Undo changes puts these filters back)
+        start = getattr(self, "_calm", self.ORIG)
+        if not live and filters_key(self.EDIT) == filters_key(start):
+            return
+        res = self.svc.call("/api/text", {"settings": self.S, "filters": self.enabled_filters(),
+                                          "preamp": self.stats()["preamp_raw"]})
+        text = res.get("apo")
+        if not text or (live and text == live["text"]):
+            return
+        name = self.sw.profile_name(pid) or "EQ"
+        try:
+            before = self._with_temp_file(text, name, lambda path: self.sw.update_profile(pid, path))
+        except (OSError, ValueError) as e:
+            self.status(f"Couldn't update “{name}”: {e}", 6000)
+            return
+        told = getattr(self, "_update_undo", None)
+        if told and told["pid"] == pid:  # (an Update row's message: its Undo still puts back the EQ before it)
+            told["before"]["written"] = before["written"]
+        if live:
+            live.update(text=text, before=dict(live["before"], written=before["written"]))
+            return
+        run, r = self.current()
+        old = getattr(self, "_live", None)
+        if old and old["pid"] == pid and filters_key(old["start"]) == filters_key(start):
+            # (the same profile opened a second time, edited in the first: one Undo changes for the two, to the
+            # file that both began from)
+            before = dict(before, raw=old["before"]["raw"], rec=old["before"]["rec"])
+        self._live = {"pid": pid, "run": run, "rid": r["id"], "before": before, "text": text,
+                      "start": [dict(f) for f in start]}
+        self.live_undo_btn.show()
+        who = self._on_sentences(self.sw.on_for(pid), short=True)
+        self.status(sentences([f"“{name}” updates live as you edit", who,
+                               "Click Undo changes to restore the previous EQ."]), 10000)
+
+    def undo_applied(self):
+        """Undo changes: the profile's file as it was before the first change written (byte for byte), and the
+        editor's filters as they were then."""
+        live = self.live_shown()
+        if not live:
+            return
+        if hasattr(self, "_live_timer"):
+            self._live_timer.stop()
+        name = self.sw.profile_name(live["pid"]) or "EQ"
+        try:
+            why = self.sw.restore_profile(live["pid"], live["before"])
+        except OSError as e:
+            QMessageBox.warning(self, "Undo changes", str(e))
+            return
+        self._live = None
+        if not why:
+            self.EDIT[:] = [dict(f) for f in live["start"]]
+            self._calm = [dict(f) for f in live["start"]]
+            self.editor.forget_removed()
+            self.editor.rebuild()
+            self.live_update()
+        self.status({"": f"Restored previous EQ for “{name}”",
+                     "deleted": f"Can't undo: “{name}” was deleted from Profiles",
+                     "changed": f"Can't undo: “{name}” was modified externally"}[why])
+        self.live_undo_btn.setVisible(self.live_shown() is not None)
+
+    def shown_now(self, manual):
+        """An EQ is shown (ui/eq_page_result.py's show_result): its filters now are what the next edit is a change
+        of. A calculated result is shown from its own filters (its edits are not kept): what its profile got stays,
+        with nothing of it to undo."""
+        self._calm = [dict(f) for f in self.EDIT]
+        if not manual and self.live_shown():
+            self._live = None
+
+    def applied_now(self, pid, before=None, text=None):
+        """Use on device put the EQ shown into this profile: from now on it follows the edits (sync_applied). before,
+        text: an Update row wrote the file (what switcher.core's update_profile returned, and the text): changes
+        written before it stay undone by one Undo changes."""
+        run, r = self.current()
+        live = self.live_shown()
+        if live and live["pid"] == pid and before:
+            live.update(text=text, before=dict(live["before"], written=before["written"]))
+            return
+        old = getattr(self, "_live", None)
+        if old and (live or old["pid"] == pid):
+            # (the EQ shown goes to another profile, which keeps the changes it got; or this profile gets another
+            # EQ than the one whose changes it had: nothing of that to undo any more)
+            self._live = None
+        self._applied = {"pid": pid, "run": run, "rid": r["id"]}
+        self._calm = [dict(f) for f in self.EDIT]
+        self.live_undo_btn.setVisible(self.live_shown() is not None)
 
 
 def eq_grid():

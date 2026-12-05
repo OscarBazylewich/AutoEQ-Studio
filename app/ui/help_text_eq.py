@@ -106,6 +106,9 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  '#compare-results': '',
  '#live-graph': ['Only when the graph is scrolled out of view',
                  'by-hand'],
+ '#live-apply': ['Restore the EQ from before the changes, here and on the device',
+                 'set-use-device',
+                 'set-prof-edit'],
  '#eq-graph': ['Drag handle: frequency & gain · Scroll on handle: Q · Right-click: filter type or remove · '
                'Double-click graph: add filter',
                'by-hand',
@@ -400,8 +403,19 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'filter. With no EQ, a manual EQ starts with it (the EQ graph tells you this).',
                                     'While you drag, the curves, the values, the table and the sound of Listen change. '
                                     'The scale does not change until you release the handle. You can use an EQ on a '
-                                    'device (Use on device › Use for 5 minutes on). Then it changes there too, in all '
+                                    'device (Use on device). Then it changes there too, in all '
                                     'apps. The table and the sliders do the same with the keyboard.']},
+                          {'key': '#live-apply',
+                           'title': 'Undo changes (an EQ that a device uses)',
+                           'body': ['An EQ can be in a profile that a device has on. This is so after Use on device, '
+                                    'or when you open a profile with Edit in Make an EQ. Then each change of its '
+                                    'filters goes into the profile immediately. The device plays the change in all '
+                                    'apps while you edit. There is no time limit, and you do not click Update.',
+                                    'Undo changes shows after the first change, at the right of the tools of the '
+                                    'filters. It puts back the EQ from before your changes, in the profile and in '
+                                    'the filters. A profile that no device has on does not change until you click '
+                                    'Update in Use on device. A profile with items that Make an EQ cannot show does '
+                                    'not change.']},
                           {'key': '#by-hand',
                            'title': 'Manual',
                            'body': ['The Manual tab of EQ method: an EQ that you make. Your result shows it as '

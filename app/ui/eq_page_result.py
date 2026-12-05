@@ -47,6 +47,12 @@ NO_FILES = "Add a target and at least one measurement first"
 NO_CURVES = "Couldn't calculate curves for these files. See the line below the EQ graph."
 
 
+def filters_key(filters):
+    """What two lists of filters are compared by: the same filters in another order (after Sort) are the same EQ."""
+    return sorted((f.get("enabled", True) is not False, f.get("type", "PK"), float(f["freq"]), float(f["gain"]),
+                   float(f["q"])) for f in filters)
+
+
 def sentences(parts):
     """Sentences joined with one space. Many of the text survey's words have no period at their end (the owner's
     words, kept as typed): such a part gets one here when another sentence comes after it, so that two sentences never
@@ -172,6 +178,7 @@ class EqResult:
                             "freq": f["freq"], "gain": f["gain"], "q": f["q"]} for f in fs]
         self.ORIG = same(r.get("start", r["filters"]) if manual else r["filters"])
         self.EDIT = same(r["filters"])
+        self.shown_now(manual)
         made_for = f" · {run.get('device')} → {run.get('target_name')}"  # (the IEM and the target it was made for)
         if manual:
             self.manual_sub(run, r)
@@ -344,9 +351,7 @@ class EqResult:
                 for f in self.EDIT if f.get("enabled", True) is not False]
 
     def edited(self):
-        key = lambda fl: sorted((f.get("enabled", True) is not False, f.get("type", "PK"), float(f["freq"]),
-                                 float(f["gain"]), float(f["q"])) for f in fl)
-        return key(self.EDIT) != key(self.ORIG)  # (the same filters in another order, e.g. after Sort, aren't)
+        return filters_key(self.EDIT) != filters_key(self.ORIG)
 
     def stats(self):
         """The filters' numbers as AutoEQ Local's plot.js worked them out: the error in the scored range, the pre-amp
@@ -406,6 +411,7 @@ class EqResult:
             self.name_edit.setProperty("auto", True)
         self.draw()
         self.sync_trial()  # (the EQ shown being tried on a device: the change plays there too)
+        self.sync_applied()  # (the EQ shown in a profile that a device has on: the same, with no time limit)
 
     def show_numbers(self, st):
         """The result's numbers (its chips) and the sliders' pre-amp, from stats(): after any edit, and while a handle
@@ -999,6 +1005,7 @@ class EqResult:
             QMessageBox.warning(self, "Use on device", str(e))
             return
         self.sw.add_to_device(key, pid, switch_on=True)
+        self.applied_now(pid)
         rec, d = self.sw.record(key), self.sw.device(key)
         extra = ""
         if not self.sw.apo.includes_studio():
@@ -1027,6 +1034,8 @@ class EqResult:
         except (OSError, ValueError) as e:
             QMessageBox.warning(self, "Update the profile", str(e))
             return
+        self.applied_now(pid, before, text)
+        self._update_undo = {"pid": pid, "before": before}
         words = f"Updated “{name}”. " + (self._on_sentences(self.sw.on_for(pid), short=True)
                                          or "Not active on any device.")
 
@@ -1037,6 +1046,9 @@ class EqResult:
             except OSError as e:
                 QMessageBox.warning(self, "Update the profile", str(e))
                 return
+            live = getattr(self, "_live", None)
+            if not why and live and live["pid"] == pid:  # (changes written before the update: still undone by one click)
+                live.update(text=None, before=dict(live["before"], written=before["raw"]))
             self.status({"": f"Restored previous EQ for “{now}”",
                          "deleted": f"Can't undo: “{now}” was deleted from Profiles",
                          "changed": f"Can't undo: “{now}” was modified externally after the update"}[why])

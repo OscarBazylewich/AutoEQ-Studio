@@ -841,7 +841,8 @@ def eq_steps(page):
          "before": result_before, "after": result_after, "ready": has_curves,
          "text": lambda: "Save filters saves the file for your EQ app with the File name. Copy copies the filters to "
                          "the clipboard, and Open the Saved EQs folder opens that folder. Use on device makes it "
-                         "a profile of a device, or plays it there for 5 minutes." + example(),
+                         "a profile of a device, or plays it there for 5 minutes. A device that has the profile on "
+                         "plays each change of the filters, and Undo changes puts back the EQ." + example(),
          "demo": [{"run": save_demo, "say": "Give it a name, save it, or use it on a device"}]},
         {"chapter": "3 · Calculate and check", "title": "Listen", "target": lambda: page.listen,
          "ready": lambda: page.listen.isVisible(),

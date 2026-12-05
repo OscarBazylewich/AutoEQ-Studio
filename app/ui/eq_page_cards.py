@@ -633,13 +633,21 @@ class EqCards:
             if text == "Undo all":
                 self.revert_btn = b
         tools.space(12)
-        tools.group()  # (the tick box and the button after it: together on the second line, not the button alone)
+        tools.group()  # (the tick box and Undo changes: together on the second line, not the button alone)
         # (the graph floating over the page while it's out of sight: on to start with, kept: eq_page_live)
         self.live_check = QCheckBox("Show the graph while you edit")
         self.live_check.setChecked(self.live_graph_on())
         self.live_check.toggled.connect(self.set_live_graph_on)
         help_window.tag(self.live_check, "#live-graph")  # (its tooltip is the line of its Help entry: no words here)
         tools.addWidget(self.live_check)
+        tools.to_the_end()
+        # (there from the first change that a device plays: an EQ that no device has on never shows it)
+        self.live_undo_btn = QPushButton("Undo changes")
+        icons.put(self.live_undo_btn, "undo")
+        self.live_undo_btn.clicked.connect(self.undo_applied)
+        help_window.tag(self.live_undo_btn, "#live-apply")
+        self.live_undo_btn.hide()
+        tools.addWidget(self.live_undo_btn)
         from ui.filter_editor import FilterEditor
         self.editor = FilterEditor(self.meta.get("limits", {}), lambda t, undo=None: self.status(t, 6000, undo))
         self.editor.empty_focus = add_btn  # (the last filter's ✕ pressed: the focus on Add filter, in sight above it)
