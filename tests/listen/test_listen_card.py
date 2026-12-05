@@ -1,11 +1,11 @@
 """Listen's card on Make an EQ (ui\\listen.py): the versions and Play, keys 1 and 2, the tone marked on the graph, Keep
-to compare, Blind test, a version in each ear, History's Listen, the device's own EQ said and switched off, ✕ and
-Stop; and the review's fixes: an EQ with no filter on refused, colours not in use, the volume saved a moment later,
-a pasted EQ and Undo, the tone's range. Moved from eq_checks.py's listen_checks, review_checks and
+to compare, Blind test (its own file: test_blind_test.py), History's Listen, the device's own EQ said and switched
+off, ✕ and Stop; and the review's fixes: an EQ with no filter on refused, colours not in use, the volume saved a
+moment later, a pasted EQ and Undo, the tone's range. Moved from eq_checks.py's listen_checks, review_checks and
 review_low_checks. Then the Windows 11 look (2026-10-23): Play / Stop's symbols, each version marked in its curve's
 colour by the theme (light and dark), your EQs to compare in columns, the versions in rows that fit the card, Paste
-filters' OK as its main action; the device's own EQ said in Windows 11's warning card, Swap's symbol, the EQs to
-compare's ✕ quiet and their name boxes named for a screen reader.
+filters' OK as its main action; the device's own EQ said in Windows 11's warning card, the EQs to compare's ✕ quiet
+and their name boxes named for a screen reader.
 
 As in the old checks, it all happens on one Make an EQ, in order (the tests below are a chain, written in the order
 they ran): with a result on its card (a quick Best fit run with the Run button), saved as "UI check" (so History has
@@ -44,42 +44,34 @@ def test_versions_and_play(card, check):
     # (Play's sound card stood in for: tests\listen\conftest.py, as eq_checks.py line 2926)
     lis.src.setCurrentIndex(lis.src.findData("tone"))
     lis.source_changed()
-    # (both ears hear the same version: chosen by its value. Made firm 2026-10-22: the old check took the Ears list's
-    # first choice, meant to be "both"; since the drop-downs are A to Z that's "A different version in each ear", so
-    # the keys and Blind test below ran with the ears split: Blind greyed out, and the keys changing a version that
-    # wasn't heard)
-    lis.ears.set_data("both")
-    lis.ears_changed()
     keys = [k for k, *_ in lis.versions()]
     lis.play()
     # was eq_checks.py:2933
     check("listen: the versions are EQ off, the selected EQ, then the EQs to compare; Play plays the selected EQ",
-          keys[:2] == ["off", "sel"] and lis.playing and lis.engine.active == "sel" and lis.engine.ears == "both"
-          and [s["key"] for s in lis.engine.slots] == keys, (keys, lis.play_btn.text(), lis.engine.ears))
+          keys[:2] == ["off", "sel"] and lis.playing and lis.engine.active == "sel"
+          and [s["key"] for s in lis.engine.slots] == keys, (keys, lis.play_btn.text(), lis.engine.active))
 
 
 def test_layout_of_the_card(card, check):
-    # (the UI audit, 2026-11-08: one gray line of help at the top; Same level in the row of how you compare, with the
-    # ears and Hide the names; the ABX test under a section title, its row's first label "A"; each version button's
-    # key in its tooltip; during a test, a bold line, then "Which version is X?" with X is A and X is B)
+    # (the UI audit, 2026-11-08: one gray line of help at the top; Same level in the row of how you compare; each
+    # version button's key in its tooltip. 2026-12-04: Blind test in that row, after Same level, and no ABX test)
     from PySide6.QtWidgets import QLabel
     lis = card.lis
     lis.render_versions()
     row = lis.compare_row
-    in_row = [w for w in (lis.ears, lis.lm, lis.blind) if row.isAncestorOf(w)]
+    in_row = [w for w in (lis.lm, lis.blind_part) if row.isAncestorOf(w)]
     texts = [lab.text() for lab in lis.findChildren(QLabel)]
     tips = [b.toolTip().split(" · ")[0] for b in lis.ab_box.findChildren(QPushButton)][:3]
-    first = next(lab.text() for lab in lis.abx_row.findChildren(QLabel))
+    gone = [n for n in ("ears", "blind", "abx", "abx_row", "split_row", "reveal_btn") if hasattr(lis, n)]
     check("listen: one gray line of help at the top (the IEM, no keys in it, no word about the volume); Same level "
-          "in the row of how you compare, with the ears and Hide the names; the ABX test under a title, its row "
-          "begins with A; the version buttons say their keys in their tooltips; during a test the question "
-          "Which version is X?",
+          "then Blind test in the row of how you compare; the version buttons say their keys in their tooltips; no "
+          "ABX test, no ears and no Hide the names",
           texts.count(lis.note.text()) == 1 and lis.note.text() == f"Listen with {card.page.curves['name']}."
-          and "Keys" not in lis.note.text()
-          and in_row == [lis.ears, lis.lm, lis.blind] and lis.abx_head.text() == "ABX test"
-          and lis.abx_head.property("role") == "section" and first == "A" and tips == ["Key 1", "Key 2", "Key 3"][:len(tips)]
-          and len(tips) >= 2 and "Which version is X?" in texts and lis.abx_text.property("role") == "section",
-          (lis.note.text(), [w.objectName() or type(w).__name__ for w in in_row], first, tips))
+          and "Keys" not in lis.note.text() and in_row == [lis.lm, lis.blind_part]
+          and (lis.lm.y(), lis.lm.x()) < (lis.blind_part.y(), lis.blind_part.x())
+          and tips == ["Key 1", "Key 2", "Key 3"][:len(tips)] and len(tips) >= 2 and not gone
+          and not any("ABX" in t or "X is" in t for t in texts),
+          (lis.note.text(), [type(w).__name__ for w in in_row], tips, gone))
 
 
 def test_gray_line_with_no_measurement(card, monkeypatch, check):
@@ -110,8 +102,7 @@ def test_keys_1_and_2(card, check):
     page.keyPressEvent(QKeyEvent(QEvent.KeyPress, Qt.Key_2, Qt.NoModifier))
     # was eq_checks.py:2940
     check("listen: keys 1 and 2 switch to EQ off and the selected EQ",
-          (k1, lis.engine.active) == ("off", "sel") and lis.engine.ears == "both",
-          (k1, lis.engine.active, lis.engine.ears))
+          (k1, lis.engine.active) == ("off", "sel"), (k1, lis.engine.active))
 
 
 def test_tone_marked(card, check):
@@ -165,54 +156,20 @@ def test_keep_to_compare_of_a_graphic_eq_says_bands(card, check, monkeypatch):
 
 
 def test_blind_test(card, check):
+    # (2026-12-04: the tick box Hide the names became the button Blind test; its other checks: test_blind_test.py)
     lis = card.lis
-    offered = lis.blind.isEnabled()  # (with both ears hearing the same version: test_versions_and_play chose it)
-    lis.blind.setChecked(True)
+    lis.blind_begin()
     hidden = [b.text() for b in lis.ab_box.findChildren(QPushButton)]
-    lis.show_names()
-    shown = [b.text() for b in lis.ab_box.findChildren(QPushButton) if not b.isHidden()]
+    first, heard = lis.blind_order[0], lis.engine.active
+    lis.blind_pick()
+    shown = [b.text() for b in lis.ab_box.findChildren(QPushButton)]
+    lis.blind_end()
+    back = [b.text() for b in lis.ab_box.findChildren(QPushButton)]  # (the old buttons are taken out at once)
     # was eq_checks.py:2958
-    check("listen: Blind test names the versions A, B, C … until Reveal",
-          offered and [t.split()[1] for t in hidden] == ["A", "B", "C"][:len(hidden)] and len(hidden) >= 3
-          and all(" = " in t for t in shown), (offered, hidden, shown))
-
-
-def test_version_in_each_ear_and_swap(card, check):
-    lis = card.lis
-    lis.blind.setChecked(False)
-    lis.ears.set_data("split")
-    lis.ears_changed()
-    # was eq_checks.py:2964
-    check("listen: a different version in each ear (EQ off left, the EQ right; Swap)",
-          (lis.engine.ears, lis.engine.left, lis.engine.right) == ("split", "off", "sel") and not lis.blind.isEnabled()
-          and (lis.interchange_sides() or (lis.engine.left, lis.engine.right) == ("sel", "off")), (lis.engine.left, lis.engine.right))
-    # (the text survey, 2026-11-24: the line had one more sentence with a version in each ear, and the volume)
-    check("listen: with a different version in each ear, the gray line at the top is the same one sentence",
-          lis.note.text() == f"Listen with {card.page.curves['name']}.", lis.note.text())
-
-
-def test_ears_are_two_round_buttons(card, check):
-    # (the control audit, 2026-11-27, 4-9: Ears was a drop-down of two choices, A to Z, so the default came second.
-    # Now two round buttons, the default first; a click on one switches the ears and is kept for the next start)
-    from PySide6.QtCore import QPoint
-    from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QComboBox, QRadioButton
-    lis, sw = card.lis, card.sw
-    lis.blind.setChecked(False)
-    lis.ears.set_data("both")
-    lis.ears_changed()
-    radios = [b for b in lis.compare_row.findChildren(QRadioButton)]
-    seen = {"buttons": [b.text() for b in radios], "no list": not lis.ears.findChildren(QComboBox),
-            "on": [b.isChecked() for b in radios]}
-    QTest.mouseClick(lis.ears.split, Qt.LeftButton, Qt.NoModifier, QPoint(8, lis.ears.split.height() // 2))
-    seen["clicked"] = (lis.engine.ears, (sw.s.get("listen") or {}).get("ears"), lis.split_row.isVisibleTo(lis))
-    QTest.mouseClick(lis.ears.both, Qt.LeftButton, Qt.NoModifier, QPoint(8, lis.ears.both.height() // 2))
-    seen["back"] = (lis.engine.ears, (sw.s.get("listen") or {}).get("ears"), lis.ab_box.isVisibleTo(lis))
-    check("listen: Ears is two round buttons, “The same version in each ear” (the default, on) first, then “A "
-          "different version in each ear”; a click on one switches the ears and is kept",
-          seen["buttons"] == ["Same in both ears", "Different in each ear"]
-          and seen["no list"] and seen["on"] == [True, False]
-          and seen["clicked"] == ("split", "split", True) and seen["back"] == ("both", "both", True), seen)
+    check("listen: Blind test names the versions A, B, C … (A playing) until This one sounds best; Stop gives their "
+          "names back",
+          [t.split()[1] for t in hidden] == ["A", "B", "C"][:len(hidden)] and len(hidden) >= 3 and heard == first
+          and all(" = " in t for t in shown) and not any(" = " in t for t in back), (hidden, shown, back))
 
 
 def test_one_version_tells_how_to_get_a_second(card, monkeypatch, check):
@@ -503,9 +460,7 @@ def test_version_marks_follow_the_theme(card, check):
     from ui import theme
     from ui.listen import COLOURS
     s, lis = card.s, card.lis
-    lis.blind.setChecked(False)
-    lis.ears.set_data("both")
-    lis.ears_changed()
+    lis.blind_end()
     want = ["meas", "with_eq"] + [COLOURS[p.get("color", i) % len(COLOURS)] for i, p in enumerate(lis.pins)]
     seen = {}
     try:
@@ -578,18 +533,6 @@ def test_eqs_to_compare_x_quiet_and_names(card, check):
           names == [f"Name of {p['name']}" for p in lis.pins] and len(names) >= 2, names)
 
 
-def test_swap_symbol(card, check):
-    from PySide6.QtCore import QSize
-
-    from ui import icons, theme
-    lis = card.lis
-    swap = next(b for b in lis.split_row.findChildren(QPushButton) if b.text() == "Interchange")
-    t, size = theme.tokens(), QSize(22, 16)
-    want = icons.glyph("swap", t["ink"], on_colour=t["on_accent"], off_colour=t["disabled"]).pixmap(size).toImage()
-    check("listen: Swap (a different version in each ear) shows Windows 11's swap symbol beside its word",
-          not swap.icon().isNull() and swap.icon().pixmap(size).toImage() == want, swap.icon().isNull())
-
-
 def test_versions_in_rows_that_fit(card, check):
     from PySide6.QtWidgets import QButtonGroup, QScrollArea
 
@@ -610,7 +553,7 @@ def test_versions_in_rows_that_fit(card, check):
           "within Make an EQ (it never scrolls sideways for them)",
           len(btns) == len(lis.versions()) >= 8 and len(rows) >= 2 and inside and wide[0] <= wide[1],
           (len(btns), rows, inside, wide))
-    groups = len([g for g in lis.findChildren(QButtonGroup) if g is not lis.abx_group])  # (the ABX test's: its own)
+    groups = len(lis.findChildren(QButtonGroup))
     check("listen: drawing the versions again keeps one button group (one more was left behind with each redraw)",
           groups == 1, groups)
 

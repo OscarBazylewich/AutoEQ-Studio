@@ -31,9 +31,8 @@ It is a Windows desktop app (Python and Qt), not a website. It also operates wit
   plays each change while you edit.
 - **Saved files for 34 EQ apps and devices**, each in the limits of that app: Equalizer APO, Peace, foobar2000, Roon,
   Wavelet, Poweramp, USB Audio Player PRO, Qudelix, FiiO, miniDSP, EasyEffects and other apps.
-- **Listen:** you hear the EQ through your headphones, at the same level. You can hide the names, or do an ABX test.
-  In each trial, X is A or B at random. At the end, the app shows your result, and how often random selections get the same result or a better
-  result.
+- **Listen:** you hear the EQ through your headphones, at the same level. A blind test hides the names, and you
+  pick the version that sounds best.
 - **Graph tracer:** this tool changes an image of a frequency response graph (for example, a data sheet or a
   screenshot from a website) into a measurement or a target. It reads the axes with the text reader of Windows. Some
   databases do not let other programs download their files. For their entries (measurements and targets), the app

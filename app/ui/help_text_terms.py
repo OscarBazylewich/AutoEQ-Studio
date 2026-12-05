@@ -433,24 +433,12 @@ TERMS = [{'title': 'Curves and sound',
                               'often select the version with more gain, for the wrong reason.'],
                      'see': ['blind-test', 'eqs-to-compare']},
                     {'id': 'blind-test',
-                     'title': 'Hide the names',
-                     'body': ['It hides the names of the versions (A, B…) until you click Show the names. So, the '
-                              'name of a version does not change the sound that you hear. Select a version with the buttons '
-                              'or keys 1-9.'],
-                     'see': ['match-loudness', 'abx']},
-                    {'id': 'abx',
-                     'title': 'ABX test',
-                     'body': ['A test that shows if you can hear a difference. Each trial has two versions, A and B. X '
-                              'is one of them, selected at random, and you tell which one it is. If you select at '
-                              'random, you are correct about 50% of the time. So, the number of correct selections '
-                              'does not tell much. It is important to know how often random selections '
-                              'give the same result. 12 of 16 occurs at '
-                              'random about 4 % of the time, and 9 of 16 about 40 %. Less than 5 % '
-                              'is the usual limit for “you hear a difference”.',
-                              'The same level is most important here. It is easy to identify a version with a little '
-                              'more loudness, only for that reason. So, Listen keeps the same loudness '
-                              'while a test is in progress.'],
-                     'see': ['blind-test', 'match-loudness']}]}]
+                     'title': 'Blind test',
+                     'body': ['It shows the versions as A, B, C… in a random sequence. So, the name of a version '
+                              'does not change the sound that you hear. Select a version with the buttons or keys '
+                              '1-9. Then click This one sounds best, and the names show. Do some rounds with Try '
+                              'again: a version that you pick each time is your favorite.'],
+                     'see': ['match-loudness', 'eqs-to-compare']}]}]
 
 QUESTIONS = [{'id': 'q-error',
               'q': 'The error value: is it good?',
@@ -559,7 +547,7 @@ QUESTIONS = [{'id': 'q-error',
              {'id': 'q-listen',
               'q': 'How do you compare EQs in Listen?',
               'body': ['Use the IEM or headphone of the measurement, with the same tips. Start at a low volume. Keep '
-                       'Same level on. Select the versions with keys 1-9. Use Hide the names. Then you do not know '
+                       'Same level on. Select the versions with keys 1-9. Use Blind test. Then you do not know '
                        'which version is which.'],
               'see': ['match-loudness', 'blind-test', 'eqs-to-compare']},
              {'id': 'q-applies',

@@ -1,13 +1,11 @@
 """Listen: hear the EQ through your own IEM or headphone (AutoEQ Local's Listen card and its EQs to compare, natively).
 
 - Play / Stop; the sound (music, pink or white noise, a sweep, a tone, your own file); volume; Same level
-- the versions: EQ off, the selected EQ (as edited) and this IEM's EQs to compare; click one or press 1-9; Hide the
-  names hides which is which until Show the names; Ears: Same in both ears, or Different in each ear
-  (Interchange)
-- the ABX test (2026-10-26, ui/abx.py): A and B from the versions and how many trials; each trial X is one of them
-  at random, heard with Listen to A, B and X, answered with X is A or X is B; at the end the score and how often
-  guessing alone does as well (kept for the session). Same level and both ears the same while it runs, the
-  version buttons hidden and keys 1-9 off (either would give X away); Listen's own choices put back after
+- the versions: EQ off, the selected EQ (as edited) and this IEM's EQs to compare; click one or press 1-9
+- Blind test (the user, 2026-12-04; it was the tick box Hide the names, beside an ABX test and Different in each
+  ear, which went: the question is which EQ you like, not whether you hear a difference): the versions in a random
+  sequence as A, B, C…; "This one sounds best" takes the one that plays and shows the names; Try again hides and
+  mixes them again, and a line counts how often you picked each; Stop ends it
 - the tone's frequency slider (and its range); the sweep's and the tone's frequency shown on the graph
 - your EQs to compare (eq.service /api/listen: one list per IEM, kept between sessions, 12 at most): The selected
   EQ, From an EQ file…, Paste filters… (each with Windows 11's add symbol); each renamed in place, on the graph or
@@ -27,11 +25,11 @@ The sound itself is ui/audio.py (sounddevice); nothing plays until Play.
 import math
 import os
 
-from PySide6.QtCore import QPoint, QRect, QSignalBlocker, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QPoint, QRect, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QFileDialog, QGridLayout, QGroupBox,
-                               QHBoxLayout, QLabel, QLayout, QLineEdit, QMessageBox, QPushButton, QRadioButton,
-                               QSlider, QVBoxLayout, QWidget)
+                               QHBoxLayout, QLabel, QLayout, QLineEdit, QMessageBox, QPushButton, QSlider,
+                               QVBoxLayout, QWidget)
 
 import textfile
 from ui import bubble, features, help_window, icons, own_items, placed, tasks, theme, window_parts
@@ -42,8 +40,6 @@ SOUNDS = [("music", "Music (short loop)"), ("pink", "Pink noise"), ("white", "Wh
           ("sweep", "Sweep 20 Hz-20 kHz"),
           ("tone", "Tone (select a frequency)"), ("file", "Your audio file…")]
 COLOURS = ["c3", "c5", "c4", "c2"]  # (the EQs to compare on the graph, in turn)
-ABX_TIP = ("Each trial randomly assigns X to A or B. Listen and pick whether X is A or B. Shows your score and the odds "
-           "of guessing that well.")
 
 
 class _PlayButton(QPushButton):
@@ -143,46 +139,20 @@ class _Rows(QLayout):
         return y + row - rect.y()
 
 
-class _Ears(QWidget):
-    """Ears: two round buttons, "Same in both ears" (the default, first) and "Different in each ear" (the control
-    audit, 2026-11-27, 4-9: a drop-down hid the other of two choices; its A to Z put the default second). changed: a click on one. currentData() is "both" or "split"; set_data() changes it, telling nothing."""
-    changed = Signal()
-
-    def __init__(self, on="both"):
-        super().__init__()
-        self.setAccessibleName("Ears")
-        row = QHBoxLayout(self)
-        row.setContentsMargins(0, 0, 0, 0)
-        row.setSpacing(12)  # (as the row it is in: _Rows' gap)
-        self.both = QRadioButton("Same in both ears")
-        self.split = QRadioButton("Different in each ear")
-        for b in (self.both, self.split):  # (one of the two on: round buttons of one parent are exclusive)
-            row.addWidget(b)
-            b.toggled.connect(lambda checked: checked and self.changed.emit())
-        self.set_data(on)
-
-    def currentData(self):
-        return "split" if self.split.isChecked() else "both"
-
-    def set_data(self, key):
-        with QSignalBlocker(self.both), QSignalBlocker(self.split):
-            (self.split if key == "split" else self.both).setChecked(True)
-
-
 class Listen(QGroupBox):
     def __init__(self, page):
         super().__init__("Listen")
         self.page = page
         self.engine = None
         self.playing, self.blind_order, self.revealed = False, None, False
+        self.blind_picks, self.blind_rounds = {}, 0  # (a blind test: how often each version was the pick)
         self.file_data, self.file_name = None, ""
         self.pins, self.pins_for = [], None  # this IEM's EQs to compare, and which IEM they're for
         self._rows_of = None  # the list that the rows of the EQs to compare show (render_pins)
         st = page.sw.s.get("listen") or {}
         v = QVBoxLayout(self)
         # (one gray line under the title: the IEM, and with one version only how to get a second, render_versions;
-        # the keys 1-9 are in the version buttons' tooltips. The UI audit, 2026-11-08: a second line under the ears'
-        # row read as the ABX test's. The text survey, 2026-11-24: "Start with a low volume." is in Help only, at
+        # the keys 1-9 are in the version buttons' tooltips. The text survey, 2026-11-24: "Start with a low volume." is in Help only, at
         # Volume)
         self.note = QLabel()
         self.note.setWordWrap(True)
@@ -270,53 +240,43 @@ class Listen(QGroupBox):
         theme.mark(self.file_lab, role="muted")
         fr.addWidget(self.file_lab, 1)
         v.addWidget(self.file_row)
-        # the versions: right under Play, the most used control after it (keys 1-9); in each ear: Left and Right
+        # the versions: right under Play, the most used control after it (keys 1-9)
         self.ab_box = QWidget()
         self.ab = _Rows(self.ab_box)
         self.version_group = QButtonGroup(self)  # (one of them chosen; the same group however often they're redrawn)
         v.addWidget(self.ab_box)
-        self.split_row = QWidget()
-        sr = QHBoxLayout(self.split_row)
-        sr.setContentsMargins(0, 0, 0, 0)
-        sr.addWidget(QLabel("Left"))
-        self.left = SearchCombo()
-        self.left.activated.connect(lambda _i: self.sides_changed())
-        sr.addWidget(self.left, 1)
-        sr.addWidget(QLabel("Right"))
-        self.right = SearchCombo()
-        self.right.activated.connect(lambda _i: self.sides_changed())
-        sr.addWidget(self.right, 1)
-        swap = QPushButton("Interchange")
-        icons.put(swap, "swap")
-        swap.clicked.connect(self.interchange_sides)
-        sr.addWidget(swap)
-        v.addWidget(self.split_row)
-        # how they're heard: the same version in each ear or a different one, Hide the names (under the versions they
-        # change)
-        # (in a row that goes on to a second line when the card is narrow: the round buttons' words are long)
+        # how you compare (under the versions that they change): Same level, and the blind test's buttons, of which
+        # only the ones of its state show (in a row that goes on to a second line when the card is narrow)
         self.compare_row = QWidget()
-        ears = _Rows(self.compare_row, gap=12)
-        self.ears = _Ears("split" if st.get("ears") == "split" else "both")
-        self.ears.changed.connect(self.ears_changed)
-        ears.addWidget(self.ears)
-        features.gate(self.ears, "two_ears")
-        # (Same level here, with the ears and Hide the names: the 3 settings of how you compare, in one row, which an
-        # ABX test disables as one; the Play row stays enabled. The UI audit, 2026-11-08)
-        ears.addWidget(self.lm)
-        self.blind = QCheckBox("Hide the names")
-        self.blind.setToolTip("Shuffles and hides names as A, B, C…")
-        self.blind.toggled.connect(self.hide_names_changed)
-        ears.addWidget(self.blind)
-        features.gate(self.blind, "hide_names")
-        self.reveal_btn = QPushButton("Show the names")
-        self.reveal_btn.clicked.connect(self.show_names)
-        ears.addWidget(self.reveal_btn)
+        how = _Rows(self.compare_row, gap=12)
+        how.addWidget(self.lm)
+        self.blind_btn = QPushButton("Blind test")
+        self.blind_btn.setToolTip("Shuffles and hides names as A, B, C…")
+        self.blind_btn.clicked.connect(self.blind_begin)
+        self.lm.setMinimumHeight(self.blind_btn.sizeHint().height())  # (its tick at the middle of the buttons' height)
+        self.best_btn = QPushButton("This one sounds best")
+        self.best_btn.clicked.connect(self.blind_pick)
+        self.again_btn = QPushButton("Try again")
+        self.again_btn.clicked.connect(self.blind_again)
+        self.blind_stop = QPushButton("Stop")
+        self.blind_stop.setAccessibleName("Stop the blind test")
+        self.blind_stop.clicked.connect(self.blind_end)
+        # (F1 on its buttons opens Blind test's entry through the part they're in: tagged themselves, a screen reader
+        # would name every one of them "Blind test" instead of by its words)
+        self.blind_part = QWidget()
+        bp = QHBoxLayout(self.blind_part)
+        bp.setContentsMargins(0, 0, 0, 0)
+        for b in (self.blind_btn, self.best_btn, self.again_btn, self.blind_stop):
+            bp.addWidget(b)
+        how.addWidget(self.blind_part)
+        features.gate(self.blind_part, "hide_names")
+        help_window.tag(self.blind_part, "#snd-blind")
         v.addWidget(self.compare_row)
-        # (Ears' round buttons reach its entry through it: a tag of their own named them "Ears" for a screen reader)
-        for w, key in ((self.ears, "#snd-ears"), (self.blind, "#snd-blind"), (self.left, "#snd-left"),
-                       (self.right, "#snd-right")):
-            help_window.tag(w, key)
-        self._abx_controls(v)
+        # (after a pick: which version it was, and how often each was the pick in this test)
+        self.blind_said = QLabel()
+        self.blind_said.setWordWrap(True)
+        self.blind_said.hide()
+        v.addWidget(self.blind_said)
         # your EQs to compare
         head = QLabel("Your EQs to compare")
         theme.mark(head, role="section")
@@ -344,7 +304,6 @@ class Listen(QGroupBox):
                 self.add_sel_btn = b
         add.addStretch(1)
         self.active, self.picked = "sel", False
-        self.left_key, self.right_key, self.sides_picked = "off", "sel", False
         self.marker_timer = QTimer(self, interval=100, timeout=self.page.draw_marker)
         # (a new name that a mouse press told: on the card when the button is up, _rename)
         self._names_timer = QTimer(self, interval=20, timeout=self._show_new_names)
@@ -353,248 +312,14 @@ class Listen(QGroupBox):
         self.tone_lab.setText(self._tone_text(self.tone_hz()))
         self.refresh()
 
-    # ---------------------------------------------------------------- the ABX test (ui\abx.py)
-    def _abx_controls(self, v):
-        """The ABX test's row (A, B, how many trials, Start ABX) and its panel while it runs (the trial, Listen to A, B
-        and X, X is A, X is B, Stop), then its result."""
-        from ui import abx as abx_mod
-        self.abx, self.abx_results, self._abx_was = None, [], None
-        self._abx_labels, self._abx_heard = {}, {}  # (a test's versions' names and filters as it began)
-        self.abx_head = QLabel("ABX test")  # (a section title, as Your EQs to compare: the UI audit, 2026-11-08)
-        theme.mark(self.abx_head, role="section")
-        v.addWidget(self.abx_head)
-        features.gate(self.abx_head, "abx")
-        self.abx_row = QWidget()
-        ar = QHBoxLayout(self.abx_row)
-        ar.setContentsMargins(0, 0, 0, 0)
-        ar.addWidget(QLabel("A"))  # (words, no label's colon: UI-RULES 15)
-        self.abx_a = SearchCombo()
-        self.abx_a.setAccessibleName("ABX test, version A")
-        ar.addWidget(self.abx_a, 1)
-        ar.addWidget(QLabel("and B"))
-        self.abx_b = SearchCombo()
-        self.abx_b.setAccessibleName("ABX test, version B")
-        ar.addWidget(self.abx_b, 1)
-        self.abx_n = SearchCombo()
-        for n in abx_mod.TRIALS:
-            self.abx_n.addItem(f"{n} trials", n)
-        self.abx_n.setCurrentIndex(self.abx_n.findData(16))
-        self.abx_n.setAccessibleName("ABX test: number of trials")
-        ar.addWidget(self.abx_n)
-        self.abx_start = QPushButton("Start ABX")
-        icons.put(self.abx_start, "run")
-        self.abx_start.setToolTip(ABX_TIP)
-        self.abx_start.clicked.connect(self.abx_begin)
-        ar.addWidget(self.abx_start)
-        # (F1 on its buttons opens ABX test's entry through the row they're in: tagged themselves, a screen reader
-        # would name every one of them "ABX test" instead of by its words)
-        for w in (self.abx_row, self.abx_a, self.abx_b, self.abx_n):
-            help_window.tag(w, "#snd-abx")
-        v.addWidget(self.abx_row)
-        features.gate(self.abx_row, "abx")
-        self.abx_box = QWidget()
-        ab = QVBoxLayout(self.abx_box)
-        ab.setContentsMargins(0, 0, 0, 0)
-        # (during a test: a bold line with the trial, A and B; the Listen to buttons; then "Which version is X?" with
-        # X is A, X is B and Stop the test. The instructions are in Start ABX's tooltip and in Help: the UI audit)
-        self.abx_text = QLabel()
-        self.abx_text.setWordWrap(True)
-        theme.mark(self.abx_text, role="section")
-        ab.addWidget(self.abx_text)
-        row = placed(ab, QHBoxLayout())
-        self.abx_group = QButtonGroup(self)
-        self.abx_hear = {}
-        for which in ("A", "B", "X"):
-            b = QPushButton(f"Listen to {which}")
-            b.setCheckable(True)
-            b.clicked.connect(lambda _=False, w=which: self.abx_listen(w))
-            self.abx_group.addButton(b)
-            self.abx_hear[which] = b
-            row.addWidget(b)
-        row.addStretch(1)
-        row = placed(ab, QHBoxLayout())
-        row.addWidget(QLabel("Which version is X?"))
-        self.abx_says = {}
-        for which in ("A", "B"):
-            b = QPushButton(f"X is {which}")  # (not filled: only the version heard is lit, as Listen's own buttons)
-            b.clicked.connect(lambda _=False, w=which: self.abx_answer(w))
-            self.abx_says[which] = b
-            row.addWidget(b)
-        row.addStretch(1)
-        stop = QPushButton("Stop the test")  # (no symbol: none of its row's buttons has one, UI-RULES 9)
-        stop.clicked.connect(lambda: self.abx_end(finished=False))
-        row.addWidget(stop)
-        help_window.tag(self.abx_box, "#snd-abx")  # (its buttons: through it, as the row's)
-        self.abx_box.hide()
-        v.addWidget(self.abx_box)
-        self.abx_said = QLabel()
-        self.abx_said.setWordWrap(True)
-        self.abx_said.hide()
-        v.addWidget(self.abx_said)
-
-    def _abx_fill(self):
-        """A and B's lists: the versions (EQ off, the selected EQ, your EQs to compare), what was chosen kept."""
-        vs = self.versions()
-        for box, want in ((self.abx_a, "off"), (self.abx_b, "sel" if any(k == "sel" for k, *_ in vs) else None)):
-            now = box.currentData()
-            box.blockSignals(True)
-            box.clear()
-            for k, label, *_ in vs:
-                box.addItem(label, k)
-            box.sort_items(pinned=sum(k in ("off", "sel") for k, *_ in vs))  # (EQ off, the selected EQ on top: 22)
-            pick = now if box.findData(now) >= 0 else want
-            if box is self.abx_b and (pick is None or pick == self.abx_a.currentData()):
-                pick = next((k for k, *_ in vs if k != self.abx_a.currentData()), pick)
-            box.setCurrentIndex(max(0, box.findData(pick)))
-            box.blockSignals(False)
-        # (on with one version too: pressed, a box says what it needs, as every "do this first" (UI-RULES 25); it was
-        # off, its reason only in a tooltip, out of the keyboard's reach)
-        self.abx_start.setEnabled(self.abx is None)
-        self.abx_start.setToolTip(ABX_TIP)
-
-    def abx_begin(self):
-        """An ABX test of A and B: level-matched and both ears the same version while it runs (put back after), the
-        version buttons hidden (one lit would give X away), X heard first."""
-        from ui import abx as abx_mod
-        if len(self.versions()) < 2:
-            bubble.tell(None, "ABX testing requires two versions. Calculate an EQ, create a manual EQ, or add an EQ to "
-                        "compare.", near=self)
-            return
-        a, b = self.abx_a.currentData(), self.abx_b.currentData()
-        if a is None or b is None or a == b:
-            bubble.tell(None, "Select two different versions for A and B", near=self)
-            return
-        self.abx = abx_mod.Abx(a, b, self.abx_n.currentData())
-        vs = self.versions()
-        self._abx_labels, self._abx_heard = {k: label for k, label, *_ in vs}, self._abx_filters(vs)
-        self._abx_was = {"lm": self.lm.isChecked(), "ears": self.ears.currentData(), "blind": self.blind.isChecked()}
-        self._abx_set_options(True, "both", False)
-        self.compare_row.setEnabled(False)
-        f = self.window().focusWidget()
-        if f is not None and self.abx_row.isAncestorOf(f):  # (the test's rows first, with the focus: hidden with it,
-            self.abx_box.show()  # Start ABX gave it to the next control in the page's order, 2026-11-13)
-            self.abx_hear["A"].setFocus(Qt.OtherFocusReason)
-        self.abx_row.hide()
-        self.abx_said.hide()
-        self.abx_listen("X")
-
-    def abx_listen(self, which):
-        if self.abx is None:
-            return
-        self.choose(self.abx.key(which))
-        self.abx_hear[which].setChecked(True)
-        self.abx_render()
-
-    def abx_answer(self, says):
-        if self.abx is None:
-            return
-        self.abx.answer(says)
-        if self.abx.done:
-            self.abx_end(finished=True)
-        else:
-            self.abx_listen("X")
-
-    def _abx_set_options(self, lm, ears, blind):
-        """Same level, the ears and Hide the names as an ABX test needs them, or back as they were: what's heard
-        changes, your Listen settings don't (they're the test's for its while, not choices of yours to keep), and
-        hidden names that you had keep their letters."""
-        for w, set_it in ((self.lm, lambda: self.lm.setChecked(lm)),
-                          (self.ears, lambda: self.ears.set_data(ears)),
-                          (self.blind, lambda: self.blind.setChecked(blind))):
-            with QSignalBlocker(w):
-                set_it()
-        if self.engine:
-            self.engine.set_level_match(lm)
-        self._apply_to_engine()
-
-    def _abx_filters(self, vs):
-        """What A and B sound like: their filters that are on, in any order."""
-        t = self.abx
-        return {k: sorted((f.get("type", "PK"), float(f["freq"]), float(f["gain"]), float(f["q"])) for f in fl)
-                for k, _label, fl, _c in vs if k in (t.a, t.b)}
-
-    def _abx_stop_reason(self, vs):
-        """Why an ABX test can't go on ("" if it can): a version it tests gone, or its filters changed (an edit,
-        another result shown): the rest of its trials would be a test of something else."""
-        t, now = self.abx, self._abx_filters(vs)
-        for k in (t.a, t.b):
-            if k not in now:
-                return f"{self._abx_labels.get(k, k)} is unavailable"
-            if now[k] != self._abx_heard.get(k):
-                return f"{self._abx_labels.get(k, k)} filters changed"
-        return ""
-
-    def abx_render(self):
-        t = self.abx
-        if t is None:
-            return
-        names = {k: label for k, label, *_ in self.versions()}
-        self.abx_text.setText(f"Trial {t.trial + 1} of {t.n}: A = {names.get(t.a, t.a)}, B = {names.get(t.b, t.b)}"
-                              + ("" if self.playing else " · Click Play to start"))
-        self.abx_box.show()
-        self.render_versions()
-
-    def abx_end(self, finished, quiet=False, why=""):
-        """The test over: its result said (and kept in this session's list) when it was finished or answered at all;
-        why: why it stopped by itself (said too). Listen's own choices put back."""
-        t, self.abx = self.abx, None
-        if t is None:
-            return
-        # (Start ABX first, with the focus when the test's rows had it: hidden with the focus, Stop the test or the last
-        # answer gave it to the next control in the page's order, and the page scrolled to it: 31 and 40 px, 2026-11-13)
-        f = self.window().focusWidget()
-        self.abx_row.show()
-        if f is not None and self.abx_box.isAncestorOf(f):
-            self.abx_start.setEnabled(True)  # (as _abx_fill has it with no test)
-            self.abx_start.setFocus(Qt.OtherFocusReason)
-        self.abx_box.hide()
-        self.compare_row.setEnabled(True)
-        was, self._abx_was = self._abx_was or {}, None
-        self._abx_set_options(was.get("lm", True), was.get("ears") or "both", was.get("blind", False))
-        names = {**{k: label for k, label, *_ in self.versions()}, **self._abx_labels}  # (as they were when it began)
-        because = f" ({why})" if why else ""
-        if not quiet and t.answers:
-            self.abx_results = (self.abx_results + [{"what": f"{names.get(t.a, t.a)} vs {names.get(t.b, t.b)}",
-                                                     "score": f"{t.correct_count()} of {len(t.answers)}",
-                                                     "verdict": t.verdict()}])[-5:]
-            now, earlier = self.abx_results[-1], self.abx_results[:-1]
-            head = "" if finished else f"Stopped after {len(t.answers)} of {t.n} trials{because}. "
-            self.abx_said.setText(head + f"{now['what']}: {now['verdict']}" + (
-                "\nPrevious tests: " + " · ".join(f"{r['what']}: {r['score']}" for r in earlier)
-                if earlier else ""))
-            self.abx_said.show()
-        elif not quiet and why:
-            self.abx_said.setText(f"ABX test stopped before any trial finished: {why}")
-            self.abx_said.show()
-        self._abx_fill()
-        self.render_versions()
-
     # ---------------------------------------------------------------- settings kept (the switcher's, app-wide)
-    # ---------------------------------------------------------------- Settings › Features: a hidden feature's
-    # choice is its default, and yours comes back when the feature shows (ui\features.py's keep)
     def keep_values(self):
-        features.keep("listen ears", "two_ears", self._take_ears, self._give_ears)
-        features.keep("listen names", "hide_names", self._take_names, self._give_names)
+        features.watch(self._features_changed)
 
-    def _take_ears(self):
-        if self.ears.currentData() != "split":
-            return None
-        self._give_ears("both")
-        return "split"
-
-    def _give_ears(self, key):
-        self.ears.set_data(key)
-        self.ears_changed()
-
-    def _take_names(self):
-        if not self.blind.isChecked():
-            return None
-        self.blind.setChecked(False)
-        return True
-
-    def _give_names(self, _on):
-        if self.ears.currentData() != "split":  # (as the tick box itself: no hidden names with an EQ in each ear)
-            self.blind.setChecked(True)
+    def _features_changed(self):
+        """Blind test is hidden (Settings › Features): a test that runs ends, or its buttons were out of reach."""
+        if not features.shown("hide_names"):
+            self.blind_end()
 
     def _save_listen_settings(self, **kw):
         """Listen's choices into the app's settings, written half a second after the last change (a slider moves
@@ -636,16 +361,8 @@ class Listen(QGroupBox):
         has_sel = "sel" in keys
         if self.active not in keys or (not self.picked and has_sel):
             self.active = "sel" if has_sel else "off"
-        first_eq = "sel" if has_sel else next((k for k in keys if k != "off"), "off")
-        if not self.sides_picked:
-            self.left_key, self.right_key = "off", first_eq
-        self.left_key = self.left_key if self.left_key in keys else "off"
-        self.right_key = self.right_key if self.right_key in keys else first_eq
         if self.blind_order and sorted(self.blind_order) != sorted(keys):
             self.shuffle_blind_order()
-        stops = self._abx_stop_reason(vs) if self.abx is not None else ""
-        if stops:
-            self.abx_end(finished=False, why=stops)
         self._apply_to_engine()
         self.render_versions()
         if rows and not self._rows_show_the_list():
@@ -653,7 +370,6 @@ class Listen(QGroupBox):
         else:
             self._name_pins()
         self.render_device_eq()
-        self._abx_fill()
 
     def update_sound(self):
         """Only what's heard (a filter dragged on the EQ graph: many changes a second): each version's filters into the
@@ -663,8 +379,7 @@ class Listen(QGroupBox):
 
     def _apply_to_engine(self):
         if self.engine:
-            e = self.engine
-            e.active, e.ears, e.left, e.right = self.active, self.ears.currentData(), self.left_key, self.right_key
+            self.engine.active = self.active
 
     def choose(self, key):
         if any(k == key for k, *_ in self.versions()):
@@ -673,17 +388,14 @@ class Listen(QGroupBox):
             self.render_versions(chosen=key)
 
     def choose_number(self, n):
-        """Keys 1-9: the nth version as the buttons show them (in a blind test, the nth letter); not during an ABX
-        test (its own buttons choose what's heard)."""
-        if self.abx is not None:
-            return
+        """Keys 1-9: the nth version as the buttons show them (in a blind test, the nth letter)."""
         order = self._order()
         if 0 <= n < len(order):
             self.choose(order[n][0])
 
     def _order(self):
         vs = self.versions()
-        if self.blind.isChecked() and self.blind_order:
+        if self.blind_order:
             by = {v[0]: v for v in vs}
             return [by[k] for k in self.blind_order if k in by]
         return vs
@@ -691,8 +403,7 @@ class Listen(QGroupBox):
     def render_versions(self, chosen=None):
         """The versions' buttons made again. chosen: the version just selected (choose)."""
         # (a version's button with the focus is made again below. Taken out with the focus, it gave the focus to the
-        # next control of the page: Ears, where the next Space opened its list, and a second arrow key selected no
-        # version, 2026-11-16. The focus goes off the old buttons first, then to the new button of the same version,
+        # next control of the page, and a second arrow key selected no version, 2026-11-16. The focus goes off the old buttons first, then to the new button of the same version,
         # or of the version just selected: an arrow key selects the next version, and the focus goes with it)
         f = self.window().focusWidget()
         had = f.property("version") if f is not None and self.ab_box.isAncestorOf(f) else None
@@ -706,13 +417,8 @@ class Listen(QGroupBox):
                 w.hide()
                 w.setParent(None)
                 w.deleteLater()
-        split = self.ears.currentData() == "split"
-        testing = getattr(self, "abx", None) is not None  # (an ABX test: its own buttons; one lit here would give X away)
-        self.ab_box.setVisible(not split and not testing)
-        self.split_row.setVisible(split and not testing)
-        self.blind.setEnabled(not split and not testing)
-        self.reveal_btn.setVisible(self.blind.isChecked() and not self.revealed and not split and not testing)
-        blind = self.blind.isChecked()
+        blind = self.blind_order is not None
+        self._blind_buttons()
         for i, (key, label, _f, colour) in enumerate(self._order()):
             name = chr(65 + i) + (f" = {label}" if self.revealed else "") if blind else label
             b = QPushButton(f"{i + 1}  {name}")
@@ -739,39 +445,11 @@ class Listen(QGroupBox):
             if b is not None:
                 b.show()  # (now, not after the event loop as Qt does it: a new control gets the focus only when
                 b.setFocus(Qt.OtherFocusReason)  # it shows, and until then the focus is on no control)
-        self._fill_sides()
         note = f"Listen with {self.page.curves['name']}." if self.page.curves else ""
         if len(self.versions()) < 2:
             note += " To compare versions, calculate an EQ or add EQs to compare."
         self.note.setText(note.strip())
         self.note.setVisible(bool(note))
-
-    def _fill_sides(self):
-        for box, key in ((self.left, self.left_key), (self.right, self.right_key)):
-            box.blockSignals(True)
-            box.clear()
-            vs = self.versions()
-            for k, label, *_ in vs:
-                box.addItem(label, k)
-            box.sort_items(pinned=sum(k in ("off", "sel") for k, *_ in vs))  # (EQ off, the selected EQ on top: 22)
-            box.setCurrentIndex(max(0, box.findData(key)))
-            box.blockSignals(False)
-
-    def ears_changed(self):
-        self._save_listen_settings(ears=self.ears.currentData())
-        if self.ears.currentData() == "split" and self.blind.isChecked():
-            self.blind.setChecked(False)
-        self._apply_to_engine()
-        self.render_versions()
-
-    def sides_changed(self):
-        self.left_key, self.right_key, self.sides_picked = self.left.currentData(), self.right.currentData(), True
-        self._apply_to_engine()
-
-    def interchange_sides(self):
-        self.left_key, self.right_key, self.sides_picked = self.right_key, self.left_key, True
-        self._apply_to_engine()
-        self.render_versions()
 
     def shuffle_blind_order(self):
         import random
@@ -779,21 +457,69 @@ class Listen(QGroupBox):
         random.shuffle(keys)
         self.blind_order, self.revealed = keys, False
 
-    def hide_names_changed(self, on):
-        if on:
-            self.shuffle_blind_order()
-            self.choose(self.blind_order[0])
-        else:
-            self.blind_order = None
+    # ---------------------------------------------------------------- the blind test
+    def _blind_buttons(self):
+        """The blind test's buttons of its state: Blind test; or, while it runs, This one sounds best (the names
+        hidden) or Try again (the names shown), and Stop. One that goes with the focus gives it to the one that
+        comes in its place first (UI-RULES 30: hidden with the focus, Qt gave it to the next control of the page)."""
+        on = self.blind_order is not None
+        want = {self.blind_btn: not on, self.best_btn: on and not self.revealed, self.again_btn: on and self.revealed,
+                self.blind_stop: on}
+        f = self.window().focusWidget()
+        moves = f in want and not want[f]
+        for b, show in want.items():
+            if show:
+                b.setVisible(True)
+        if moves:
+            next(b for b in (self.best_btn, self.again_btn, self.blind_btn) if want[b]).setFocus(Qt.OtherFocusReason)
+        for b, show in want.items():
+            if not show:
+                b.setVisible(False)
+
+    def blind_begin(self):
+        """Blind test: the versions in a random sequence as A, B, C…, the first one playing."""
+        if len(self.versions()) < 2:
+            bubble.tell(None, "Blind test requires two versions. Calculate an EQ, create a manual EQ, or add an EQ to "
+                        "compare.", near=self.blind_btn)
+            return
+        self.blind_picks, self.blind_rounds = {}, 0
+        self.blind_said.hide()
+        self.shuffle_blind_order()
+        self.choose(self.blind_order[0])
         self.render_versions()
 
-    def show_names(self):
+    def blind_pick(self):
+        """This one sounds best: the version that plays is the pick of this round; the names show, and the line
+        under the buttons says which it was (from the second round, how often it was the pick)."""
+        if self.blind_order is None or self.revealed or self.active not in self.blind_order:
+            return
+        names = {k: label for k, label, *_ in self.versions()}
+        key = self.active
+        self.blind_rounds += 1
+        self.blind_picks[key] = self.blind_picks.get(key, 0) + 1
         self.revealed = True
-        # (Show the names goes out of view below. With the focus, it gave the focus to the next control of the page:
-        # list A of the ABX test, where the next Space opened that list, 2026-11-17. Hide the names gets it: the
-        # control at its left in the same row, which brought this button into view and brings it back. UI-RULES 30)
-        if self.window().focusWidget() is self.reveal_btn:
-            self.blind.setFocus(Qt.OtherFocusReason)
+        text = f"You picked {chr(65 + self.blind_order.index(key))} = {names.get(key, key)}"
+        if self.blind_rounds > 1:
+            text += " · " + " · ".join(f"{names.get(k, k)}: {n} of {self.blind_rounds} rounds"
+                                       for k, n in sorted(self.blind_picks.items(), key=lambda x: -x[1]))
+        self.blind_said.setText(text)
+        self.blind_said.show()
+        self.render_versions()
+
+    def blind_again(self):
+        """Try again: the names hidden and the versions mixed again; the counts stay."""
+        if self.blind_order is None:
+            return
+        self.shuffle_blind_order()
+        self.choose(self.blind_order[0])
+        self.render_versions()
+
+    def blind_end(self):
+        """Stop: the versions with their names, in their own sequence."""
+        if self.blind_order is None:
+            return
+        self.blind_order, self.revealed = None, False
+        self.blind_said.hide()
         self.render_versions()
 
     # ---------------------------------------------------------------- playing
@@ -841,7 +567,6 @@ class Listen(QGroupBox):
         self.play_btn.setText("Stop")
         if kind in ("tone", "sweep"):
             self.marker_timer.start()
-        self.abx_render()  # (an ABX test's trial: "Click Play to start" goes)
 
     def stop(self):
         if self.engine:
@@ -850,7 +575,6 @@ class Listen(QGroupBox):
         self.play_btn.setText("Play")
         self.marker_timer.stop()
         self.page.draw_marker()
-        self.abx_render()
 
     def marker_hz(self):
         """The frequency being played (the tone's, the sweep's), for the graph's marker; None otherwise."""
@@ -1201,9 +925,9 @@ class Listen(QGroupBox):
         self.pin_rows = rows
         self._rows_of = (bool(self.pins_for), list(self.pins))
         self._name_pins()
-        # (the new rows in their place in the Tab sequence, after the ABX test above them and before the buttons
-        # that add an EQ: Qt put them after those buttons, 2026-11-16)
-        tab_order(self.abx_box, table)
+        # (the new rows in their place in the Tab sequence, after the row of how you compare above them and before
+        # the buttons that add an EQ: Qt put them after those buttons, 2026-11-16)
+        tab_order(self.compare_row, table)
         if place:
             kind, _, row = place.partition(":")
             w = rows[min(int(row), len(rows) - 1)][kind] if rows else self.add_sel_btn
@@ -1267,8 +991,6 @@ class Listen(QGroupBox):
                 mine.update(theirs)
             if not self._show_new_names():  # (a mouse button is down: on the card when it is up)
                 self.update_sound()
-                self._fill_sides()
-                self._abx_fill()
                 self._names_timer.start()
         if box.text() != p["name"] and (enter or box is not self.window().focusWidget()):
             # (in the place of the full text, as an edit: Ctrl+Z gives the typed text again. setText left no step to

@@ -7,8 +7,9 @@ Now the focus goes to the control that takes its place: the button of the same v
 when a key selects one), the same control of the row now in that place (else of the last row), and The selected EQ
 when the list is empty (UI-RULES 30).
 Two more parts of the card (2026-11-17):
-- Show the names goes out of view when it is used. With the focus, it gave the focus to list A of the ABX test,
-  where the next Space opened that list. Now Hide the names gets the focus: the control at its left in the same row.
+- Show the names goes out of view when it is used. With the focus, it gave the focus to the next control of the
+  page, where the next Space opened a list. Since 2026-12-04 the buttons of the blind test: each one that goes out
+  of view gives the focus to the one that comes in its place, in the same row.
 - A mouse click after a new name in a name box did nothing: the click took the focus from the box, the new name
   made the rows and the versions' buttons again, and the click went to a removed control. Now the app only records
   the name while a mouse button is down, and shows it on the card when the button is up.
@@ -143,14 +144,16 @@ def test_the_versions_keep_the_focus(eq_screen, listen, check):
           "that version's button, and selects no other version (the focus went to Ears)",
           last[:3] == (True, False, "sel") and f is _at(_versions(lis), 3) and not f.isChecked()
           and lis.active == "sel", (last, _name(f), lis.active))
-    # (2026-11-22: Ears in sight before the keys below. Tab to a control out of sight moves the page to it, as a
-    # scroll area does. With the font Segoe UI and no Segoe UI Variable, as on GitHub's machine, the click left the
-    # versions' buttons at the bottom edge of the view and Ears 38 px below it: the page moved 88 px at Tab)
-    page.page_area.ensureWidgetVisible(lis.ears, 0, 120)
+    # (2026-11-22: the control after the versions in sight before the keys below (Same level since 2026-12-04, Ears
+    # before). Tab to a control out of sight moves the page to it, as a scroll area does. With the font Segoe UI and
+    # no Segoe UI Variable, as on GitHub's machine, the click left the versions' buttons at the bottom edge of the
+    # view and Ears 38 px below it: the page moved 88 px at Tab)
+    page.page_area.ensureWidgetVisible(lis.lm, 0, 120)
     qt.pump(40)
     _click(page, _versions(lis)[0])
     at = bar.value()
-    seen = _in_sight(page, lis.ears, *_versions(lis))
+    level = lis.lm.isChecked()
+    seen = _in_sight(page, lis.lm, *_versions(lis))
     clicked = QApplication.focusWidget()
     on0 = clicked is _versions(lis)[0]
     first, opened1 = _key(Qt.Key_Space)
@@ -161,7 +164,7 @@ def test_the_versions_keep_the_focus(eq_screen, listen, check):
           "times, opens no list and does not move the page (the focus went to Ears, where the next Space opened "
           "its list)",
           lis.active == "off" and on0 and on1 and on2 and not opened1 and not opened2
-          and lis.ears.currentData() == "both" and bar.value() == at,
+          and lis.lm.isChecked() == level and bar.value() == at,
           (lis.active, _name(clicked), _name(first), _name(again), opened1, opened2, at, bar.value()))
     right = []
     for n in (1, 2):
@@ -172,14 +175,12 @@ def test_the_versions_keep_the_focus(eq_screen, listen, check):
     back = _key(Qt.Key_Backtab)[0]
     check("listen: the Right key on the lit version's button selects the next version and gives its button the focus, "
           "and the next Right selects the version after it (the first Right gave the focus to Ears, and the second "
-          "Right selected no version); then Tab goes to Ears, and Shift+Tab back to the lit version's button; with "
-          "Ears and the versions' buttons all in sight before the keys, the page does not move",
-          # (one of Ears' round buttons: Ears is two round buttons since the control audit, 2026-11-27, 4-9; each is
-          # a Tab stop, as every control: test_eq_accessibility.py)
-          [ok for _n, ok in right] == [True, True] and out in (lis.ears.both, lis.ears.split)
-          and back is _at(_versions(lis), 2)
-          and seen and bar.value() == at, (right, _name(out), out is lis.ears.both, out is lis.ears.split,
-                                           lis.ears.currentData(), _name(back), seen, at, bar.value()))
+          "Right selected no version); then Tab goes to Same level, the next control, and Shift+Tab back to the lit "
+          "version's button; with Same level and the versions' buttons all in sight before the keys, the page does "
+          "not move",
+          [ok for _n, ok in right] == [True, True] and out is lis.lm and back is _at(_versions(lis), 2)
+          and lis.lm.isChecked() == level and seen and bar.value() == at,
+          (right, _name(out), _name(back), seen, at, bar.value()))
     f = _key(Qt.Key_1)[0]
     check("listen: the key 1 while a version's button has the focus selects version 1 and gives its button the focus "
           "(the focus went to Ears)",
@@ -262,31 +263,50 @@ def test_the_eqs_to_compare_keep_the_focus(eq_screen, listen, check):
 
 
 @pytest.mark.timeout(900)  # (the Best fit run for the result, when this test runs alone)
-def test_show_the_names_keeps_the_focus_in_its_row(eq_screen, listen, check):
+def test_the_blind_test_keeps_the_focus_in_its_row(eq_screen, listen, check):
+    # (2026-12-04: Hide the names and Show the names became the buttons of the blind test. Each button that goes out
+    # of view with the focus gives it to the button that comes in its place, in the same row)
     page, lis = eq_screen.page, listen()
     bar = page.page_area.verticalScrollBar()
     seen = {}
     for way in ("a click", "Space"):
-        _click(page, lis.blind)  # (Hide the names on: Show the names comes into view at its right)
-        there = lis.blind.isChecked() and lis.reveal_btn.isVisible()
+        page.page_area.ensureWidgetVisible(lis.blind_part, 0, 120)
+        qt.pump(40)
         at = bar.value()
-        if way == "a click":
-            _click(page, lis.reveal_btn)
+
+        def use(button, way=way):
+            """The button used with a real click, or with Space after the focus went to it; the control with the
+            focus after it."""
+            if way == "a click":
+                _click(page, button)
+            else:
+                button.setFocus(Qt.TabFocusReason)
+                qt.pump(40)
+                _key(Qt.Key_Space)
+            return QApplication.focusWidget()
+
+        begun = use(lis.blind_btn)
+        hidden = [b.text() for b in _versions(lis)]
+        picked = use(lis.best_btn)
+        shown = [b.text() for b in _versions(lis)]
+        if way == "Space":  # (Tab from Try again goes to Stop, the next button of the row)
+            on_stop = _key(Qt.Key_Tab)[0] is lis.blind_stop
         else:
-            there = there and _key(Qt.Key_Tab)[0] is lis.reveal_btn
-            _key(Qt.Key_Space)
-        f = QApplication.focusWidget()
-        gone, names = not lis.reveal_btn.isVisible(), [b.text() for b in _versions(lis)]
-        after, opened = _key(Qt.Key_Space)
-        seen[way] = (there, gone, bool(names) and all(" = " in n for n in names), f is lis.blind, after is lis.blind,
-                     opened, lis.blind.isChecked(), bar.value() - at, _name(f), _name(after))
-        lis.blind.setChecked(False)  # (as it was, also when the Space above did not clear it)
+            on_stop = True
+        stopped = use(lis.blind_stop)
+        back = [b.text() for b in _versions(lis)]
+        seen[way] = (begun is lis.best_btn, picked is lis.again_btn, on_stop, stopped is lis.blind_btn,
+                     bool(hidden) and not any(" = " in t for t in hidden),
+                     bool(shown) and all(" = " in t for t in shown),
+                     not any(" = " in t for t in back), lis.blind_order is None, bar.value() - at,
+                     _name(begun), _name(picked), _name(stopped))
+        lis.blind_end()  # (as it was, also when a key above did not end the test)
         qt.pump(60)
-    good = (True, True, True, True, True, False, False, 0)
-    check("listen: Show the names, used with a click or with Space, goes out of view and gives the focus to Hide the "
-          "names, the control at its left in the same row; the page does not move, and the next Space clears Hide "
-          "the names and opens no list (the focus went to list A of the ABX test, and the next Space opened that "
-          "list)", all(seen[way][:8] == good for way in seen), seen)
+    good = (True, True, True, True, True, True, True, True, 0)
+    check("listen: Blind test, used with a click or with Space, gives the focus to This one sounds best; that one "
+          "gives it to Try again, and Stop gives it back to Blind test; each button that goes out of view gives the "
+          "focus to the one in its place, in the same row, and the page does not move",
+          all(seen[way][:9] == good for way in seen) and len(seen) == 2, seen)
 
 
 @pytest.mark.timeout(900)  # (the Best fit run for the result, when this test runs alone)
@@ -351,18 +371,18 @@ def test_a_click_after_a_new_name_operates_its_control(eq_screen, listen, check)
           ([p["name"] for p in lis.pins], _name(f), _name(enter)))
     lis = listen()
     new_name(0, "u")
-    _click(page, lis.abx_a)
+    sounds = lis.src.currentData()
+    _click(page, lis.src)  # (a list of the card: Sound)
     popup = QApplication.activePopupWidget()
-    in_list = [lis.abx_a.itemText(i) for i in range(lis.abx_a.count())]
     if popup is not None:
         QTest.keyClick(popup, Qt.Key_Escape)
     qt.pump(120)
     words = [b.text() for b in _versions(lis)]
-    check("listen: after a new name in the name box of an EQ to compare, a mouse click on list A of the ABX test "
-          "records the name and opens that list with the new name in it; the button of the EQ shows the new name "
-          "when the list closes",
-          popup is not None and before[0] + "u" in in_list and [p["name"] for p in lis.pins] == [before[0] + "u", before[1]]
-          and len(words) == 4 and words[2].endswith(before[0] + "u"), (popup is not None, in_list, words))
+    check("listen: after a new name in the name box of an EQ to compare, a mouse click on a list of the card (Sound) "
+          "records the name and opens that list; the button of the EQ shows the new name when the list closes",
+          popup is not None and [p["name"] for p in lis.pins] == [before[0] + "u", before[1]]
+          and lis.src.currentData() == sounds and len(words) == 4 and words[2].endswith(before[0] + "u"),
+          (popup is not None, words))
     listen()
     lis.choose("sel")
 

@@ -22,9 +22,9 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#make-way", "#by-hand", "#hand-start
               "export.apo", "export.graphic", "export.poweramp", "export.uapp", "export.soundsource",
               "export.voicemeeter", "export.rockbox", "export.convolution", "site.sample_rate",
               "performance.cores",
-              # (area 15: Listen's Sound, Tone from … to, Volume, Same level, Hide the names, Ears, Left, Right and
+              # (area 15: Listen's Sound, Tone from … to, Volume, Same level, Blind test (Hide the names then) and
               # Your EQs to compare)
-              "#snd-src", "#tone-from", "#snd-vol", "#snd-lm", "#snd-blind", "#snd-ears", "#snd-left", "#snd-right",
+              "#snd-src", "#tone-from", "#snd-vol", "#snd-lm", "#snd-blind",
               "snd_list",
               # (area 22: the source tabs of Find…, Targets and measurements, the Rig, Type and Source lists, Paste
               # the picture, Rig of your target, Folders to search and Online databases)
@@ -45,9 +45,7 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#make-way", "#by-hand", "#hand-start
               "best_fit.low_shelf", "best_fit.bands.freqs", "best_fit.bands.q", "best_fit.bands.gain_min",
               "best_fit.bands.gain_max", "x_name", "#opt-y",
               "#pk-f-dl", "#hist-this", "history.keep", "history.eqd_before", "#files-folder",
-              "#onoff-matched", "#profiles-matched", "#tr-snap", "#tr-dashed", "#tr-shows", "#tr-target-line",
-              # (2026-11-28, the debate with Gemini: the ABX test's row; its words say it)
-              "#snd-abx"}
+              "#onoff-matched", "#profiles-matched", "#tr-snap", "#tr-dashed", "#tr-shows", "#tr-target-line"}
 
 
 @pytest.mark.timeout(600)  # (the tracer's labels read and three Auto traces first)
@@ -454,36 +452,38 @@ def test_help_search_finds_an_eq_app_by_its_name(eq_screen, check):
 
 
 def test_listen_without_help_lines(eq_screen, check):
-    # (2026-11-24, the text survey, area 15: the Help lines of 9 controls of Listen removed, and the line of the ABX
-    # test changed. A list, a slider, the two Hz boxes and the title Your EQs to compare show no tooltip; Same level
-    # and Hide the names keep the tooltip that Listen gives them, which a screen reader reads after their name. The row of
-    # the ABX test, its lists and the panel of the test show the new line)
+    # (2026-11-24, the text survey, area 15: the Help lines of 9 controls of Listen removed. A list, a slider, the
+    # two Hz boxes and the title Your EQs to compare show no tooltip; Same level and Blind test (Hide the names then)
+    # keep the tooltip that Listen gives them, which a screen reader reads after their name. 2026-12-04: the ABX test,
+    # Ears, Left and Right went; the other buttons of the blind test reach its entry through the part they're in)
     from PySide6.QtWidgets import QLabel
     from ui import help_window
     lis = eq_screen.page.listen
     head = next(w for w in lis.findChildren(QLabel) if w.text() == "Your EQs to compare")
-    bare = {"Sound": lis.src, "Volume": lis.vol, "from": lis.tone_from, "to": lis.tone_to, "Ears": lis.ears,
-            "Left": lis.left, "Right": lis.right, "Your EQs to compare": head}
+    bare = {"Sound": lis.src, "Volume": lis.vol, "from": lis.tone_from, "to": lis.tone_to,
+            "Your EQs to compare": head}
     got = {n: (w.toolTip(), w.accessibleName(), qt.description(w), bool(help_window.entry_of_widget(w)))
            for n, w in bare.items()}
-    check("help: Sound, Volume, Tone from … to, Ears, Left, Right and Your EQs to compare of Listen show no tooltip, "
-          "and keep their name for a screen reader and their entry in Help",
+    check("help: Sound, Volume, Tone from … to and Your EQs to compare of Listen show no tooltip, and keep their "
+          "name for a screen reader and their entry in Help",
           got == {"Sound": ("", "Sound", "", True), "Volume": ("", "Volume", "", True),
                   "from": ("", "Tone: from … to", "", True), "to": ("", "Tone: from … to", "", True),
-                  "Ears": ("", "Ears", "", True), "Left": ("", "Left", "", True), "Right": ("", "Right", "", True),
                   "Your EQs to compare": ("", "Your EQs to compare", "", True)}, got)
-    got = {n: (w.toolTip(), qt.description(w)) for n, w in (("Same level", lis.lm), ("Hide the names", lis.blind))}
-    check("help: Same level and Hide the names keep the tooltip of their own, which a screen reader reads (no line of "
+    got = {n: (w.toolTip(), qt.description(w)) for n, w in (("Same level", lis.lm), ("Blind test", lis.blind_btn))}
+    check("help: Same level and Blind test keep the tooltip of their own, which a screen reader reads (no line of "
           "Help)",
           got == {"Same level": ("Matches loudness across versions",) * 2,
-                  "Hide the names": ("Shuffles and hides names as A, B, C…",) * 2},
+                  "Blind test": ("Shuffles and hides names as A, B, C…",) * 2},
           got)
-    # (2026-11-28, the debate with Gemini: the line of the ABX test removed; Start ABX keeps its words)
-    got = [(w.toolTip(), qt.description(w)) for w in (lis.abx_row, lis.abx_a, lis.abx_b, lis.abx_n, lis.abx_box)]
-    names = [w.accessibleName() for w in (lis.abx_a, lis.abx_b, lis.abx_n)]
-    check("help: the row of the ABX test, its 3 lists and the panel of the test show no tooltip; the 3 lists keep "
-          "their name for a screen reader, and the row its entry in Help",
-          got == [("", "")] * 5 and all(names) and bool(help_window.entry_of_widget(lis.abx_row)), (got, names))
+    parts = (lis.blind_btn, lis.best_btn, lis.again_btn, lis.blind_stop)
+    entries = [help_window.entry_of_widget(w) for w in parts]
+    names = [w.accessibleName() or w.text() for w in parts]
+    check("help: the 4 buttons of the blind test open the entry Blind test, and a screen reader names each by its "
+          "words (Stop: “Stop the blind test”), not “Blind test” for each",
+          all(entries) and len({str(e) for e in entries}) == 1 and help_window.entry_of_widget(lis.blind_part)
+          and names == ["Blind test", "This one sounds best", "Try again", "Stop the blind test"]
+          and not any(w.accessibleName() == "Blind test" for w in parts[1:]),
+          (entries, names))
 
 
 def test_tracer_help_lines(eq_screen, check):

@@ -238,20 +238,11 @@ One column, from the top to the bottom:
   makes it, and it starts again at the end). It can also play pink noise, white noise, a sweep, a tone (the graph
   shows its frequency) or your audio file. You hear it through the version that you select: EQ off, the selected EQ
   (edited) or one of your EQs to compare. Keys 1-9 change the version.
-  Same level gives them all the same loudness. So, you compare the EQ, not the volume. Hide the names hides the
-  name of each version until you click Show the names. "Different in each ear" puts one version in each
-  ear. Also click Interchange, because your left ear and your right ear are not the same.
+  Same level gives them all the same loudness. So, you compare the EQ, not the volume.
+  Blind test shows the versions as A, B, C… in a random sequence. Listen to each. Then click "This one sounds best"
+  while your favorite plays: the names show, with the version that you picked. "Try again" mixes them again and
+  counts how often you picked each version. Stop shows the names again.
   If the active device has its EQ on (Devices), you also hear that EQ: Listen tells you, with "Disable it".
-  ABX test: can you hear the difference between two versions? Select A and B (two of the versions) and the number
-  of trials. Then click Start ABX. In each trial, X is A or B, at random. Click "Listen to A", "Listen to B" and
-  "Listen to X" as many times as necessary. Then click "X is A" or "X is B".
-  The app does not show if you are correct until the end. Then it shows the number of correct trials. It also shows
-  how often random selections get that number or more. Below 5 %, you can hear the difference. Above 5 %, it
-  can be random.
-  While the test operates, Listen uses Same level and Same in both ears. It hides the version buttons and
-  keys 1-9, because with them, you can know X. "Stop the test" shows your results until that time. If you change A
-  or B during the test (you edit the EQ or show a different result), the test stops and shows them too. The results
-  stay until you close AutoEQ Studio.
 
 
 TRACE A GRAPH (Trace a graph image…, near the title of the graph)

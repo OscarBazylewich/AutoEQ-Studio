@@ -32,8 +32,7 @@ def _gated(page):
             "Settings": st.fold,
             "More settings": st.adv, "Adjust…": st.adjust_btn, "Automatic": page.way_btns["auto"],
             "Manual": page.way_btns["hand"], "Table": page.view_btns["table"],
-            "Sliders": page.view_btns["sliders"], "the ears": L.ears,
-            "Hide the names": L.blind, "ABX test": L.abx_row}
+            "Sliders": page.view_btns["sliders"], "Blind test": L.blind_part}
 
 
 def test_simple_hides_the_less_used_parts_and_advanced_shows_them(eq_screen, check):
@@ -79,6 +78,8 @@ def test_simple_hides_the_less_used_parts_and_advanced_shows_them(eq_screen, che
 def test_a_hidden_features_values_are_the_defaults(eq_screen, check):
     page = eq_screen.page
     S, D, L, st = page.S, page.meta["defaults"], page.listen, page.settings
+    if not page.current()[1]:  # (a result: two versions to compare, for the blind test below)
+        eqpage.quick_run(eq_screen)
     before, graph = copy.deepcopy(S), copy.deepcopy(page.sw.s.get("graph"))
     sw = _Sw(page.sw.s)  # (the page's own settings: the graph's views are in them)
     kept = lambda: sw.s.get("features_kept") or {}
@@ -89,8 +90,8 @@ def test_a_hidden_features_values_are_the_defaults(eq_screen, check):
         st.changed("best_fit.filter_counts", [3, 4])  # (an automatic setting, made yours)
         st.changed("best_fit.q_min", 0.7)
         page.set_graph_option(view="rel", y="40")
-        L.ears.set_data("split")
-        L.ears_changed()
+        L.blind_begin()  # (a blind test that runs: hidden, it ends, and nothing of it is put aside)
+        running = L.blind_order is not None
         qt.pump(200)
         mine = copy.deepcopy(S)
         features.choose(sw, "simple")
@@ -102,15 +103,16 @@ def test_a_hidden_features_values_are_the_defaults(eq_screen, check):
               and S["auto"]["manual"] == [] and S["auto"]["enabled"] is True,
               (S["scoring"]["band_hz"], S["best_fit"]["q_min"], S["auto"]))
         g = page.sw.s.get("graph") or {}
-        check("hidden values: Simple shows the graph as at the start, an EQ in both ears",
+        check("hidden values: Simple shows the graph as at the start, and ends the blind test that ran (the versions "
+              "with their names)",
               (g.get("view"), g.get("y")) == ("abs", "auto") and page.view_combo.currentData() == "abs"
-              and L.ears.currentData() == "both", g)
+              and running and L.blind_order is None and not L.blind_said.isVisible(), (g, running, L.blind_order))
         check("hidden values: your values are put aside in the settings",
-              set(kept()) == {"eq adjust", "eq settings", "eq graph", "listen ears"}
+              set(kept()) == {"eq adjust", "eq settings", "eq graph"}
               and kept()["eq settings"]["manual"] == ["best_fit.filter_counts"], sorted(kept()))
         features.settle()
         check("hidden values: nothing more is put aside while they stay hidden (the automatic values are not yours)",
-              set(kept()) == {"eq adjust", "eq settings", "eq graph", "listen ears"}
+              set(kept()) == {"eq adjust", "eq settings", "eq graph"}
               and kept()["eq settings"]["values"].get("best_fit.q_min") == 0.7, kept().get("eq settings"))
         features.choose(sw, "custom", [], defaults=False)
         qt.pump(200)
@@ -120,7 +122,7 @@ def test_a_hidden_features_values_are_the_defaults(eq_screen, check):
               and S["best_fit"]["q_min"] == 0.7 and S["best_fit"]["filter_counts"] == [3, 4]
               and "best_fit.filter_counts" in S["auto"]["manual"] and kept() == {}
               and (page.sw.s["graph"].get("view"), page.sw.s["graph"].get("y")) == ("rel", "40")
-              and page.yrange_combo.currentData() == "40" and L.ears.currentData() == "split",
+              and page.yrange_combo.currentData() == "40" and L.blind_order is None,
               (same, S["best_fit"]["filter_counts"], S["auto"], kept()))
     finally:
         features.load({})
@@ -130,8 +132,7 @@ def test_a_hidden_features_values_are_the_defaults(eq_screen, check):
             S[k] = copy.deepcopy(before[k]) if k in before else S[k]
         page.set_graph_option(**{"view": "abs", "y": "auto", "channels": False, **(graph or {})})
         page._show_graph_options()
-        L.ears.set_data("both")
-        L.ears_changed()
+        L.blind_end()
         page.changed(curves=True)
         qt.pump(300)
 

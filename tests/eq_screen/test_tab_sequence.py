@@ -359,10 +359,13 @@ def test_tab_sequence_with_a_result(eq_screen, result, check):
         qt.pump(30)
         QTest.mouseClick(graph, Qt.LeftButton, Qt.NoModifier, QPoint(8, 8))
         measure("the rows of the EQs to compare made again")
-        lis.blind.setChecked(True)
-        measure("Hide the names")
-        lis.blind.setChecked(False)
+        lis.blind_begin()
+        measure("a blind test")
+        lis.blind_pick()
+        measure("a blind test's pick")
+        lis.blind_end()
     finally:
+        lis.blind_end()
         if len(lis.pins) > pins:  # (taken out again: the card as it was)
             lis.pins = lis.pins[:pins]
             lis.save_pins()
@@ -374,7 +377,7 @@ def test_tab_sequence_with_a_result(eq_screen, result, check):
     check("eq page: with a result, the Tab sequence goes down the page, stops at every control that shows, and "
           "Shift+Tab goes the opposite way: the filters as a table and as sliders, 20 filters in the table, after "
           "a second run, an EQ to compare on Listen's card, the versions' buttons and the rows of the EQs to compare "
-          "made again, and Hide the names", again and not wrong, (again, wrong))
+          "made again, and a blind test (before and after a pick)", again and not wrong, (again, wrong))
     check("eq page: in a table with more filters than it shows, Tab to a filter out of the table's sight brings its "
           "On box into sight (the focus was on a box that did not show)",
           all(in_sight), in_sight)

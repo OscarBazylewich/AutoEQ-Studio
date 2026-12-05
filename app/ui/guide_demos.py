@@ -207,10 +207,7 @@ def stage_result(page):
 def stage_manual(page):
     """An EQ by hand on the result card, as Manual's Start from “An empty EQ” makes it (the Guide's: nothing is kept),
     so its step can show Close. The function it returns puts the page back as it was: the result shown (with edits not
-    yet saved), this session's runs, the file name, EQ method's way. None while an ABX test runs (a new EQ shown
-    would end it)."""
-    if getattr(page.listen, "abx", None) is not None:
-        return None
+    yet saved), this session's runs, the file name, EQ method's way."""
     keep = (page.run_result, page.sel, page.EDIT, page.ORIG, page.name_edit.text(), page.name_edit.property("auto"),
             list(page.session_runs), page.runs, page.listen.isVisible(), getattr(page, "hand_before", None),
             getattr(page, "way", "auto"))

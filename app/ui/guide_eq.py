@@ -18,7 +18,7 @@ STEP_FEATURES = {"Adjust the target (optional)": ("adjust",),
                  "Automatic or manual": ("manual",), "Or make it manually": ("manual",),
                  "Default values": ("settings",), "Custom values": ("settings",),
                  "Settings": ("settings",),
-                 "Edit on the EQ graph": ("handles",), "Compare by ear": ("hide_names", "two_ears"),
+                 "Edit on the EQ graph": ("handles",), "Compare by ear": ("hide_names",),
                  "History": ("history",),
                  "Do you have only an image of a graph?": ("trace",)}
 
@@ -570,58 +570,29 @@ def eq_steps(page):
             api.stage_checked(btns[0], True)
 
     def compare_ear_demo(api):
-        from PySide6.QtCore import QSignalBlocker
         L = page.listen
-        api.undo(L.render_versions)  # (put back last: the version buttons as the boxes are again)
-        # (Same level is in the row of how you compare, with the ears and Hide the names: the UI audit, 2026-11-08)
         yield from api.at(L.lm, 0.1, 0.5, 900, say="Same level: the same loudness for each version")
-        api.say("Hide the names: the versions show as A, B, C… until you click Show the names")
-        yield from api.click(L.blind, 0.1)
-        api.stage_checked(L.blind, True)
-        L.render_versions()
-        yield 1300
-        with QSignalBlocker(L.blind):
-            L.blind.setChecked(False)
-        L.render_versions()
-        # (Ears: two round buttons since the control audit, 2026-11-27, 4-9; a drop-down before)
-        api.say("Or Different in each ear (also interchange them, because your ears are different)")
-        yield from api.click(L.ears.split, 0.1)
-        api.stage_blocked(L.ears.currentData, L.ears.set_data, "split", L.ears)
-        L.render_versions()
-        api.spot_on(L.split_row)
-        yield 1500
-
-    def abx_demo(api):
-        L = page.listen
-        if len(L.versions()) < 2 or L.abx is not None:
-            yield 300
+        if len(L.versions()) < 2 or L.blind_order is not None or not L.blind_btn.isVisible():
+            yield 300  # (one version only, a blind test of yours in progress, or Blind test hidden: no test shown)
             return
         before = (L.active, L.picked)
 
         def back():
-            L.abx_end(finished=False, quiet=True)
+            L.blind_end()
             L.active, L.picked = before
             L._apply_to_engine()
             L.render_versions()
         api.undo(back)
-        yield from api.at(L.abx_a, 0.3, 0.5, 800, say="An ABX test: select A and B (here, EQ off and the EQ)")
-        yield from api.click(L.abx_start)
-        L.abx_begin()
-        api.spot_on(L.abx_box)
-        yield 900
-        api.say("In each trial, X is A or B, randomly. Listen to A, B and X as often as necessary")
-        yield from api.click(L.abx_hear["A"])
-        L.abx_listen("A")
-        yield 300
-        yield from api.click(L.abx_hear["X"])
-        L.abx_listen("X")
-        yield 300
-        api.say("Then click “X is A” or “X is B” (the app shows the results only at the end)")
-        yield from api.click(L.abx_says["A"])
-        L.abx_answer("A")
+        api.say("Blind test: the versions show as A, B, C… in a random sequence")
+        yield from api.click(L.blind_btn)
+        L.blind_begin()
+        yield 1100
+        api.say("Listen to each version. Then click “This one sounds best”")
+        yield from api.click(L.best_btn)
+        L.blind_pick()
         yield 600
-        yield from api.note("At the end: your result, and how often random selections get the same result. "
-                            "(Demo: the app keeps no result.)", L.abx_box, 1600)
+        yield from api.note("The names show, with the version that you picked. Try again mixes them again.",
+                            L.blind_said, 1600)
 
     def best_fit_demo(api):  # (the last two rows of the Best fit tab)
         yield from api.at(st.adv_form.fields["site.sample_rate"].box, 0.3, 0.5, 1300,
@@ -853,11 +824,9 @@ def eq_steps(page):
                   {"at": lambda: button(page.listen, "Paste filters…"), "say": "Or filters that you paste"}]},
         {"chapter": "3 · Calculate and check", "title": "Compare by ear", "target": lambda: page.listen,
          "ready": lambda: page.listen.isVisible(),
-         "text": "Same level compares the sound, not the volume; Hide the names hides which version is which. "
-                 "Different in each ear puts one version in each ear. An ABX test shows if you can hear a "
-                 "difference, and how often guessing gets the same score.",
-         "demo": [{"run": compare_ear_demo, "say": "Hide the names, or a version in each ear"},
-                  {"run": abx_demo, "say": "An ABX test: can you hear a difference?", "feature": ("abx",)}]},
+         "text": "Same level compares the sound, not the volume. Blind test hides which version is which. "
+                 "Click “This one sounds best”, and the names show with the version that you picked.",
+         "demo": [{"run": compare_ear_demo, "say": "Same level, and a blind test"}]},
         {"chapter": "More", "title": "History", "target": lambda: page.hist_btn,
          "text": "History has your previous EQs, also after you close the app; History keeps (at the top) sets "
                  "which ones. Show opens an EQ again with its files. Its ⋯ menu has Copy, Keep to compare and "

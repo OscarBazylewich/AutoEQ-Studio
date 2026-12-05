@@ -79,10 +79,6 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  '#snd-vol': '',
  '#snd-lm': ['', 'match-loudness'],
  '#snd-blind': ['', 'blind-test'],
- '#snd-abx': ['', 'abx', 'match-loudness'],
- '#snd-ears': '',
- '#snd-left': '',
- '#snd-right': '',
  'snd_list': ['', 'eqs-to-compare'],
  '#pk-src': ['', 'databases'],
  '#pk-anykind': '',
@@ -591,33 +587,14 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['Plays all versions at the same loudness. So, you compare the tone, not the '
                                     'volume (usually, a higher volume gives a better sound to the ear).']},
                           {'key': '#snd-blind',
-                           'title': 'Hide the names',
-                           'body': ['Hides the names of the versions until you click Show the names. So, the names '
-                                    'do not have an effect on the sound that you hear.']},
-                          {'key': '#snd-abx',
-                           'title': 'ABX test',
-                           'body': ['A test: can you hear a difference between two versions? Select A and B (EQ off, '
-                                    'the selected EQ, an EQ to compare) and the number of trials. Then click Start '
-                                    'ABX. In each trial, X is a random selection of A or B. Listen to A, B and X as many '
-                                    'times as necessary. Then click X is A or X is B.',
-                                    'Until the end, the app does not show if a selection is correct. At the end, the '
-                                    'app shows how many of your selections were correct. It also shows '
-                                    'how often random selections get that number or more. If this is less than 5 '
-                                    '%, you can hear the difference. If not, your result can be from random selections '
-                                    '(a longer test can show a small difference).',
-                                    'During the test, Listen uses Same level and Same in both ears. The '
-                                    'app hides the version buttons and disables the keys 1–9 (they can show which version '
-                                    'is X). Stop the test shows your results. A change to A or B (the filters, a '
-                                    'different result) also stops the test and shows your results. The app keeps the results until you close AutoEQ Studio.']},
-                          {'key': '#snd-ears',
-                           'title': 'Ears',
-                           'body': ['Same in both ears (change it with the buttons or the keys 1–9), or Different in '
-                                    'each ear. For example, no EQ in the left ear and the EQ in '
-                                    'the right ear. Also interchange the sides: your two ears are different.']},
-                          {'key': '#snd-left', 'title': 'Left', 'body': ['The version that your left ear hears.']},
-                          {'key': '#snd-right',
-                           'title': 'Right',
-                           'body': ['The version that your right ear hears. Interchange interchanges the sides.']},
+                           'title': 'Blind test',
+                           'body': ['Blind test shows the versions as A, B, C… in a random sequence. So, the names '
+                                    'do not have an effect on the sound that you hear. Listen to each version (the '
+                                    'buttons, or the keys 1–9). Then click This one sounds best while your favorite '
+                                    'plays. The names show, and a line tells you which version you picked.',
+                                    'Try again hides the names and mixes the versions again. From the second round, '
+                                    'the line also shows how often you picked each version. Stop shows the '
+                                    'versions with their names again.']},
                           {'key': 'snd_list',
                            'title': 'Your EQs to compare',
                            'body': ['EQs to compare on this IEM or headphone. Each EQ is a version above the list '
