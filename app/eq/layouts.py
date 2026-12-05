@@ -64,21 +64,6 @@ def counts(key):
     return sorted(COUNTS.get(key, {}))
 
 
-def count_of(key, freqs):
-    """The band count of a layout with counts whose bands are exactly at these frequencies (in any order), or None.
-    For "Calculate from these filters": the filters of a result card, switched on or off, are the bands of one count
-    only when no band was added, removed or moved. Within 0.1 %: a frequency as the filter table shows it (115.7 Hz
-    for 115.734 Hz) is still that band, and the nearest band of another count is 0.8 % away (63 and 62.5 Hz)."""
-    try:
-        got = sorted(float(f) for f in freqs)
-    except (TypeError, ValueError):
-        return None
-    for n, (own_freqs, _q) in COUNTS.get(key, {}).items():
-        if len(got) == n and all(math.isclose(a, b, rel_tol=1e-3) for a, b in zip(got, sorted(own_freqs))):
-            return n
-    return None
-
-
 def listed(values, word):
     """Numbers in words: "5", "10 and 31", "5, 10, 15, 20, and 31" (word: "and" or "or")."""
     v = [f"{x:g}" for x in values]
@@ -108,18 +93,10 @@ def sliders(bf):
     return lo, hi, float(own.get("step", b["step"]))
 
 
-def capacity(key):
-    """How many filters a device holds (its peaking filters and shelves), or None for other layouts."""
-    d = DEVICES.get(key)
-    if not d or d.get("open"):
-        return None
-    return d["bands"] if "bands" in d else d["peaks"] + (2 if d["shelves"] else 0)
-
-
-def device_settings(bf, n_mine=0):
-    """Best fit's settings kept within a device's: at most its peaking filters less your own (kept or adjusted,
-    they're in the result), shelves only if it has them, gains, Q and frequencies within its ranges (a range of yours
-    outside the device's: the device's own). Other layouts: as they are."""
+def device_settings(bf):
+    """Best fit's settings kept within a device's: at most its peaking filters, shelves only if it has them, gains, Q
+    and frequencies within its ranges (a range of yours outside the device's: the device's own). Other layouts: as
+    they are."""
     d = DEVICES.get(bf.get("layout"))
     if not d:
         return bf
@@ -127,13 +104,9 @@ def device_settings(bf, n_mine=0):
     if not d["shelves"]:
         bf["low_shelf"] = bf["high_shelf"] = False
     # (an app's "bands" hold its shelves too: the shelves in use take bands from the peaking filters)
-    used = lambda: (bool(bf.get("low_shelf")) + bool(bf.get("high_shelf"))) if "bands" in d else 0
-    room = lambda: (d["bands"] - used() if "bands" in d else d["peaks"]) - n_mine
-    if room() < 1 and used():  # (your filters fill it: the shelves go first)
-        bf["low_shelf"] = bf["high_shelf"] = False
-    if room() < 1:  # (still full: nothing is added, your filters only)
-        bf["start_add"] = False
-    bf["filter_counts"] = sorted({min(n, max(1, room())) for n in bf["filter_counts"]})
+    used = (bool(bf.get("low_shelf")) + bool(bf.get("high_shelf"))) if "bands" in d else 0
+    room = d["bands"] - used if "bands" in d else d["peaks"]
+    bf["filter_counts"] = sorted({min(n, max(1, room)) for n in bf["filter_counts"]})
     if "gain" in d:
         lo, hi = d["gain"]
         bf["gain_min"] = max(bf["gain_min"], lo)

@@ -351,7 +351,7 @@ class _Plan:
             # without more boost; 0 gained nothing more at 2.4x the time and +0.5 dB boost. Stronger ones only made
             # fits worse. Growing: both, above
             "best_fit.fight_penalty": fights})
-        full, shelf, cap_g, cap_q = False, self.values["best_fit.low_shelf"], "", ""
+        shelf, cap_g, cap_q = self.values["best_fit.low_shelf"], "", ""
         if lay in layouts.DEVICES:  # (the notes say what the run uses: the device's limits apply to these values)
             d = layouts.DEVICES[lay]
             # (the EQ app's own limit below the value the curves ask for: the note says so, or "Max gain +3 dB:
@@ -361,11 +361,8 @@ class _Plan:
             dev = device_settings(apply(copy.deepcopy(self.cfg), self.values)["best_fit"])
             nmax, gt = min(nmax, max(dev["filter_counts"])), min(gt, max(dev["gain_max"]))
             qt, qhi = min(qt, max(dev["q_max"])), min(qhi, max(dev["q_max"]))
-            # (your own filters fill the app: no filter is added, so no line "Maximum 1 filter"; the app has no
-            # shelves, or no free filter for one: no line "Low shelf on")
-            full, shelf = dev.get("start_add") is False, shelf and bool(dev.get("low_shelf"))
-        if not full:
-            self.note_filters(nmax, "best_fit.filter_counts")
+            shelf = shelf and bool(dev.get("low_shelf"))  # (the app has no shelves: no line "Low shelf on")
+        self.note_filters(nmax, "best_fit.filter_counts")
         self.note_boost(gt, "best_fit.gain_max", cap_g)
         self.note_q(qt, "best_fit.q_max", qhi, cap_q)
         if len(fights) > 1:
@@ -464,7 +461,7 @@ def describe_short(cfg, mode=None):
 
 def device_settings(bf):
     """Best fit's settings kept within its device layout's."""
-    return layouts.device_settings(bf, 0)
+    return layouts.device_settings(bf)
 
 
 def apply(cfg, values):

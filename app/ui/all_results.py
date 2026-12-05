@@ -198,8 +198,9 @@ class AllResults(QDialog):
     @staticmethod
     def tried(r):
         """How many filters Best fit tried for a result: those it added (its row in the grid, `rows`), with the
-        shelves it added and your own filters (kept, or fine-tuned by Calculate from these filters); your own
-        alone (row 0): yours. A result may keep fewer: filters too small to matter are left out."""
+        shelves it added. A result of a History run made before 1.7.16 can have filters of your own ("yours": Start
+        from your filters, removed then): they count too; your own alone (row 0): yours. A result may keep fewer:
+        filters too small to matter are left out."""
         added = r.get("rows") or 0
         shelves = bool(r.get("low_shelf")) + bool(r.get("high_shelf")) if added else 0
         return added + shelves + (r.get("yours") or 0)
@@ -216,8 +217,8 @@ class AllResults(QDialog):
     def _row_words(cls, rv, cells, site):
         """A grid row's words. The website sweep's: its filter rows (what's typed into the site). Best fit's: how many
         filters the run tried there (tried()), "6 filters", or "up to 7 filters" when a result kept fewer (each such
-        cell says its own count). Not `rows` alone: it leaves out the shelves and your own filters ("9 filters" for
-        results of 10 with a shelf, "0 filters" for the only row of Calculate from these filters). Not a range of
+        cell says its own count). Not `rows` alone: it leaves out the shelves, and an old History run's own filters ("9
+        filters" for results of 10 with a shelf, "0 filters" for a row of your filters alone). Not a range of
         counts either: rows that all start at 6 look alike ("6–7 filters" … "6–10 filters") (2026-10-23)."""
         if site:
             return f"{rv} row{'' if rv == 1 else 's'}"

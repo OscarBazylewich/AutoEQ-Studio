@@ -49,9 +49,6 @@ def test_fxsound_band_counts_one_run(pick, sample_curves, check):
     msg = "Best fit: adjusting band gains (FxSound)"
     check(f"FxSound: the progress counts the band counts, with the message of every graphic EQ ({pick})",
           said == [(i, 5, msg) for i in range(6)], said)
-    one = pipeline.run_mode("best_fit", cfg, curves, mt, tt, counts=[20])
-    check(f"FxSound: a run asked for the band count 20 only gives one result of 20 bands, which is its pick ({pick})",
-          [r["rows"] for r in one["results"]] == [20] and one["pick"]["rows"] == 20, [r["rows"] for r in one["results"]])
 
 
 # ---------------------------------------------------------------- Best fit grown one filter at a time
