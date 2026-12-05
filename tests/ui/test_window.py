@@ -1,7 +1,7 @@
 """The window (ui\\window.py): its screens, the EQ screen made only when it's opened (and not at all while the app
 starts hidden in the tray: the tray stays light), Online / Offline at the top, and closing it leaving the app in the
 tray. Moved from selftest.py's qt_checks. Then its look in Windows 11's (the restyle, 2026-10-23): the
-app's message boxes, the line at the bottom, the banner and the trial bar (drawn themed
+app's message boxes, the line at the bottom, the banner and the compare bar (drawn themed
 in a Python of their own, but the last). A window made here never makes Make an EQ ahead: only the app allows that
 (tests\\ui\\test_window_eq_opening.py).
 
@@ -143,36 +143,20 @@ def test_messages_in_a_bubble(themed_window, check, fake_apo, tmp_path):
           and n.get("x") and d.get("text2") == "Done." and 0 < d.get("from_bottom", 0) <= 40, d or out.stderr[-300:])
 
 
-def test_the_banner_and_the_trial_bar_as_windows_11(devices_window, check):
+def test_the_banner_and_the_compare_bar_as_windows_11(devices_window, check):
     from PySide6.QtWidgets import QLabel, QPushButton
     win = devices_window.win
 
     def signs(bar):
         return [(lab.accessibleName(), lab.property("role"), lab.objectName()) for lab in bar.findChildren(QLabel)
                 if lab.property("glyph") == "true"]
-    plain = [b.text() for b in win.trial_bar.findChildren(QPushButton) if b.icon().isNull()]
+    plain = [b.text() for b in win.compare_bar.findChildren(QPushButton) if b.icon().isNull()]
     check("window: the banner is Windows 11's warning bar (the warning sign in the warning colour, the words, the "
-          "action), and the trial bar has a clock and symbols beside Keep it and Stop now",
+          "action), and the compare bar has the EQ sign in the accent's text colour and a symbol beside Enable it "
+          "again",
           signs(win.banner) == [("Warning", "warn", "")] and win.banner_btn.parentWidget() is win.banner
-          and signs(win.trial_bar) == [("EQ for 5 minutes", None, "trialGlyph")] and plain == [],
-          (signs(win.banner), signs(win.trial_bar), plain))
-
-
-def test_the_trial_time_for_a_screen_reader(devices_window, check):
-    # (a review of the text survey, 2026-11-24: a screen reader reads the time of the trial bar as "{m:ss} left", the
-    # owner's words of the survey; it read "{m:ss} until the end")
-    import time
-    w = devices_window
-    win, sw = w.win, w.sw
-    try:
-        sw.trial = {"key": "Headset|EarPods", "name": "Bright", "until": time.time() + 200}
-        win.render_trial()
-        got = (win.trial_time.text(), win.trial_time.accessibleName())
-    finally:
-        sw.trial = None
-        win.render_trial()
-    check("window: a screen reader reads the trial bar's time as its text and \"left\"",
-          got[1] == got[0] + " left" and "until the end" not in got[1], got)
+          and signs(win.compare_bar) == [("EQ off, to compare", None, "trialGlyph")] and plain == [],
+          (signs(win.banner), signs(win.compare_bar), plain))
 
 
 def test_online_offline(devices_window, online, check):
@@ -247,30 +231,18 @@ def test_closing_leaves_the_app_in_the_tray(devices_window, check):
 
 
 def test_top_bar_tooltips(devices_window, online, check):
-    """The text survey, 2026-11-23: Guide, Help, the bar of an EQ for 5 minutes and its 2 buttons have no tooltip of
-    their own; Online / Offline has the new words. A top bar button in a narrow window shows its name as
-    the tooltip (the "tip" property keeps the tooltip for a wide window)."""
-    from PySide6.QtWidgets import QPushButton
+    """The text survey, 2026-11-23: Guide and Help have no tooltip of their own; Online / Offline has the new words.
+    A top bar button in a narrow window shows its name as the tooltip (the "tip" property keeps the tooltip for a wide
+    window)."""
     win = devices_window.win
     seen = {"guide": (win.guide_btn.property("tip") or "", win.guide_btn.toolTip() in ("", "Guide")),
-            "help": (win.help_btn.property("tip") or "", win.help_btn.toolTip() in ("", "Help")),
-            "trial buttons": sorted((b.text(), b.toolTip()) for b in win.trial_bar.findChildren(QPushButton))}
-    win.sw.trial = {"name": "Trial EQ", "key": "Headset|EarPods", "until": 4102444800}
-    try:
-        win.render_trial()
-        seen["trial bar"] = (win.trial_bar.toolTip(), win.trial_text.text())
-    finally:
-        win.sw.trial = None
-        win.render_trial()
+            "help": (win.help_btn.property("tip") or "", win.help_btn.toolTip() in ("", "Help"))}
     seen["online"] = win.online_btn.toolTip()
     win.online_btn.click()
     seen["offline"] = win.online_btn.toolTip()
     win.online_btn.click()
-    check("window: Guide, Help, the bar of an EQ for 5 minutes, Keep it and Do not keep it have no tooltip; "
-          "Online / Offline has the words of the text survey; the bar says “(all apps)”",
+    check("window: Guide and Help have no tooltip; Online / Offline has the words of the text survey",
           seen == {"guide": ("", True), "help": ("", True),
-                   "trial buttons": [("Don't keep it", ""), ("Keep it", "")],
-                   "trial bar": ("", "“Trial EQ” on Headset (EarPods) (all apps)"),
                    "online": "Online: uses the online databases. Click to go offline.",
                    "offline": "Offline: only data on this PC. Click to go online."}, seen)
 

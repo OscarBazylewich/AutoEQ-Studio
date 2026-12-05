@@ -3,10 +3,9 @@ on its own curve (a shelf's half way up), numbered, a switched-off one hollow; d
 events sent to the graph: the pointer itself never moves) its filter's frequency and gain follow, and the table and
 numbers with it, while the handle stays in hand and the scale stays put; let go, the graph is drawn again with it
 there; the mouse wheel over one changes its Q; right-click gives its type, on or off and Delete; a double-click where
-there's none adds a filter (with no EQ shown, an EQ by hand begins with it); an EQ tried on a device follows the
-edits (its file written again), but never a Guide demo's. One page for the file (the eq_screen fixture)."""
+there's none adds a filter (with no EQ shown, an EQ by hand begins with it). One page for the file (the eq_screen
+fixture)."""
 import math
-import os
 
 from helpers import eqpage
 
@@ -218,25 +217,3 @@ def test_double_click_with_no_eq_begins_one(eq_screen, check):
             page.run_result, page.sel = keep
     check("handles: with no EQ shown, a double-click on the EQ graph begins an EQ by hand with that filter",
           got == ("manual", "from EQ graph", [(2500, 3.0)]), got)
-
-
-def test_a_tried_eq_follows_the_edits(eq_screen, check):
-    page, sw = eq_screen.page, eq_screen.sw
-    _fresh(page)
-    page.start_trial(eqpage.DEVICE)
-    path = sw.trial_path()
-    try:
-        page.EDIT[0]["gain"] = 7.5
-        page.live_update()
-        followed = eqpage.qt.wait_for(lambda: "Gain 7.5 dB" in open(path, encoding="utf-8").read(), 3)
-        page.no_trial = True  # (as the Guide's drag demo: never heard on the device)
-        page.EDIT[0]["gain"] = 2.5
-        page.live_update()
-        eqpage.qt.pump(400)
-        demo_kept_out = "Gain 2.5 dB" not in open(path, encoding="utf-8").read()
-    finally:
-        page.no_trial = False
-        sw.end_trial()
-    check("handles: an EQ tried on a device (Try for 5 minutes on) follows the edits there (its file written again), "
-          "but not while the Guide's demo drags a handle", followed and demo_kept_out and not os.path.exists(path),
-          (followed, demo_kept_out))

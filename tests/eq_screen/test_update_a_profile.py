@@ -5,11 +5,11 @@ profiles that are on for a device first, in the device rows' sequence (the devic
 then the other profiles, A to Z (since 2026-12-04; before, each profile that was on had a row Update “…” in the menu
 itself). An EQ begun from a profile keeps its own row Update “…” at the top of the menu, and is first in Update a
 profile. The profile keeps its name, its file's name, its id and its devices; the message names only the devices
-where it is on and offers Undo, which puts the old file back byte for byte (or says why it can't). Also: a graphic profile as the target, the profile an EQ by hand came from when it can't
-show all of it (off), a device that plays an EQ for 5 minutes or has its EQ off to compare (kept, and said apart, as
-a device not connected and one without Equalizer APO), read-only settings (refused, Undo too), long names (cut, so the
-menu stays narrow), "&" in a device's name, the file's bytes (CRLF, not CR CR LF). One page for the
-file (the eq_screen fixture: a stand-in APO folder and one stand-in device, Headset (EarPods); a second one,
+where it is on and offers Undo, which puts the old file back byte for byte (or says why it can't). Also: a graphic
+profile as the target, the profile an EQ by hand came from when it can't show all of it (off), a device that has its
+EQ off to compare (kept, and said apart, as a device not connected and one without Equalizer APO), read-only
+settings (refused, Undo too), long names (cut, so the menu stays narrow), "&" in a device's name, the file's bytes
+(CRLF, not CR CR LF). One page for the file (the eq_screen fixture: a stand-in APO folder and one stand-in device, Headset (EarPods); a second one,
 Speakers (Realtek), stood in where a test needs two)."""
 import os
 
@@ -102,7 +102,7 @@ def test_no_profiles_no_update_rows(eq_screen, result, tmp_path, check):
     rows = _rows(page.use_menu)
     check("update a profile: with no profiles the menu has no Update rows and no empty submenu",
           rows and rows[0].startswith("Headset (EarPods)") and not any(r.startswith("Update") for r in rows)
-          and _sub(page, "Update a profile") is None and _sub(page, "Use for 5 minutes on") is not None, rows)
+          and _sub(page, "Update a profile") is None, rows)
 
 
 def test_menu_has_the_update_rows(eq_screen, result, tmp_path, check):
@@ -111,9 +111,9 @@ def test_menu_has_the_update_rows(eq_screen, result, tmp_path, check):
     ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}), ("Beta", {KEY: "list"}), ("alpha & co", {}))
     page._fill_use_menu()
     rows = _rows(page.use_menu)
-    check("update a profile: the menu keeps the device rows first (one click), then Update a profile, then Use for 5 "
-          "minutes on; it has no row Update “…” for the profile that is on",
-          rows == ["Headset (EarPods)\tactive", "Update a profile", "Use for 5 minutes on"], rows)
+    check("update a profile: the menu keeps the device rows first (one click), then Update a profile; it has no row "
+          "Update “…” for the profile that is on",
+          rows == ["Headset (EarPods)\tactive", "Update a profile"], rows)
     sub = _sub(page, "Update a profile")
     check("update a profile: the submenu lists the profile that is on first, then a separator, then the others A to "
           "Z, each with the devices where it is on, or “off”; a name with & shows as it is",
@@ -272,26 +272,6 @@ def test_update_refused_when_settings_are_read_only(eq_screen, result, tmp_path,
           and _bytes(_file(sw, ids["Daily"])) == old and len(said) == n, (boxes, said[n:]))
 
 
-def test_a_device_trying_an_eq_keeps_it(eq_screen, result, tmp_path, check):
-    page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
-    _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
-    try:
-        page.start_trial(KEY)
-        page._fill_use_menu()
-        _update(page, "Daily").trigger()
-        with open(os.path.join(sw.apo.own, "switcher.txt"), encoding="utf-8") as fh:
-            sw_text = fh.read()
-        trial = sw.trial and sw.trial["key"]
-    finally:
-        sw.end_trial()
-    check("update a profile: updating the profile of a device that plays an EQ for 5 minutes leaves the 5 minutes "
-          "running (APO's file still has _trying.txt); the message says that device uses the new EQ after that, not "
-          "immediately",
-          trial == KEY and "_trying.txt" in sw_text
-          and "Headset (EarPods) has a 5-minute preview active. Unless you click Keep it, Headset (EarPods) uses the "
-          "new EQ afterward." in said[-1] and "immediately" not in said[-1], (trial, said[-1]))
-
-
 def test_a_device_with_its_eq_off_to_compare_keeps_it(eq_screen, result, tmp_path, check):
     page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
     _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
@@ -306,7 +286,7 @@ def test_a_device_with_its_eq_off_to_compare_keeps_it(eq_screen, result, tmp_pat
           "says that device uses the new EQ after that, not immediately",
           off and off[0] == "off" and compare == KEY
           and "Headset (EarPods) has its EQ bypassed for comparison. Headset (EarPods) uses the new EQ afterward."
-          in said[-1] and "5-minute" not in said[-1] and "immediately" not in said[-1], (off, compare, said[-1]))
+          in said[-1] and "immediately" not in said[-1], (off, compare, said[-1]))
 
 
 def _without_the_app(eq_screen, tmp_path, monkeypatch, on, *endpoints, compare=None):
@@ -410,13 +390,11 @@ def test_a_device_name_with_and_sign_shows_as_it_is(eq_screen, result, tmp_path,
         page._fill_use_menu()
         rows = _rows(page.use_menu)
         ups = _rows(_sub(page, "Update a profile"))
-        tries = _rows(_sub(page, "Use for 5 minutes on"))
     finally:
         _apart(sw, monkeypatch)
-    check("update a profile: a device name with & shows as it is in the device rows, the rows of Update a profile and "
-          "Use for 5 minutes on (Qt reads one & as a key's mark)",
-          "TV (R&&D Audio)\tconnected" in rows and "Daily\tactive on TV (R&&D Audio)" in ups
-          and "TV (R&&D Audio)" in tries, (rows, ups, tries))
+    check("update a profile: a device name with & shows as it is in the device rows and the rows of Update a profile "
+          "(Qt reads one & as a key's mark)",
+          "TV (R&&D Audio)\tconnected" in rows and "Daily\tactive on TV (R&&D Audio)" in ups, (rows, ups))
 
 
 def test_long_names_do_not_make_the_menu_wide(eq_screen, result, tmp_path, check, monkeypatch):
@@ -620,38 +598,6 @@ def test_cut_on_words_keep_the_count(eq_screen, result, tmp_path, check, monkeyp
           and " more device" not in one and fm.horizontalAdvance(one) <= fm.averageCharWidth() * UPDATE_ROOM, one)
 
 
-def test_two_held_devices_are_said_in_the_plural(eq_screen, result, tmp_path, check, monkeypatch):
-    page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
-    _two_devices(sw, monkeypatch)
-    try:
-        _profiles(sw, str(tmp_path), ("Daily", {KEY: "on", KEY2: "on"}))
-        try:
-            page.start_trial(KEY)
-            off = sw.compare_toggle(KEY2)
-            page._fill_use_menu()
-            row = _update(page, "Daily")
-            tip = row.toolTip()
-            row.trigger()
-            message = said[-1]
-            held = (sw.trial and sw.trial["key"], sw.compare and sw.compare["key"])
-        finally:
-            sw.end_trial()
-            sw.compare_end()
-    finally:
-        _apart(sw, monkeypatch)
-    # (2026-11-12: the two were one sentence, "have an EQ for 5 minutes, or their EQ off to compare. They use the new
-    # EQ after that": untrue after Keep it, which makes the EQ for 5 minutes a new profile. Now a sentence for each)
-    words = ("Headset (EarPods) has a 5-minute preview active. Unless you click Keep it, Headset (EarPods) uses the "
-             "new EQ afterward. Speakers (Realtek) has its EQ bypassed for comparison. Speakers (Realtek) uses the new "
-             "EQ afterward.")
-    check("update a profile: a device with an EQ for 5 minutes and a second with its EQ off to compare: the message "
-          "and the tooltip give a sentence for each (Keep it only with the EQ for 5 minutes), and nothing "
-          "“immediately”",
-          off and off[0] == "off" and held == (KEY, KEY2) and message == f"Updated “Daily”. {words}"
-          and f"Updates this profile with this EQ. {words} Current:" in tip
-          and "immediately" not in message + tip, (held, message, tip))
-
-
 def test_the_groups_are_said_in_their_sequence(eq_screen, result, tmp_path, check, monkeypatch):
     page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
     _two_devices(sw, monkeypatch, D.Endpoint("{6}", "Speakers", "Realtek", D.UNPLUGGED, True),
@@ -672,8 +618,8 @@ def test_the_groups_are_said_in_their_sequence(eq_screen, result, tmp_path, chec
     words = ("Monitor (Dell) uses the new EQ immediately. Headset (EarPods) has its EQ bypassed for comparison. "
              "Headset (EarPods) uses the new EQ afterward. Speakers (Realtek) uses the new EQ when you connect it. "
              "Equalizer APO isn't installed on TV (NVIDIA) (see Devices)")
-    check("update a profile: the message and the tooltip give the groups in this sequence: immediately, an EQ for 5 "
-          "minutes or off to compare, not connected, no Equalizer APO (the held sentence in the tooltip too)",
+    check("update a profile: the message and the tooltip give the groups in this sequence: immediately, off to "
+          "compare, not connected, no Equalizer APO (the held sentence in the tooltip too)",
           off and off[0] == "off" and message == f"Updated “Daily”. {words}"
           and tip == f"Updates this profile with this EQ. {words}. Current: 1 filter, -3 dB pre-amp.", (message, tip))
 
@@ -761,7 +707,7 @@ def test_a_device_not_connected_is_in_other_devices(eq_screen, result, tmp_path,
         _apart(sw, monkeypatch)
     check("use on device: a device that is not connected is in the submenu Other devices (“not connected” in the "
           "keys' column), not in the menu itself, which keeps the connected device first",
-          rows == ["Headset (EarPods)\tactive", "Other devices", "Use for 5 minutes on"]
+          rows == ["Headset (EarPods)\tactive", "Other devices"]
           and away == ["Speakers (Realtek)\tnot connected"], (rows, away))
     check("use on device: a device's row in Other devices makes the EQ that device's profile, switched on, and not "
           "the profile of the connected device",
@@ -781,10 +727,9 @@ def test_with_every_device_disconnected_all_are_in_the_menu(eq_screen, result, t
     finally:
         _apart(sw, monkeypatch)
     check("use on device: with every device disconnected, all the devices stay in the menu itself, A to Z, and there "
-          "is no Other devices (nor Use for 5 minutes on)",
+          "is no Other devices",
           live == [] and [r.split("\t")[0] for r in rows] == ["Headset (EarPods)", "Speakers (Realtek)"]
-          and rows[1] == "Speakers (Realtek)\tnot connected" and _sub(page, "Other devices") is None
-          and _sub(page, "Use for 5 minutes on") is None, (live, rows))
+          and rows[1] == "Speakers (Realtek)\tnot connected" and _sub(page, "Other devices") is None, (live, rows))
 
 
 def test_update_a_profile_lists_the_profiles_that_are_on_first(eq_screen, result, tmp_path, check, monkeypatch):
@@ -802,9 +747,8 @@ def test_update_a_profile_lists_the_profiles_that_are_on_first(eq_screen, result
     finally:
         _apart(sw, monkeypatch)
     check("update a profile: the menu has no row Update “…” for a profile that a device has on: the device rows, "
-          "then Update a profile, then Use for 5 minutes on",
-          rows == ["Headset (EarPods)\tactive", "Speakers (Realtek)\tconnected", "Update a profile",
-                   "Use for 5 minutes on"], rows)
+          "then Update a profile",
+          rows == ["Headset (EarPods)\tactive", "Speakers (Realtek)\tconnected", "Update a profile"], rows)
     check("update a profile: Update a profile lists the profiles that are on first, in the device rows' sequence, "
           "then a separator, then the other profiles A to Z",
           ups == ["Night\tactive on Headset (EarPods)", "Morning\tactive on Speakers (Realtek)", None, "alpha\toff",
@@ -947,11 +891,10 @@ def test_long_device_names_are_cut_in_their_rows(eq_screen, result, tmp_path, ch
     try:
         _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
         page._fill_use_menu()
-        menu, tries = page.use_menu, _sub(page, "Use for 5 minutes on")
+        menu = page.use_menu
         fm = menu.fontMetrics()
         rows = [_row(menu, "Speakers ("), _row(menu, "TV (R")]
-        trial = [_row(tries, "Speakers ("), _row(tries, "TV (R")]
-        wide = (menu.sizeHint().width(), tries.sizeHint().width())
+        wide = menu.sizeHint().width()
         room = fm.averageCharWidth() * UPDATE_ROOM
         cut = fm.horizontalAdvance(whole) > room
         first = [a.text().split("\t")[0].replace("&&", "&") for a in rows]
@@ -961,18 +904,16 @@ def test_long_device_names_are_cut_in_their_rows(eq_screen, result, tmp_path, ch
     names = (whole, whole_amp)
     check(f"use on device: device names of 80 characters ({letter}) wider than the room of the Update rows are cut in "
           "the middle with “…”, "
-          "names that fit stay whole, and the two menus stay narrower than 700 px",
+          "names that fit stay whole, and the menu stays narrower than 700 px",
           len(whole) == 80 and cut == (letter == "W")
           and all(fm.horizontalAdvance(t) <= room and (("…" in t) if cut else t == n)
                   for t, n in zip(first, names))
-          and first[0].startswith("Speakers (") and first[1].startswith("TV (R&D") and max(wide) < 700,
+          and first[0].startswith("Speakers (") and first[1].startswith("TV (R&D") and wide < 700,
           (first, wide, room))
-    tips = [a.toolTip() for a in rows] + [a.toolTip() for a in trial]
-    check("use on device: the tooltip of a cut device row has the whole name (also in Use for 5 minutes on, then what "
-          "the row does); a name with & shows && in the row and one & in the tooltip",
-          (not cut or (tips[:2] == list(names) and tips[3].startswith(whole_amp)
-                       and tips[2].startswith(whole + "\nApplies this EQ in all apps for 5 minutes.")))
-          and "R&&D" in rows[1].text() and "R&&D" in trial[1].text(), (tips, [a.text() for a in rows + trial]))
+    tips = [a.toolTip() for a in rows]
+    check("use on device: the tooltip of a cut device row has the whole name; a name with & shows && in the row and "
+          "one & in the tooltip",
+          (not cut or tips == list(names)) and "R&&D" in rows[1].text(), (tips, [a.text() for a in rows]))
     check("use on device: a short device name stays whole",
           short == ["Headset (EarPods)\tactive"], short)
 
@@ -986,44 +927,8 @@ def _uses(sw, key):
     return (name if name and name in text else None), (_bytes(path) if path else b"")
 
 
-@pytest.mark.parametrize("keep", [True, False], ids=["Keep it", "Do not keep it"])
-def test_the_message_is_true_after_keep_it(eq_screen, result, tmp_path, check, keep):
-    # (2026-11-12: the message said "has an EQ for 5 minutes, or its EQ off to compare. It uses the new EQ after that"
-    # for both states; after Keep it, the EQ for 5 minutes becomes a new profile that is on, and the device does not
-    # use the new EQ. The app's real switcher and its APO file on the tests' stand-in device)
-    page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
-    ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
-    tried = "Preamp: -1 dB\r\nFilter 1: ON PK Fc 250 Hz Gain -2 dB Q 2\r\n"
-    try:
-        page.start_trial(KEY)
-        sw.trial_update(tried)  # (the EQ for 5 minutes differs from the result that goes into the profile)
-        page._fill_use_menu()
-        _update(page, "Daily").trigger()
-        message = said[-1]
-        new = _bytes(_file(sw, ids["Daily"]))
-    finally:
-        kept = sw.end_trial(keep=keep)
-    file, now = _uses(sw, KEY)
-    active = sw.record(KEY)["active"]
-    if keep:
-        check("update a profile: Keep it after the update: the device uses the EQ for 5 minutes as a new profile, not "
-              "the new EQ; the message says the condition (“Unless you click Keep it”) and not that it always uses "
-              "the new EQ",
-              kept and active == kept != ids["Daily"] and now == tried.encode("utf-8") and now != new
-              and file == sw.profiles()[kept]["file"]
-              and "Headset (EarPods) has a 5-minute preview active. Unless you click Keep it, Headset (EarPods) uses "
-              "the new EQ afterward." in message and "bypassed for comparison" not in message,
-              (kept, active, file, now[:80], message))
-    else:
-        check("update a profile: no Keep it after the update: the device uses the new EQ of the profile, as the "
-              "message says",
-              kept is None and active == ids["Daily"] and now == new and file == sw.profiles()[ids["Daily"]]["file"]
-              and "Unless you click Keep it, Headset (EarPods) uses the new EQ afterward." in message,
-              (kept, active, file, message))
-
-
 def test_the_message_is_true_after_the_compare(eq_screen, result, tmp_path, check):
-    # (2026-11-12: with its EQ off to compare, the device uses the new EQ when its EQ is on again: no Keep it there)
+    # (2026-11-12: with its EQ off to compare, the device uses the new EQ when its EQ is on again)
     page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
     ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
     try:
@@ -1037,58 +942,16 @@ def test_the_message_is_true_after_the_compare(eq_screen, result, tmp_path, chec
         sw.compare_end()
     file, now = _uses(sw, KEY)
     check("update a profile: EQ off to compare, then on again: the device uses the new EQ of the profile, as the "
-          "message says (no Keep it in its words)",
+          "message says",
           off[0] == "off" and on[0] == "on" and during != "Daily.txt" and file == "Daily.txt"
           and now == _bytes(_file(sw, ids["Daily"]))
           and "Headset (EarPods) has its EQ bypassed for comparison. Headset (EarPods) uses the new EQ afterward."
-          in message and "Keep it" not in message, (off, on, during, file, message))
-
-
-@pytest.mark.parametrize("keep", [True, False], ids=["Keep it", "Do not keep it"])
-def test_a_device_with_an_eq_for_5_minutes_and_its_eq_off_to_compare(eq_screen, result, tmp_path, check, keep):
-    # (2026-11-12, from the verification: the on/off hotkey while the EQ for 5 minutes plays gives one device both
-    # states. The message says it as the EQ for 5 minutes, which plays again when the compare ends; Keep it then
-    # keeps that EQ, and Don't keep it gives the new EQ of the profile)
-    page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
-    ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
-    tried = "Preamp: -1 dB\r\nFilter 1: ON PK Fc 250 Hz Gain -2 dB Q 2\r\n"
-    kept = None
-    try:
-        page.start_trial(KEY)
-        sw.trial_update(tried)
-        off = sw.compare_toggle(KEY)
-        both = (sw.trial and sw.trial["key"], sw.compare and sw.compare["key"])
-        page._fill_use_menu()
-        row = _update(page, "Daily")
-        tip = row.toolTip()
-        row.trigger()
-        message = said[-1]
-        on = sw.compare_toggle(KEY)
-        between = _uses(sw, KEY)[0]
-        kept = sw.end_trial(keep=keep)
-    finally:
-        sw.compare_end()
-        if sw.trial:
-            sw.end_trial()
-    file, now = _uses(sw, KEY)
-    new = _bytes(_file(sw, ids["Daily"]))
-    words = ("Headset (EarPods) has a 5-minute preview active. Unless you click Keep it, Headset (EarPods) uses the "
-             "new EQ afterward." in message and "bypassed for comparison" not in message
-             and "Unless you click Keep it" in tip and "bypassed for comparison" not in tip)
-    if keep:
-        uses = kept and now == tried.encode("utf-8") and now != new
-    else:
-        uses = kept is None and file == "Daily.txt" and now == new
-    check("update a profile: a device with an EQ for 5 minutes and its EQ off to compare at the same time: the message "
-          "and the tooltip say the EQ for 5 minutes only, the EQ for 5 minutes plays again after the compare, and the "
-          "device then uses what the message says (the EQ for 5 minutes after Keep it, else the new EQ)",
-          uses and words and off[0] == "off" and on[0] == "on" and both == (KEY, KEY) and between == "_trying.txt",
-          (both, message, tip, between, file, kept))
+          in message, (off, on, during, file, message))
 
 
 def test_picture_of_the_longest_message(eq_screen, result, tmp_path, check, monkeypatch):
-    """The longest form of the held words (an EQ for 5 minutes on one device, the EQ off to compare on a second) in
-    the main window's message bubble (bubble.Messages), light and dark: the words show fully, in the window."""
+    """The longest form of the held words (the EQ off to compare on a second device) in the main window's message
+    bubble (bubble.Messages), light and dark: the words show fully, in the window."""
     from PySide6.QtWidgets import QMainWindow
 
     from helpers import qt
@@ -1098,13 +961,11 @@ def test_picture_of_the_longest_message(eq_screen, result, tmp_path, check, monk
     try:
         _profiles(sw, str(tmp_path), ("Daily", {KEY: "on", KEY2: "on"}))
         try:
-            page.start_trial(KEY)
             sw.compare_toggle(KEY2)
             page._fill_use_menu()
             _update(page, "Daily").trigger()
             message = said[-1]
         finally:
-            sw.end_trial()
             sw.compare_end()
     finally:
         _apart(sw, monkeypatch)
@@ -1129,7 +990,7 @@ def test_picture_of_the_longest_message(eq_screen, result, tmp_path, check, monk
         host.close()
         host.deleteLater()
         qt.pump(50)
-    check("update a profile: the longest message (two held groups) shows fully in its bubble in light and dark: all "
+    check("update a profile: the longest message (a held group) shows fully in its bubble in light and dark: all "
           "words, no cut line, in the window, with Undo",
-          message.count("Headset (EarPods)") == 2 and message.count("Speakers (Realtek)") == 2
+          "bypassed for comparison" in message and message.count("Speakers (Realtek)") == 2
           and all(s[1:5] == (True, True, True, True) for s in seen) and len(seen) == 2, (message, seen))

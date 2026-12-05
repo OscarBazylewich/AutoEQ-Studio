@@ -101,7 +101,7 @@ def test_devices_while_off_for_now(on_device, qapp, check):
     w.sw.compare_toggle(KEY)
     win.render_all()
     qapp.processEvents()  # (the panel made again: shown once Qt has laid it out)
-    # (2026-10-27, UI-RULES 23: a bar at the window's top, as a trial's, says it; a card inside Devices' EQ card did)
+    # (2026-10-27, UI-RULES 23: a bar at the window's top says it; a card inside Devices' EQ card did)
     words = f"{win.compare_title.text()}: {win.compare_text.text()}" if win.compare_holder.isVisibleTo(win) else ""
     back = next((b for b in win.compare_bar.findChildren(QPushButton) if b.text() == "Enable it again"), None)
     card_gone = not any(lab.text().startswith("Its EQ is off for now") for lab in
@@ -119,8 +119,8 @@ def test_devices_while_off_for_now(on_device, qapp, check):
         win.render_compare()
     back.click()
     win.render_all()
-    check("onoff: a bar at the window's top says a device's EQ is off for now (how, the key, Switch it back on), as a "
-          "trial's does, and Devices its line, with no APO check meanwhile; Switch it back on ends it",
+    check("onoff: a bar at the window's top says a device's EQ is off for now (how, the key, Switch it back on), and "
+          "Devices its line, with no APO check meanwhile; Switch it back on ends it",
           words.startswith("EQ off, to compare: Headset (EarPods): ")
           and words.endswith(". Press Ctrl+Alt+Space to turn EQ back on.") and back is not None
           and no_key and words == f"EQ off, to compare: {no_key} Press Ctrl+Alt+Space to turn EQ back on."
@@ -182,7 +182,7 @@ def test_the_tray_menu_item(on_device, qapp, check):
     from ui.app import App
     w = on_device
     fake = types.SimpleNamespace(sw=w.sw, menu=QMenu(), win=w.win, on_onoff=lambda: w.sw.compare_toggle(KEY),
-                                 end_trial=lambda keep=False: None, switch=lambda key, pid: None, quit=lambda: None)
+                                 switch=lambda key, pid: None, quit=lambda: None)
     try:
         App.build_menu(fake)
         item = next(a for a in fake.menu.actions() if a.text().startswith("EQ off, to compare"))

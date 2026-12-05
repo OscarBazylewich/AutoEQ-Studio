@@ -1,7 +1,7 @@
 """Settings › Backup (backup.py): everything of yours in one .zip (by the names backups have always had; not the log,
-downloads or a trial's file) and back again, keeping how things were first and this PC's folder for your files; a
-backup's odd names never written outside its parts, and a file that isn't a backup, or one from a newer AutoEQ
-Studio, said plainly. Moved from selftest.py's backup_checks.
+downloads or the trial file of versions before 1.7.16) and back again, keeping how things were first and this PC's
+folder for your files; a backup's odd names never written outside its parts, and a file that isn't a backup, or one
+from a newer AutoEQ Studio, said plainly. Moved from selftest.py's backup_checks.
 
 The app's folders are pointed at this file's own test folder for its tests (AUTOEQSTUDIO_ROOT and AUTOEQSTUDIO_DATA,
 then paths.locate()), and put back afterwards, even when a test fails. The first two run as a chain, in this order:
@@ -58,7 +58,7 @@ def test_one_zip_of_whats_yours(place, check):
         names = sorted(zf.namelist())
     # was selftest.py:699
     check("backup: one .zip of what's yours (settings, History, targets, saved EQs, the profiles' files; by the "
-          "names backups have always had), not the log, downloads or a trial's file", names == ["apo-profiles/P.txt", "apo-profiles/_Aux.txt", "backup.json", "data/eq/history.json",
+          "names backups have always had), not the log, downloads or an old trial file", names == ["apo-profiles/P.txt", "apo-profiles/_Aux.txt", "backup.json", "data/eq/history.json",
                                                          "data/settings.json", "inputs/target/T.csv",
                                                          "output/My EQ.txt"]
           and (info["files"], info["profiles"]) == (6, 2), names)

@@ -214,10 +214,7 @@ One column, from the top to the bottom:
     Save filters       writes the files that your EQ app uses into the Saved EQs folder
     Copy               copies the filters to the clipboard, as Equalizer APO text
     Use on device      makes this EQ a new profile of a device and enables it on that device (refer to Devices). The
-                       devices that are not connected are in "Other devices". Or
-                       "Use for 5 minutes on" a device: the EQ operates in all apps. Then click Keep it (the bar at
-                       the top, or the menu of the tray icon). If you do not, the device gets its EQ again
-                       automatically.
+                       devices that are not connected are in "Other devices".
     Update a profile   (in the menu of Use on device) puts the EQ into a profile that you have. The profiles that a
                        device has on are first. The profile keeps its name and its devices. The message tells you
                        when each device uses the new EQ (a maximum of 3 names for each group, and the number of
@@ -231,9 +228,9 @@ One column, from the top to the bottom:
     - Right-click it for Peak, Low shelf, High shelf and Remove (the On tick box of the table disables a filter).
     - Double-click where there is no handle to add a filter.
   The curves, the numbers, the table and Listen change while you drag. The scale does not change until you release
-  the handle. With Use for 5 minutes on, each change goes to that device while you edit, in all apps.
-  An EQ that a device uses (after Use on device, or a profile from "Edit in Make an EQ") does the same, with no time
-  limit. Then Undo changes (at the right of the filters' tools) puts back the EQ from before your changes.
+  the handle. If a device uses the EQ (after Use on device, or a profile from "Edit in Make an EQ"), each change goes
+  to that device while you edit, in all apps. Then Undo changes (at the right of the filters' tools) puts back the EQ
+  from before your changes.
 - Listen: listen to the EQ through your IEM or headphone. Start with a low volume. Play plays music (short, the app
   makes it, and it starts again at the end). It can also play pink noise, white noise, a sweep, a tone (the graph
   shows its frequency) or your audio file. You hear it through the version that you select: EQ off, the selected EQ
@@ -333,10 +330,9 @@ The buttons of Profiles are above its table. Import EQ files… and Open the pro
 buttons for one profile follow them. These buttons are enabled when you select a profile.
 "Edit in Make an EQ" opens the selected profile there as a manual EQ. If a device has the profile on, each change of
 its filters goes into the profile while you edit, and Undo changes puts back the EQ from before. If not, Use on
-device › Update puts it into the profile again, and its devices keep it. If you do not click Keep it, a device with
-an EQ for 5 minutes uses the change when the EQ for 5 minutes stops. A device with its EQ off to compare uses the
-change when its EQ is on again. If Equalizer APO uses AutoEQ Studio, all other connected devices with Equalizer APO
-use the change immediately.
+device › Update puts it into the profile again, and its devices keep it. A device with its EQ off to compare uses
+the change when its EQ is on again. If Equalizer APO uses AutoEQ Studio, all other connected devices with Equalizer
+APO use the change immediately.
 "Update a profile" of Use on device puts the EQ of a result into a profile that you have.
 Rename… gives the selected profile a different name. Its file in the folder of Equalizer APO gets that name too,
 and so does the file in the From column, if it is still there. Delete… (the last button) deletes the file in the
@@ -348,7 +344,7 @@ Select a device to give it profiles ("Add a profile": a profile, Import EQ files
 profile that is on, or Off. The ✕ of a profile removes it from the device (Undo is in the message near the ✕).
 The button before the ✕ gives the profile a different name, as Rename… in Profiles does.
 Rename… (in the card with the name of the device) gives the device your name for it ("Dongle – KZ"). All screens
-show this name. During an EQ for 5 minutes, the card shows that EQ as selected.
+show this name.
 Remove (after Rename…) removes a device that is not connected from Devices. Its profiles stay in Profiles, and the
 message has Undo. A device in the Windows list shows again when you connect it, with no profiles and with its EQ off.
 The line below its EQ tells you if Equalizer APO uses the EQ (✓ in green). If APO does not use it, a warning bar
@@ -381,8 +377,8 @@ With "Match loudness when EQ is off" (on at first), "off" has the same loudness 
 app measures the loudness as Listen does: pink noise, as the ear hears it. So, the EQ is not better only because it
 has more loudness. The notification shows the difference in dB.
 The app does not save this condition: if you select an EQ for the device, or start AutoEQ Studio again, the EQ is
-on again. When the EQ is off, a bar at the top of the window shows it, with "Enable it again". This bar is the same
-as the bar of "EQ for 5 minutes". If no EQ is on, the hotkey enables the last EQ of the device.
+on again. When the EQ is off, a bar at the top of the window shows it, with "Enable it again". If no EQ is on, the
+hotkey enables the last EQ of the device.
 
 "Match loudness of a device's profiles" (Settings, off at first): all the profiles of a device have the same
 loudness. The app decreases the volume of each profile to the loudness of the profile with the least loudness. So,

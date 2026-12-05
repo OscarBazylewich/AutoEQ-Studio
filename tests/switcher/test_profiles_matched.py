@@ -1,7 +1,7 @@
 """A device's profiles at the same loudness (switcher\\core.py's profile_cut, the user, 2026-12-01), on a stand-in APO
 folder in the test's own folder: with the setting on, the device's part of APO's file has a pre-amp before a louder
 profile, which turns it down to the device's quietest; none before the quietest, with one profile, with the setting
-off, for an EQ on trial; a changed profile is measured again; "off for now" is matched to the EQ as it plays."""
+off; a changed profile is measured again; "off for now" is matched to the EQ as it plays."""
 import os
 
 import pytest
@@ -65,7 +65,7 @@ def test_a_louder_profile_is_turned_down_to_the_quietest(sw, check):
           quiet == (0.0, ["Include: profiles\\Quiet.txt"]) and off == ["Include: profiles\\Loud.txt"], (quiet, off))
 
 
-def test_a_changed_profile_a_trial_and_off_for_now(sw, check):
+def test_a_changed_profile_and_off_for_now(sw, check):
     sw.set_profiles_matched(True)
     sw.add_to_device(KEY, sw.quiet, switch_on=False)
     before = sw.profile_cut(KEY)
@@ -78,13 +78,8 @@ def test_a_changed_profile_a_trial_and_off_for_now(sw, check):
     want = round(min(0.0, level.level(LOUD)["db"] + after[0]), 1)
     during = _section(sw)
     sw.compare_toggle(KEY)
-    sw.try_eq(KEY, "Preamp: 0 dB\n", "Tried")
-    trial = (sw.profile_cut(KEY), _section(sw))
-    sw.end_trial(keep=False)
     check("matched profiles: a profile whose file changed is measured again (3 dB quieter: the other 3 dB lower)",
           round(after[0] - before, 1) == -3.0 and after[1] == f"Preamp: {after[0]:.1f} dB", (before, after))
     check("matched profiles: “off for now” is as loud as the EQ plays, turned down too; no pre-amp of the profiles "
           "before it", off[0] == "off" and off[1]["db"] == want and during == ["Include: profiles\\_compare.txt"],
           (off, want, during))
-    check("matched profiles: an EQ on trial is none of the device's profiles: as it is",
-          trial == (0.0, ["Include: profiles\\_trying.txt"]), trial)

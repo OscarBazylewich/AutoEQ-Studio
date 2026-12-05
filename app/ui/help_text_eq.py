@@ -114,9 +114,8 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  '#hand-add': ['Add a 1 kHz peak (starts a manual EQ if needed)', 'by-hand'],
  '#hand-paste': ['', 'by-hand'],
  '#hand-close': ['Return to previous EQ (edits stay in the list)', 'by-hand'],
- '#use-device': ['', 'set-use-update', 'set-use-try'],
- '#use-try': ['', 'q-try', 'set-use-device', 'set-use-update'],
- '#use-update': ['', 'set-use-device', 'set-use-try', 'set-prof-edit']}
+ '#use-device': ['', 'set-use-update'],
+ '#use-update': ['', 'set-use-device', 'set-prof-edit']}
 
 SETTINGS_EQ = [{'title': 'Select and calculate',
                 'items': [{'key': 'slot:target',

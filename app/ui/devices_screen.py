@@ -192,8 +192,6 @@ class DevicesScreen:
         where = "Active" if key == self.sw.playing_key else "Connected" if d and d.connected else "Not connected"
         if self.sw.compare and self.sw.compare["key"] == key:
             return where, "Compare: EQ off"
-        if self.sw.trial and self.sw.trial["key"] == key:
-            return where, f"5-min preview: {self.sw.trial['name']}"
         name = self.sw.profile_name(rec["active"]) if rec else None
         return where, f"EQ: {name}" if name else "EQ off"
 
@@ -232,7 +230,7 @@ class DevicesScreen:
         f = self.focusWidget()
         place = f.property("card_place") if f is not None and self.dev_panel.isAncestorOf(f) else None
         chosen = getattr(self, "_card_chosen", None)
-        if chosen and place and (place in ("off", "trial") or place.startswith("profile:")):
+        if chosen and place and (place == "off" or place.startswith("profile:")):
             place = chosen  # (an arrow key selects the next round button, and the focus goes with it)
         old_rows = getattr(self, "_card_rows", [])
         if place:  # (the focus off the old parts before they hide: hidden with the focus, each part gave it to the
@@ -296,13 +294,12 @@ class DevicesScreen:
 
         box = QGroupBox("EQ for this device")
         bl = QVBoxLayout(box)
-        # (its EQ off for now, to compare: a bar at the window's top, as a trial's, says so and brings it back,
+        # (its EQ off for now, to compare: a bar at the window's top says so and brings it back,
         # UI-RULES 23; a yellow card here pushed the choices down)
         c = self.sw.compare if self.sw.compare and self.sw.compare["key"] == key else None
-        trying = self.sw.trial if self.sw.trial and self.sw.trial["key"] == key else None
         group = QButtonGroup(box)
         off = QRadioButton("Off")
-        off.setChecked(rec["active"] is None and not trying)
+        off.setChecked(rec["active"] is None)
         off.toggled.connect(lambda on: on and self._card_choose("off", key, None))
         off.setProperty("card_place", "off")
         group.addButton(off)
@@ -316,19 +313,11 @@ class DevicesScreen:
             theme.mark(note, small=True)
             note.setContentsMargins(26, 0, 0, 2)  # (under the name, not under the round button)
             col.addWidget(note)
-        if trying:  # (selecting a profile ends the 5 minutes, as in the tray menu: switcher's set_active)
-            rb = ElidedRadio(f"5-min preview: {trying['name']}")
-            rb.setChecked(True)
-            rb.setProperty("card_place", "trial")
-            group.addButton(rb)
-            # (no gray note under it: the bar at the window's top shows the time, Keep it and Don't keep it, and
-            # the message after the start tells where they are; the note went with the text survey, 2026-11-24)
-            bl.addWidget(rb)
         for pid in rec["profiles"]:
             p = self.sw.profiles().get(pid)
             row = QHBoxLayout()
             rb = ElidedRadio(p["name"])
-            rb.setChecked(rec["active"] == pid and not trying)
+            rb.setChecked(rec["active"] == pid)
             rb.toggled.connect(lambda on, pid=pid: on and self._card_choose(f"profile:{pid}", key, pid))
             rb.setProperty("card_place", f"profile:{pid}")
             group.addButton(rb)
@@ -522,10 +511,9 @@ class DevicesScreen:
             return None
         main = [e for e in d.endpoints if not e.conn.endswith(D.HANDS_FREE)] or d.endpoints
         guid = next((e.guid for e in main if e.state == D.ACTIVE), main[0].guid)
-        t = self.sw.trial if self.sw.trial and self.sw.trial["key"] == key else None
         p = self.sw.profiles().get(rec["active"]) if rec["active"] else None
-        name = t["name"] if t else p and p["name"]
-        pfile = self.sw.trial_path() if t else os.path.join(self.sw.apo.profiles, p["file"]) if p else None
+        name = p and p["name"]
+        pfile = os.path.join(self.sw.apo.profiles, p["file"]) if p else None
         apo, on_device = self.sw.apo, d.apo
 
         def work():  # (an answer APO's tool couldn't give is said, not logged as a crash)
@@ -549,8 +537,8 @@ class DevicesScreen:
         """What the answer depends on: when any of it changes, APO is asked again."""
         rec, d = self.sw.record(key), self.sw.device(key)
         files = (self.sw.apo.config_txt, os.path.join(self.sw.apo.own, "switcher.txt"))
-        return (rec["active"], bool(self.sw.trial and self.sw.trial["key"] == key), d and d.apo,
-                d and d.connected, tuple(os.path.getmtime(f) if os.path.exists(f) else 0 for f in files))
+        return (rec["active"], d and d.apo, d and d.connected,
+                tuple(os.path.getmtime(f) if os.path.exists(f) else 0 for f in files))
 
     def _show_check(self, key):
         lab, got = self.check_label, self._checks.get(key)
@@ -588,7 +576,7 @@ class DevicesScreen:
 
     def _auto_check(self, key, force=False, then=None):
         """The line saying whether the device's EQ plays: Equalizer APO asked in the background when something it
-        depends on changed (the EQ, a trial, config.txt or switcher.txt written, plugged in), else the last answer."""
+        depends on changed (the EQ, config.txt or switcher.txt written, plugged in), else the last answer."""
         from ui import tasks
         sig = self._check_sig(key)
         got = self._checks.get(key)

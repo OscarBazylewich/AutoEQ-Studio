@@ -1,10 +1,8 @@
 """The layout of Devices, Profiles and Settings after the UI audit (2026-11-08, the user's selections): the device's
-name, condition and Rename… in one card; each profile on two lines; a 5-minute EQ as a selected row of the device's
-card (the user's answer: the tray marks it too); Make an EQ in Add a profile's menu; Profiles' general commands first,
-a line, then those for a profile, and a gray line in its empty table; Settings at most about 900 px wide, the APO
-card's condition first with its symbol, Add AutoEQ Studio to APO… in the accent."""
+name, condition and Rename… in one card; each profile on two lines; Make an EQ in Add a profile's menu; Profiles'
+general commands first, a line, then those for a profile, and a gray line in its empty table; Settings at most about
+900 px wide, the APO card's condition first with its symbol, Add AutoEQ Studio to APO… in the accent."""
 import os
-import time
 
 from helpers import qt
 
@@ -42,25 +40,18 @@ def test_the_device_card_and_its_rows(devices_window, check):
         small = data.property("small") == "true"
         add = next(b for b in panel.findChildren(QPushButton) if b.text() == "Add a profile")
         items = [a.text() for a in add.menu().actions() if not a.isSeparator()]
-        sw.trial = {"key": KEY, "name": "Bright", "until": time.time() + 200}
-        win.render_all()
-        qt.pump(10)
-        radios = {b.text(): b.isChecked() for b in win.dev_panel.findChildren(QRadioButton)}
     finally:
-        sw.trial = None
         sw.remove_profile(pid)
         win.render_all()
     check("devices: the name, its condition and Rename… are in one card; a profile's data is under its name in small "
-          "gray text; Add a profile's menu ends with Import EQ files… and Make an EQ; during a 5-minute EQ the card "
-          "selects it, not the usual profile",
-          same_card and below and small and items[-2:] == ["Import EQ files…", "Make an EQ"]
-          and radios.get("5-min preview: Bright") is True and radios.get("Layout check") is False
-          and radios.get("Off") is False, (same_card, below, small, items, radios))
+          "gray text; Add a profile's menu ends with Import EQ files… and Make an EQ",
+          same_card and below and small and items[-2:] == ["Import EQ files…", "Make an EQ"],
+          (same_card, below, small, items))
 
 
 def test_the_card_texts_that_the_text_survey_removed_or_changed(devices_window, check):
-    # (the text survey, area 27, 2026-11-24: the 5-minute row has no gray note under it, the Make an EQ row of Add a
-    # profile has no tooltip, and the last line of the card has the owner's words, with each hotkey only when it is set)
+    # (the text survey, area 27, 2026-11-24: the Make an EQ row of Add a profile has no tooltip, and the last line of
+    # the card has the owner's words, with each hotkey only when it is set)
     from PySide6.QtWidgets import QLabel, QPushButton
     w = devices_window
     win, sw = w.win, w.sw
@@ -70,31 +61,26 @@ def test_the_card_texts_that_the_text_survey_removed_or_changed(devices_window, 
         win.show()
         win.show_page("devices", remember=False)
         win.selected = KEY
-        sw.trial = {"key": KEY, "name": "Bright", "until": time.time() + 200}
         win.render_all()
         qt.pump(10)
-        small = [lab.text() for lab in win.dev_panel.findChildren(QLabel) if lab.property("small") == "true"]
         add = next(b for b in win.dev_panel.findChildren(QPushButton) if b.text() == "Add a profile")
         make = next(a for a in add.menu().actions() if a.text() == "Make an EQ")
         # (QAction gives its text as its tooltip when none is set; the menu shows no tooltips at all)
         tip = (make.toolTip(), add.menu().toolTipsVisible())
-        sw.trial = None
         for hk, onoff in (("Ctrl+Alt+E", "Ctrl+Alt+Space"), ("Ctrl+Alt+E", ""), ("", "")):
             sw.s["hotkey"], sw.s["onoff_hotkey"] = hk, onoff
             win.render_device_panel()
             lines[(hk, onoff)] = next((lab.text() for lab in win.dev_panel.findChildren(QLabel)
                                        if lab.text().startswith("Switch profiles")), None)
     finally:
-        sw.trial = None
         sw.s.update(kept)
         win.render_all()
-    check("devices: the 5-minute row has no gray note under it; the Make an EQ row has no tooltip; the card's last "
-          "line has the hotkeys that are set",
-          not any("The bar at the top" in t for t in small) and tip == ("Make an EQ", False)
+    check("devices: the Make an EQ row has no tooltip; the card's last line has the hotkeys that are set",
+          tip == ("Make an EQ", False)
           and lines == {("Ctrl+Alt+E", "Ctrl+Alt+Space"): "Switch profiles in the tray menu or with Ctrl+Alt+E while "
                                                           "active. Ctrl+Alt+Space: EQ off/on.",
                         ("Ctrl+Alt+E", ""): "Switch profiles in the tray menu or with Ctrl+Alt+E while active.",
-                        ("", ""): "Switch profiles in the tray menu."}, (small, tip, lines))
+                        ("", ""): "Switch profiles in the tray menu."}, (tip, lines))
 
 
 def test_profiles_commands_and_its_empty_table(devices_window, check):

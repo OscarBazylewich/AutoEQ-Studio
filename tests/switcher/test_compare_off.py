@@ -4,7 +4,7 @@ Python (the tray never loads the EQ part; that it's Listen's measure is checked 
 tests\\listen\\test_hotkey_level.py, as it needs the EQ part); a graphic EQ's points, a part it can't measure said,
 per-channel parts passed over. Then the device's EQ off for now: level-matched, a pre-amp alone turned down to the
 EQ's loudness (in APO's file for that device); back on; truly off when Level-matched is off; never saved; ended by
-choosing an EQ for the device or by a trial; with no EQ on, the one the device had last switched on (kept through a
+choosing an EQ for the device; with no EQ on, the one the device had last switched on (kept through a
 start)."""
 import json
 import os
@@ -96,17 +96,7 @@ def test_another_choice_ends_it(sw, check):
     sw.compare_toggle(KEY)
     sw.set_active(KEY, sw.pid)  # (the same EQ chosen again, e.g. in the tray: it's back)
     first = (sw.compare, "Mine.txt" in _section(sw))
-    sw.compare_toggle(KEY)
-    sw.try_eq(KEY, "Preamp: -1 dB\nFilter 1: ON PK Fc 500 Hz Gain 2 dB Q 1\n", "Tried")
-    second = (sw.compare, "_trying.txt" in _section(sw))
-    off = sw.compare_toggle(KEY)  # (now the trial's EQ is what's compared)
-    trial_db = round(min(0.0, level.level(_read(sw.trial_path()))["db"]), 1)
-    sw.end_trial()
-    third = sw.compare
-    check("compare: choosing an EQ for the device ends it (the same one too), and so do a trial's start and end; during "
-          "a trial, it's the trial's EQ that's compared",
-          first == (None, True) and second == (None, True) and off[1]["db"] == trial_db and third is None,
-          (first, second, off, third))
+    check("compare: choosing an EQ for the device ends it (the same one too)", first == (None, True), first)
 
 
 def test_with_no_eq_on_its_last_one_comes_on(sw, check):

@@ -27,7 +27,7 @@ import zipfile
 import paths
 
 FORMAT = 1
-TRIAL_FILE = "_trying.txt"  # (switcher.core's: a trial's file, never backed up)
+OLD_TRIAL_FILE = "_trying.txt"  # (switcher.core's: a file of versions before 1.7.16, never backed up)
 DATA_FILES = ["settings.json", "eq/settings.json", "eq/history.json", "eq/listen.json"]
 FOLDERS = ["inputs", "output"]
 PROFILES = "apo-profiles"
@@ -61,7 +61,7 @@ def _files(apo_profiles):
     if apo_profiles and os.path.isdir(apo_profiles):
         # ("_Aux.txt" is a profile, not a file to leave out: safe_name's reserved names)
         out += [(PROFILES + "/" + n, os.path.join(apo_profiles, n)) for n in sorted(os.listdir(apo_profiles))
-                if n.lower().endswith(".txt") and n.lower() != TRIAL_FILE]
+                if n.lower().endswith(".txt") and n.lower() != OLD_TRIAL_FILE]
     return [(a, p) for a, p in out if os.path.isfile(p)]
 
 

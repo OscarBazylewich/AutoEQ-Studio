@@ -369,3 +369,30 @@ def test_another_parts_set_aside_file_does_not_hold_apo_file(tmp_path, check):
           got["fine"] == (False, words(".bad")) and got["locked"][0] is False
           and got["locked"][1].startswith("Couldn't read the settings file (")
           and got["locked"][1].endswith(" " + words(".2.bad")), got)
+
+
+def test_a_trial_file_of_an_older_version_goes_at_start(tmp_path, check):
+    # (versions before 1.7.16 had "Use for 5 minutes on": an EQ tried on a device from _trying.txt in APO's profiles
+    # folder. One left there by such a version, and named in APO's file, goes at the next start)
+    top = str(tmp_path)
+    conf = stand_in.fake_apo(top)
+    data = os.path.join(top, "settings.json")
+    eps = [D.Endpoint("{5}", "Headset", "EarPods", D.ACTIVE, True)]
+    textfile.take_set_aside()  # (nothing another test set aside)
+    sw = core.Switcher(data, Apo(conf), endpoints=lambda: list(eps), playing=lambda: "{5}")
+    pid = sw.import_profile(os.path.join(conf, "EarPods.txt"))
+    sw.add_to_device(EP, pid, switch_on=True)
+    own = os.path.join(sw.apo.own, "switcher.txt")
+    mine = sw.profiles()[pid]["file"]
+    old = os.path.join(sw.apo.profiles, core.OLD_TRIAL_FILE)
+    with open(old, "w", encoding="utf-8") as fh:
+        fh.write("Preamp: -1 dB\n")
+    text = _read(own, encoding="utf-8")
+    with open(own, "w", encoding="utf-8") as fh:  # (APO's file as the older version wrote it during the trial)
+        fh.write(text.replace(mine, core.OLD_TRIAL_FILE))
+    before = core.OLD_TRIAL_FILE in _read(own, encoding="utf-8")
+    core.Switcher(data, Apo(conf), endpoints=lambda: list(eps), playing=lambda: "{5}")
+    after = _read(own, encoding="utf-8")
+    got = (before, os.path.exists(old), core.OLD_TRIAL_FILE in after, mine in after)
+    check("core: a _trying.txt left by a version before 1.7.16 is removed at start, and APO's file is written again "
+          "without it (the device's own profile in its place)", got == (True, False, False, True), got)

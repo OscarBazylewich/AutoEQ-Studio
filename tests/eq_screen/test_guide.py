@@ -845,7 +845,7 @@ def test_lists_a_demo_shows(s, check):
             and box.geometry().bottom() < m.rows[0].geometry().top() and mock_box == real_box \
             and real_box["line"] == tk["accent"]
         t.stop_demo()
-        items = [("Calculate first", False), "Copy filters", None, "Use for 5 minutes on ▸"]
+        items = [("Calculate first", False), "Copy filters", None, "Update a profile ▸"]
         g = guide_demos.mock_menu(api, page.use_btn, items)  # (a menu, as the demo shows Use on device's)
         next(g)
         qt.pump(50)
@@ -862,7 +862,7 @@ def test_lists_a_demo_shows(s, check):
     real_m.addAction("Calculate first").setEnabled(False)
     act = real_m.addAction("Copy filters")
     real_m.addSeparator()
-    sub = real_m.addMenu("Use for 5 minutes on")
+    sub = real_m.addMenu("Update a profile")
     sub.addAction("Headphones")
     real_m.resize(real_m.sizeHint())
     real_m.setActiveAction(act)

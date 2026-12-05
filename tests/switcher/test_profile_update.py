@@ -7,7 +7,7 @@ file back byte for byte with its old record (or says the profile was deleted, or
 changes nothing); a profile whose file is gone gets it again (and Undo removes it); a source sets the profile's From.
 on_for gives the devices a profile is switched on for, not those that only have it in their list (used_by). A save
 that fails puts the update (or its Undo) back and raises. A long name (77 to 80 characters) whose file is there gets a
-second file and the import ends (also Keep it). On a stand-in APO folder in the test's own folder."""
+second file and the import ends. On a stand-in APO folder in the test's own folder."""
 import os
 import re
 
@@ -196,18 +196,6 @@ def test_on_for_names_only_the_devices_where_it_is_on(sw2, check):
           and sw2.on_for(other) == [] and sw2.on_for("gone") == [], (one, used, both))
 
 
-def test_an_eq_for_5_minutes_keeps_its_line_ends(sw, check):
-    crlf = "Preamp: -3 dB\r\nFilter 1: ON PK Fc 1000 Hz Gain -3 dB Q 1\r\n"  # (as Make an EQ gives it)
-    sw.try_eq(KEY, crlf, "Tried")
-    first = _bytes(sw.trial_path())
-    sw.trial_update(crlf.replace("-3 dB Q", "-4 dB Q"))
-    second = _bytes(sw.trial_path())
-    sw.end_trial()
-    check("core: an EQ for 5 minutes, and each change to it, is written with the text's own CRLF line ends (text mode "
-          "made them CR CR LF)",
-          first == crlf.encode() and second == crlf.replace("-3 dB Q", "-4 dB Q").encode(), (first, second))
-
-
 def _disk_record(sw, pid):
     """The profile's record in the settings file on the disk."""
     return textfile.read_json(sw.path)["profiles"][pid]
@@ -281,8 +269,8 @@ def _counted_names(monkeypatch):
 
 def test_a_long_name_two_times_gives_two_files(sw, check, monkeypatch):
     # (2026-11-11: with a name of 77 characters or more and its file there, safe_name("<name> 2", 80) cut the number
-    # off, so each try gave the same file name and import_profile never ended: Keep it and a second Use on device
-    # stopped the window)
+    # off, so each try gave the same file name and import_profile never ended: a second Use on device stopped
+    # the window)
     calls, seen = _counted_names(monkeypatch), {}
     for size in (77, 78, 79, 80):
         name = (LONG + "x" * 20)[:size]
@@ -302,22 +290,6 @@ def test_a_long_name_two_times_gives_two_files(sw, check, monkeypatch):
           and all(re.search(r" \(2\)( \d)?\.txt$", f[1]) for f in seen.values()), seen)
     # (since 2026-11-11 the " (2)" of the second name stays after the cut, and a number follows it when the cut
     # names are the same: before, the cut took "(2)" away, so the 80 got " 2" or " 3")
-
-
-def test_keep_it_with_a_long_name_ends(sw, check, monkeypatch):
-    calls = _counted_names(monkeypatch)
-    name = (LONG + "x" * 20)[:80]
-    first = sw.import_profile(_write(os.path.join(sw.top, "In.txt"), NEW), name)
-    del calls[:]
-    sw.try_eq(KEY, NEW, name)
-    try:
-        kept = sw.end_trial(keep=True)
-    except RuntimeError as e:
-        kept = str(e)
-    files = [sw.profiles()[p]["file"] for p in (first, kept) if p in sw.profiles()]
-    check("core: Keep it of an EQ for 5 minutes with a name of 80 characters, when a profile has that file name, "
-          "makes a second file and ends",
-          len(files) == 2 and files[0] != files[1] and sw.record(KEY)["active"] == kept, (kept, files))
 
 
 def test_long_names_with_a_period_give_short_files_that_keep_their_start(sw, check):

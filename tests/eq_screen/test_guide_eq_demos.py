@@ -214,8 +214,8 @@ def test_menus_drawn_with_the_real_submenu_arrow(eq_screen, check, monkeypatch):
 
     def pick(api, m, i, *a, **k):  # (each menu as the demo picks from it: shown for a while, laid out)
         if tasks.alive(m):
-            # (the Guide's menu draws a submenu's: tour.Mock; Use on device's has Update a profile and Use for 5
-            # minutes on, and Other devices with a device that is not connected)
+            # (the Guide's menu draws a submenu's: tour.Mock; Use on device's has Update a profile, and Other
+            # devices with a device that is not connected)
             arrows = m.findChildren(QLabel, "tourMockArrow")
             labels = [r for r in m.rows if isinstance(r, QLabel)]
             seen.append({"rows": [r.text() for r in labels],
@@ -238,9 +238,9 @@ def test_menus_drawn_with_the_real_submenu_arrow(eq_screen, check, monkeypatch):
           "“not connected”)",
           all(ended and not errors for ended, errors in played.values()) and len(seen) >= 1
           and not any("▸" in row for s in seen for row in s["rows"]) and not any(s["cut"] for s in seen)
-          and all(s["arrow in"] and set(s["arrow in"]) <= {"Other devices", "Update a profile", "Use for 5 minutes on"}
+          and all(s["arrow in"] and set(s["arrow in"]) <= {"Other devices", "Update a profile"}
                   and s["arrow"] for s in seen)
-          and any(s["arrow in"] == ["Update a profile", "Use for 5 minutes on"] for s in seen)
+          and any(s["arrow in"] == ["Update a profile"] for s in seen)
           and pictures[0] is not None and pictures[0] == pictures[1], (played, seen, pictures))
     # (2026-10-23, the restyle's last merge: the demos drew their menus with the Guide's list, so they had a
     # drop-down's round corners and the accent's bar beside the row pointed at, where the real menus have neither;
@@ -327,14 +327,14 @@ def test_use_on_device_demo_rows_as_the_real_menu(eq_screen, check, monkeypatch,
     # open), so the check of a long profile name and its on words cut in the demo's rows went: no such row is drawn)
     ok = len(seen) == 2 and all(s["mock"] == s["real"] for s in seen)
     check("guide: the Use on device demo's rows are the real menu's, in its sequence (a device with a nickname first), "
-          "with the same words, a long device name cut as the menu cuts it: the connected devices, Other devices, "
-          "Update a profile and Use for 5 minutes on",
+          "with the same words, a long device name cut as the menu cuts it: the connected devices, Other devices "
+          "and Update a profile",
           ok and all(e and not err for e, err in played)
           and seen[0]["mock"][2:5] == ["TV (NVIDIA)  ·  connected", "Zone (Dell)  ·  connected", "Other devices"]
           and seen[0]["mock"][0] == "Headset (EarPods)  ·  active"
           and seen[0]["mock"][1].startswith("Speakers (Realtek(R) Hi") and "…" in seen[0]["mock"][1]
           and seen[0]["mock"][1].endswith("dock)  ·  connected")
-          and seen[0]["mock"][5:] == ["Update a profile", "Use for 5 minutes on"]
+          and seen[0]["mock"][5:] == ["Update a profile"]
           and seen[1]["mock"][0] == "A TV  ·  connected", (played, seen))
     check("guide: the device that is not connected is in the real menu's Other devices, not in the demo's rows",
           len(seen) == 2 and all(s["other"] == ["Radio (Sony)  ·  not connected"]

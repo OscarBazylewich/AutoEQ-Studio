@@ -207,24 +207,16 @@ def test_the_profiles_stay(tmp_path, check):
           got == (True, False, [pid], pid, ["Headset (EarPods)"], [PLAYING]), got)
 
 
-def test_a_trial_and_a_compare_on_the_device_stop(tmp_path, check):
+def test_a_compare_on_the_device_stops(tmp_path, check):
     top = str(tmp_path)
-    sw, eps = _switcher(top)
+    sw, _ = _switcher(top)
     pid = _profile(sw, top, "A")
     sw.add_to_device(AWAY, pid)
-    sw.try_eq(AWAY, "Preamp: -1 dB\n", "Trial")
-    trial_file = os.path.exists(sw.trial_path())
+    sw.compare_toggle(AWAY)
+    comparing = bool(sw.compare)
     sw.remove_device(AWAY)
-    trial = (trial_file, sw.trial, os.path.exists(sw.trial_path()), core.TRIAL_FILE in _switcher_txt(sw))
-    sw2, _ = _switcher(os.path.join(top, "second"))
-    pid2 = _profile(sw2, top, "B")
-    sw2.add_to_device(AWAY, pid2)
-    sw2.compare_toggle(AWAY)
-    comparing = bool(sw2.compare)
-    sw2.remove_device(AWAY)
-    check("core: an EQ for 5 minutes on the removed device stops (its file goes, APO's file no longer names it), and "
-          "its EQ off to compare stops",
-          trial == (True, None, False, False) and comparing and sw2.compare is None, (trial, comparing, sw2.compare))
+    check("core: an EQ off to compare on the removed device stops", comparing and sw.compare is None,
+          (comparing, sw.compare))
 
 
 def test_a_damaged_hidden_list_loads_as_empty(tmp_path, check):
@@ -337,25 +329,16 @@ def test_the_playing_device_removed(tmp_path, check):
           (was, key, rec, setup_way, sw.playing_key))
 
 
-def test_a_trial_and_a_compare_on_a_different_device_stay(tmp_path, check):
+def test_a_compare_on_a_different_device_stays(tmp_path, check):
     top = str(tmp_path)
     sw, _ = _switcher(top)
     pid = _profile(sw, top, "A")
     sw.add_to_device(PLAYING, pid)
     sw.add_to_device(AWAY, pid)
-    sw.try_eq(PLAYING, "Preamp: -1 dB\n", "Trial")
+    sw.compare_toggle(PLAYING)
     sw.remove_device(AWAY)
-    trial = (bool(sw.trial) and sw.trial["key"] == PLAYING, core.TRIAL_FILE in _switcher_txt(sw))
-    sw.end_trial()
-    sw2, _ = _switcher(os.path.join(top, "second"))
-    pid2 = _profile(sw2, top, "B")
-    sw2.add_to_device(PLAYING, pid2)
-    sw2.add_to_device(AWAY, pid2)
-    sw2.compare_toggle(PLAYING)
-    sw2.remove_device(AWAY)
-    compare = (bool(sw2.compare) and sw2.compare["key"] == PLAYING, core.COMPARE_FILE in _switcher_txt(sw2))
-    check("core: an EQ for 5 minutes and an EQ off to compare on a different device stay after a removal",
-          trial == (True, True) and compare == (True, True), (trial, compare))
+    compare = (bool(sw.compare) and sw.compare["key"] == PLAYING, core.COMPARE_FILE in _switcher_txt(sw))
+    check("core: an EQ off to compare on a different device stays after a removal", compare == (True, True), compare)
 
 
 def test_a_hidden_key_with_a_record_again_leaves_the_list(tmp_path, check):

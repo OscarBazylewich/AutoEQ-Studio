@@ -1,8 +1,7 @@
 """Make an EQ's run and result (a part of EqPage, ui/eq_page.py): Calculate (Cancel) and
 its progress, the result shown (its numbers, Number of filters, All results…), the
 EQs that you made, the filters being edited (Table, Sliders, Add filter, Sort, Undo all), Save filters, and
-Use on device (a new profile of a device; Update a profile: into a profile you have, with Undo; or Use for 5 minutes
-on).
+Use on device (a new profile of a device; Update a profile: into a profile you have, with Undo).
 Manual (EQ method's second way, set_way: its tab beside Automatic): an EQ of your own, begun empty, from an EQ
 file (Equalizer APO's lines, a Room EQ Wizard export, a Peace preset: read as Equalizer APO plays them,
 eq\\eqtext.py), from lines pasted in the card's Filters box, from a device's profile or as a copy of the EQ shown
@@ -402,8 +401,7 @@ class EqResult:
             self.name_edit.setCursorPosition(0)  # (the name's start in sight: a long one showed only its end)
             self.name_edit.setProperty("auto", True)
         self.draw()
-        self.sync_trial()  # (the EQ shown being tried on a device: the change plays there too)
-        self.sync_applied()  # (the EQ shown in a profile that a device has on: the same, with no time limit)
+        self.sync_applied()  # (the EQ shown in a profile that a device has on: the change plays there too)
 
     def show_numbers(self, st):
         """The result's numbers (its chips) and the sliders' pre-amp, from stats(): after any edit, and while a handle
@@ -867,29 +865,17 @@ class EqResult:
                 u.addSeparator()
             for other, _ in rest:
                 self._update_row(u, other, quoted=False, unused=unused)
-        live = [d.key for d in self.sw.devices if d.connected]
-        if live and features.shown("use_5_min"):  # (hear it in every app for a few minutes before keeping it)
-            m.addSeparator()
-            t = m.addMenu("Use for 5 minutes on")
-            t.setToolTipsVisible(True)
-            for key in live:
-                a = self._device_row(t, shown(self.sw.record(key)), "active" if key == self.sw.playing_key else "",
-                                     "Applies this EQ in all apps for 5 minutes. Restores the previous EQ unless you "
-                                     "click Keep it.")
-                a.triggered.connect(lambda _=False, k=key: self.start_trial(k))
 
     @staticmethod
-    def _device_row(menu, name, where, tip=""):
-        """A device's row in Use on device's menu or in Use for 5 minutes on: its name cut in the middle to the room
-        of the Update rows (row_name: one way for the two), where in the keys' column, and a tooltip that starts with
-        the whole name when it was cut. Qt reads one "&" as a key's mark ("TV (R&D Audio)" showed as "TV (RD
-        Audio)")."""
+    def _device_row(menu, name, where):
+        """A device's row in Use on device's menu: its name cut in the middle to the room of the Update rows (row_name:
+        one way for the two), where in the keys' column, and the whole name as its tooltip when it was cut. Qt reads
+        one "&" as a key's mark ("TV (R&D Audio)" showed as "TV (RD Audio)")."""
         menu.ensurePolished()  # (the menu's own font, as it shows)
         text, cut = row_name(menu.fontMetrics(), name)
         a = menu.addAction((text + (f"\t{where}" if where else "")).replace("&", "&&"))
-        tip = "\n".join(x for x in (name if cut else "", tip) if x)  # (the whole name on a line of its own)
-        if tip:
-            a.setToolTip(tip)
+        if cut:
+            a.setToolTip(name)
         return a
 
     def _update_row(self, menu, pid, quoted=True, unused=None):
@@ -920,25 +906,21 @@ class EqResult:
     def _on_sentences(self, keys, unused=None, short=False):
         """What the devices that have a profile on (keys) do after its update, a sentence for each group, true for
         each device (the same words in the message and in the row's tooltip, each sentence with "the new EQ", so no
-        "it" can be the EQ or the device): the ones that use it immediately, the one with an EQ for 5 minutes, the one
-        with its EQ off to compare (APO's file keeps that EQ for them), the ones not connected, and the ones without
-        Equalizer APO (as use_on says). An EQ for 5 minutes and an EQ off to compare are said apart: Keep it makes the
-        EQ for 5 minutes a new profile that is on (switcher.core's end_trial), so that device uses the new EQ only if
-        you do not keep it; off to compare always ends with the profile on again (a device with both is said as the
-        EQ for 5 minutes, which plays under the compare). When Equalizer APO doesn't include the app, no device uses it
-        immediately: that comes first, and the others use it "after that" (the ones not connected "after that, when
+        "it" can be the EQ or the device): the ones that use it immediately, the one with its EQ off to compare (APO's
+        file keeps that EQ for it, and off to compare always ends with the profile on again), the ones not connected,
+        and the ones without Equalizer APO (as use_on says). When Equalizer APO doesn't include the app, no device uses
+        it immediately: that comes first, and the others use it "after that" (the ones not connected "after that, when
         you connect it"). "" with no keys. unused: Equalizer APO does not include the app (None: read config.txt now;
         a menu reads it one time for all its rows). short: each group as its first MESSAGE_NAMES names and "and N more
         devices" (first_names), for the message, so 12 devices do not make it long; the tooltip names all of them."""
         from switcher.core import shown
         if not keys:
             return ""
-        tried = self.sw.trial["key"] if self.sw.trial else None
         off = self.sw.compare["key"] if self.sw.compare else None
-        now, trying, comparing, away, no_apo = [], [], [], [], []
+        now, comparing, away, no_apo = [], [], [], []
         for k in keys:
             d = self.sw.device(k)
-            (trying if k == tried else comparing if k == off else away if not (d and d.connected)
+            (comparing if k == off else away if not (d and d.connected)
              else no_apo if not d.apo else now).append(shown(self.sw.record(k)))
         out, names = [], (lambda group: first_names(group, MESSAGE_NAMES)) if short else and_list
         if unused is None:
@@ -948,10 +930,6 @@ class EqResult:
         if now:
             out.append(f"{names(now)} {'uses' if len(now) == 1 else 'use'} the new EQ "
                        f"{'after that' if unused else 'immediately'}.")
-        if trying:
-            one = len(trying) == 1
-            out.append(f"{names(trying)} {'has' if one else 'have'} a 5-minute preview active. Unless you click Keep it, "
-                       f"{names(trying)} {'uses' if one else 'use'} the new EQ afterward.")
         if comparing:
             one = len(comparing) == 1
             out.append(f"{names(comparing)} {'has its' if one else 'have their'} EQ bypassed for comparison. "
@@ -973,27 +951,6 @@ class EqResult:
             QMessageBox.warning(self, title, res["error"])
             return None
         return res["apo"]
-
-    def start_trial(self, key, minutes=5):
-        """The EQ shown plays on a device for a few minutes, in every app (Devices' trial: switcher/core.py); while it
-        does, your changes to it play there at once (ui/eq_page_handles.py's sync_trial)."""
-        from switcher.core import shown
-        run, r = self.current()
-        text = self._apo_text("Use for 5 minutes")
-        if text is None:
-            return
-        name = (self.name_edit.text().strip() or self.auto_name())[:80]
-        try:
-            self.sw.try_eq(key, text, name, minutes)
-        except OSError as e:
-            QMessageBox.warning(self, "Use for 5 minutes", str(e))
-            return
-        self._trying = {"key": key, "run": id(run), "rid": r["id"]}
-        extra = "" if self.sw.apo.includes_studio() else (" Equalizer APO isn't linked to AutoEQ Studio. Click Add "
-                                                          "AutoEQ Studio to APO… in Devices.")
-        self.window().render_all() if hasattr(self.window(), "render_trial") else None
-        self.status(f"Previewing “{name}” on {shown(self.sw.record(key))} for {minutes} minutes (updates live as you "
-                    f"edit). Choose Keep it or Don't keep it in the top bar or tray menu.{extra}", 10000)
 
     def use_on(self, key):
         """The EQ shown becomes a profile of this device, switched on (APO applies it while the device plays)."""

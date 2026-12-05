@@ -304,7 +304,7 @@ for dark in (True, False):
     note = menu.addAction("Calculate first: there is no EQ to use on a device yet")  # (the widest row)
     note.setEnabled(False)
     menu.addAction("Copy filters")
-    sub = menu.addMenu("Try for 5 minutes on")
+    sub = menu.addMenu("Other devices")
     sub.addAction("Headphones")
     menu.resize(menu.sizeHint())
     img = menu.grab().toImage()

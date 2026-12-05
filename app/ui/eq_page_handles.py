@@ -6,8 +6,8 @@ Double-click the graph where there's no handle: a new peak there (with no EQ sho
 handle is held only what follows it changes (the EQ's curves, the numbers, the table's values, Listen's sound) and the
 graph's scale stays as it was until it's let go: a scale that moved under the pointer made the handle run away from
 it. A full draw asked for meanwhile (curves loaded in the background, a timer) waits for the let-go too: it would take
-the handle away from under the pointer. An EQ being tried on a device (Use for 5 minutes on) plays each change there
-too, in every app. The table and the sliders stay the way in by keyboard.
+the handle away from under the pointer. An EQ in a profile that a device has on plays each change there too, in every
+app (sync_applied). The table and the sliders stay the way in by keyboard.
 EqHandles is a plain class (no __init__, no signals); EqPage (ui/eq_page.py) joins it with the other parts.
 """
 import math
@@ -21,7 +21,7 @@ from ui import features, theme
 
 LIGHT_MS = 30     # (the curves, numbers and sound follow a held handle at most this often)
 SETTLE_MS = 400   # (after the mouse wheel stops: the whole page again, its scales fitted)
-TRY_MS = 200      # (an EQ tried on a device: written for Equalizer APO at most this often while it changes)
+TRY_MS = 200      # (an EQ that a device has on: written for Equalizer APO at most this often while it changes)
 KINDS = {"PK": "Peak", "LSQ": "Low shelf", "HSQ": "High shelf"}
 NUMBER_GAP = 9    # (px between a handle's middle and its number)
 
@@ -160,7 +160,6 @@ class EqHandles:
             r["filters"], r["n_filters"] = [dict(x) for x in self.EDIT], st["n"]
         if hasattr(self, "listen"):
             self.listen.update_sound()
-        self.sync_trial()
         self.sync_applied()
 
     def handle_let_go(self):
@@ -261,33 +260,6 @@ class EqHandles:
         self.EDIT.append(f)
         self.editor.rebuild()
         self.live_update()
-
-    # ---------------------------------------------------------------- an EQ tried on a device follows the edits
-    def sync_trial(self):
-        """The EQ shown is the one being tried on a device (Use for 5 minutes on): each change written for Equalizer
-        APO there too (TRY_MS at most), so it plays in every app as you edit."""
-        t, sw = getattr(self, "_trying", None), self.sw
-        if getattr(self, "no_trial", False):  # (the Guide's demo dragging a handle: never heard on a device)
-            return
-        run, r = self.current()
-        if not t or not sw.trial or sw.trial["key"] != t["key"] or not r or id(run) != t["run"] or r["id"] != t["rid"]:
-            return
-        if not hasattr(self, "_try_timer"):
-            self._try_timer = QTimer(self, singleShot=True, interval=TRY_MS, timeout=self._write_trial)
-        if not self._try_timer.isActive():
-            self._try_timer.start()
-
-    def _write_trial(self):
-        t = getattr(self, "_trying", None)
-        if not t or not self.sw.trial or self.sw.trial["key"] != t["key"]:
-            return
-        res = self.svc.call("/api/text", {"settings": self.S, "filters": self.enabled_filters(),
-                                          "preamp": self.stats()["preamp_raw"]})
-        if res.get("apo"):
-            try:
-                self.sw.trial_update(res["apo"])
-            except OSError as e:
-                self.status(f"Couldn't update the 5-minute preview EQ: {e}", 6000)
 
     # ---------------------------------------------------------------- an EQ that a device has on follows the edits
     def applied_pid(self):

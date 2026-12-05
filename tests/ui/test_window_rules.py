@@ -1,11 +1,10 @@
 """The window's screens by the UI rules (2026-10-27; the rules are .claude\\notes\\UI-RULES.md, on the developer's
-PC): the tray menu's order (Open first, Quit last, a trial's words as its bar's), a profile taken off a device with
+PC): the tray menu's order (Open first, Quit last), a profile taken off a device with
 Undo (back in its place, on only if it was), Online / Offline one width either way, the banner's website asked for
 while offline said in the window's line, Settings' hotkeys lined up as a form, and deleting a profile asked with No
 the default. On the ui folder's window (tests\\ui\\conftest.py's devices_window: a stand-in APO folder and
 devices)."""
 import os
-import time
 import types
 
 from helpers import qt
@@ -26,85 +25,40 @@ def test_the_tray_menu_open_first_quit_last(devices_window, check):
     from ui.app import App
     w = devices_window
     fake = types.SimpleNamespace(sw=w.sw, menu=QMenu(), win=w.win, on_onoff=lambda: None,
-                                 end_trial=lambda keep=False: None, switch=lambda key, pid: None, quit=lambda: None)
+                                 switch=lambda key, pid: None, quit=lambda: None)
     try:
         App.build_menu(fake)
         items = [a.text() for a in fake.menu.actions() if not a.isSeparator()]
         default = fake.menu.defaultAction().text() if fake.menu.defaultAction() else None
-        w.sw.trial = {"key": KEY, "name": "Bright", "until": time.time() + 200}
-        App.build_menu(fake)
-        trial = [a.text() for a in fake.menu.actions() if not a.isSeparator()]
     finally:
-        w.sw.trial = None
         fake.menu.deleteLater()  # (now: its actions' call-backs hold the stand-in, a loop the collector would find)
         QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
     check("tray: Open AutoEQ Studio first and in bold (the icon's own click, as Windows' tray menus), Quit alone at the "
-          "end; a trial's items say Keep it and Stop now, as its bar does",
-          items[:1] == ["Open AutoEQ Studio"] and default == "Open AutoEQ Studio" and items[-1:] == ["Exit AutoEQ Studio"]
-          and "Keep it" in trial and "Don't keep it" in trial and "Stop trying" not in trial, (items, default, trial))
+          "end",
+          items[:1] == ["Open AutoEQ Studio"] and default == "Open AutoEQ Studio"
+          and items[-1:] == ["Exit AutoEQ Studio"],
+          (items, default))
 
 
 def test_the_tray_texts(devices_window, check):
-    """The words of the tray (the text survey, 2026-11-24): the 5-minute line of the menu (the time left; the device's
-    name when it isn't the active one), the 5-minute item with no tooltip of its own, the icon's tooltip on 3 lines,
-    and the notices after Keep it and after the 5 minutes."""
-    import re
-
-    from PySide6.QtCore import QCoreApplication, QEvent
-    from PySide6.QtWidgets import QMenu
-    from ui.app import App, trial_words
+    """The words of the tray (the text survey, 2026-11-24): the icon's tooltip on 3 lines, and an EQ off to compare."""
+    from ui.app import App
     w = devices_window
     sw = w.sw
     tips = []
-    fake = types.SimpleNamespace(sw=sw, menu=QMenu(), win=w.win, on_onoff=lambda: None,
-                                 end_trial=lambda keep=False: None, switch=lambda key, pid: None, quit=lambda: None,
-                                 tray=types.SimpleNamespace(setIcon=lambda icon: None, setToolTip=tips.append))
+    fake = types.SimpleNamespace(sw=sw, tray=types.SimpleNamespace(setIcon=lambda icon: None, setToolTip=tips.append))
     fake.eq_text = lambda rec: App.eq_text(fake, rec)
     try:
-        sw.trial = {"key": KEY, "name": "Bright", "until": time.time() + 200}
-        App.build_menu(fake)
-        item = next(a for a in fake.menu.actions() if a.text() == "5-min preview: Bright")
-        own_tip = item.toolTip() != item.text()  # (Qt gives an action with no tooltip of its own its text)
-        line, elsewhere = trial_words(sw, KEY), trial_words(sw, "Other|Device")
-        App.update_tray_icon(fake)
-        sw.trial = None
         sw.compare = {"key": KEY, "matched": True, "db": -2.0, "louder": False, "complete": True}
         App.update_tray_icon(fake)
         sw.compare["matched"] = False
         plain = App.eq_text(fake, sw.record(KEY))
     finally:
-        sw.trial = sw.compare = None
-        fake.menu.deleteLater()  # (now: its actions' call-backs hold the stand-in, a loop the collector would find)
-        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
-    # (Keep it and the time up, on a stand-in switcher: the real one needs APO on the device)
-    said, rec = [], {"label": "Headset", "profiles": ["p"], "active": "p"}
-    stand_in = types.SimpleNamespace(compare=None, record=lambda key: rec, profile_name=lambda pid: "Daily" if pid else None,
-                                     s={"notify": True})
-    stand_in.end_trial = lambda keep: setattr(stand_in, "trial", None)
-    notices = types.SimpleNamespace(sw=stand_in, tray_message=lambda title, text: said.append(text))
-    notices.eq_text = lambda r: App.eq_text(notices, r)
-    for keep in (True, False):
-        stand_in.trial = {"key": KEY, "name": "Bright"}
-        App.end_trial(notices, keep)
-    # (the wording audit, 2026-11-30: with "Show a notification when the EQ changes" cleared, these two still showed)
-    stand_in.s["notify"], told = False, len(said)
-    for keep in (True, False):
-        stand_in.trial = {"key": KEY, "name": "Bright"}
-        App.end_trial(notices, keep)
-    quiet = (len(said) == told, stand_in.trial)
-    check("tray: the 5-minute line says the time left (and the device when it isn't the active one), the 5-minute "
-          "item has no tooltip of its own, the icon's tooltip has the device and its EQ on lines of their own, and "
-          "the notices after Keep it and after the 5 minutes use the survey's words",
-          re.fullmatch(r"5-min preview: [0-3]:[0-5]\d left", line) is not None
-          and re.fullmatch(r"5-min preview on Headset \(EarPods\): [0-3]:[0-5]\d left", elsewhere) is not None
-          and not own_tip
-          and tips == ["AutoEQ Studio\nHeadset (EarPods)\n5-min preview: Bright",
-                       "AutoEQ Studio\nHeadset (EarPods)\nCompare: EQ off (same level)"]
-          and plain == "Compare: EQ off"
-          and said == ["Saved “Bright” as a profile", "5-min preview “Bright” ended. EQ: Daily."],
-          (line, elsewhere, own_tip, tips, plain, said))
-    check("tray: with the notifications off, the end of an EQ used for 5 minutes shows none either (and the EQ's "
-          "5 minutes do end)", quiet == (True, None), quiet)
+        sw.compare = None
+    check("tray: the icon's tooltip has the device and its EQ on lines of their own, and an EQ off to compare uses "
+          "the survey's words",
+          tips == ["AutoEQ Studio\nHeadset (EarPods)\nCompare: EQ off (same level)"] and plain == "Compare: EQ off",
+          (tips, plain))
 
 
 def test_a_level_match_that_was_skipped_is_not_called_the_same_level(devices_window, check):
@@ -142,7 +96,7 @@ def test_the_trays_add_a_profile_opens_devices_on_the_playing_device(devices_win
     other = next(d.key for d in sw.devices if d.key != KEY)
     asked, had, was = [], list(rec["profiles"]), w.win.selected
     fake = types.SimpleNamespace(sw=sw, menu=QMenu(), win=w.win, on_onoff=lambda: None,
-                                 end_trial=lambda keep=False: None, switch=lambda key, pid: None, quit=lambda: None,
+                                 switch=lambda key, pid: None, quit=lambda: None,
                                  add_profile_for=asked.append)
     try:
         rec["profiles"] = []  # (the item shows for a playing device with no profile)
@@ -185,7 +139,7 @@ def test_the_tray_marks_its_eq_with_a_dot(devices_window, qapp, check):
     from ui.app import App
     w = devices_window
     fake = types.SimpleNamespace(sw=w.sw, menu=QMenu(), win=w.win, on_onoff=lambda: None,
-                                 end_trial=lambda keep=False: None, switch=lambda key, pid: None, quit=lambda: None)
+                                 switch=lambda key, pid: None, quit=lambda: None)
     m = QMenu()
     try:
         App.build_menu(fake)

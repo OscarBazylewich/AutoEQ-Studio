@@ -37,7 +37,6 @@ FEATURES = (
     ("handles", "The handles on the EQ graph", "Your result"),
     ("all_results", "All results…", "Your result"),
     ("compare", "Keep to compare", "Your result"),
-    ("use_5_min", "Use for 5 minutes on", "Your result"),
     ("update_profile", "Update a profile", "Your result"),
     ("hide_names", "Blind test", "Listen"),
     ("edit_profile", "Edit in Make an EQ", "Profiles"),

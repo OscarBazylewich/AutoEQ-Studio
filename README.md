@@ -27,8 +27,8 @@ It is a Windows desktop app (Python and Qt), not a website. It also operates wit
   it.
 - **Manual EQs:** you can start with an empty EQ, an EQ file (Equalizer APO, Room EQ Wizard, Peace), pasted filters
   or the profile of a device. The app reads them as Equalizer APO plays them. You can drag each filter on the EQ graph
-  (frequency and gain), and the mouse wheel changes its Q. When you use an EQ for 5 minutes on a device, the device
-  plays each change while you edit.
+  (frequency and gain), and the mouse wheel changes its Q. When a device uses the EQ, the device plays each change
+  while you edit.
 - **Saved files for 34 EQ apps and devices**, each in the limits of that app: Equalizer APO, Peace, foobar2000, Roon,
   Wavelet, Poweramp, USB Audio Player PRO, Qudelix, FiiO, miniDSP, EasyEffects and other apps.
 - **Listen:** you hear the EQ through your headphones, at the same level. A blind test hides the names, and you

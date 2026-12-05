@@ -43,8 +43,8 @@ def cards_and_group_boxes(t, img):
     margin Qt's layout adds; Qt centres the title in a place a space wider than its words: half a space less); its
     title is drawn in the box's own font (Qt doesn't size ::title), 12 pt (16 px) as a fold's title and the graph's,
     while what's on it keeps 10.5 pt (the QWidget rule): one height for each type of title (the UI audit, 2026-11-08:
-    a card's title, then the titles in a card, 14 px bold). A card frame's padding leaves 4 px for its code's own layout margin (the trial bar's, a
-    fold's)."""
+    a card's title, then the titles in a card, 14 px bold). A card frame's padding leaves 4 px for its code's own
+    layout margin (the compare bar's, a fold's)."""
     return f"""
     QGroupBox, QFrame[card="true"] {{ background: {t['card']}; border: 1px solid {t['line']}; border-radius: 8px; }}
     QGroupBox {{ margin-top: 0px; padding: {CARD + 26}px {CARD - LAYOUT}px {CARD}px {CARD - LAYOUT}px;
@@ -331,10 +331,11 @@ def focus_frame(t, img):
 # so a screen's rule wins over them): by objectName (#name) or a property of its own; each part is owned by that
 # screen's area (AGENTS.md)
 def window_screens(t, img):
-    """The window around the screens and the device screens: the banner, the trial bar, Devices, Profiles,
+    """The window around the screens and the device screens: the banner, the compare bar, Devices, Profiles,
     Settings, Set up, the tray menu, and the app's message boxes and input boxes (Windows 11's dialogs: the answer
     Enter gives in the accent).
-    - a symbol in front of words (glyph=true: the warning sign on the banner, the trial's clock), in its role's colour
+    - a symbol in front of words (glyph=true: the warning sign on the banner, the compare bar's EQ sign), in its
+      role's colour
     - Devices: a profile's ✕ is every row's (quiet=true, buttons()); Add a profile's chevron is every menu button's
       (buttons()), the tray menu's headings every menu's notes (scroll_areas_and_menus())
     - Profiles: the table's words under their headings (#profileTable)
@@ -347,7 +348,6 @@ def window_screens(t, img):
     return f"""
     QLabel[glyph="true"] {{ font-size: 12pt; }}
     QLabel#trialGlyph {{ color: {t['accent_text']}; }}
-    QLabel#trialTime {{ font-family: "Segoe UI Variable Display"; font-size: {FONT + 4.5}pt; font-weight: 600; }}
     QTableWidget#profileTable::item {{ padding: 0px 5px; }}
     QDialog#setUp, QDialog[dialog="true"] {{ background: {t['card']}; }}
     QDialog#setUp QListWidget::item {{ padding: 3px 8px; }}

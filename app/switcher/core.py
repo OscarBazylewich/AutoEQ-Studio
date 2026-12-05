@@ -12,9 +12,8 @@ Settings (settings.json in the data folder: paths.SETTINGS):
 - notify (a notice when the EQ changes), hotkey ("Ctrl+Alt+E": switch the playing device's EQ), autostart,
   offline (the whole app: net.py), page (the screen the window shows).
 
-Trying an EQ (try_eq): it plays on a device for a few minutes from a file of its own in APO's profiles folder
-(TRIAL_FILE), never saved in the settings; end_trial() keeps it as a profile or puts the device's own EQ back. A
-start removes a trial left by a crash (APO's file is written again without it).
+A start removes OLD_TRIAL_FILE, an EQ tried for a few minutes by a version before 1.7.16, and writes APO's file
+again without it.
 
 Off for now, to compare (compare_toggle: the on/off hotkey, 2026-10-26): the playing device's EQ off until it's
 pressed again, never saved (a start, or any other choice for the device, ends it). Level-matched (onoff_matched, on
@@ -41,7 +40,7 @@ from . import eqfile
 from . import level
 from .apo import Apo
 
-TRIAL_FILE = "_trying.txt"
+OLD_TRIAL_FILE = "_trying.txt"  # (versions before 1.7.16: an EQ tried on a device for a few minutes)
 COMPARE_FILE = "_compare.txt"
 _UPDATED = ("filters", "preamp", "graphic", "changed", "source")
 
@@ -70,14 +69,14 @@ class Switcher:
         self._endpoints, self._playing = endpoints, playing
         self.s = self._load()
         self.devices, self.playing_key, self.listeners = [], None, []
-        self.trial = None  # {"key", "name", "until"}: an EQ being tried on a device (try_eq)
         self.compare = None  # {"key", "matched", "db", "louder", "complete"}: a device's EQ off for now (compare_toggle)
         self._levels = {}  # {a profile's file: (its time and size, level.level of it)}: measured again when it changed
         self.refresh(quiet=True)
-        if os.path.isfile(self.trial_path()) and not self.hold:
+        old = os.path.join(self.apo.profiles, OLD_TRIAL_FILE)
+        if os.path.isfile(old) and not self.hold:  # (a file of versions before 1.7.16: APO's file written without it)
             self.apply()
             try:
-                os.remove(self.trial_path())
+                os.remove(old)
             except OSError:
                 pass
 
@@ -203,7 +202,7 @@ class Switcher:
     def remove_device(self, key):
         """A device off the lists (the Devices screen's Remove): its record goes (its profiles stay in Profiles and on
         other devices), with its section in APO's file; while Windows still lists it, it is hidden (hidden_devices)
-        until it is connected again. Its EQ for 5 minutes and its EQ off to compare stop first. Returns what
+        until it is connected again. Its EQ off to compare stops first. Returns what
         restore_device needs, or None (nothing done): no record, a connected device, or read-only settings.
         Windows' list is read again first: the last poll can be up to POLL_MS old, and a device connected since then
         must stay (the listeners are told if it changed, so each list shows it connected)."""
@@ -211,8 +210,6 @@ class Switcher:
         rec, d = self.record(key), self.device(key)
         if not rec or self.read_only or (d and d.connected):
             return None
-        if self.trial and self.trial["key"] == key:
-            self.end_trial()
         self._clear_compare(key)
         before = {"key": key, "rec": copy.deepcopy(rec), "order": list(self.s["devices"]), "hidden": bool(d)}
         del self.s["devices"][key]
@@ -556,8 +553,6 @@ class Switcher:
 
     def set_active(self, key, pid):
         d = self.record(key)
-        if self.trial and self.trial["key"] == key:  # (an EQ chosen by hand ends a trial on that device)
-            self.end_trial()
         ended = self._clear_compare(key)
         if not d or (pid is not None and pid not in d["profiles"]) or d["active"] == pid:
             if ended:
@@ -584,69 +579,16 @@ class Switcher:
         self.set_active(key, nxt)
         return key, nxt
 
-    # ---------------------------------------------------------------- trying an EQ for a few minutes
-    def trial_path(self):
-        return os.path.join(self.apo.profiles, TRIAL_FILE)
-
-    def try_eq(self, key, apo_text, name, minutes=5):
-        """Play an EQ (Equalizer APO text) on a device for a few minutes, in every app, without making it a profile.
-        Its own EQ comes back by itself (end_trial, from the app's clock). Raises OSError when it can't."""
-        self._require_writable()
-        if not self.apo.found:
-            raise OSError("Equalizer APO isn't installed, so EQ can't be applied")
-        if not self.record(key):
-            raise OSError("This device isn't recognized")
-        os.makedirs(self.apo.profiles, exist_ok=True)
-        # (the text's own line ends: text mode made its CRLF CR CR LF)
-        textfile.write_atomic(self.trial_path(), apo_text, newline="")
-        self.trial = {"key": key, "name": name, "until": time.time() + minutes * 60}
-        self._clear_compare(key)
-        self.apply()
-        self._tell("active", key=key)
-
-    def trial_update(self, apo_text):
-        """The EQ being tried replaced by this one (Make an EQ's edits to it, as they're made): its file written
-        again, so Equalizer APO plays the change at once; the time left stays. False when nothing is being tried."""
-        if not self.trial:
-            return False
-        self._require_writable()
-        textfile.write_atomic(self.trial_path(), apo_text, newline="")
-        return True
-
-    def end_trial(self, keep=False):
-        """The trial over: kept as a profile of its device, switched on (keep), or the device's own EQ back. Returns
-        the profile id kept, or None."""
-        t, pid = self.trial, None
-        if not t:
-            return None
-        self._clear_compare(t["key"])
-        if keep and self.record(t["key"]):
-            pid = self.import_profile(self.trial_path(), t["name"])
-            self.trial = None
-            self.add_to_device(t["key"], pid, switch_on=True)
-        self.trial = None
-        self.apply()
-        try:
-            os.remove(self.trial_path())
-        except OSError:
-            pass
-        self._tell("active", key=t["key"])
-        return pid
-
     # ---------------------------------------------------------------- off for now, to compare (the on/off hotkey)
     def compare_path(self):
         return os.path.join(self.apo.profiles, COMPARE_FILE)
 
     def eq_file(self, key):
-        if self.trial and self.trial["key"] == key:
-            return self.trial_path()
         d = self.record(key)
         p = self.s["profiles"].get(d["active"]) if d else None
         return os.path.join(self.apo.profiles, p["file"]) if p else None
 
     def eq_name(self, key):
-        if self.trial and self.trial["key"] == key:
-            return self.trial["name"]
         d = self.record(key)
         return self.profile_name(d["active"]) if d else None
 
@@ -720,10 +662,9 @@ class Switcher:
 
     def profile_cut(self, key):
         """How much the device's profile is turned down (dB, 0 or less) to play as loud as the quietest of the
-        device's profiles (profiles_matched). 0: the setting off, one profile only, no profile on, an EQ on trial
-        (it is none of the device's profiles)."""
+        device's profiles (profiles_matched). 0: the setting off, one profile only, no profile on."""
         d = self.record(key)
-        if not self.s.get("profiles_matched") or not d or (self.trial and self.trial["key"] == key):
+        if not self.s.get("profiles_matched") or not d:
             return 0.0
         dbs = {}
         for pid in d["profiles"]:
@@ -744,7 +685,7 @@ class Switcher:
         out = []
         for key, d in self.s["devices"].items():
             p = self.s["profiles"].get(d["active"])
-            file = TRIAL_FILE if self.trial and self.trial["key"] == key else p["file"] if p else None
+            file = p["file"] if p else None
             cut = self.profile_cut(key) if file else 0.0
             if self.compare and self.compare["key"] == key:
                 file, cut = (COMPARE_FILE if self.compare["matched"] else None), 0.0

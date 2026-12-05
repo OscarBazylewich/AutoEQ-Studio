@@ -1,5 +1,5 @@
 """AutoEQ Studio's window: a top bar (in the title bar: the app's name, its screens, Make an EQ's Guide,
-Help, Online) over one screen at a time, with the banner and two bars over the screens.
+Help, Online) over one screen at a time, with the banner and a bar over the screens.
 - Make an EQ (ui\\eq_page.py): its code is loaded in a thread of its own (ui\\preload.py), never on the window's: the
   first time it's opened ("Opening Make an EQ…" shows meanwhile), or, once you've used it, ahead of the click while
   the window is open (at the first quiet moment a second or more after the window shows, or as soon as its tab is
@@ -8,9 +8,8 @@ Help, Online) over one screen at a time, with the banner and two bars over the s
 - Devices, Profiles, Settings: each a part of the window's class in a file of its own (ui\\devices_screen.py,
   ui\\profiles_screen.py, ui\\settings_screen.py; Add AutoEQ Studio to APO…: ui\\setup_dialog.py); ui\\window_parts.py
   has the helpers they share.
-A bar over every screen while an EQ is being tried on a device (Use on device › Use for 5 minutes on): time left, Keep
-it, Don't keep it; one in the same look while a device's EQ is off for now, to compare (the on/off hotkey): Enable it
-again (.claude/notes/UI-RULES.md 23). The banner over the device screens says when APO isn't installed or isn't using
+A bar over every screen while a device's EQ is off for now, to compare (the on/off hotkey): Enable it again
+(.claude/notes/UI-RULES.md 23). The banner over the device screens says when APO isn't installed or isn't using
 AutoEQ Studio yet.
 Online (a toggle; off: offline): offline, the app never connects to the internet (net.py). Help: ui\\help_window.py
 (F1 anywhere: F1Anywhere). Guide: ui\\guide.py, shown by ui\\tour.py; the tracer has its own. Messages: ui\\bubble.py.
@@ -19,8 +18,6 @@ What only this window has is styled in ui\\theme_sheet.py's window_screens(), by
 here. On Windows 11 22H2 or later the background is Mica (ui\\winsys.mica; the user's choice from real pictures,
 2026-10-23): property mica=true tells the stylesheet to leave it clear; never in a contrast theme.
 """
-import time
-
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QCursor, QDesktopServices, QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame, QHBoxLayout, QLabel, QMainWindow, QPushButton,
@@ -147,46 +144,15 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
         hl.addWidget(self.banner)
         self.banner_holder = holder
         lay.addWidget(holder)
-        # an EQ being tried on a device: the time that is left first (large), then a bold title and, below it in
-        # gray, the EQ and the device; Keep it, Don't keep it (the UI audit, 2026-11-08: the time was in the middle of
-        # a long text)
-        self.trial_bar = QFrame()
-        theme.mark(self.trial_bar, card=True)
-        tl = QHBoxLayout(self.trial_bar)
-        tl.setContentsMargins(4, 0, 4, 0)
-        tl.setSpacing(12)
-        clock = glyph_label("clock", said="EQ for 5 minutes")  # (Windows 11's clock, in the accent's text colour)
-        clock.setObjectName("trialGlyph")
-        self.trial_time = QLabel()
-        self.trial_time.setObjectName("trialTime")
-        self.trial_title, self.trial_text = QLabel("EQ for 5 minutes"), QLabel()
-        words = self._bar_words(self.trial_title, self.trial_text)
-        keep = QPushButton("Keep it")  # (plain, as every notice's action: UI-RULES 8)
-        icons.put(keep, "check")
-        keep.clicked.connect(lambda: self.app.end_trial(True))
-        stop = QPushButton("Don't keep it")
-        icons.put(stop, "cancel")  # (✕: Windows 11's square "stop" read as an empty check box beside the words)
-        stop.clicked.connect(lambda: self.app.end_trial(False))
-        tl.addWidget(clock)
-        tl.addWidget(self.trial_time)
-        tl.addWidget(words, 1)
-        tl.addWidget(keep)
-        tl.addWidget(stop)
-        holder = QWidget()
-        hl = QVBoxLayout(holder)
-        hl.setContentsMargins(14, 10, 14, 0)
-        hl.addWidget(self.trial_bar)
-        self.trial_holder = holder
-        holder.hide()
-        lay.addWidget(holder)
-        # a device's EQ off for now, to compare (the on/off hotkey): the trial's look, its way back beside it
+        # a device's EQ off for now, to compare (the on/off hotkey): a bold title and, below it in gray, the device
+        # and how "off" plays; its way back beside it
         self.compare_bar = QFrame()
         theme.mark(self.compare_bar, card=True)
         cl = QHBoxLayout(self.compare_bar)
         cl.setContentsMargins(4, 0, 4, 0)
         cl.setSpacing(12)
         mark = glyph_label("eq", said="EQ off, to compare")
-        mark.setObjectName("trialGlyph")  # (the trial's clock's colour: the accent's text colour)
+        mark.setObjectName("trialGlyph")  # (the accent's text colour)
         self.compare_title, self.compare_text = QLabel("EQ off, to compare"), QLabel()
         words = self._bar_words(self.compare_title, self.compare_text)
         back = QPushButton("Enable it again")
@@ -202,8 +168,6 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
         self.compare_holder = holder
         holder.hide()
         lay.addWidget(holder)
-        self._trial_timer = QTimer(self, interval=1000, timeout=self.render_trial)
-        self._trial_timer.start()
         self._checks, self._checking, self._check_after, self.check_label = {}, set(), {}, None
 
         self.stack = QStackedWidget()
@@ -638,19 +602,6 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
             if what in ("devices", "profiles"):  # (By hand's Start from lists the profiles, with their devices)
                 self.eq_page.fill_manual_sources()
 
-    def render_trial(self):
-        self.render_compare()
-        t = self.sw.trial
-        if not t:
-            if not self.trial_holder.isHidden():
-                self.trial_holder.hide()
-            return
-        left = max(0, int(t["until"] - time.time()))
-        self.trial_time.setText(f"{left // 60}:{left % 60:02d}")
-        self.trial_time.setAccessibleName(f"{left // 60}:{left % 60:02d} left")
-        self.trial_text.setText(f"“{t['name']}” on {shown(self.sw.record(t['key']))} (all apps)")
-        self.trial_holder.show()
-
     def render_compare(self):
         """The bar while a device's EQ is off for now, to compare: whose, how "off" plays, how to switch it back on."""
         c = self.sw.compare
@@ -668,7 +619,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
         self.compare_holder.show()
 
     def render_all(self):
-        self.render_trial()
+        self.render_compare()
         self.render_online()
         self.render_banner()
         self.render_devices()

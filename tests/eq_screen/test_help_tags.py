@@ -11,7 +11,7 @@ from helpers import eqpage, qt
 # controls (ui\help_texts.py tells the mechanism). This is the one list of them: a key whose tooltip is removed
 # later is added here, and a line that becomes empty by accident fails test_controls_without_a_tooltip.
 NO_TOOLTIP = {"#opt-view", "#target-save", "#make-way", "#by-hand", "#hand-start",
-              "#use-device", "#use-try", "#use-update",
+              "#use-device", "#use-update",
               # (2026-11-25: Manual's Name and Filters boxes; their labels say what they take, the ⓘ the formats)
               "#hand-paste",
               # (area 13 of the survey: the row Settings to try, and 10 settings boxes of Make an EQ)
@@ -117,10 +117,8 @@ def test_controls_without_a_tooltip(eq_screen, check):
     entries = {k: help_window.entry_for(k) for k in NO_TOOLTIP}
     check("help: the keys with an empty line are the listed ones, and each still has its entry in Help",
           empty == NO_TOOLTIP and all(entries.values()), (sorted(empty ^ NO_TOOLTIP), entries))
-    check("help: Use for 5 minutes on and Update a profile keep the links of their entries",
-          HELP["#use-try"] == ["", "q-try", "set-use-device", "set-use-update"]
-          and HELP["#use-update"] == ["", "set-use-device", "set-use-try", "set-prof-edit"],
-          (HELP["#use-try"], HELP["#use-update"]))
+    check("help: Update a profile keeps the links of its entry",
+          HELP["#use-update"] == ["", "set-use-device", "set-prof-edit"], HELP["#use-update"])
     bare = {"View": page.view_combo, "Start from": page.hand_source, "Start": page.hand_start,
             "Use on device": page.use_btn}
     got = {n: (w.toolTip(), w.accessibleName(), qt.description(w), w.property("help_key"))
@@ -131,16 +129,15 @@ def test_controls_without_a_tooltip(eq_screen, check):
                   "Start": ("", "Start (Manual)", "", "#hand-start"),
                   "Use on device": ("", "Use on device (Make an EQ)", "", "#use-device")}, got)
     # (from test_use_on_device_has_its_own_help, the test audit of 2026-11-25: its tag and its empty tooltip are in the
-    # check above, its entry's title and links are only here. 2026-11-11: the button had the tag of Use for 5 minutes
-    # on, so its tooltip and F1 told only one of its 3 functions; since the text survey, 2026-11-24, it has no tooltip
-    # and its entry tells the 3)
+    # check above, its entry's title and links are only here. 2026-11-11: the button had the tag of one of its menu's
+    # items, so its tooltip and F1 told only one of its functions; since the text survey, 2026-11-24, it has no
+    # tooltip and its entry tells all of them)
     btn = page.use_btn
     entry = help_window.entry_for(btn.property("help_key") or "")
     e = help_window._by_id().get(entry or "", {})  # (as tests/ui/test_help.py reads the entries)
-    check("help: Use on device has its own Help entry, which links to Update a profile and Use for 5 minutes on, and "
-          "no tooltip",
+    check("help: Use on device has its own Help entry, which links to Update a profile, and no tooltip",
           btn.property("help_key") == "#use-device" and entry == "set-use-device" and btn.toolTip() == ""
-          and e.get("title") == "Use on device (Make an EQ)" and e.get("see") == ["set-use-update", "set-use-try"],
+          and e.get("title") == "Use on device (Make an EQ)" and e.get("see") == ["set-use-update"],
           (btn.property("help_key"), entry, btn.toolTip(), e.get("title"), e.get("see")))
     own = {"Automatic": page.way_btns["auto"], "Manual": page.way_btns["hand"]}
     got = {n: (w.toolTip(), bool(w.accessibleName()), qt.description(w)) for n, w in own.items()}
@@ -363,21 +360,16 @@ def test_update_words_are_true_for_each_device(check):
     items = next(p for p in body if isinstance(p, list))
     late = [s for s in " ".join(items).split(". ") if "immediately" in s]
     # (each item by the facts that were corrected, not word for word: the owner did not decide these words, the Help
-    # pages are not in the text survey; the test audit, 2026-11-25. 2026-11-12: Keep it makes the EQ for 5 minutes a
-    # new profile that is on, so that device does not use the new EQ after the 5 minutes: the two states are said
-    # apart, as switcher.core does. Don't keep it stops the EQ for 5 minutes before the 5 minutes: "when it stops",
-    # not "after")
+    # pages are not in the text survey; the test audit, 2026-11-25)
     facts = (("Equalizer APO does not use AutoEQ Studio", "no device uses the new EQ immediately",
               "Add AutoEQ Studio to APO…"),
-             ("EQ for 5 minutes, it does not change", "Keep it", "a new profile of the device, and this profile is on",
-              "do not click Keep it", "the new EQ when the EQ for 5 minutes stops"),
              ("EQ off to compare, it does not change", "When its EQ is on again", "the new EQ"),
              ("not connected", "the new EQ when you connect it"),
              ("Equalizer APO is not installed", "does not use the EQ", "Devices"),
              ("In all other conditions, a connected device uses the new EQ immediately",))
     missing = [[p for p in want if p not in item] for want, item in zip(facts, items)]
     check("help: the long help of Update a profile gives each condition first, and says “immediately” only with it",
-          len(items) == len(facts) and not any(missing) and "after the EQ for 5 minutes" not in " ".join(items)
+          len(items) == len(facts) and not any(missing)
           and all(s.startswith(("If ", "In all other conditions, ")) for s in late), (items, missing, late))
     check("help: the long help of Update a profile tells the rule of the message (a maximum of 3 names for each group)",
           "The message after the update shows each group of devices with a maximum of 3 names, and the number of "

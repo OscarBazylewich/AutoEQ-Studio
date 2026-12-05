@@ -11,7 +11,6 @@ give its memory back to Windows while it waits in the tray (ui\\window.py's allo
 turns both off (the tests' copies of the app).
 """
 import os
-import time
 import traceback
 
 from PySide6.QtCore import QTimer
@@ -29,15 +28,6 @@ POLL_MS = 1500
 # (the notice of either hotkey on a device with no profiles: one text for both, the text survey, 2026-11-24)
 NO_PROFILES = "No profiles for this device. Open Devices to add one."
 
-
-
-def trial_words(sw, key):
-    """The tray menu's line for a 5-minute EQ: short (the UI audit, 2026-11-08: it was 740 px wide; the words of the
-    text survey, 2026-11-24); the device's name when it isn't the active one (key), whose EQs the menu lists."""
-    t = sw.trial
-    left = max(0, int(t["until"] - time.time()))
-    where = "" if t["key"] == key else f" on {shown(sw.record(t['key']))}"
-    return f"5-min preview{where}: {left // 60}:{left % 60:02d} left"
 
 class App:
     def __init__(self, qapp, show):
@@ -68,15 +58,10 @@ class App:
 
         self.tray = QSystemTrayIcon(icons.app_icon(), qapp)
         self.menu = QMenu()
-        # (its headings, the device playing and the EQ being tried, are drawn readable, not in the grey of an item
-        # that can't be chosen: theme_sheet's menus rule, for every menu's notes; the name only tells it apart)
+        # (its heading, the device playing, is drawn readable, not in the grey of an item that can't be chosen:
+        # theme_sheet's menus rule, for every menu's notes; the name only tells it apart)
         self.menu.setObjectName("tray")
         self.menu.aboutToShow.connect(self.build_menu)
-        # (the 5-minute EQ's time changes each second while the menu is open)
-        self._menu_timer = QTimer(self.menu, interval=1000, timeout=self._menu_time)
-        self.menu.aboutToShow.connect(self._menu_timer.start)
-        self.menu.aboutToHide.connect(self._menu_timer.stop)
-        self._trial_line = None
         self.tray.setContextMenu(self.menu)
         self.tray.activated.connect(lambda why: why == QSystemTrayIcon.Trigger and self.win.show_front())
         self.tray.show()
@@ -117,8 +102,6 @@ class App:
             self.sw.refresh()
         except Exception:
             traceback.print_exc()
-        if self.sw.trial and time.time() >= self.sw.trial["until"]:
-            self.end_trial(False)
         # a hotkey Windows refused (EQ Switcher still running has it, say) is tried again until it's free
         # (only the saved one, while it isn't registered: a new one refused keeps its note, the saved one still works)
         saved = self.sw.s.get("hotkey")
@@ -144,27 +127,8 @@ class App:
         if c and self.sw.record(c["key"]) is rec:
             return "Compare: EQ off" + ("" if not c["matched"] else " (level match skipped)" if c.get("louder")
                                         else " (same level)")
-        t = self.sw.trial
-        if t and self.sw.record(t["key"]) is rec:
-            return f"5-min preview: {t['name']}"
         name = self.sw.profile_name(rec["active"])
         return f"EQ: {name}" if name else "EQ off"
-
-    def end_trial(self, keep=False):
-        """A trial over (its time up, or Keep it / Don't keep it): kept as a profile, or the device's own EQ back."""
-        t = self.sw.trial
-        if not t:
-            return
-        try:
-            self.sw.end_trial(keep)
-        except (OSError, ValueError) as e:
-            QMessageBox.warning(self.win, "Use for 5 minutes", f"Couldn't save preview as a profile: {e}")
-            self.sw.end_trial(False)
-            return
-        rec = self.sw.record(t["key"])
-        if rec and self.sw.s["notify"]:
-            self.tray_message(shown(rec), f"Saved “{t['name']}” as a profile" if keep else
-                              f"5-min preview “{t['name']}” ended. {self.eq_text(rec)}.")
 
     def add_profile_for(self, key):
         """The tray's "Add a profile…", under the playing device: Devices, on that device (it opened on the device
@@ -178,9 +142,8 @@ class App:
         """The tray icon and its tooltip: the device playing and its EQ (blue: an EQ on; grey: off)."""
         key, rec = self.sw.playing()
         name = self.sw.profile_name(rec["active"]) if rec else None
-        trying = bool(rec and self.sw.trial and self.sw.trial["key"] == key)  # (a trial plays: blue too)
         off = bool(rec and self.sw.compare and self.sw.compare["key"] == key)  # (off for now: grey)
-        self.tray.setIcon(icons.app_icon(on=(bool(name) or trying) and not off))
+        self.tray.setIcon(icons.app_icon(on=bool(name) and not off))
         self.tray.setToolTip("AutoEQ Studio\n" + (f"{shown(rec)}\n{self.eq_text(rec)}" if rec else "No active device"))
 
     def tray_message(self, title, text):
@@ -194,21 +157,12 @@ class App:
         # Quit alone at the end)
         m.setDefaultAction(m.addAction("Open AutoEQ Studio", self.win.show_front))
         m.addSeparator()
-        t = self.sw.trial
         key, rec = self.sw.playing()
-        self._trial_line = None
-        if t:
-            self._trial_line = m.addAction(trial_words(self.sw, key))
-            self._trial_line.setEnabled(False)
-            m.addAction("Keep it", lambda: self.end_trial(True))
-            m.addAction("Don't keep it", lambda: self.end_trial(False))  # (the trial bar's words: one act, UI-RULES 16)
-            m.addSeparator()
         if rec:
             head = m.addAction(shown(rec))
             head.setEnabled(False)
             # (one EQ at a time: a group, its selected item with a dot, as File Explorer's Sort by; EQ off, to compare
-            # keeps its check mark: the UI audit, 2026-11-08. During a 5-minute EQ on this device, it has the dot)
-            trying = bool(t and t["key"] == key)
+            # keeps its check mark: the UI audit, 2026-11-08)
             group = QActionGroup(m)
             group.setExclusive(True)
             choices = [(None, "Off")] + [(pid, self.sw.profile_name(pid)) for pid in rec["profiles"]]
@@ -216,14 +170,8 @@ class App:
                 a = QAction(name, m)
                 a.setCheckable(True)
                 a.setActionGroup(group)
-                a.setChecked(rec["active"] == pid and not trying)
+                a.setChecked(rec["active"] == pid)
                 a.triggered.connect(lambda _=False, pid=pid, key=key: self.set_active_profile(key, pid))
-                m.addAction(a)
-            if trying:
-                a = QAction(f"5-min preview: {t['name']}", m)
-                a.setCheckable(True)
-                a.setActionGroup(group)
-                a.setChecked(True)  # (no tooltip of its own: a QMenu does not show one; the text survey, 2026-11-24)
                 m.addAction(a)
             if not rec["profiles"]:
                 a = m.addAction("Add a profile…")
@@ -241,15 +189,6 @@ class App:
             m.addAction("No active device").setEnabled(False)
         m.addSeparator()
         m.addAction("Exit AutoEQ Studio", self.quit)
-
-    def _menu_time(self):
-        a = self._trial_line
-        if a is None or not self.sw.trial:
-            return
-        try:
-            a.setText(trial_words(self.sw, self.sw.playing()[0]))
-        except RuntimeError:  # (the menu was made again meanwhile)
-            self._trial_line = None
 
     def set_active_profile(self, key, pid):
         if self.sw.set_active(key, pid) and self.sw.s["notify"]:
@@ -347,8 +286,6 @@ class App:
 
     def quit(self):
         self.sw.compare_end()  # (off for now ends with the app: its device's EQ back in APO's file)
-        if self.sw.trial:  # (a trial ends with the app: its device's own EQ back)
-            self.sw.end_trial(False)
         self.hotkey.set("")
         self.onoff_key.set("")
         self.tray.hide()

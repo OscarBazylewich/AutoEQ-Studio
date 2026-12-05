@@ -62,8 +62,7 @@ def test_simple_hides_the_less_used_parts_and_advanced_shows_them(eq_screen, che
     page._fill_use_menu()
     rows = [a.text() for a in page.use_menu.actions()] + [a.menu().title() for a in page.use_menu.actions()
                                                           if a.menu()]
-    check("features: Simple's Use on device has no Update a profile and no Use for 5 minutes on",
-          not any("Update" in r or "5 minutes" in r for r in rows), rows)
+    check("features: Simple's Use on device has no Update a profile", not any("Update" in r for r in rows), rows)
     features.choose(sw, "custom", ["handles", "history"])
     qt.pump(120)
     check("features: Custom shows the ticked features only (the handles and History…)",

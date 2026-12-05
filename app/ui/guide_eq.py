@@ -416,7 +416,7 @@ def eq_steps(page):
         b = button(page.result_box, "Save filters")
         yield from api.click(b)
         yield from api.note("The app saves “New EQ”. (Demo: the app did not save a file.)", b, 1500)
-        up, five = features.shown("update_profile"), features.shown("use_5_min")
+        up = features.shown("update_profile")
         api.say("Use on device: the EQ becomes a new profile of a device" +
                 (", or it goes into a profile that you have" if up else ""))
         yield from api.click(page.use_btn)
@@ -435,8 +435,7 @@ def eq_steps(page):
                                                                           "connected" if d and d.connected else
                                                                           "not connected"))
         rows = ((names or ["Headphones  ·  active"]) + (["Other devices ▸"] if others else [])
-                + ([None, "Update a profile ▸"] if up else [])
-                + ([None, "Use for 5 minutes on ▸"] if five else []))
+                + ([None, "Update a profile ▸"] if up else []))
         # (only Use on device lit, and the typed name taken away, while its menu shows: where the card's only room is
         # over File name, the field's light and the typed “New EQ” showed over the card's words and buttons, 2026-11-11)
         api.spot_to(page.use_btn)
@@ -471,7 +470,7 @@ def eq_steps(page):
             return (p.x() / max(1, page.eqplot.width()), p.y() / max(1, page.eqplot.height()))
 
         def put(p):
-            page.no_trial = True  # (a demo never reaches a device: an EQ tried there doesn't follow it)
+            page.no_trial = True  # (a demo never reaches a device: a profile that a device has on doesn't follow it)
             hs = getattr(page, "_handles", [])
             if hs:
                 hs[0].setPos(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p)
@@ -805,7 +804,7 @@ def eq_steps(page):
          "before": result_before, "after": result_after, "ready": has_curves,
          "text": lambda: "Save filters saves the file for your EQ app with the File name. Copy copies the filters to "
                          "the clipboard, and Open the Saved EQs folder opens that folder. Use on device makes it "
-                         "a profile of a device, or plays it there for 5 minutes. A device that has the profile on "
+                         "a profile of a device. A device that has the profile on "
                          "plays each change of the filters, and Undo changes puts back the EQ." + example(),
          "demo": [{"run": save_demo, "say": "Give it a name, save it, or use it on a device"}]},
         {"chapter": "3 · Calculate and check", "title": "Listen", "target": lambda: page.listen,

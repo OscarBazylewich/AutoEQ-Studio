@@ -559,13 +559,6 @@ QUESTIONS = [{'id': 'q-error',
                         'Devices).',
                         'In config.txt, the EQ of a different app is also active.']],
               'see': []},
-             {'id': 'q-try',
-              'q': 'Can you hear an EQ in your music player before you keep it?',
-              'body': ['Yes. Click Use on device › Use for 5 minutes on. Then click the device. The EQ plays in all '
-                       'apps for 5 minutes. Keep it makes it the profile of the device. If you do not click it, the '
-                       'device uses its previous EQ again.',
-                       'Listen, below the result, compares versions in AutoEQ Studio.'],
-              'see': []},
              {'id': 'q-files',
               'q': 'Where are your files? Does the app upload data?',
               'body': ['All your data stays on this PC. Your targets, measurements and saved EQs are in '

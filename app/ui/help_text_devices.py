@@ -79,7 +79,7 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'device.',
                                          'The tray icon menu also has this item (EQ off, to compare). When the EQ of a '
                                          'device is off, a bar at the top of the window shows it. The bar has Enable '
-                                         'it again. This bar is the same as the bar of Use for 5 minutes on.']},
+                                         'it again.']},
                                {'key': '#onoff-matched',
                                 'title': 'Match loudness when EQ is off (the on/off hotkey)',
                                 'body': ['On (the default setting): “off” is no EQ, at a lower volume. It has the same '
@@ -165,24 +165,15 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'profiles, its EQ and your name for it again.']},
                                {'key': '#use-device',
                                 'title': 'Use on device (Make an EQ)',
-                                'body': ['Use on device is a button of the result in Make an EQ. Its menu has 3 types '
+                                'body': ['Use on device is a button of the result in Make an EQ. Its menu has 2 types '
                                          'of rows:',
                                          ['A row with the name of a device makes the EQ a new profile of that device, '
                                           'and the profile is on. The devices that are not connected are in Other '
                                           'devices.',
                                           'Update a profile puts the EQ into a profile that you have (refer to '
-                                          '“Update a profile (Use on device)”).',
-                                          'Use for 5 minutes on uses the EQ on a device for 5 minutes (refer to “Use '
-                                          'for 5 minutes on (Use on device)”).'],
+                                          '“Update a profile (Use on device)”).'],
                                          'The menu cuts a long name in its middle (“…”). The tooltip of the row shows '
                                          'all of the name.']},
-                               {'key': '#use-try',
-                                'title': 'Use for 5 minutes on (Use on device)',
-                                'body': ['With this menu item, the device uses the EQ in all apps for 5 minutes. '
-                                         'AutoEQ Studio does not make a profile of it. A bar at the top (and the tray '
-                                         'icon menu) shows the remaining time. The bar has Keep it (the EQ becomes a '
-                                         'profile, and it is on) and Don\'t keep it. After the 5 minutes, or if AutoEQ '
-                                         'Studio stops, the device has its EQ again.']},
                                {'key': '#use-update',
                                 'title': 'Update a profile (Use on device)',
                                 'body': ['In the menu of Use on device, Update a profile shows all your profiles. The '
@@ -197,10 +188,6 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          ['If Equalizer APO does not use AutoEQ Studio, no device uses the new EQ '
                                           'immediately. The devices use it after you click Add AutoEQ Studio to APO… '
                                           'on the Devices screen.',
-                                          'While a device uses an EQ for 5 minutes, it does not change. If you click '
-                                          'Keep it, the EQ for 5 minutes becomes a new profile of the device, and this '
-                                          'profile is on. If you do not click Keep it, the device uses the new EQ '
-                                          'when the EQ for 5 minutes stops.',
                                           'While a device has its EQ off to compare, it does not change. When its EQ '
                                           'is on again, the device uses the new EQ.',
                                           'A device that is not connected uses the new EQ when you connect it.',

@@ -1,7 +1,7 @@
 """Devices (the window's device screen, ui\\window.py; ui\\devices_screen.py once the window is split): the banner
 asking to set APO up, the device playing chosen and APO missing on it said, the device's line saying whether its EQ
 applies (Equalizer APO asked, by itself or with Check again: a stand-in answers for APO's Benchmark here), your name
-for a device, trying an EQ for 5 minutes, and the device's choices. Moved from selftest.py's qt_checks.
+for a device, and the device's choices. Moved from selftest.py's qt_checks.
 
 One window for the whole file (tests\\ui\\conftest.py's devices_window, then set_up_window: the same window after
 Set up), its tests in the old checks' order: each one starts from the state the one before left, as the old checks
@@ -443,49 +443,6 @@ def test_device_nickname(set_up_window, check):
     check("window: a device's own name (Rename…) shown in the list, kept, Windows' name under it; empty: Windows' "
           "name again", named == (True, "Dongle – KZ", "Dongle – KZ", "Headset (EarPods)")
           and shown(sw.record("Headset|EarPods")) == "Headset (EarPods)", named)
-
-
-def test_trying_an_eq_for_5_minutes(set_up_window, check, qapp):
-    # trying an EQ: in APO's file for that device only, the bar says it, Keep it makes it a profile; a hand switch or
-    # the time up ends it; a trial left by a crash is gone at the next start
-    from ui import app as app_mod
-    w = set_up_window
-    win, sw = w.win, w.sw
-    swt = os.path.join(w.conf, "AutoEQ Studio", "switcher.txt")
-    before = sw.record("Headset|EarPods")["active"]
-    pid = None
-    try:
-        sw.try_eq("Headset|EarPods", "Preamp: -3 dB\r\nFilter 1: ON PK Fc 1000 Hz Gain -3 dB Q 1\r\n", "Trial EQ", 5)
-        win.render_trial()
-        trying = (_read(swt).count("_trying.txt"), win.trial_holder.isVisible() or not win.isVisible(),
-                  "Trial EQ" in win.trial_text.text(), win._device_state("Headset|EarPods")[1])
-        leftover = w.switcher()  # (the next start, after a crash: the trial still in APO's file)
-        after_crash = (os.path.exists(sw.trial_path()), "_trying" in _read(swt))
-        sw.try_eq("Headset|EarPods", "Preamp: -3 dB\r\nFilter 1: ON PK Fc 1000 Hz Gain -3 dB Q 1\r\n", "Trial EQ", 5)
-        pid = sw.end_trial(keep=True)
-        rec2 = sw.record("Headset|EarPods")
-        kept_it = (sw.profile_name(pid), rec2["active"] == pid, sw.trial, os.path.exists(sw.trial_path()))
-        sw.try_eq("Headset|EarPods", "Preamp: -1 dB\r\n", "Second", 5)
-        sw.set_active("Headset|EarPods", before)
-        by_hand = (sw.trial, "_trying" in _read(swt), rec2["active"] == before)
-        sw.try_eq("Headset|EarPods", "Preamp: -1 dB\r\n", "Third", 5)
-        sw.trial["until"] = 0
-        # (the app's 1.5 s poll, with a stand-in for the app: what poll uses of it, the switcher and ending a trial)
-        app_mod.App.poll(type("A", (), {"sw": sw, "hotkey_problem": "", "onoff_problem": "",
-                                        "end_trial": staticmethod(lambda keep=False: sw.end_trial(keep))})())
-        # was selftest.py:562
-        check("devices: Try for 5 minutes plays the EQ on that device only (APO's file, the bar, the status), Keep it "
-              "makes it a profile switched on; a hand switch or the time up ends it; one left by a crash is gone at the "
-              "next start",
-              trying == (1, True, True, "5-min preview: Trial EQ") and after_crash == (False, False) and leftover.trial is None
-              and kept_it == ("Trial EQ", True, None, False) and by_hand == (None, False, True) and sw.trial is None
-              and "_trying" not in _read(swt), (trying, after_crash, kept_it, by_hand, sw.trial))
-    finally:  # (as the old check left it, line 567: the profile it kept removed)
-        if sw.trial:
-            sw.end_trial(False)
-        if pid:
-            sw.remove_profile(pid)
-        qapp.processEvents()
 
 
 def test_device_choices(set_up_window, check, qapp):
@@ -1260,7 +1217,7 @@ def test_use_on_device_and_the_tray_do_not_list_a_removed_device(devices_window,
     keys, others, _ = use_menu_order(sw)
     keys += others
     fake = types.SimpleNamespace(sw=sw, menu=QMenu(), win=win, on_onoff=lambda: None,
-                                 end_trial=lambda keep=False: None, quit=lambda: None)
+                                 quit=lambda: None)
     try:
         App.build_menu(fake)
         tray = [a.text() for a in fake.menu.actions()]

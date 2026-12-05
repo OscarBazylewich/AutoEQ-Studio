@@ -7,22 +7,18 @@ from helpers import paths
 
 
 def test_readme_words_of_update_and_the_filters(check):
-    # (2026-11-12: the message after Update names a maximum of 3 devices for each group; a device with an EQ for 5
-    # minutes or its EQ off to compare uses a change only after that)
+    # (2026-11-12: the message after Update names a maximum of 3 devices for each group; a device with its EQ off to
+    # compare uses a change only after that)
     with open(os.path.join(paths.PROJECT, "README.txt"), encoding="utf-8") as fh:
         text = " ".join(fh.read().split())
     check("readme: the On tick box disables a filter, and the message of Update has its rule",
           "the On tick box of the table disables a filter" in text
           and "(a maximum of 3 names for each group, and the number of other devices)" in text
           and "If Equalizer APO uses AutoEQ Studio, all other connected devices with Equalizer APO use the change "
-          "immediately." in text and "If you do not click Keep it, a device with an EQ for 5 minutes uses the change "
-          "when the EQ for 5 minutes stops. A device with its EQ off to compare uses the change when its EQ is on "
-          "again." in text
-          # (2026-11-12: Keep it makes the EQ for 5 minutes a new profile, so "unless you click Keep it" was said of
-          # the compare too. Then "after the 5 minutes" was not exact: Don't keep it stops it before that time, and
-          # the condition comes first)
-          and "or with its EQ off to compare, uses the change after that" not in text
-          and "uses the change after the 5 minutes" not in text, text[:0])
+          "immediately." in text and "A device with its EQ off to compare uses the change when its EQ is on again."
+          in text
+          # (2026-11-12: the condition comes first)
+          and "or with its EQ off to compare, uses the change after that" not in text, text[:0])
 
 
 def test_readme_words_of_a_graph_from_a_website(check):
