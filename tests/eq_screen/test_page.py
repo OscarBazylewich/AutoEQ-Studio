@@ -127,7 +127,7 @@ def test_symbols_beside_the_main_actions(eq_screen, check):
         return next((b for b in root.findChildren(QPushButton) if b.text() == text), None)
     want = {"Run": page.run_btn, "Find… by Target": named(page.target_box, "Find…"),
             "Add… by Target": named(page.target_box, "Add…"), "Find… by Measurement": named(page.measurement_box, "Find…"),
-            "Add… by Measurement": named(page.measurement_box, "Add…"), "Trace a graph image…": page.trace_btn,
+            "Add… by Measurement": named(page.measurement_box, "Add…"),
             "Hide previews": page.clear_prev_btn, "History…": page.hist_btn,
             "Save filters": named(page.result_box, "Save filters"),
             "Use on device": page.use_btn, "Copy": named(page.result_box, "Copy"),
@@ -136,7 +136,7 @@ def test_symbols_beside_the_main_actions(eq_screen, check):
             "Open the Saved EQs folder": named(page.result_box, "Open the Saved EQs folder")}
     missing = sorted(k for k, b in want.items() if b is None or b.icon().isNull())
     old = sorted(b.text() for b in page.findChildren(QPushButton) if b.text().startswith(("✎", "📌", "+ Add filter")))
-    check("look: Windows 11's symbols beside the main actions' words (Run, Find…, Add…, Trace image, History, Save "
+    check("look: Windows 11's symbols beside the main actions' words (Run, Find…, Add…, History, Save "
           "filters, Use on device…), the words kept; no text symbol left in their words (✎, 📌, “+ Add filter”)",
           not missing and not old, (missing, old))
 

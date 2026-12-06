@@ -21,7 +21,7 @@ def _ways(page, monkeypatch):
     img, _s = sample_image()
 
     def button():
-        page.trace_btn.click()
+        page.trace_act["measurement"].trigger()
 
     def paste():
         QApplication.clipboard().setImage(img.copy(0, 0, 1000, 700))

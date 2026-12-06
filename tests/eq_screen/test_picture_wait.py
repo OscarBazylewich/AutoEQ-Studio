@@ -2776,7 +2776,7 @@ def test_the_tracer_opens_with_the_focus_on_its_picture(eq_screen, flow, monkeyp
     tw = page.tracer
     seen["a picture pasted on Make an EQ"] = focus()
     closed()
-    page.trace_btn.click()
+    page.trace_act["measurement"].trigger()
     seen["Trace a graph image…, the tracer has a picture"] = focus()
     tw.remove_image()
     closed()
@@ -2956,7 +2956,7 @@ def test_trace_a_graph_image_during_the_read_keeps_the_selection(eq_screen, flow
     qt.pump(30)
     page.activateWindow()
     qt.pump(30)
-    page.trace_btn.click()
+    page.trace_act["measurement"].trigger()
     qt.pump(50)
     reading = tw.reading_graph
     qt.wait_for(lambda: not tw.reading_graph and tw.read_ok is not None, 20)
@@ -2985,13 +2985,13 @@ def test_the_tracer_in_front_again_keeps_the_focus_of_the_user(eq_screen, check)
         qt.pump(30)
         page.activateWindow()
         qt.pump(30)
-        page.trace_btn.click()
+        page.trace_act["measurement"].trigger()
         qt.pump(100)
         open_behind = QApplication.focusWidget() is box
         tw.close()
         qt.pump(30)
         page.activateWindow()
-        page.trace_btn.click()
+        page.trace_act["measurement"].trigger()
         qt.pump(100)
         after_close = QApplication.focusWidget() is tw.stage
     finally:
@@ -3118,7 +3118,7 @@ def test_after_remove_image_open_image_has_the_focus(eq_screen, dialogs, check):
         qt.pump(30)
         page.activateWindow()
         qt.pump(30)
-        page.trace_btn.click()
+        page.trace_act["measurement"].trigger()
         qt.pump(100)
         # (2026-11-15, the verifier of round 3: with no picture, the tracer that opens gives no focus, and Open image…
         # keeps it; without focus_picture's check of a picture, the empty picture took it, and Space did nothing.
@@ -3401,7 +3401,7 @@ def test_remove_image_no_keeps_no_record_of_the_dropped_load(eq_screen, flow, mo
                 qt.pump(30)
                 page.activateWindow()
                 qt.pump(30)
-                page.trace_btn.click()
+                page.trace_act["measurement"].trigger()
                 again = tw.isVisible()
             qt.pump(100)
             f = QApplication.focusWidget()

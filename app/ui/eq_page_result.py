@@ -424,6 +424,14 @@ class EqResult:
             self.set_way("auto", remember=False)
         self.draw_handles_again()
         self.kept_changed()
+        self.set_add_menus()
+
+    def set_add_menus(self):
+        """Add… of Target and of Measurement: a menu (its files, Trace a graph image…) while the feature Trace
+        shows, else the files at once."""
+        for add, menu in self.add_btns.values():
+            add.setMenu(menu if features.shown("trace") else None)
+            add.setToolTip("" if add.menu() else "Add from this PC")
 
     def show_filters(self):
         """The filters of the EQ shown (EDIT) in the editor, made again."""
@@ -449,15 +457,13 @@ class EqResult:
 
     def auto_name(self):
         run, r = self.current()
-        # ("<IEM> to <target> - manual 5f", or what it began from: "KZ ZSN - manual 5f")
+        # ("<IEM> to <target> - manual, 5 filters", or what it began from: "KZ ZSN - manual, 5 filters")
+        n = len(self.enabled_filters()) if self.EDIT or run.get("mode") == "manual" else r["n_filters"]
         if run.get("mode") == "manual":
             base = (f"{run['device']} to {run['target_name']}" if run.get("device") and run.get("target_name")
                     else run.get("source_name") or "New EQ")
-            return f"{base} - manual {len(self.enabled_filters())}f"
-        lay = next((l for l in self.meta.get("layouts", []) if l["key"] == r.get("layout") and l["key"] != "any"), None)
-        return file_base_name(run.get("device") or "EQ", run.get("target_name") or "target", lay["name"] if lay else "",
-                              run["mode"], len(self.enabled_filters()) if self.EDIT else r["n_filters"]) + \
-            (" edited" if self.EDIT and self.edited() else "")
+            return f"{base} - manual, {count_words(n)}"
+        return file_base_name(run.get("device") or "EQ", run.get("target_name") or "target", r.get("engine"), n) + (", edited" if self.EDIT and self.edited() else "")
 
     def save_filters(self):
         run, r = self.current()

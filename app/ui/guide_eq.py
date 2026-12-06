@@ -837,10 +837,11 @@ def eq_steps(page):
          + ([{"at": lambda: page.eqd_show, "say": "Below Measurement: a message if History has an EQ for it. "
                                                   "Show in History… opens these EQs"}]
             if page.eqd_show.isVisible() else [])},
-        {"chapter": "More", "title": "Do you have only an image of a graph?", "target": lambda: page.trace_btn,
-         "text": "Trace a graph image… turns an image of a graph into a measurement or a target. It has its "
-                 "own Guide, and you can also paste or drag an image on the window.",
-         "demo": [{"at": lambda: page.trace_btn, "say": "An image of a graph becomes a curve"}]},
+        {"chapter": "More", "title": "Do you have only an image of a graph?", "target": lambda: page.add_btns["measurement"][0],
+         "text": "Add… has Trace a graph image… in its menu. It turns an image of a graph into a measurement or "
+                 "a target. It has its own Guide, and you can also paste or drag an image on the window.",
+         "demo": [{"at": lambda: page.add_btns["measurement"][0],
+                   "say": "Add…, then Trace a graph image…: an image of a graph becomes a curve"}]},
         {"chapter": "More", "title": "Your devices", "target": lambda: win.nav["devices"], "top bar": True,
          "text": "Devices gives each playback device its EQ through Equalizer APO, and Profiles shows the EQs. "
                  "The EQ changes when a device becomes active, and Use on device puts a result there with one "

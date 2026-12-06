@@ -34,9 +34,9 @@ def test_editing_a_filter(eq_screen, chain, check):
     after = (page.chips["error"].text(), page.res_title.text(), page.name_edit.text(), page.pick_lab.text())
     chain.update(before=before, box=box)
     # was eq_checks.py:1542
-    check("ui: editing a filter: the error, the title (edited), the file name (… edited) and the line on how it sounds "
+    check("ui: editing a filter: the error, the title (edited), the file name (…, edited) and the line on how it sounds "
           "follow at once",
-          after[0] != before[0] and after[1].endswith("edited") and after[2] == before[1] + " edited"
+          after[0] != before[0] and after[1].endswith("edited") and after[2] == before[1] + ", edited"
           and (after[3].startswith("Edited: within ") and after[3].endswith(" dB)") or not run.get("pick_case")), (before, after))
 
 

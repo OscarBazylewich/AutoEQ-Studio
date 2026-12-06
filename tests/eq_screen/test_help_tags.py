@@ -147,10 +147,10 @@ def test_controls_without_a_tooltip(eq_screen, check):
     check("help: the tabs Automatic and Manual show no tooltip and keep their name",
           got["Automatic"] == ("", True, "") and got["Manual"] == ("", True, ""), got)
     adj = page.settings.adjust()
-    plain = {"Trace a graph image…": page.trace_btn, "History…": page.hist_btn, "Hide previews": page.clear_prev_btn,
+    plain = {"History…": page.hist_btn, "Hide previews": page.clear_prev_btn,
              "Show in History…": page.eqd_show, "Clear adjustments": adj.reset_btn}
     got = {n: (w.toolTip(), w.text()) for n, w in plain.items()}
-    check("help: Trace a graph image…, History…, Hide previews, Show in History… and Clear the adjustments show no "
+    check("help: History…, Hide previews, Show in History… and Clear the adjustments show no "
           "tooltip; their words name them (2026-11-27)",
           got == {n: ("", n) for n in plain}, got)
 

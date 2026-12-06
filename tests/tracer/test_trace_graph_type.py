@@ -655,7 +655,6 @@ def test_targets_that_change_while_the_tracer_is_open(eq_screen, monkeypatch, ch
     only when it opened or got a picture: with no target in the app, the list stayed off with "No target in the
     app", and the gray line and the box of the add button told to add a target first, after the user did that
     (2026-11-16). The same targets shown again change nothing in an open list."""
-    from PySide6.QtWidgets import QPushButton
     page = eq_screen.page
     had, active = list(page.inputs["targets"]), page.S["files"].get("active_target")
 
@@ -689,7 +688,7 @@ def test_targets_that_change_while_the_tracer_is_open(eq_screen, monkeypatch, ch
     # (Add… of the Target row of Make an EQ, with the sample targets; the tracer stays open)
     files = [os.path.join(paths.SAMPLES, "targets", n) for n in had]
     monkeypatch.setattr(QFileDialog, "getOpenFileNames", staticmethod(lambda *a, **k: (files, "")))
-    next(b for b in page.target_box.findChildren(QPushButton) if b.text() == "Add…").click()
+    page.add_btns["target"][1].actions()[0].trigger()
     qt.settle()
     came = look()
     # (the same targets shown again, as when the database lists come: the open list keeps the row that the arrow

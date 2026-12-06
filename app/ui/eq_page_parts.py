@@ -103,7 +103,7 @@ def update_row_words(fm, name, names, quoted=True):
     Update “name” (quoted; the name only in the submenu) and on_words(names), each cut to UPDATE_ROOM average
     characters of fm (the menu's QFontMetrics) with "…", so a long name doesn't make the menu wide (an automatic name
     of 68 characters made it 958 px, a name of 80 wider than a 1366 px screen). The name is cut in the middle (the
-    end, "… 10f", tells automatic names apart); in the on words only the first device's name is cut, at its end, so
+    end, "… 10 filters", tells automatic names apart); in the on words only the first device's name is cut, at its end, so
     "and 1 more device" stays (cut at the end of the words, a usual Windows name such as "Speakers (Realtek(R) High
     Definition Audio)" took the count away). Returns (the row's first text, its on words, True when the name was cut)."""
     room = fm.averageCharWidth() * UPDATE_ROOM
@@ -376,12 +376,10 @@ class NameCombo(SearchCombo):
         return self._without_placeholder(super().minimumSizeHint())
 
 
-def file_base_name(device, target, layout_name, mode, n):
-    """"<IEM> to <target> - <layout or method> <n>f" (AutoEQ Local's export.js fileBaseName)."""
-    what = layout_name.replace(" / ", ", ") if layout_name else {"site_single": "website AutoEQ",
-                                                                 "site_sweep": "website AutoEQ", "best_fit": "best fit",
-                                                                 "manual": "manual"}.get(mode, "EQ")
-    return f"{device} to {target} - {what} {n}f"
+def file_base_name(device, target, engine, n):
+    """A result's own name: "<IEM> to <target> - 8 filters", or "- 10 bands" for a graphic EQ (the user,
+    2026-12-05: no method and no "8f")."""
+    return f"{device} to {target} - {count_words(n, engine)}"
 
 
 class Notices(QObject):

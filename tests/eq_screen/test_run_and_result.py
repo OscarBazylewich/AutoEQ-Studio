@@ -42,10 +42,40 @@ def test_file_name_is_autoeq_locals(eq_screen, chain, check):
     page = eq_screen.page
     run, r = chain["run"], chain["r"]  # (the Run button's result)
     # was eq_checks.py:1569
-    check("ui: the result's file name is AutoEQ Local's (<IEM> to <target> - <method> <n>f)",
-          page.name_edit.text() == file_base_name(run["device"], run["target_name"], "", run["mode"], r["n_filters"])
-          and file_base_name("A", "B", "Poweramp / Poweramp Equalizer", "best_fit", 5) == "A to B - Poweramp, Poweramp Equalizer 5f",
-          page.name_edit.text())
+    check("ui: the result's own name is <IEM> to <target> - <n> filters; a graphic EQ's says bands (no method, no "
+          "“5f”)",
+          page.name_edit.text() == f"{run['device']} to {run['target_name']} - {r['n_filters']} filters"
+          and file_base_name("A", "B", None, 1) == "A to B - 1 filter"
+          and file_base_name("A", "B", "graphic", 10) == "A to B - 10 bands", page.name_edit.text())
+
+
+def test_add_has_trace_in_its_menu(eq_screen, monkeypatch, check):
+    from ui import features
+    page, sw = eq_screen.page, eq_screen.page.sw
+    opened, asked = [], []
+    monkeypatch.setattr(type(page), "open_trace", lambda self: opened.append(1))
+    monkeypatch.setattr(type(page), "add_files", lambda self, kind: asked.append(kind))
+    got = {}
+    for kind, (add, menu) in page.add_btns.items():
+        got[kind] = (add.menu() is menu, [a.text() for a in menu.actions()], add.toolTip())
+        menu.actions()[0].trigger()
+        menu.actions()[1].trigger()
+    check("add: with the feature Trace in sight, Add… of Target and of Measurement is a menu: From this PC… (the "
+          "files of that row) and Trace a graph image… (the tracer)",
+          got == {k: (True, ["From this PC…", "Trace a graph image…"], "") for k in ("target", "measurement")}
+          and asked == ["target", "measurement"] and len(opened) == 2, (got, asked, opened))
+    try:
+        features.choose(sw, "simple")
+        del asked[:]
+        plain = {k: (add.menu() is None, add.toolTip()) for k, (add, _m) in page.add_btns.items()}
+        for add, _m in page.add_btns.values():
+            add.click()
+        check("add: with Trace hidden, Add… has no menu and opens the files of its row at once",
+              plain == {k: (True, "Add from this PC") for k in ("target", "measurement")}
+              and asked == ["target", "measurement"], (plain, asked))
+    finally:
+        features.choose(sw, "advanced")
+    check("add: the menu is back with the feature", all(add.menu() is m for add, m in page.add_btns.values()), "")
 
 
 def test_runs_this_session_chosen_again(eq_screen, chain, check):

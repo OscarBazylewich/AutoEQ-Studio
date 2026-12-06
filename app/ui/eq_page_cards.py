@@ -1,6 +1,6 @@
 """Make an EQ's cards (a part of EqPage, ui/eq_page.py): the page laid out once the EQ part has opened, top to
 bottom (the UI audit, 2026-11-08): Target and Measurement in one card (a row each, Find…, Add…, the Target's
-Adjust…), the graph (its title, Trace a graph image…, History…, View, Y range, Channels, Hide previews), EQ method
+Adjust…), the graph (its title, History…, View, Y range, Channels, Hide previews), EQ method
 (Your EQ app, then the tabs Automatic and Manual: Settings to try, or Start from, with Name and
 Filters for Pasted filters; then the rows that open, Settings and More settings (ui/eq_settings.py); then Calculate,
 or Start (Import an EQ file… for An EQ file) and, for An empty EQ, Add filter), Your result (its numbers, the
@@ -110,12 +110,6 @@ class EqCards:
         head.addWidget(self.graph_title, 1)
         self.chip_noeq = label("", "chip", wrap=False)
         head.addWidget(self.chip_noeq, 0, Qt.AlignVCenter)  # (its own height: a value, not a button)
-        # (each opens a window: "…", and the tracer's own words, as Find…'s, UI-RULES 11 and 16)
-        self.trace_btn = QPushButton("Trace a graph image…")
-        icons.put(self.trace_btn, "trace")
-        self.trace_btn.clicked.connect(self.open_trace)
-        head.addWidget(self.trace_btn)
-        features.gate(self.trace_btn, "trace")
         self.hist_btn = QPushButton("History…")
         icons.put(self.hist_btn, "history")
         self.hist_btn.clicked.connect(lambda: self.open_history(False))
@@ -296,11 +290,20 @@ class EqCards:
         find.setToolTip("Search local files and online databases")
         find.clicked.connect(lambda _=False, k=kind: self.find(k))
         row.addWidget(find)
+        if not hasattr(self, "add_btns"):
+            self.add_btns, self.trace_act = {}, {}
         add = QPushButton("Add…")
         icons.put(add, "add")
-        add.setToolTip("Add from this PC")
-        add.clicked.connect(lambda _=False, k=kind: self.add_files(k))
+        add.clicked.connect(lambda _=False, k=kind, b=add: b.menu() is None and self.add_files(k))
         row.addWidget(add)
+        # (the user, 2026-12-05: a trace makes a target or a measurement, so its command is here, not at the graph's
+        # title. The menu is on the button only while the feature Trace shows: with it hidden, Add… opens the files)
+        menu = QMenu(add)
+        menu.addAction("From this PC…").triggered.connect(lambda _=False, k=kind: self.add_files(k))
+        self.trace_act[kind] = menu.addAction("Trace a graph image…")
+        self.trace_act[kind].triggered.connect(lambda _=False: self.open_trace())
+        self.add_btns[kind] = (add, menu)
+        self.set_add_menus()
         if kind == "measurement":
             # (room as wide as the Target's Adjust… after Add…, so that the two drop-downs end at one x at every
             # width: the Measurement's went on 105 px further; a code review, 2026-11-10)

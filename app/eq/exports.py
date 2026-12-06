@@ -456,8 +456,8 @@ NAME_MAX = 110  # characters for a file's name before " - GraphicEQ.txt" etc. (w
 
 
 def file_base(name, max_len=NAME_MAX):
-    """A Windows-safe file name part. When too long, the last " - " part (the method and filter count: "best fit
-    10f") stays whole and the rest (device and target) is shortened at a word, marked with "…"."""
+    """A Windows-safe file name part. When too long, the last " - " part (the filter count: "10
+    filters") stays whole and the rest (device and target) is shortened at a word, marked with "…"."""
     name = textfile.safe_name(name, "EQ", max_len=10 ** 6)
     if len(name) <= max_len:
         return name

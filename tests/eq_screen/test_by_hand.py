@@ -52,7 +52,7 @@ def test_start_empty_and_add_a_filter(eq_screen, check):
           "from, a line saying how to add one, Listen there); Add filter adds one, the numbers and the name following",
           empty[0] == "manual" and empty[1] == "Manual" and not empty[2] and not empty[3] and empty[4].startswith("No filters yet. Double-click the EQ graph or click Add filter.")
           and empty[5] == [] and empty[6] and empty[7] and len(page.EDIT) == 1 and page.chips["error"].text().startswith("Error")
-          and page.name_edit.text().endswith(" - manual 1f") and "edited" in page.res_title.text(),
+          and page.name_edit.text().endswith(" - manual, 1 filter") and "edited" in page.res_title.text(),
           (empty, page.chips["error"].text(), page.name_edit.text()))
 
 

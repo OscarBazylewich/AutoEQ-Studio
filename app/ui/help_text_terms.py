@@ -232,7 +232,7 @@ TERMS = [{'title': 'Curves and sound',
                      'title': 'Trace a graph image',
                      'body': ['It changes an image of a frequency response graph into curve files. It reads the '
                               'axes, follows a curve by its color, and saves it as a measurement or a target. '
-                              'Trace a graph image… (near the title of the graph) opens it. Drag, paste or open a '
+                              'Trace a graph image… (in the menu of Add…) opens it. Drag, paste or open a '
                               'image there. Its window also has a Guide. Find… also opens it for an entry that the '
                               'app cannot download.'],
                      'see': ['compensated', 'measurement']}]},
@@ -530,7 +530,7 @@ QUESTIONS = [{'id': 'q-error',
               'see': ['load-eq', 'eq-app', 'file-formats']},
              {'id': 'q-graph',
               'q': 'You have only an image of a graph. Can you use it?',
-              'body': ['Yes. Click Trace a graph image… (near the title of the graph). Drag, paste or open the '
+              'body': ['Yes. Click Trace a graph image… (in the menu of Add…). Drag, paste or open the '
                        'image there. It reads the axes, follows the curve and saves it as a measurement or a '
                        'target.'],
               'see': ['tracer']},

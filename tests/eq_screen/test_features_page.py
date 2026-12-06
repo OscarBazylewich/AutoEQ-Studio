@@ -27,7 +27,7 @@ def all_features_after(eq_screen):
 
 def _gated(page):
     st, L = page.settings, page.listen
-    return {"Trace a graph image…": page.trace_btn, "History…": page.hist_btn, "View": page.view_combo,
+    return {"History…": page.hist_btn, "View": page.view_combo,
             "Y range": page.yrange_combo, "All results…": page.all_btn,
             "Settings": st.fold,
             "More settings": st.adv, "Adjust…": st.adjust_btn, "Automatic": page.way_btns["auto"],
@@ -65,7 +65,7 @@ def test_simple_hides_the_less_used_parts_and_advanced_shows_them(eq_screen, che
     features.choose(sw, "custom", ["handles", "history"])
     qt.pump(120)
     check("features: Custom shows the ticked features only (the handles and History…)",
-          len(page._handles) == handles and page.hist_btn.isVisible() and not page.trace_btn.isVisible(),
+          len(page._handles) == handles and page.hist_btn.isVisible() and page.add_btns["target"][0].menu() is None,
           len(page._handles))
     features.choose(sw, "advanced")
     qt.pump(120)

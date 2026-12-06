@@ -245,8 +245,8 @@ One column, from the top to the bottom:
   If the active device has its EQ on (Devices), you also hear that EQ: Listen tells you, with "Disable it".
 
 
-TRACE A GRAPH (Trace a graph image…, near the title of the graph)
------------------------------------------------------------------
+TRACE A GRAPH (Trace a graph image…, in the menu of Add…)
+----------------------------------------------------------
 If the measurement of an IEM or headphone is only an image, use the tracer. The image can be a data sheet, or a
 screenshot from a website. Open, drag or paste (Ctrl+V) the image, and it becomes a measurement or a target. If you
 paste or drag an image on Make an EQ, the tracer also opens with it. The tabs 1 Axes, 2 Trace and 3 Save show one
