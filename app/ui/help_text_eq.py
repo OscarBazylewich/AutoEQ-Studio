@@ -337,7 +337,15 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': 'res.preamp',
                            'title': 'Pre-amp',
                            'body': ['How much this EQ must decrease the volume, to prevent clipping from its gains. '
-                                    'You set it in your EQ app. Most saved files include it.']},
+                                    'You set it in your EQ app. Most saved files include it.',
+                                    'It is the highest point of all the filters together. Filters that boost the '
+                                    'same frequencies add up, so it can be more than the largest gain.']},
+                          {'key': 'res.measurement',
+                           'title': 'A result and its measurement',
+                           'body': ['A calculated EQ shows only with the measurement that it was made for. If you '
+                                    'select another measurement, the EQ leaves Your result and the graph.',
+                                    'Select the first measurement again, and the EQ is back, with your changes to '
+                                    'its filters. A manual EQ stays, because it is for no measurement.']},
                           {'key': 'res.maxq',
                            'title': 'Maximum Q',
                            'body': ['The highest Q of the filters. Above about 5, a filter is sensitive to the '

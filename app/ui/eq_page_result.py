@@ -286,6 +286,10 @@ class EqResult:
             self.run_result = run
             self.name_edit.clear()
             self.show_result(run["_sel"] if run.get("_sel") is not None else run["pick"])  # (result 0 is a result)
+            if run.get("_edit"):  # (its filters as you left them when another measurement took it off the card)
+                self.EDIT = run.pop("_edit")
+                self.editor.rebuild()
+                self.live_update()
             if run.pop("_history_due", False):  # (calculated while a manual EQ was on the card: _poll_job)
                 self.add_to_history(False)
             return
@@ -298,6 +302,28 @@ class EqResult:
             self.listen.hide()
         self.listen.refresh()
         self.draw()
+
+    def follow_measurement(self, name):
+        """Another measurement is selected (name: the one whose curves just came). A calculated EQ belongs to the
+        measurement it was made for: on another IEM or headphone, "With the EQ" and the error were that EQ on the
+        wrong one (the user, 2026-12-06). So the card shows the last EQ of this session that was calculated for
+        this measurement, or none; the EQ taken off stays in the session's runs, with your changes to its filters,
+        and comes back when its measurement is selected again. An EQ by hand stays: it is tied to no measurement.
+        Only a change of the measurement does this, not an EQ that you open from EQs that you made or History."""
+        before, self._shown_for = getattr(self, "_shown_for", None), name
+        run = self.run_result
+        if before is None or before == name or run is not None and (run.get("mode") == "manual"
+                                                                    or run.get("device") == name):
+            return
+        mine = next((x for x in reversed(self.session_runs)
+                     if x.get("mode") != "manual" and x.get("device") == name), None)
+        if run is None and mine is None:
+            return
+        if run is not None and self.EDIT and self.edited():
+            run["_edit"] = [dict(f) for f in self.EDIT]
+        self.show_run(mine)
+        if run is not None and mine is None:
+            self.status(f"EQ for “{run.get('device')}” hidden. Select that measurement to show it again.")
 
     def remove_run(self):
         """Remove: the run shown off this session's runs, with Undo in the window's line (UI-RULES 20: an EQ by hand

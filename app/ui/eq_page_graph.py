@@ -101,6 +101,7 @@ class EqGraph:
             self.refresh_auto()
             return
         self.curves = c
+        self.follow_measurement(c["name"])  # (the result shown is one made for this measurement, or none)
         self.graph_title.set_pair(c["name"], c["target_name"])  # ("A  →  B", or B under A on a narrow window)
         self.rig_note = ((c.get("rig") or {}).get("text") or "") if isinstance(c.get("rig"), dict) else ""
         set_note(self.graph_note, self.rig_note)

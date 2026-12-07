@@ -203,6 +203,9 @@ One column, from the top to the bottom:
 - Your result:
     - The error, the pre-amp, the maximum gain and the maximum Q.
     - "EQs that you made": open a different EQ that you made.
+    - A calculated EQ shows only with the measurement that it was made for. If you select another measurement, the
+      EQ leaves Your result and the graph. Select the first measurement again, and it is back, with your changes.
+      A manual EQ stays.
     - "Number of filters": the best result for each number of filters. For FxSound, the list has one result for
       each band count ("10 bands"). "All results…" shows each result that the app tried, with a grid of the error
       for each filter count and maximum Q (not for FxSound).
