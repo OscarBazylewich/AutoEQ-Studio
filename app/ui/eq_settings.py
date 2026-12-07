@@ -453,6 +453,19 @@ class EqSettings:
     def your_values(self):
         return self.page.S["auto"].setdefault("manual", [])
 
+    def plain_froms(self):
+        """The "from" boxes that the automatic settings do not fill, of a range whose "to" they do (Fit range,
+        Filters from, Q from): the range has one "default" for its two boxes, so a changed "from" says "custom ↺"
+        too, and ↺ gives it its default value (the user, 2026-12-06: "default" stayed after 20 Hz became 60 Hz)."""
+        return [a for form in self.forms() for a, b in form.pairs().items()
+                if not self.is_auto_path(a) and self.is_auto_path(b)]
+
+    def default_of(self, path):
+        return self.eq_settings.get_path(self.eq_settings.DEFAULTS, path)
+
+    def changed_froms(self):
+        return [p for p in self.plain_froms() if self.get(p) != self.default_of(p)]
+
     def changed(self, path, value):
         """A valid value set in a box: into the settings, yours (when the automatic settings fill it), its side
         effects (settings.js onSettingSideEffects), then saved, and the curves or the automatic settings again."""
@@ -468,7 +481,11 @@ class EqSettings:
     def make_auto(self, path):
         S = self.page.S
         S["auto"]["manual"] = [p for p in self.your_values() if p != path] if path else []
-        self.page.changed()
+        # (a "from" box with its "custom ↺" clicked, or all of them with Revert to defaults: its default value)
+        back = [p for p in self.changed_froms() if path in (None, p)]
+        for p in back:
+            self.eq_settings.set_path(S, p, self.default_of(p))
+        self.page.changed(curves=any(p.startswith(k) for p in back for k in CURVE_KEYS))
         self.page.refresh_auto()
         self.refresh()
 
@@ -495,8 +512,11 @@ class EqSettings:
         forms = self.forms()
         seen = [p for p in mine if any(f.applies(p) for f in forms)
                 or not hand and not any(p in f.fields for f in forms)]
-        self.revert_btn.setEnabled(on and bool(seen))
+        froms = self.changed_froms()
+        self.revert_btn.setEnabled(on and bool(seen or [p for p in froms if any(f.applies(p) for f in forms)]))
         tags = {p: ("yours" if p in mine else "auto") for p in self.auto_paths} if on else {}
+        if on:
+            tags.update({p: ("yours" if p in froms else "auto") for p in self.plain_froms()})
         for form in self.forms():
             form.refresh(tags, why=why)
         if self._adjust is not None:  # (not made yet: adjust() shows the values as it makes it)

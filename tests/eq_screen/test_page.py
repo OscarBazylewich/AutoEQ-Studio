@@ -344,6 +344,44 @@ def test_your_eq_app_placeholder(eq_screen, check):
           "or not sure”", marks == [True, False, True], marks)
 
 
+def test_a_changed_from_box_says_custom(eq_screen, check):
+    # (the user, 2026-12-06: Fit range's "from" changed to 60 Hz and the range still said "default": only its "to"
+    # is an automatic setting. The same for Filters from and Q from in More settings)
+    page = eq_screen.page
+    st = page.settings
+    kept = (json.loads(json.dumps(page.S)), page.auto)
+    rows = {"scoring.band_hz.0": (st.form, 60), "best_fit.freq_range.0": (st.adv_form, 40),
+            "best_fit.q_min": (st.adv_form, 0.7)}
+    seen = {}
+    try:
+        st.auto_switched(True)
+        page.refresh_auto()
+        st.make_auto(None)
+        froms = sorted(st.plain_froms())
+        for path, (form, value) in rows.items():
+            f = form.fields[path]
+            was = st.get(path)
+            before = (f.tag.text(), f.tag.isHidden(), st.revert_btn.isEnabled())
+            st.changed(path, value)
+            after = (f.tag.text(), f.tag.isHidden(), f.tag.isEnabled(), f.tag.toolTip(), st.revert_btn.isEnabled())
+            f.tag.click()
+            back = (st.get(path) == was, f.tag.text(), f.tag.isHidden())
+            st.changed(path, value)
+            st.make_auto(None)  # (Revert to defaults)
+            seen[path] = (before, after, back, st.get(path) == was, st.revert_btn.isEnabled())
+    finally:
+        page.S.clear()
+        page.S.update(kept[0])
+        page.auto = kept[1]
+        page.changed(curves=True)
+        st.refresh()
+    good = (("default", True, False), ("custom ↺", False, True, "Click to revert to default", True),
+            (True, "default", True), True, False)
+    check("settings: the “from” box of Fit range, Filters from and Q from says “custom ↺” once it is not its default "
+          "value (the range has one “default” while both are); ↺ and Revert to defaults give it its default value "
+          "again", froms == sorted(rows) and all(v == good for v in seen.values()), (froms, seen))
+
+
 def test_no_automatic_settings_tick_box(eq_screen, check):
     st = eq_screen.page.settings
     from PySide6.QtWidgets import QCheckBox

@@ -667,6 +667,10 @@ class Form(QWidget):
                 if whole is not None:  # (a section whose rows all may hide: hidden with them, its heading too)
                     self.rows.append(([sec], whole))
 
+    def pairs(self):
+        """The form's "from … to" pairs: {the path of the "from" box: the path of the "to" box}."""
+        return {a.path: b.path for a, b in {id(f): f._pair for f in self.fields.values() if f._pair}.values()}
+
     def applies(self, path):
         """The form has a box for this setting, and its row shows now (its show predicate)."""
         show = self._show_of.get(path)
