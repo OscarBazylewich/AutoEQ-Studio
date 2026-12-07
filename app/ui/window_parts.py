@@ -2,11 +2,12 @@
 so each kind of thing is done one way everywhere (.claude\\notes\\UI-RULES.md): fit_to_screen, MessageLine, Footer,
 dialog_band, ask_text, focused_button, enter_presses, EmptyText, scroll_bar_in_margin, ScreenArea; and glyph_label,
 warning_card, muted, profile_line, not_opened (the message in the place of Make an EQ when it could not open)."""
-from PySide6.QtCore import QEvent, QObject, QSize, Qt, QTimer
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QWidget
+from PySide6.QtCore import QEvent, QObject, QRect, QSize, Qt, QTimer
+from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QLayout, QPushButton, QScrollArea, QSizePolicy,
+                               QWidget)
 
 import paths
-from ui import theme
+from ui import own_items, theme
 
 SAID_MS, UNDO_MS = 6000, 20000  # (how long a message line keeps what it says at least; with Undo beside it, longer)
 READ_MS = 70  # (and as long as its words take to read: about this long a letter; 30 words, about 12 s)
@@ -354,6 +355,78 @@ def scroll_bar_in_margin(area, layout, side=14):
             layout.setContentsMargins(m.left(), m.top(), right, m.bottom())
     bar.rangeChanged.connect(follow)
     follow()
+
+
+class CardColumns(QLayout):
+    """A screen's cards in two columns while the width holds them, else in one (the Settings screen: in one column
+    of 900 px its cards left the right half of a wide window empty; the user, 2026-12-06). In two columns the cards
+    go in rows of two, left then right, and the two of a row are equally high (two columns of their own heights
+    ended far apart and did not look good: the user). So the cards keep their sequence, and the Tab sequence with it.
+    Each column is at most WIDE px wide, at the left (a card's buttons far from its words on a very wide window: the
+    UI audit, 2026-11-08). Its smallest width is one column's, so the window's smallest width stays; it says how high
+    it is at a width (height for width)."""
+    WIDE, TWO = 900, 440  # (a column's most; two columns from 2 × TWO px and the gap: a card's rows fit in 440 px)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._items = own_items(self)
+        self.setContentsMargins(0, 0, 0, 0)
+
+    def addItem(self, item):
+        self._items.append(item)
+
+    def count(self):
+        return len(self._items)
+
+    def itemAt(self, i):
+        return self._items[i] if 0 <= i < len(self._items) else None
+
+    def takeAt(self, i):
+        return self._items.pop(i) if 0 <= i < len(self._items) else None
+
+    def expandingDirections(self):
+        return Qt.Orientation.Horizontal
+
+    def hasHeightForWidth(self):
+        return True
+
+    def _shown(self):
+        return [it for it in self._items if not it.isEmpty()]  # (a hidden card takes no room)
+
+    def rows(self, width):
+        """([the cards of each row], a card's width) at this width: rows of two cards, or of one."""
+        shown, gap = self._shown(), self.spacing()
+        need = max((it.minimumSize().width() for it in shown), default=0)
+        if len(shown) > 1 and width >= 2 * max(self.TWO, need) + gap:
+            return [shown[i:i + 2] for i in range(0, len(shown), 2)], min((width - gap) // 2, self.WIDE)
+        return [[it] for it in shown], min(width, self.WIDE)
+
+    def _place(self, rect, test):
+        rows, wide = self.rows(rect.width())
+        gap, y = self.spacing(), rect.y()
+        for row in rows:
+            high = max(it.heightForWidth(wide) if it.hasHeightForWidth() else it.sizeHint().height() for it in row)
+            if not test:
+                for k, it in enumerate(row):
+                    it.setGeometry(QRect(rect.x() + k * (wide + gap), y, wide, high))
+            y += high + gap
+        return max(0, y - gap - rect.y())
+
+    def heightForWidth(self, width):
+        return self._place(QRect(0, 0, width, 0), True)
+
+    def sizeHint(self):
+        wide = max((it.sizeHint().width() for it in self._shown()), default=0)
+        return QSize(wide, self.heightForWidth(wide))
+
+    def minimumSize(self):
+        shown = self._shown()
+        return QSize(max((it.minimumSize().width() for it in shown), default=0),
+                     max((it.minimumSize().height() for it in shown), default=0))
+
+    def setGeometry(self, rect):
+        super().setGeometry(rect)
+        self._place(rect, False)
 
 
 class ScreenArea(QScrollArea):

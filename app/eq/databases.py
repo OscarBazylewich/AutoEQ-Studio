@@ -1020,8 +1020,8 @@ def download(item_id, count_points):
                 break
     if not got:
         if net.offline():  # (no copy from before on this PC, and the app may not go online for it)
-            raise net.Offline(f"No local copy of {it['name']} from {it['site']}, and you're offline. Switch to Online "
-                              "(top right) to download it.")
+            raise net.Offline(f"No local copy of {it['name']} from {it['site']}, and you're offline. Untick Offline "
+                              "in Settings to download it.")
         # (a graph page that refused each address: list only from now on, and this Use goes on with the trace)
         if "url" not in it["ref"] and answers and all(a in REFUSED for a in answers):
             _learn_refusal(it["site_url"])

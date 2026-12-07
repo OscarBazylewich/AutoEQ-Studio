@@ -558,5 +558,5 @@ QUESTIONS = [{'id': 'q-error',
                        'installed it. If you started it from its folder, they are in its data folder. The downloaded '
                        'curves are in AppData\\Local\\AutoEQ Studio (its downloads folder).',
                        'The app downloads only two kinds of data. These are the lists of the databases and the curves '
-                       'that you use or show as a preview. When Online (top right) is off, it does not download data.'],
+                       'that you use or show as a preview. When Offline is ticked in Settings, it does not download data.'],
               'see': ['databases']}]

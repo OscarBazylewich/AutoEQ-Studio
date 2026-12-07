@@ -212,18 +212,15 @@ def test_a_profile_taken_off_a_device_comes_back_with_undo(devices_window, qapp,
           and "Can't undo" in gone, (off, back, before, gone))
 
 
-def test_online_offline_one_width(devices_window, online, check):
-    import net
+def test_top_bar_has_no_online_button(devices_window, check):
+    # (the user, 2026-12-06: Online, a green toggle after Help, was the one green button of the app, and Settings has
+    # the tick box Offline for the same thing)
+    from PySide6.QtWidgets import QPushButton
     win = devices_window.win
-    qt.pump(30)
-    on = win.online_btn.geometry()
-    win.online_btn.click()
-    qt.pump(30)
-    off = (win.online_btn.geometry(), net.offline())
-    win.online_btn.click()
-    qt.pump(30)
-    check("window: Online / Offline is as wide either way, its words whole (the buttons beside it stay put as it's "
-          "switched)", off == (on, True) and win.online_btn.width() >= win.online_btn.sizeHint().width(), (on, off))
+    words = [b.text() for b in win.topbar.findChildren(QPushButton) if b.text()]
+    check("window: the top bar has the screens, Guide and Help, and no Online button",
+          words == ["Make an EQ", "Devices", "Profiles", "Settings", "Guide", "Help"]
+          and not hasattr(win, "online_btn"), words)
 
 
 def test_the_banners_website_offline_said_in_the_line(devices_window, monkeypatch, check):
@@ -245,7 +242,7 @@ def test_the_banners_website_offline_said_in_the_line(devices_window, monkeypatc
     check("window: the banner's Get Equalizer APO is plain, with its symbol (a notice's action), and stays on while "
           "offline: clicked, it says so in a bubble, nothing opened",
           net.offline() and look == ("Get Equalizer APO", True, False, None) and opened == []
-          and said == "Offline: switch to Online to open websites", (look, said, opened))
+          and said == "Offline: untick Offline in Settings to open websites", (look, said, opened))
 
 
 def test_settings_hotkeys_lined_up_as_a_form(devices_window, check):

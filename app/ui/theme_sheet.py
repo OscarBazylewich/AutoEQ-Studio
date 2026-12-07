@@ -118,8 +118,8 @@ def buttons(t, img):
 
 def top_bar(t, img):
     """The top bar: its screens' buttons (nav=true: the one shown has the accent's bar under it; the same look for the
-    tabs in a card, flush=true: their words start at the left edge of the labels under them, the UI audit), Online
-    (online=true: filled while on), the bar itself (clear, on the window's background or its Mica, as Windows 11's
+    tabs in a card, flush=true: their words start at the left edge of the labels under them, the UI audit),
+    the bar itself (clear, on the window's background or its Mica, as Windows 11's
     own), the lines between its groups (vline=true), and Minimize, Maximize and Close at its right end (it is the title bar:
     ui\\titlebar.py; Close red when the pointer is on it, as Windows 11's; Maximize's look set by the native part
     while the pointer is on it, nc="hover" / "down", as Windows then sends the window no mouse events)."""
@@ -132,8 +132,6 @@ def top_bar(t, img):
         background-image: url({img['pill_h']}); background-position: bottom center; background-repeat: no-repeat; }}
     QPushButton[nav="true"]:checked:hover {{ background-color: {t['subtle_hover']}; }}
     QPushButton[nav="true"][flush="true"] {{ padding-left: 0px; padding-right: 0px; }}
-    QPushButton[online="true"] {{ border-radius: 14px; padding: 4px 12px; }}
-    QPushButton[online="true"]:checked {{ background: {t['pill']}; color: {t['good']}; border-color: {t['good']}; }}
     QFrame[topbar="true"] {{ background: transparent; border: none; }}
     QFrame[vline="true"] {{ background: {t['stroke']}; border: none; }}
     QToolButton#caption_min, QToolButton#caption_max, QToolButton#caption_close {{ background: transparent;

@@ -16,6 +16,7 @@ HELP_DEVICES = {'#dev-check': ['', 'q-applies'],
  '#onoff-hotkey': ['Active device; works in all apps', 'match-loudness'],
  '#onoff-matched': ['', 'match-loudness'],
  '#profiles-matched': ['', 'match-loudness'],
+ '#offline': 'Stops every connection to the internet',
  '#features': 'Shows the basic steps, all features, or your selection',
  '#features-select': 'Shows or hides each feature',
  '#features-defaults': 'Hidden features work with their default values, and your values come back when they show'}
@@ -91,6 +92,13 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'EQ, with no other change. This is for each “off”: the on/off hotkey, Off in '
                                          'Devices, the tray and the Next EQ hotkey. Off in Devices uses the EQ that the '
                                          'device had on last, and the line below Off shows the pre-amp.']},
+                               {'key': '#offline',
+                                'title': 'Offline',
+                                'body': ['When this box has a tick, the app does not connect to the internet. '
+                                         'It uses only the data on this PC: your files, the curves that you '
+                                         'downloaded, and the database lists that it has.',
+                                         'The app does not download data, and the links to websites do not '
+                                         'open. The EQs of your devices change as usual.']},
                                {'key': '#features',
                                 'title': 'Features',
                                 'body': ['Selects how much of the app shows. Simple shows the usual steps: select '

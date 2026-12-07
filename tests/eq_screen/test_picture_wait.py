@@ -318,7 +318,7 @@ def test_offline(eq_screen, flow, monkeypatch, check):
     monkeypatch.setattr(net, "offline", lambda: True)
     wait, opened = _use(flow)
     check("website flow: offline, nothing opens, no wait window, and the line says how to go online",
-          not opened and wait is None and _said(pk).startswith("Offline:") and "switch to Online" in _said(pk)
+          not opened and wait is None and _said(pk).startswith("Offline:") and "untick Offline in Settings" in _said(pk)
           and pk.isVisible(), (opened, _said(pk)))
 
 

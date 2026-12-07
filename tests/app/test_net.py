@@ -27,9 +27,9 @@ def test_offline_nothing_fetched(check):
         r = service.call("/api/db/download", {"id": "x", "settings": {}})
     # was eq_checks.py:1305
     check("studio: offline, nothing is fetched from the internet (said plainly, before any connection)",
-          was_offline and said == "Offline. Switch to Online to download." and isinstance(r, dict)
-          and _check_says(None) == "Offline. Switch to Online to download."
-          and _check_says("The list") == "The list: Offline. Switch to Online to download.", (was_offline, said, r))
+          was_offline and said == "Offline. Untick Offline in Settings to download." and isinstance(r, dict)
+          and _check_says(None) == "Offline. Untick Offline in Settings to download."
+          and _check_says("The list") == "The list: Offline. Untick Offline in Settings to download.", (was_offline, said, r))
 
 
 def _check_says(what):

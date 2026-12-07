@@ -368,7 +368,7 @@ def test_offline_line_in_the_middle_of_the_list(eq_screen, check):
         qt.close(src)
         net.set_offline(was_off)
     check("sources: offline, Add a database's empty list says so in its middle (UI-RULES 21)",
-          seen["text"] == "Offline: go online to browse squig.link's list" and seen["shown"]
+          seen["text"] == "Offline: untick Offline in Settings to browse squig.link's list" and seen["shown"]
           and seen["list's height"] > 300 and abs(seen["line's middle"] - seen["list's middle"]) <= 2, seen)
 
 

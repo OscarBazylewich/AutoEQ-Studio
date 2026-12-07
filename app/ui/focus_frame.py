@@ -386,7 +386,7 @@ class FocusFrame(QObject):
             ring.stackUnder(above)
         else:
             ring.raise_()
-        ring.radius = (w.height() + 2 * MARGIN) / 2 if w.property("online") or w.property("tag") else RADIUS
+        ring.radius = (w.height() + 2 * MARGIN) / 2 if w.property("tag") else RADIUS
         ring.side = self.side_margin(w, ring)
         self.place()
 

@@ -37,7 +37,7 @@ An installed copy keeps none of your files in the program folder (an update repl
                                      are missing)
 At the first start, the app puts the sample IEM and target in their folders. An installed copy starts with no data.
 To move all your data from a copy that you started from its folder:
-  1. In that copy, save a backup (Settings > Backup).
+  1. In that copy, save a backup (Settings > Your files).
   2. In the installed copy, load that backup.
 Update: start a newer Setup. It closes AutoEQ Studio first (or tells you to close it), and keeps your files and
 settings.
@@ -77,9 +77,8 @@ When you close the window, the app continues in the tray. Exit AutoEQ Studio is 
 If you start the app again while it operates, it only shows its window.
 
 The top bar is also the title bar of the window. It has the screens (Make an EQ, Devices, Profiles, Settings). On the
-right side, it has Guide (on Make an EQ), Help, Online, and the buttons Minimize, Maximize and
-Close. If the window has a small width, the screens and Guide show only their symbols (their names are in
-their tooltips).
+right side, it has Guide (on Make an EQ), Help, and the buttons Minimize, Maximize and Close. If the window has
+a small width, the screens and Guide show only their symbols (their names are in their tooltips).
 You can go to each control with Tab (in the top bar, go to the screens with the arrow keys). In the tracer, Tab goes
 only to the text boxes, the lists, the slider, and the buttons Open image…, Remove image and Guide. You operate the
 other controls of the tracer with the mouse, and some of its buttons also have keys (refer to TRACE A GRAPH). While you
@@ -106,8 +105,8 @@ Help: every setting and term (Q, shelf, rig, pre-amp…), and answers to common 
 
 ONLINE AND OFFLINE
 ------------------
-Click Online (at the top, on the right side) to switch it off or on, or use Offline in Settings. When Online is off,
-AutoEQ Studio is offline: it does not connect to the internet. It uses only the data on this PC: your files, the
+Tick Offline in Settings to go offline, and remove the tick to go online again. When Offline has a tick,
+AutoEQ Studio does not connect to the internet. It uses only the data on this PC: your files, the
 curves that you downloaded and the database lists that it has. The links to websites are disabled. When it is online,
 it can also use the internet (the online databases, the same as AutoEQ Local). The EQs of your devices change without
 the internet, online and offline.
@@ -412,7 +411,7 @@ Windows after 30 s. Then Task Manager shows some MB.
 
 BACKUP
 ------
-Settings > Backup: "Save a backup…" writes one .zip with all your data. It has the devices, their profiles and EQ
+Settings > Your files: "Save a backup…" writes one .zip with all your data. It has the devices, their profiles and EQ
 files, the settings of Make an EQ, History and EQs to compare. It also has your targets, measurements and
 saved EQs. It does not keep the curves from the online databases: the app downloads them again when you use them.
 

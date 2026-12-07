@@ -150,7 +150,7 @@ def test_a_control_scrolled_out_of_view(win, check):
     # went with the text survey, 2026-11-24, and Settings has no ⓘ of its own now)
     mark = bubble.InfoMark("A note for the test.", "Test")
     win.hotkey_edit.parentWidget().layout().addWidget(mark, 0, 3)
-    win.resize(1040, 420)
+    win.resize(900, 420)  # (one column of cards, so the screen scrolls: at 1040 px they are in two)
     qt.pump(10)
     page = win.pages["settings"]
     bar = page.verticalScrollBar()

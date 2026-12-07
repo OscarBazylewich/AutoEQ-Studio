@@ -61,3 +61,39 @@ def test_revert_to_defaults(eq_screen, monkeypatch, check):
           and after == (False, "Settings reverted to defaults"), (asked, back, after))
     check("revert: Your EQ app, the target's adjustments and your files stay; Undo puts every value back",
           kept and undone == (44100, 3, True, [4, 5, 6], 60, True), (kept, keeps, undone))
+
+
+def test_revert_without_automatic_values_and_on_manual(eq_screen, check):
+    # (the review of 2026-12-06: with no automatic values (no files selected, or the automatic settings off) a
+    # custom value stayed and only lost its tag; on Manual a changed Sample rate, whose row does not show there,
+    # made the button usable and was set back unseen)
+    page = eq_screen.page
+    st = page.settings
+    was_all = json.loads(json.dumps(page.S))
+    was_way = page.way
+    try:
+        page.choose_app("apo")
+        st.auto_switched(True)
+        st.make_auto(None)
+        for p, v in st.plain_defaults().items():
+            st.eq_settings.set_path(page.S, p, v)
+        st.auto_switched(False)
+        st.changed("scoring.ear_db", 0.5)
+        usable = st.revert_btn.isEnabled()
+        st.revert_btn.click()
+        off = (page.S["scoring"]["ear_db"], st.revert_btn.isEnabled())
+        st.auto_switched(True)
+        page.set_way("hand", remember=False)
+        st.changed("site.sample_rate", 44100)
+        hand = (st.revert_btn.isEnabled(), page.S["site"]["sample_rate"])
+        page.set_way("auto", remember=False)
+        st.refresh()
+        auto = st.revert_btn.isEnabled()
+    finally:
+        page.set_way(was_way, remember=False)
+        page.put_settings(was_all)
+        eq_screen.wait_for(lambda: page.curves is not None, 30)
+    check("revert: with the automatic settings off, a changed value makes the button usable, and a click gives the "
+          "setting its own default", usable and off == (0.25, False), (usable, off))
+    check("revert: on Manual a changed Sample rate, whose row does not show there, does not make the button usable; "
+          "on Automatic it does", hand == (False, 44100) and auto, (hand, auto))

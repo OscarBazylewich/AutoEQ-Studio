@@ -1,5 +1,5 @@
 """AutoEQ Studio's window: a top bar (in the title bar: the app's name, its screens, Make an EQ's Guide,
-Help, Online) over one screen at a time, with the banner and a bar over the screens.
+Help) over one screen at a time, with the banner and a bar over the screens.
 - Make an EQ (ui\\eq_page.py): its code is loaded in a thread of its own (ui\\preload.py), never on the window's: the
   first time it's opened ("Opening Make an EQ…" shows meanwhile), or, once you've used it, ahead of the click while
   the window is open (at the first quiet moment a second or more after the window shows, or as soon as its tab is
@@ -11,7 +11,7 @@ Help, Online) over one screen at a time, with the banner and a bar over the scre
 A bar over every screen while a device's EQ is off for now, to compare (the on/off hotkey): Enable it again
 (.claude/notes/UI-RULES.md 23). The banner over the device screens says when APO isn't installed or isn't using
 AutoEQ Studio yet.
-Online (a toggle; off: offline): offline, the app never connects to the internet (net.py). Help: ui\\help_window.py
+Offline (Settings' tick box): the app never connects to the internet (net.py). Help: ui\\help_window.py
 (F1 anywhere: F1Anywhere). Guide: ui\\guide.py, shown by ui\\tour.py; the tracer has its own. Messages: ui\\bubble.py.
 Closing the window leaves the app in the tray; Exit AutoEQ Studio is in the tray icon's menu (ui\\app.py).
 What only this window has is styled in ui\\theme_sheet.py's window_screens(), by the objectNames and properties set
@@ -26,31 +26,12 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame, QHBoxLayout, 
 import net
 import paths
 from switcher.core import shown
-from ui import features, icons, placed, preload, theme, titlebar, winsys
+from ui import features, icons, preload, theme, titlebar, winsys
 from ui.devices_screen import DevicesScreen, check_line  # noqa: F401 - (check_line: still taken from here)
 from ui.profiles_screen import ProfilesScreen
 from ui.settings_screen import SettingsScreen
 from ui.setup_dialog import SetUpDialog  # noqa: F401 - (still taken from here, as before the screens had files)
 from ui.window_parts import ScreenArea, fit_to_screen, glyph_label, is_not_opened, not_opened, warning_card
-
-
-def online_mark(on):
-    """Online's mark as a small picture (the UI audit, 2026-11-08: "○ Offline" read as "O Offline"): a full circle in
-    the good colour (green) when online, an empty gray one when offline; in the theme's colours of the moment."""
-    from PySide6.QtCore import QRectF
-    from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
-    t = theme.tokens()
-    pm = QPixmap(32, 32)
-    pm.setDevicePixelRatio(2)
-    pm.fill(Qt.transparent)
-    p = QPainter(pm)
-    p.setRenderHint(QPainter.Antialiasing)
-    colour = QColor(t["good"] if on else t["muted"])
-    p.setPen(QPen(colour, 1.6))
-    p.setBrush(colour if on else Qt.NoBrush)
-    p.drawEllipse(QRectF(4, 4, 8, 8))
-    p.end()
-    return QIcon(pm)
 
 
 PAGES = [("eq", "Make an EQ"), ("devices", "Devices"), ("profiles", "Profiles"), ("settings", "Settings")]
@@ -195,7 +176,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
     # ---------------------------------------------------------------- the top bar and the screens
     def _top_bar(self):
         """The top bar, in the title bar (ui\\titlebar.py): the name, the screens, Make an EQ's Guide
-        (between two lines), Help, Online, then Minimize, Maximize and Close. When it has less room than the names
+        (between two lines), Help, then Minimize, Maximize and Close. When it has less room than the names
         need, the screens and Guide show only their symbols."""
         bar = self.topbar = titlebar.TopBar()
         theme.mark(bar, topbar=True)
@@ -228,8 +209,9 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
             f.setFixedWidth(1)
             f.setFixedHeight(20)
             return f
-        # (Guide is Make an EQ's own: shown on that screen, between two lines; then the app's own, Help and Online:
-        # three groups (the UI audit, 2026-11-08: they looked as two more screens), UI-RULES 28)
+        # (Guide is Make an EQ's own: shown on that screen, between two lines; then the app's own, Help: three
+        # groups (the UI audit, 2026-11-08: they looked as two more screens), UI-RULES 28. Online, a green toggle
+        # after Help, went on 2026-12-06 (the user): Settings' tick box Offline is the one control)
         self.cmd_lines = (line(), line())
         h.addWidget(self.cmd_lines[0])
         h.addSpacing(4)
@@ -246,12 +228,6 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
         icons.put(helpb, "help")
         helpb.clicked.connect(lambda: self.open_help())
         h.addWidget(helpb)
-        self.online_btn = QPushButton()
-        self.online_btn.setCheckable(True)
-        theme.mark(self.online_btn, online=True)
-        self.online_btn.clicked.connect(lambda on: self.app.set_offline(not on))
-        theme.on_change(self.render_online)  # (its mark is a small picture in the theme's colours)
-        h.addWidget(self.online_btn)
         outer.addWidget(inner, 1)
         outer.addWidget(titlebar.caption_buttons(self))
         bar.compact([*self.nav.values(), self.guide_btn])
@@ -278,13 +254,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
         w = QWidget()
         lay = QVBoxLayout(w)
         lay.setContentsMargins(14, 14, 14, 14)  # (as Make an EQ's page: its cards start 14 px under the top bar)
-        if widget.maximumWidth() < 100000:  # (a screen with a maximum width, Settings': at the left, not centred)
-            row = placed(lay, QHBoxLayout())
-            row.setContentsMargins(0, 0, 0, 0)
-            row.addWidget(widget, 1)
-            row.addStretch(0)
-        else:
-            lay.addWidget(widget)
+        lay.addWidget(widget)
         return w
 
     def _scrolled(self, widget):
@@ -559,18 +529,10 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
             theme.mark(self, mica=on)
 
     def render_online(self):
-        off = net.offline()
-        self.online_btn.setChecked(not off)
-        # (a toggle with one name: always "Online", its look and its mark show the state, so it keeps one width;
-        # the debate's T41, 2026-11-28: the messages say "switch to Online" while it is off)
-        self.online_btn.setIcon(online_mark(not off))
-        self.online_btn.setText("Online")
-        self.online_btn.setToolTip("Online: uses the online databases. Click to go offline."
-                                   if not off else
-                                   "Offline: only data on this PC. Click to go online.")
+        """Online or offline shown: Settings' tick box Offline, and the banner."""
         if hasattr(self, "chk_offline"):
             self.chk_offline.blockSignals(True)
-            self.chk_offline.setChecked(off)
+            self.chk_offline.setChecked(net.offline())
             self.chk_offline.blockSignals(False)
         self.render_banner()
 
@@ -661,7 +623,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
         if self._banner_do == "download":
             if net.offline():  # (a website: offline, said in the window's line as every "Offline: …"; it was a button
                 # greyed out, its reason only in a tooltip)
-                self.status("Offline: switch to Online to open websites")
+                self.status(net.OFFLINE_WEBSITES)
                 return
             QDesktopServices.openUrl(QUrl(paths.APO_DOWNLOAD))
         elif self._banner_do == "folder":

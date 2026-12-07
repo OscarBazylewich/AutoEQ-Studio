@@ -488,7 +488,10 @@ class EqSettings:
         return out
 
     def changed_plain(self):
-        return [p for p, v in self.plain_defaults().items() if self.get(p) != v]
+        """The settings without a tag that are not at their default, of the rows that show now (on Manual, Sample
+        rate and CPU cores do not: a value that you cannot see is not counted and not set back)."""
+        forms = self.forms()
+        return [p for p, v in self.plain_defaults().items() if self.get(p) != v and any(f.applies(p) for f in forms)]
 
     def revert_all(self):
         """Revert to defaults: every setting of the Settings row back to its default (the user, 2026-12-06: one
@@ -496,12 +499,20 @@ class EqSettings:
         tagged ones as make_auto(None), the others as plain_defaults. Undo in the message line puts all back."""
         import json
         page = self.page
-        before = json.loads(json.dumps(page.S))
-        for p in self.changed_plain():
-            self.eq_settings.set_path(page.S, p, self.plain_defaults()[p])
-        self.make_auto(None)
-        page.changed(curves=True)
-        self.refresh()
+        S = page.S
+        before = json.loads(json.dumps(S))
+        plain = self.changed_plain()
+        for p in plain:
+            self.eq_settings.set_path(S, p, self.plain_defaults()[p])
+        # (a tagged setting that the automatic settings give no value: its own default. They give none with no
+        # files selected, or while they are off; make_auto alone then left the custom value, without its tag)
+        given = ((page.auto or {}).get("values") or {}) if S["auto"]["enabled"] else {}
+        for p in self.auto_paths:
+            if p not in given:
+                self.eq_settings.set_path(S, p, self.default_of(p))
+        self.make_auto(None)  # (saves, and shows the values)
+        if any(p.startswith(k) for p in plain for k in CURVE_KEYS):  # (Sample rate: the curves again)
+            page.changed(curves=True)
         page.status("Settings reverted to defaults", undo=lambda: page.put_settings(before))
 
     def auto_switched(self, on):
@@ -528,8 +539,11 @@ class EqSettings:
         seen = [p for p in mine if any(f.applies(p) for f in forms)
                 or not hand and not any(p in f.fields for f in forms)]
         froms = self.changed_froms()
-        self.revert_btn.setEnabled(bool(on and (seen or [p for p in froms if any(f.applies(p) for f in forms)])
-                                        or self.changed_plain()))
+        # (with the automatic settings off there are no tags, and a custom value is one that is not its default)
+        off = [] if on else [p for p in self.auto_paths if self.get(p) != self.default_of(p)
+                             and any(f.applies(p) for f in forms)]
+        self.revert_btn.setEnabled(bool(on and seen or off or self.changed_plain()
+                                        or [p for p in froms if any(f.applies(p) for f in forms)]))
         tags = {p: ("yours" if p in mine else "auto") for p in self.auto_paths} if on else {}
         if on:
             tags.update({p: ("yours" if p in froms else "auto") for p in self.plain_froms()})

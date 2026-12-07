@@ -320,8 +320,8 @@ class EqCards:
         """EQ method (the UI audit, 2026-11-08): Your EQ app first, as it is for the 2 ways; then the tabs
         Automatic and Manual (their words lined up with the labels; the card as high with either tab: nothing
         under it moves, but for Manual with Pasted filters, whose Name and Filters boxes are in the card); then only
-        that way's steps (Settings to try, or Start from); then the rows that open, Settings and More
-        settings (eq_settings: for the 2 ways, above the button that uses them); then the way's main button (Calculate
+        that way's steps (Settings to try, or Start from); then the row that opens, Settings
+        (eq_settings: for the 2 ways, above the button that uses them); then the way's main button (Calculate
         or Start with Add filter), so the result card comes directly after it. The gray notes are
         behind an ⓘ after their labels (bubble.InfoMark). Its grids keep one label column (_line_up_ways)."""
         self.eq_box = box = QGroupBox("EQ method")

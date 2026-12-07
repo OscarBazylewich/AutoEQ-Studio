@@ -532,7 +532,7 @@ def test_website_link_messages_in_the_window_line(eq_screen, monkeypatch, check)
         qt.close(cw)
         QApplication.clipboard().clear()
     check("Which measurement: offline, a link of a website entry opens nothing and the window's line says how to go "
-          "online", said["offline"] == ("Offline: switch to Online to open this entry", [], None),
+          "online", said["offline"] == ("Offline: untick Offline in Settings to open this entry", [], None),
           said["offline"])
     check("Which measurement: after the time limit of the wait, the window's line says so and the window stays",
           said["time limit"] == ("Timed out after 10 minutes without a screenshot. Select the entry again.", True),

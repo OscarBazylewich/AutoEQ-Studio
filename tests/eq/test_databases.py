@@ -354,8 +354,8 @@ def test_offline_list_error_has_no_doubled_word(db_guard, monkeypatch, tmp_path,
     db_guard.stub_get(db_guard.saved["attrs"]["_get"])  # (the real one: offline, it refuses before any connection)
     databases.refresh_now([site], force=True)
     errors = [s.get("error") for s in databases.status()["sites"]]
-    check("databases: offline, the error of a list that failed to load is “Offline. Switch to Online to download.” alone",
-          errors == ["Offline. Switch to Online to download."], errors)
+    check("databases: offline, the error of a list that failed to load is “Offline. Untick Offline in Settings to download.” alone",
+          errors == ["Offline. Untick Offline in Settings to download."], errors)
 
 
 def test_too_large_file_names_the_limit(monkeypatch, check):

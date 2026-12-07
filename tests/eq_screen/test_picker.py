@@ -175,7 +175,7 @@ def test_online_entry_offline(eq_screen, find, monkeypatch, check):
     eq_screen.wait_for(lambda: said or pk.busy is None and not pk.isVisible(), 60)
     eq_screen.wait_for(lambda: said, 30)
     # was eq_checks.py:1466
-    check(OFFLINE_ENTRY, said and "offline" in said[0] and "Online" in said[0], said)
+    check(OFFLINE_ENTRY, said and "offline" in said[0] and "Untick Offline in Settings" in said[0], said)
 
 
 def test_use_from_this_pc(eq_screen, find, check):

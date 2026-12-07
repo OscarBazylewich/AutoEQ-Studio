@@ -65,7 +65,7 @@ def _messages(name):
     (ui\\eq_page_files.py), with a long file name and a long cause where a message has one."""
     from eq import databases
     site = "Audio Discourse headphones (Headphones, 5128)"  # (a long name of a database: squig.link's list)
-    return [("Offline: switch to Online to open this entry", None),
+    return [("Offline: untick Offline in Settings to open this entry", None),
             ("Couldn't open the website for this entry", None),
             ("No website link found for this entry", None),
             (databases.REFUSED_NOTE.format(site=site), None),

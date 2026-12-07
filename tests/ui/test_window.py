@@ -162,19 +162,21 @@ def test_the_banner_and_the_compare_bar_as_windows_11(devices_window, check):
 def test_online_offline(devices_window, online, check):
     # (online first, as the old self-test started: the `online` fixture puts the session's offline back after)
     win = devices_window.win
-    win.online_btn.click()
-    off = (net.offline(), win.online_btn.text(), win.chk_offline.isChecked())
-    off_look = (win.online_btn.isChecked(), win.online_btn.icon().cacheKey())
-    win.online_btn.click()
-    on_look = (win.online_btn.isChecked(), win.online_btn.icon().cacheKey())
+    from ui import help_texts
+    box = win.chk_offline
+    box.click()
+    off = (net.offline(), box.isChecked())
+    win.app.set_offline(False)  # (switched by the code, as a backup loaded: the tick box follows)
+    follows = (net.offline(), box.isChecked())
+    box.click()
+    box.click()
     # was selftest.py:371
-    # (the UI audit, 2026-11-08: the mark is a small picture, not "○" or "●": "○ Offline" read as "O Offline".
-    # The debate's T41, 2026-11-28: the button always reads "Online"; its fill and its mark show the state)
-    check("window: Online / Offline at the top switches the whole app, and Settings shows it",
-          off == (True, "Online", True) and not net.offline() and win.online_btn.text() == "Online"
-          and not win.online_btn.icon().isNull(), off)
-    check("window: the top bar's Online keeps its name when off; it is not filled then, and its mark changes",
-          off_look[0] is False and on_look[0] is True and off_look[1] != on_look[1], (off_look, on_look))
+    # (the user, 2026-12-06: the top bar's Online went; the tick box is the one control)
+    check("window: Settings' tick box Offline switches the whole app; switched by the code, the box shows it; "
+          "it has its entry in Help",
+          off == (True, True) and follows == (False, False) and not net.offline()
+          and box.text() == "Offline: use only the data on this PC" and box.property("help_key") == "#offline"
+          and "#offline" in help_texts.HELP, (off, follows, box.property("help_key")))
 
 
 def test_a_tab_click_draws_no_screen_again(devices_window, check, monkeypatch):
@@ -231,20 +233,13 @@ def test_closing_leaves_the_app_in_the_tray(devices_window, check):
 
 
 def test_top_bar_tooltips(devices_window, online, check):
-    """The text survey, 2026-11-23: Guide and Help have no tooltip of their own; Online / Offline has the new words.
+    """The text survey, 2026-11-23: Guide and Help have no tooltip of their own.
     A top bar button in a narrow window shows its name as the tooltip (the "tip" property keeps the tooltip for a wide
     window)."""
     win = devices_window.win
     seen = {"guide": (win.guide_btn.property("tip") or "", win.guide_btn.toolTip() in ("", "Guide")),
             "help": (win.help_btn.property("tip") or "", win.help_btn.toolTip() in ("", "Help"))}
-    seen["online"] = win.online_btn.toolTip()
-    win.online_btn.click()
-    seen["offline"] = win.online_btn.toolTip()
-    win.online_btn.click()
-    check("window: Guide and Help have no tooltip; Online / Offline has the words of the text survey",
-          seen == {"guide": ("", True), "help": ("", True),
-                   "online": "Online: uses the online databases. Click to go offline.",
-                   "offline": "Offline: only data on this PC. Click to go online."}, seen)
+    check("window: Guide and Help have no tooltip", seen == {"guide": ("", True), "help": ("", True)}, seen)
 
 
 

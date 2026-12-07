@@ -70,7 +70,7 @@ def _not_loaded(errors):
     """The measurements that did not load, in a fold "Not loaded (n)", one on each line; when the text after
     "name (source): " is the same for all of them (a network error, for example), that cause is said once, at the end.
     A cause that names its measurement or website (the offline one: "No local copy of … from …, and you're offline.
-    Switch to Online (top right) to download it.") differs from line to line, so each line keeps its own."""
+    Untick Offline in Settings to download it.") differs from line to line, so each line keeps its own."""
     fold = Fold(f"Not loaded ({len(errors)})")
     names, causes = [], []
     for e in errors:
@@ -276,7 +276,7 @@ class CompareWindow(QDialog):
             self.page.trace_from_website(entry_id, over=self, say=self.footer.say)
             return
         if net.offline():
-            self.footer.say("Offline: switch to Online to open websites")
+            self.footer.say(net.OFFLINE_WEBSITES)
             return
         from PySide6.QtCore import QUrl
         from PySide6.QtGui import QDesktopServices

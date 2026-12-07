@@ -320,8 +320,8 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         on = [FORMAT_NAMES[k] for k in list(FORMAT_NAMES) if S["export"].get(k)]
         if hasattr(self, "formats_line"):
             self.formats_line.setText("Will save: " + ", ".join(on) if on else
-                                      "No output format selected. Choose your EQ app, or enable a format in More "
-                                      "settings › Saved files.")
+                                      "No output format selected. Choose your EQ app, or enable a format in "
+                                      "Settings › Saved files.")
         if hasattr(self, "settings"):
             self.settings.refresh()
 
@@ -346,7 +346,7 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
     def open_link(self, url):
         import net
         if net.offline():
-            self.status("Offline: switch to Online to open websites", 6000)
+            self.status(net.OFFLINE_WEBSITES, 6000)
             return
         from PySide6.QtCore import QUrl
         from PySide6.QtGui import QDesktopServices

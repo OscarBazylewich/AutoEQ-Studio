@@ -185,7 +185,7 @@ class EqFiles:
             return False
         import net
         if net.offline():  # (the words fit Find…'s line at its opening width)
-            say("Offline: switch to Online to open this entry")
+            say("Offline: untick Offline in Settings to open this entry")
             return False
         tw = getattr(self, "tracer", None)
         n = tw.unadded_curves() if tw is not None else 0

@@ -179,7 +179,7 @@ class Sources(QDialog):
         self.pages.setCurrentIndex(1)
         refresh = QPushButton("Update the lists")
         icons.put(refresh, "refresh")
-        refresh.setToolTip("Refresh database lists (needs Online)")
+        refresh.setToolTip("Refresh database lists (not while offline)")
         refresh.clicked.connect(lambda: self.refresh(force=True))
         folder = QPushButton("Open the downloads folder")
         icons.put(folder, "folder")
@@ -457,7 +457,7 @@ class Sources(QDialog):
     def open_site(self, d):
         """A database's ↗ website: its page in the browser (offline: said, nothing opens)."""
         if net.offline():  # (said in this window's line, as every "Offline: …", UI-RULES 7)
-            self.footer.say("Offline: switch to Online to open websites")
+            self.footer.say(net.OFFLINE_WEBSITES)
         else:
             QDesktopServices.openUrl(QUrl(d["url"]))
 
@@ -506,7 +506,7 @@ class Sources(QDialog):
     def load_squiglink_list(self):
         if net.offline():
             self.say_dir_note("Offline: you can still add a database by URL")
-            self.dir_empty.set_text("Offline: go online to browse squig.link's list")
+            self.dir_empty.set_text("Offline: untick Offline in Settings to browse squig.link's list")
             return
         self.say_dir_note("")
         self.dir_empty.set_text("Loading squig.link's list…")

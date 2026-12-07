@@ -276,8 +276,8 @@ class App:
         self.sw.set("autostart", winsys.autostart_on())
 
     def set_offline(self, on):
-        """Online / Offline (the top bar, Settings): saved, and the whole app follows (net.py). No message: the
-        button of the top bar shows the state (the text survey, 2026-11-23)."""
+        """Online / Offline (Settings' tick box): saved, and the whole app follows (net.py). No message: the
+        tick box shows the state (the text survey, 2026-11-23)."""
         net.set_offline(on)
         self.sw.set("offline", bool(on))
 

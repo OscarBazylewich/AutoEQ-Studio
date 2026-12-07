@@ -1,7 +1,7 @@
 """The layout of Devices, Profiles and Settings after the UI audit (2026-11-08, the user's selections): the device's
 name, condition and Rename… in one card; each profile on two lines; Make an EQ in Add a profile's menu; Profiles'
-general commands first, a line, then those for a profile, and a gray line in its empty table; Settings at most about
-900 px wide, the APO card's condition first with its symbol, Add AutoEQ Studio to APO… in the accent."""
+general commands first, a line, then those for a profile, and a gray line in its empty table; Settings' cards in two
+columns on a wide window (2026-12-06), the APO card's condition first with its symbol, Add AutoEQ Studio to APO… in the accent."""
 import os
 
 from helpers import qt
@@ -113,11 +113,34 @@ def test_settings_width_and_the_apo_card(devices_window, check):
     qt.pump(10)
     cards = win.chk_autostart.parentWidget()
     width, left = cards.width(), cards.mapTo(win, cards.rect().topLeft()).x()
+    from PySide6.QtWidgets import QGroupBox
+    apo, keys = win.apo_state.parentWidget(), win.hotkey_edit.parentWidget()
+    titles = [b.title() for b in win.pages["settings"].findChildren(QGroupBox)]
+    place = lambda c: (c.mapTo(win, c.rect().topLeft()).x(), c.mapTo(win, c.rect().topLeft()).y(), c.width(),
+                       c.height())
+    seen = {}
+    for name, wide in (("wide", 1500), ("very wide", 2400), ("narrow", 900)):
+        win.resize(wide, 800)
+        qt.pump(30)
+        seen[name] = (place(cards), place(keys), place(apo))
+    win.resize(1500, 800)
+    qt.pump(30)
     state = (win.apo_state.text(), win.apo_state.property("role"), win.apo_mark.isVisibleTo(win),
              win.btn_setup.property("primary"), win.apo_path.text())
     win.resize(1040, 760)
     win.show_page("devices", remember=False)
-    check("settings: on a wide window the cards are at most 900 px wide, at the left; the APO card says its condition "
+    (a, k, o), (a2, _k2, o2), (a1, k1, o1) = seen["wide"], seen["very wide"], seen["narrow"]
+    # (the user, 2026-12-06: one column of 900 px left the right half of a wide window empty)
+    check("settings: four cards (Backup is in Your files, the version in AutoEQ Studio: each had a card)",
+          titles == ["AutoEQ Studio", "Hotkeys", "Equalizer APO", "Your files"]
+          and win.btn_backup.parentWidget() is win.btn_files_open.parentWidget(), titles)
+    check("settings: on a wide window the cards are in rows of two that fill it, the two of a row equally wide and "
+          "high (AutoEQ Studio and Hotkeys, then Equalizer APO under AutoEQ Studio); on a very wide one a column is "
+          "at most 900 px; on a narrow one all cards are in one column",
+          a[0] == o[0] <= 20 and k[1] == a[1] and k[0] == a[0] + a[2] + 12 and a[2:] == k[2:] and o[1] > a[1] + a[3]
+          and 1500 - 40 <= k[0] + k[2] <= 1500 and a2[2] == o2[2] == 900
+          and a1[0] == k1[0] == o1[0] and a1[1] < k1[1] < o1[1] and a1[2] == o1[2] <= 900, seen)
+    check("settings: the cards are at the left; the APO card says its condition "
           "first (a warning while APO does not use AutoEQ Studio), the folder under it, Add… in the accent",
           width <= 900 and left <= 20 and state[0] == "Not connected to Equalizer APO" and state[1] == "warn"
           and state[2] and state[3] == "true" and state[4].startswith("Config folder:"), (width, left, state))

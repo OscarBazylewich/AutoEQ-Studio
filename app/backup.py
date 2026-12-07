@@ -1,4 +1,4 @@
-"""Backing up everything of yours in AutoEQ Studio as one .zip, and restoring it (Settings › Backup): for a new PC,
+"""Backing up everything of yours in AutoEQ Studio as one .zip, and restoring it (Settings › Your files): for a new PC,
 a reinstall, or before trying something.
 
 In the backup:

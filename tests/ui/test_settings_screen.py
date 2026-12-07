@@ -257,7 +257,7 @@ def _apo_in_sight(area, w):
 def _apo_settings_at(win, button):
     """Settings shown in a small window (it scrolls), the button in sight, the window active. Settings' scroll area."""
     from helpers import qt
-    win.resize(1040, 560)
+    win.resize(900, 560)  # (one column of cards: in two, at 1040 px, the screen does not scroll)
     win.show_page("settings", remember=False)
     win.render_settings()
     win.activateWindow()

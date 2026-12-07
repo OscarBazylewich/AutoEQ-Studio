@@ -1,5 +1,5 @@
 """The main window's top bar in its title bar (the UI audit, 2026-11-08, the user's selection: one row has the name,
-the screens, Help, Online and the 3 window buttons, as File Explorer, Edge and Windows Terminal have their tabs in the
+the screens, Help and the 3 window buttons, as File Explorer, Edge and Windows Terminal have their tabs in the
 title bar; the screens get approximately 30 px more height).
 
 How (title_mode): two ways, after whether the window is see-through (Mica, Windows 11 22H2 and later):

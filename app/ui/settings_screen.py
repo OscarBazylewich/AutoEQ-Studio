@@ -8,13 +8,13 @@ import os
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices, QKeySequence
-from PySide6.QtWidgets import (QCheckBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QKeySequenceEdit, QLabel,
-                               QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QCheckBox, QFileDialog, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QKeySequenceEdit,
+                               QLabel, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget)
 
 import paths
 from ui import features, help_window, icons, placed, theme
 from ui.setup_dialog import SetUpDialog
-from ui.window_parts import glyph_label, muted
+from ui.window_parts import CardColumns, glyph_label, muted
 
 
 def _count(n, word):
@@ -79,11 +79,11 @@ class SettingsScreen:
 
     def _settings_tab(self):
         w = QWidget()
-        # (at most about 900 px wide, at the left, as Windows 11's Settings: on a wide window a card's buttons were far
-        # from its words; the UI audit, 2026-11-08)
-        w.setMaximumWidth(900)
-        lay = QVBoxLayout(w)
-        lay.setContentsMargins(0, 0, 0, 0)  # (lined up with the top bar, as every screen: .claude/notes/UI-RULES.md 5)
+        # (four cards, in rows of two on a wide window and in one column on a narrow one; a column at most 900 px
+        # wide, at the left, as Windows 11's Settings: CardColumns. Lined up with the top bar, as every screen:
+        # .claude/notes/UI-RULES.md 5. Six cards until 2026-12-06: Backup and About had cards of their own, About's
+        # for one line, and the screen was mostly empty room: the user)
+        lay = CardColumns(w)
         lay.setSpacing(12)  # (its cards as far apart as Make an EQ's: Qt's 6 px)
         box = QGroupBox("AutoEQ Studio")
         bl = QVBoxLayout(box)
@@ -93,6 +93,7 @@ class SettingsScreen:
         self.chk_notify.toggled.connect(lambda on: self.sw.set("notify", on))
         self.chk_offline = QCheckBox("Offline: use only the data on this PC")
         self.chk_offline.toggled.connect(lambda on: self.app.set_offline(on))
+        help_window.tag(self.chk_offline, "#offline")
         bl.addWidget(self.chk_autostart)
         bl.addWidget(self.chk_notify)
         bl.addWidget(self.chk_offline)
@@ -116,6 +117,12 @@ class SettingsScreen:
         row.addStretch(1)
         features.watch(self._show_features)
         self._show_features()
+        # (the version, the card's last line, at its bottom: it had a card of its own, About AutoEQ Studio)
+        bl.addStretch(1)
+        about = muted(f"Version {paths.VERSION}" + (" · installed" if paths.INSTALLED
+                                                     else f" · portable ({paths.PROGRAM})"))
+        about.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        bl.addWidget(about)
         lay.addWidget(box)
 
         # the hotkeys, as a form (UI-RULES 26): their labels in one column, their boxes lined up in the next, each
@@ -127,6 +134,7 @@ class SettingsScreen:
         g.setHorizontalSpacing(10)  # (as forms.py's: UI-RULES 26)
         g.setVerticalSpacing(6)
         g.setColumnStretch(2, 1)
+        g.setRowStretch(6, 1)  # (in a row of two cards it is as high as the other: its room at the bottom)
 
         def key_box(name, changed, setting):
             e = QKeySequenceEdit()
@@ -220,7 +228,9 @@ class SettingsScreen:
         self.apo_path = muted()
         self.apo_path.setTextInteractionFlags(Qt.TextSelectableByMouse)
         bl.addWidget(self.apo_path)
-        row = placed(bl, QHBoxLayout())
+        # (a row that takes a second line in a narrow column: its buttons on one line need about 730 px)
+        from ui.eq_page_parts import WrapRow
+        row = placed(bl, WrapRow())
         self.btn_setup = QPushButton("Add AutoEQ Studio to APO…")
         theme.mark(self.btn_setup, primary=True)  # (the card's main command when APO does not use it: UI-RULES 8)
         icons.put(self.btn_setup, "tools")  # (every button in the row with its symbol: UI-RULES 9)
@@ -236,8 +246,9 @@ class SettingsScreen:
         self.btn_folder.clicked.connect(lambda: self.open_folder(self.sw.apo.config))
         for b in (self.btn_setup, self.btn_conf, self.btn_folder):
             row.addWidget(b)
-        row.addStretch(1)  # (Remove AutoEQ Studio from APO… last and apart: UI-RULES 14)
+        row.to_the_end()  # (Remove AutoEQ Studio from APO… last and apart: UI-RULES 14)
         row.addWidget(self.btn_unset)
+        bl.addStretch(1)
         lay.addWidget(box)
 
         box = QGroupBox("Your files")
@@ -260,11 +271,14 @@ class SettingsScreen:
             help_window.tag(b, "#files-folder")
             row.addWidget(b)
         row.addStretch(1)
-        lay.addWidget(box)
         self.render_files_folder()
-
-        box = QGroupBox("Backup")
-        bl = QVBoxLayout(box)
+        # (Backup in this card, under a line: your files and their backup are one subject)
+        line = QFrame()
+        theme.mark(line, vline=True)  # (the theme's thin line)
+        line.setFixedHeight(1)
+        bl.addSpacing(6)
+        bl.addWidget(line)
+        bl.addSpacing(6)
         bl.addWidget(muted("Back up your devices, profiles, settings, History, and files to a single .zip"))
         row = placed(bl, QHBoxLayout())
         self.btn_backup = QPushButton("Save a backup…")
@@ -277,18 +291,8 @@ class SettingsScreen:
             help_window.tag(b, "#backup")
             row.addWidget(b)
         row.addStretch(1)
+        bl.addStretch(1)  # (in a row of two cards it is as high as the other: its room at the bottom)
         lay.addWidget(box)
-
-        # the version, last, in a card of its own, as Windows 11's apps' About (it read as the hotkeys' last note)
-        box = QGroupBox("About AutoEQ Studio")
-        bl = QVBoxLayout(box)
-        about = muted(f"Version {paths.VERSION}" + (" · installed" if paths.INSTALLED
-                                                     else f" · portable ({paths.PROGRAM})"))
-        about.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        about.setWordWrap(True)
-        bl.addWidget(about)
-        lay.addWidget(box)
-        lay.addStretch(1)
         return w
 
     # ---------------------------------------------------------------- Your files (paths.py, userfiles.py)
