@@ -437,8 +437,9 @@ class CurveNames(QWidget):
     or shows that curve (the user, 2026-12-02). Such a name has a small eye after it, so that it looks like a thing
     to click (the user, 2026-12-02: of five looks, the eye); the eye is darker under the pointer. A name in `off`
     is a curve not drawn now: gray, its short line gray too, its eye crossed out. A name whose key is in
-    `removable` has a small ✕ after its eye: a click there tells its key with `removed` (the user, 2026-12-06: one
-    preview off the graph, where Hide previews takes them all)."""
+    `removable` ({key: its ✕'s tooltip}) has a small ✕ after its eye: a click there tells its key with `removed`
+    (the user, 2026-12-06: one preview off the graph, where Hide previews takes them all; an EQ kept to compare
+    too)."""
     SAMPLE, GAP, SPACE = 20, 6, 18  # (px: the line, from it to the name, between two names)
     EYE, EYE_GAP = 14, 5  # (px, names that take a click: the eye's size, from the name to it)
     X, X_GAP = 10, 6  # (px: the ✕ of a name that can be removed, from the eye to it)
@@ -447,7 +448,7 @@ class CurveNames(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.items, self.keys, self.off, self.removable = [], None, set(), set()
+        self.items, self.keys, self.off, self.removable = [], None, set(), {}
         self._over = None  # (the key of the name under the pointer)
         self._over_x = False  # (the pointer is on that name's ✕)
         from PySide6.QtWidgets import QSizePolicy
@@ -457,12 +458,12 @@ class CurveNames(QWidget):
 
     def set_items(self, items, keys=None, off=(), removable=()):
         """items: [(name, pen)]; keys: one for each item, if a click on a name is to tell it; off: the keys of the
-        curves that are not drawn now; removable: the keys of the names with a ✕."""
+        curves that are not drawn now; removable: {the key of a name with a ✕: the ✕'s tooltip}."""
         keep = [i for i, (n, _p) in enumerate(items) if n]
         self.items = [(str(items[i][0]), items[i][1]) for i in keep]
         self.keys = [keys[i] for i in keep] if keys is not None else None
         self.off = set(off) if keys is not None else set()
-        self.removable = set(removable) if keys is not None else set()
+        self.removable = dict(removable) if keys is not None else {}
         self.setMouseTracking(self.keys is not None)
         hidden = [n for (n, _p), k in zip(self.items, self.keys or []) if k in self.off]
         self.setAccessibleName("Curves: " + ", ".join(n for n, _p in self.items)
@@ -575,7 +576,7 @@ class CurveNames(QWidget):
             whole = self.full_name_at(e.pos())
             key = self.key_at(e.pos())
             if self.remove_at(e.pos()) is not None:
-                whole = "Remove preview"
+                whole = self.removable[self.remove_at(e.pos())]
             elif key is not None:
                 does = "Click to show" if key in self.off else "Click to hide"
                 whole = f"{whole}. {does}" if whole else does

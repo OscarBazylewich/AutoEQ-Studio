@@ -692,3 +692,29 @@ def test_undo_of_x_says_restored(card, check):
     lis._remove(lis.pins[-1])  # (the list as it was)
     check("listen: the Undo of ✕ puts the EQ back and says Restored, with the name of the EQ and the IEM",
           back == (n + 1, "Undo check", "a note", f"Restored “Undo check” to EQs to compare for {lis.pins_for}"), back)
+
+
+def test_x_of_the_name_above_the_graph_removes_the_eq(card, check):
+    # (the user, 2026-12-06: an EQ kept to compare has a ✕ after its name above the graph, as a preview has)
+    from PySide6.QtCore import QPoint
+    from PySide6.QtTest import QTest
+    page, lis, said = card.page, card.lis, card.said
+    names = page.curve_names
+    n = len(lis.pins)
+    lis.add("Graph check", [{"type": "PK", "freq": 333, "gain": 1.5, "q": 1}])
+    qt.pump(60)
+    key = "pin:Graph check"
+    tip = names.removable.get(key)
+    places = names._places(names.width())[0]
+    x, y, w = next(places[i][:3] for i, k in enumerate(names.keys) if k == key)
+    QTest.mouseClick(names, Qt.LeftButton, Qt.NoModifier, QPoint(x + w - 3, y + 6))
+    qt.pump(60)
+    gone = (len(lis.pins), key in names.keys, said[-1])
+    card.s.undo()
+    qt.pump(60)
+    back = (len(lis.pins), lis.pins[-1]["name"], key in names.keys)
+    lis._remove(lis.pins[-1])  # (the list as it was)
+    check("listen: the ✕ after the name of an EQ to compare, above the graph, removes it from EQs to compare as its "
+          "✕ on the card does; Undo puts it back",
+          tip == "Remove from EQs to compare" and gone == (n, False, "Removed “Graph check” from EQs to compare")
+          and back == (n + 1, "Graph check", True), (tip, gone, back))

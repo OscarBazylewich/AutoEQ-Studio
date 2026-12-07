@@ -30,6 +30,8 @@ EMPTY_DB = (-15, 15)  # (the dB scale of the empty graph: as a levelled IEM's cu
 NO_EFFECT_DB = 0.005  # (an EQ with no gain over this anywhere changes nothing: no "With the EQ" curve)
 FIXED_CURVES = ("target", "meas", "with", "mine")  # (the keys of the curves that the graph has for every EQ)
 PREVIEW = "preview:"  # (the start of a preview's key: its name follows)
+PIN = "pin:"  # (the start of the key of an EQ kept to compare: its name follows)
+REMOVABLE = ((PREVIEW, "Remove preview"), (PIN, "Remove from EQs to compare"))  # (names with a ✕, and its tooltip)
 
 
 class HoverEnd(QObject):
@@ -266,7 +268,11 @@ class EqGraph:
 
     def remove_curve(self, key):
         """A click on the ✕ of a preview's name: that preview off the graph (Hide previews takes them all). It is
-        not hidden any more either, so the same preview shows when it is added again."""
+        not hidden any more either, so the same preview shows when it is added again. On the ✕ of an EQ kept to
+        compare: off EQs to compare, as its ✕ in Listen (with Undo in the window's line)."""
+        if key.startswith(PIN):
+            self.listen.remove_named(key[len(PIN):])
+            return
         if not key.startswith(PREVIEW):
             return
         g = self.sw.s.get("graph") or {}
@@ -298,7 +304,8 @@ class EqGraph:
         cl = getattr(self, "_curve_list", [])
         self.curve_names.set_items([(n, p) for _k, n, p in cl], [k for k, _n, _p in cl],
                                    getattr(self, "_curves_off", set()),
-                                   removable={k for k, _n, _p in cl if k.startswith(PREVIEW)})
+                                   removable={k: tip for k, _n, _p in cl for start, tip in REMOVABLE
+                                              if k.startswith(start)})
         self.eq_empty.setVisible(not self.current()[1])
         nothing = not self.curves and self.graph_note.text() in NOT_SELECTED
         self.empty_words().setVisible(nothing)
@@ -403,7 +410,7 @@ class EqGraph:
                 if pin.get("shown", True):
                     pg_ = engines.eq_gain(f, [x for x in pin["filters"] if x.get("enabled", True) is not False],
                                           self.S["site"]["sample_rate"])
-                    curve(f"pin:{pin['name']}", pin["name"], sub(meas + pg_),
+                    curve(PIN + pin["name"], pin["name"], sub(meas + pg_),
                           pg.mkPen(t[COLOURS[pin.get("color", i) % len(COLOURS)]], width=1.6, style=Qt.DashLine))
         self.marker = pg.InfiniteLine(angle=90, movable=False, pen=pg.mkPen(t["c4"], width=1.5))
         self.marker.hide()

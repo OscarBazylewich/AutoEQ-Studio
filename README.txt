@@ -123,7 +123,8 @@ One column, from the top to the bottom:
   measurement is a set: left and right, or more than one seating. Add… adds files from this PC. Find… (or the / key)
   searches the app, this PC and the online databases:
     - Preview shows a curve on the graph (dotted line). "Hide previews" removes the previews. The ✕ after a
-      preview's name (above the graph) removes only that preview.
+      preview's name (above the graph) removes only that preview. An EQ that you keep to compare has a ✕ there
+      too: it removes the EQ from "EQs to compare", with Undo.
     - Use selects the curve. Undo, at the bottom of the window, gives you the previous curve again.
     - ⋯ (in the rows of the app) has the other commands: Show files, Move to Measurement and Delete….
     - The tabs above the results show the number of items in each source.

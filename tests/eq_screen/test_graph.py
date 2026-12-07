@@ -220,6 +220,7 @@ def test_a_previews_x_removes_only_that_preview(eq_screen, check):
         page.add_preview("k2", "Second", [62.0] * n)
         qt.pump(60)
         seen["with a ✕"] = sorted(names.removable)
+        seen["tooltip"] = names.removable["preview:First"]
         places = names._places(names.width())[0]
         at = {names.keys[i]: (x, y, w) for i, (x, y, w, *_r) in enumerate(places)}
         x, y, w = at["preview:First"]
@@ -241,7 +242,7 @@ def test_a_previews_x_removes_only_that_preview(eq_screen, check):
         qt.pump(60)
     check("graph: each preview's name has a ✕ (no other name has one); a click on a preview's name hides its curve, "
           "a click on its ✕ removes that preview only, hidden no more, and Hide previews stays for the other",
-          seen == {"with a ✕": ["preview:First", "preview:Second"],
+          seen == {"with a ✕": ["preview:First", "preview:Second"], "tooltip": "Remove preview",
                    "where": ("preview:First", None, None),
                    "a click on the name": (["First", "Second"], True),
                    "a click on the ✕": (["Second"], ["preview:Second"], False, True)}, seen)

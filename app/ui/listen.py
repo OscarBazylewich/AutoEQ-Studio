@@ -1013,6 +1013,12 @@ class Listen(QGroupBox):
         self.page.draw()
         return True
 
+    def remove_named(self, name):
+        """The ✕ of an EQ's name above the graph: that EQ off EQs to compare, as its ✕ here (with Undo)."""
+        p = next((x for x in self.pins if x["name"] == name), None)
+        if p is not None:
+            self._remove(p)
+
     def _remove(self, p):
         """✕: off the list, with Undo in the window's message line (UI-RULES 20, 24: the row of its own that was here
         moved the card's buttons as it came and went)."""
