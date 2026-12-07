@@ -245,7 +245,7 @@ def test_device_eq_said(card, check):
     said = lis.apo_text.text()
     check("listen: the device's own EQ (Use on device switched it on) is said: it plays on top", lis.apo_box.isVisibleTo(lis)
           and "Headset" in said.split(" has “")[0]
-          and said.endswith("” active, which stacks on playback here. Disable it while comparing."), said)
+          and said.endswith("” active, and it also applies to the sound in Listen. Disable it while comparing."), said)
 
 
 def test_device_eq_in_a_warning_card(card, check):

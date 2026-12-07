@@ -731,8 +731,8 @@ class Listen(QGroupBox):
         self.apo_box.setVisible(on)
         if on:
             from switcher.core import shown
-            self.apo_text.setText(f"{shown(rec)} has “{name}” active, which stacks on playback here. Disable it while "
-                                  "comparing.")
+            self.apo_text.setText(f"{shown(rec)} has “{name}” active, and it also applies to the sound in Listen. "
+                                  "Disable it while comparing.")
 
     def device_eq_off(self):
         key, rec = self.page.sw.playing()
