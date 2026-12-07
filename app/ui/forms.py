@@ -14,17 +14,17 @@ The layout (the UI audit, 2026-11-08, the user's selections): each setting is a 
 (+ its tag), and the cells go side by side in columns of one width (CELL), as many as the width holds (FlowLayout):
 the label is directly above its box, and on a wide window the settings use less height. Two widths of box: a number
 SHORT (110 px), every other box, list and "from … to" pair LONG (360 px; a "from" number and its list of "to" values
-too: the number SHORT, the list the rest), so their tags are in one column. A form
-with tabs=True shows each section as a tab (More settings: less height; a section whose rows all hide has no tab).
+too: the number SHORT, the list the rest), so their tags are in one column. A section whose rows all hide is
+hidden with its heading.
 A Fold is a part that opens and closes: a card (All results' How they're ranked), or a row in a card (sub=True:
-Settings and More settings in EQ method).
+Settings in EQ method).
 """
 import re
 
 from PySide6.QtCore import QEvent, QPointF, QRect, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import (QCheckBox, QFrame, QHBoxLayout, QLabel, QLayout, QLineEdit,
-                               QPlainTextEdit, QPushButton, QToolButton, QVBoxLayout, QWidget)
+                               QPlainTextEdit, QToolButton, QVBoxLayout, QWidget)
 
 from ui import own_items, placed, theme
 from ui.help_texts import HELP
@@ -497,54 +497,6 @@ def _ends_row(item):
     return w is not None and bool(w.property("ends_row"))
 
 
-class TabPages(QWidget):
-    """A form's tab pages, one shown at a time, as high as the page shown. Qt's QStackedWidget is as high as its
-    highest page: its layout asks every page for its height at a width, whatever their size policy, so More settings'
-    short tabs (History, This PC) had up to 330 px of empty room under them (the review, 2026-11-10). Here the pages
-    are in a column and only the page shown is not hidden: a layout leaves out hidden widgets, so the column is as
-    high as that page. The names are QStackedWidget's (addWidget, count, widget, currentIndex, setCurrentIndex,
-    currentWidget, currentChanged)."""
-    currentChanged = Signal(int)
-
-    def __init__(self):
-        super().__init__()
-        self._pages, self._current = [], -1
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(0)
-
-    def addWidget(self, page):
-        if self._pages:  # (hidden before it goes in: never shown, so never styled, until its tab is clicked)
-            page.hide()
-        self._pages.append(page)
-        self.layout().addWidget(page)
-        if self._current < 0:
-            self._current = 0
-            self.currentChanged.emit(0)
-        return len(self._pages) - 1
-
-    def count(self):
-        return len(self._pages)
-
-    def widget(self, i):
-        return self._pages[i] if 0 <= i < len(self._pages) else None
-
-    def currentIndex(self):
-        return self._current
-
-    def currentWidget(self):
-        return self.widget(self._current)
-
-    def setCurrentIndex(self, i):
-        if not 0 <= i < len(self._pages) or i == self._current:
-            return
-        old, self._current = self.currentWidget(), i
-        self._pages[i].show()
-        if old is not None:
-            old.hide()
-        self.currentChanged.emit(i)
-
-
 # ---------------------------------------------------------------- a form: sections of rows
 class Form(QWidget):
     """Rows of settings in sections. Each row: (label, [Field spec…], show, options) where a spec is (path, kind,
@@ -553,26 +505,18 @@ class Form(QWidget):
     make_auto(path) for "custom ↺"; steps {path: step} gives a number box its two small arrows (and ↑ ↓); key_steps {path: step}
     gives one ↑ ↓ and the wheel (while it has the focus) only. Each row is a
     cell, its label above its box, the cells in columns (FlowLayout); a widget as the label is a note across the form; a
-    (None, widget) row goes under the box above it (a button that fills it: UI-RULES 27). tabs: a tab for each
-    section (More settings), else a title above each section. add_sections(sections) adds more sections under them
-    later, exactly as if they'd been in the list (Make an EQ makes More settings in two halves, one per step of its
-    build)."""
+    (None, widget) row goes under the box above it (a button that fills it: UI-RULES 27). A title is above each
+    section. add_sections(sections) adds more sections under them later, exactly as if they'd been in the list
+    (Make an EQ makes Settings' sections in three steps of its build)."""
 
-    def __init__(self, sections, limits, get, changed, make_auto, say, steps=None, tabs=False, key_steps=None):
+    def __init__(self, sections, limits, get, changed, make_auto, say, steps=None, key_steps=None):
         super().__init__()
         self.limits, self.get, self.say, self.steps, self.key_steps = limits, get, say, steps, key_steps
         self._changed, self._make_auto = changed, make_auto
         self.fields, self.rows, self._show_of = {}, [], {}
-        self.tabs, self.tab_btns, self._sections = tabs, {}, []
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(10)
-        if tabs:  # (the tabs in the app's look, as Find…'s sources; the page as high as its own cells)
-            self.tab_row = placed(lay, QHBoxLayout())
-            self.tab_row.setSpacing(20)
-            self.tab_row.addStretch(1)
-            self.pages = TabPages()
-            lay.addWidget(self.pages)
         self.add_sections(sections)
 
     def add_sections(self, sections):
@@ -583,7 +527,7 @@ class Form(QWidget):
             sl = QVBoxLayout(sec)
             sl.setContentsMargins(0, 0, 0, 0)
             sl.setSpacing(6)
-            if title and not self.tabs:
+            if title:
                 h = QLabel(title)
                 theme.mark(h, role="section")
                 sl.addWidget(h)
@@ -660,12 +604,9 @@ class Form(QWidget):
                 self.rows.append(([cell], show))
             shows = [r[2] if len(r) > 2 else None for r in rows]
             whole = (lambda shows=shows: any(s() for s in shows)) if shows and all(shows) else None
-            if self.tabs:
-                self._add_tab(title, sec, whole)
-            else:
-                lay.addWidget(sec)
-                if whole is not None:  # (a section whose rows all may hide: hidden with them, its heading too)
-                    self.rows.append(([sec], whole))
+            lay.addWidget(sec)
+            if whole is not None:  # (a section whose rows all may hide: hidden with them, its heading too)
+                self.rows.append(([sec], whole))
 
     def pairs(self):
         """The form's "from … to" pairs: {the path of the "from" box: the path of the "to" box}."""
@@ -676,26 +617,10 @@ class Form(QWidget):
         show = self._show_of.get(path)
         return path in self.fields and (show is None or bool(show()))
 
-    def _add_tab(self, title, page, show):
-        b = QPushButton(title)
-        b.setCheckable(True)
-        theme.mark(b, nav=True, flush=True)
-        i = self.pages.addWidget(page)
-        b.clicked.connect(lambda _=False, i=i: self.show_tab(i))
-        self.tab_row.insertWidget(self.tab_row.count() - 1, b)
-        self.tab_btns[i] = b
-        self._sections.append((i, show))
-        b.setChecked(i == self.pages.currentIndex())
-
-    def show_tab(self, i):
-        self.pages.setCurrentIndex(i)
-        for k, b in self.tab_btns.items():
-            b.setChecked(k == i)
-
     def refresh(self, tags=None, shown=None, why=None):
         """Show the settings' values (shown: {path: value} shown in place of the setting's own, which stays as it is);
         hide what doesn't apply; the automatic settings' tags ({path: state}) and how each default value was set
-        (why: {path: words}); the tabs of the sections that apply."""
+        (why: {path: words})."""
         for path, f in self.fields.items():
             f.show_value((shown or {}).get(path, self.get(path)))
             f.set_tag((tags or {}).get(path), (why or {}).get(path, ""))
@@ -704,24 +629,13 @@ class Form(QWidget):
                 on = bool(show())
                 for w in widgets:
                     w.setVisible(on)
-        if self.tabs:
-            for i, show in self._sections:
-                self.tab_btns[i].setVisible(show is None or bool(show()))
-            # (the tab shown has no settings that apply now: the first that has. Not only while the form shows: More
-            # settings is closed at the start, and with a saved method other than Best fit it opened on Best fit's
-            # empty page with no tab selected, 2026-11-10. A tab button is the form's own child, so its own hidden
-            # state is all that counts)
-            if self.tab_btns[self.pages.currentIndex()].isHidden():
-                first = next((i for i, b in self.tab_btns.items() if not b.isHidden()), None)
-                if first is not None:
-                    self.show_tab(first)
 
 
 class Fold(QFrame):
     """A part that opens and closes: its title (and a short summary after it, with no "·" before it) is the button,
     Windows 11's chevron at its left (the theme's settings_boxes part: right when closed, down when open; filled when
     pointed at). A card (its chevron and its content start at a card's inset, as a card's title and content do), or
-    with sub=True a row in a card (its title 14 px bold, a title in a card: Settings and More settings in EQ method)."""
+    with sub=True a row in a card (its title 14 px bold, a title in a card: Settings in EQ method)."""
     toggled = Signal(bool)
 
     def __init__(self, title, open_=False, sub=False):

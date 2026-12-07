@@ -108,14 +108,14 @@ def check_run(mode, cfg, curves):
     if fixed:
         freqs = layouts.bands(cfg["best_fit"])[0]
         if not freqs:
-            raise ValueError("Your bands: enter at least one frequency (More settings › Best fit)")
+            raise ValueError("Your bands: enter at least one frequency (Settings › Limits)")
         return
     if mode != "best_fit":
         return
     bf = cfg["best_fit"]
     if engines.fit_count(bf) > engines.MAX_FITS:
         raise ValueError(f"Too many Best fit EQs to calculate: {engines.fit_count(bf):,} (max "
-                         f"{engines.MAX_FITS:,}). Reduce the number of values in More settings › Best fit.")
+                         f"{engines.MAX_FITS:,}). Reduce the number of values in Settings › Limits.")
 
 def run_mode(mode, cfg, curves, meas_texts, target_text, progress=None, cancel=None, seeds=()):
     """Run one EQ method. progress(done, total, message) reports as it goes; cancel (an Event) stops it (raises

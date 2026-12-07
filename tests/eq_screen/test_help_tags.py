@@ -35,8 +35,6 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#make-way", "#by-hand", "#hand-start
               # (area 30: the line about Equalizer APO and Check again, Rename… and Edit in Make an EQ; and the lines
               # of Remove (a device), which has an own tooltip of the survey that stays)
               "#dev-check", "#dev-rename", "#dev-eq-rename", "#prof-edit", "#dev-remove",
-              # (2026-12-04: Reset all settings…, the button below More settings' tabs: its words name it)
-              "#reset-settings",
               # (2026-12-04: the sliders' gain boxes and sliders, which have a tooltip of their own; F1 opens Sliders)
               "#sliders",
               # (2026-11-27: the lines that both AIs' text audits call bloat; the owner let the survey's choices go)

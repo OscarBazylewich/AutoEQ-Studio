@@ -227,7 +227,7 @@ OTHER = "other"  # not listed / not sure: any filters, the Equalizer APO file
 # 2026-12-05: they replaced the Layout setting of More settings › Best fit, so each layout that no listed app gives
 # is here; Spotify's is the app Spotify's). Each saves the Equalizer APO file, as "other" always did. "spec" is the
 # list row's words after the name; "note" is the ⓘ's line, in the apps' form. A graphic entry's sliders (range and
-# step) are the defaults, set in More settings › Best fit; "bands" adds your own frequencies and Q there.
+# step) are the defaults, set in Settings › Limits; "bands" adds your own frequencies and Q there.
 GENERIC = {
     OTHER: {"name": "Other parametric EQ, or not sure", "spec": "no limits", "kind": "parametric", "layout": "any",
             "note": "No limits · Equalizer APO file (most EQ apps read it)"},
@@ -238,7 +238,7 @@ GENERIC = {
     "other_graphic_31": {"name": "Other graphic EQ", "spec": "31 bands", "kind": "graphic", "layout": "graphic_31",
                          "note": "31 fixed bands (1/3-octave) · 20 Hz–20 kHz · Q 4.32"},
     "other_bands": {"name": "Other graphic EQ", "spec": "your own bands", "kind": "graphic", "layout": "bands",
-                    "note": "Your band frequencies and Q (More settings › Best fit)"},
+                    "note": "Your band frequencies and Q (Settings › Limits)"},
 }
 
 

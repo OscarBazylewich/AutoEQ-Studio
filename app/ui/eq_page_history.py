@@ -1,7 +1,7 @@
 """Make an EQ's History (a part of EqPage, ui/eq_page.py): what a result is in a line, an EQ kept in
 History (after a run, saved or copied), "Previously EQ'd" (under Measurement), History's window
-(ui/history_window.py) and an EQ from it shown again, Copy (the filters as Equalizer APO text), and More settings'
-Reset all settings….
+(ui/history_window.py) and an EQ from it shown again, Copy (the filters as Equalizer APO text), and the Undo of
+Settings' Revert to defaults.
 EqHistory is a plain class (no __init__, no signals); EqPage (ui/eq_page.py) joins it with the other parts.
 """
 import hashlib
@@ -182,30 +182,11 @@ class EqHistory:
         else:
             say(" · ".join([done] + notes))
 
-    # ---------------------------------------------------------------- Reset all settings… (More settings)
-    def _use_settings(self, s, said):
-        """Other settings (the defaults) in use, your files as they are; Undo in the notice puts the ones before
-        back."""
-        before = json.loads(json.dumps(self.S))
-        s["files"] = before["files"]
+    # ---------------------------------------------------------------- the Undo of Settings' Revert to defaults
+    def put_settings(self, s):
+        """These settings in use, saved and shown, and the curves again (the settings from before Revert to
+        defaults: ui/eq_settings.py's revert_all)."""
         self.S = s
         self._save_settings()
         self.show_settings()
         self.load_curves()
-
-        def undo():
-            self.S = before
-            self._save_settings()
-            self.show_settings()
-            self.load_curves()
-        self.notify(said, undo)
-
-    def use_initial_settings(self):
-        if QMessageBox.question(self, "Reset all settings", "Reset all settings to defaults? Your files won't "
-                                "change.") != QMessageBox.Yes:
-            return
-        res = self.svc.call("/api/reset")
-        if res.get("error"):
-            QMessageBox.warning(self, "Reset all settings", res["error"])
-            return
-        self._use_settings(res["settings"], "Settings reset to defaults (files unchanged)")

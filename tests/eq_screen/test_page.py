@@ -324,7 +324,7 @@ def test_your_eq_app_placeholder(eq_screen, check):
         combo.activated.emit(i)
         other = (page.S["eq_app"], combo.shows_placeholder(), page.S["mode"])
         marks.append(page.app_note.isHidden())
-        page.S["eq_app"] = ""  # (as Reset all settings… gives it: nothing chosen)
+        page.S["eq_app"] = ""  # (as new settings have it: nothing chosen)
         page.show_settings()
         back = (combo.currentIndex(), combo.shows_placeholder())
         marks.append(page.app_note.isHidden())
@@ -334,7 +334,7 @@ def test_your_eq_app_placeholder(eq_screen, check):
         page.show_settings()
     check("Your EQ app: with no app chosen the box shows the gray placeholder “Select your EQ app”, which is no row of "
           "the list (“Other parametric EQ, or not sure” is its first row); choosing that row works as before; with no "
-          "app again (Reset all settings…) the placeholder shows again",
+          "app again the placeholder shows again",
           "Select your EQ app" not in rows and rows[0] == "Other parametric EQ, or not sure  ·  no limits"
           and none == (-1, True, "Select your EQ app") and other == ("other", False, "best_fit")
           and back == (-1, True), (rows[:2], none, other, back))
@@ -346,7 +346,7 @@ def test_your_eq_app_placeholder(eq_screen, check):
 
 def test_a_changed_from_box_says_custom(eq_screen, check):
     # (the user, 2026-12-06: Fit range's "from" changed to 60 Hz and the range still said "default": only its "to"
-    # is an automatic setting. The same for Filters from and Q from in More settings)
+    # is an automatic setting. The same for Filters from and Q from under Limits)
     page = eq_screen.page
     st = page.settings
     kept = (json.loads(json.dumps(page.S)), page.auto)
@@ -354,6 +354,9 @@ def test_a_changed_from_box_says_custom(eq_screen, check):
             "best_fit.q_min": (st.adv_form, 0.7)}
     seen = {}
     try:
+        # (the tests' page has 2 CPU cores and every file type: not the defaults, so Revert to defaults usable)
+        for p, v in st.plain_defaults().items():
+            st.eq_settings.set_path(page.S, p, v)
         st.auto_switched(True)
         page.refresh_auto()
         st.make_auto(None)

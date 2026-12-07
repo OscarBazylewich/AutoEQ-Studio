@@ -292,7 +292,7 @@ def test_lists_a_to_z(eq_screen, as_old, check):
     shown = [pop.list.item(k).text() for k in range(pop.list.count()) if not pop.list.item(k).isHidden()]
     QApplication.sendEvent(pop.q, QKeyEvent(QEvent.KeyPress, Qt.Key_Return, Qt.NoModifier))
     chosen = (big.currentIndex() == big.count() - 1, pop.isVisible())
-    lay = page.app_combo  # (a long list of the page: Your EQ app; More settings' Layout went on 2026-12-05)
+    lay = page.app_combo  # (a long list of the page: Your EQ app; the Layout setting went on 2026-12-05)
     rule = (big.has_search_box(), small.has_search_box(), isinstance(lay, SearchCombo) and lay.has_search_box(),
             all(isinstance(b, SearchCombo) for b in page.findChildren(QComboBox)))
     # (deleted now, not left for Python's garbage collector: big and its pop-up hold each other, and on GitHub's run

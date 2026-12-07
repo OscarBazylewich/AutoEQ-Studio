@@ -1,7 +1,6 @@
 """Where Make an EQ's settings are (the control audit of 2026-11-27): Revert to defaults for a custom value with no
-box; a "from" box and its list of "to" values in one cell; Sample rate and CPU cores last in the Best fit tab; History
-keeps in the History
-window; Rig change in the Target and Measurement card; Saved files' file types as a group. A page of its own,
+box; a "from" box and its list of "to" values in one cell; Sample rate and CPU cores in Computer, the last section;
+History keeps in the History window; Rig change in the Target and Measurement card; Saved files' file types under their heading. A page of its own,
 offline, opened with Best fit."""
 import pytest
 
@@ -69,22 +68,28 @@ def test_a_from_and_its_to_values_in_one_cell(places, check):
                     "best_fit.q_max": "Q “to” values"}, names)
 
 
-def test_sample_rate_and_cpu_cores_last_in_best_fit(places, check):
+def _section_of(form, field):
+    """The heading of the section that has this field: the last heading above it in the form."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtWidgets import QLabel
+    y = lambda w: w.mapTo(form, QPoint(0, 0)).y()
+    heads = [w for w in form.findChildren(QLabel) if w.property("role") == "section" and y(w) < y(field)]
+    return max(heads, key=y).text() if heads else None
+
+
+def test_sample_rate_and_cpu_cores_in_computer(places, check):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
     page, st = places.page, places.page.settings
     form = st.adv_form
-    pages = {b.text(): form.pages.widget(i) for i, b in form.tab_btns.items()}
     f = form.fields["performance.cores"]
     rate = form.fields["site.sample_rate"]
     tab_to = None
-    seen = {x.path: (next((t for t, p in pages.items() if p.isAncestorOf(x)), None), form.applies(x.path))
-            for x in (rate, f)}
     try:
-        st.adv.btn.setChecked(True)
-        form.show_tab(next(i for i, b in form.tab_btns.items() if b.text() == "Best fit"))
+        st.fold.btn.setChecked(True)
         qt.pump(100)
+        seen = {x.path: (_section_of(form, x), form.applies(x.path)) for x in (rate, f)}
         last = rate.box
         page.page_area.ensureWidgetVisible(last, 0, 120)
         last.setFocus(Qt.TabFocusReason)
@@ -93,18 +98,17 @@ def test_sample_rate_and_cpu_cores_last_in_best_fit(places, check):
         qt.pump(50)
         tab_to = QApplication.focusWidget()
     finally:
-        st.adv.btn.setChecked(False)
+        st.fold.btn.setChecked(False)
     # (CPU cores had a tab of its own, This PC, for one box; Sample rate was in the Website tab, which went with the
-    # Website AutoEQ methods in 1.7.16: the user, 2026-12-04)
-    check("settings: Sample rate and CPU cores are in the Best fit tab, and More settings has only the tabs Best fit "
-          "and Saved files",
-          seen == {"site.sample_rate": ("Best fit", True), "performance.cores": ("Best fit", True)}
-          and list(pages) == ["Best fit", "Saved files"], (seen, list(pages)))
+    # Website AutoEQ methods in 1.7.16: the user, 2026-12-04. Both were last in More settings' Best fit tab until
+    # 2026-12-06)
+    check("settings: Sample rate and CPU cores are in Computer, the last section of Settings",
+          seen == {"site.sample_rate": ("Computer", True), "performance.cores": ("Computer", True)}, seen)
     check("settings: Sample rate is a list of the 4 rates, 48000 at first, and a rate selected is in the settings",
           [rate.box.itemData(i) for i in range(rate.box.count())] == [44100, 48000, 88200, 96000]
           and page.meta["defaults"]["site"]["sample_rate"] == 48000, rate.box.count())
-    check("settings: in Best fit, Tab goes from Sample rate to CPU cores, the last box (its place in the Tab sequence "
-          "follows the box)", tab_to is f.box, type(tab_to).__name__ if tab_to is not None else None)
+    check("settings: Tab goes from Sample rate to CPU cores, the last box (its place in the Tab sequence follows "
+          "the box)", tab_to is f.box, type(tab_to).__name__ if tab_to is not None else None)
 
 
 def test_history_keeps_in_the_history_window(places, check):
@@ -131,11 +135,9 @@ def test_history_keeps_in_the_history_window(places, check):
           "choice there is the setting, saved",
           before == ("saved", "History keeps", "history.keep", False) and after == ("all", "all")
           and "History keeps" in words and not [t for t in words if "More settings" in t], (before, after, words))
-    tabs = [b.text() for b in st.adv_form.tab_btns.values()]
+    own = sorted(p for form in (st.form, st.adv_form) for p in form.fields if p.startswith("history."))
     # (Gemini's finding 7, 2026-11-27: More settings › History was a tab for this one tick box)
-    check("history: More settings has no tab History and none of History's settings",
-          "History" not in tabs and not [p for p in st.adv_form.fields if p.startswith("history.")],
-          (tabs, sorted(p for p in st.adv_form.fields if p.startswith("history."))))
+    check("history: Settings has none of History's settings", own == [], own)
 
 
 def test_history_message_box_in_the_history_window(places, check):
@@ -170,13 +172,18 @@ def test_manually_shows_only_a_manual_eqs_settings(places, check):
             "performance.cores", "scoring.band_hz.0", "site.sample_rate", "export.apo")
     seen, shown = {}, {}
 
+    def heads():
+        from PySide6.QtWidgets import QLabel
+        return [w.text() for form in (st.form, st.adv_form) for w in form.findChildren(QLabel)
+                if w.property("role") == "section" and w.isVisibleTo(page)]
+
     def look(name):
         qt.settle(0.5, 60)
         notes = {n.get("path") for n in (page.auto or {}).get("notes") or []}
-        tabs = [t.text() for t in st.adv_form.tab_btns.values() if not t.isHidden()]
-        seen[name] = ("".join("y" if _applies(st, p) else "-" for p in rows), tabs,
+        seen[name] = ("".join("y" if _applies(st, p) else "-" for p in rows), heads(),
                       "best_fit.filter_counts" in notes, page.S["mode"])
-        shown[name] = (st.adv.summary.text(), st.fold.summary.text()[:9])
+        shown[name] = st.fold.summary.text()[:9]
+    st.fold.btn.setChecked(True)
     try:
         look("Best fit")
         page.set_way("hand", remember=False)
@@ -185,16 +192,16 @@ def test_manually_shows_only_a_manual_eqs_settings(places, check):
         look("Automatic again")
     finally:
         page.set_way("auto", remember=False)
-    hand = ("-----y-y", ["Saved files"], True, "best_fit")
-    best = ("yyyyyyyy", ["Best fit", "Saved files"], True, "best_fit")
+        st.fold.btn.setChecked(False)
+    hand = ("-----y-y", ["Fit", "Saved files"], True, "best_fit")
+    best = ("yyyyyyyy", ["Fit", "Limits", "Saved files", "Computer"], True, "best_fit")
     # (the user, 2026-12-02: Best fit's rows on Manual, the control audit's item E, were settings of a calculation
     # beside an EQ that you edit yourself)
-    check("settings: on Manual, Settings shows only the fit range and More settings only Saved files (no Sample "
-          "rate, no CPU cores); Automatic shows them again; the automatic values are Best fit's on both",
+    check("settings: on Manual, Settings shows only the fit range and Saved files (no Limits, no Computer with "
+          "Sample rate and CPU cores); Automatic shows them again; the automatic values are Best fit's on both",
           seen == {"Best fit": best, "Manual": hand, "Automatic again": best}, seen)
-    m, b = shown["Manual"], shown["Best fit"]
-    check("settings: on Manual, More settings' summary names only the saved files",
-          m[0] == "Saved files" and b[0].startswith("Limits, CPU") and m[1] == "Fit range", shown)
+    check("settings: the Settings row's line starts with the fit range on both", set(shown.values()) == {"Fit range"},
+          shown)
 
 
 def test_rig_change_in_the_target_card(places, check):
@@ -239,33 +246,30 @@ def test_saved_files_file_types_as_a_group(places, check):
     from eq import exports
     st = places.page.settings
     form = st.adv_form
-    i = next(k for k, b in form.tab_btns.items() if b.text() == "Saved files")
-    was = form.pages.currentIndex()
-    st.adv.btn.setChecked(True)
-    form.show_tab(i)
+    st.fold.btn.setChecked(True)
     qt.pump(100)
     try:
-        tab = form.pages.currentWidget()
-        heads = [w.text() for w in tab.findChildren(QLabel) if w.property("role") == "section" and w.isVisible()]
-        y = lambda p: form.fields[p].mapTo(tab, QPoint(0, 0)).y()
-        first = min(y("export." + k) for k in ("apo", "convolution"))
-        head = next(w for w in tab.findChildren(QLabel) if w.text() == "File types").mapTo(tab, QPoint(0, 0)).y()
-        own = sorted(p for p, f in form.fields.items() if tab.isAncestorOf(f))
+        inner = [w.text() for w in form.findChildren(QLabel) if w.text() == "File types"]
+        y = lambda w: w.mapTo(form, QPoint(0, 0)).y()
+        boxes = [form.fields["export." + k] for k in exports.FORMATS]
+        head = next(w for w in form.findChildren(QLabel) if w.property("role") == "section"
+                    and w.text() == "Saved files")
+        under = y(head) < min(y(b) for b in boxes)
+        own = sorted(p for p, f in form.fields.items() if _section_of(form, f) == "Saved files")
     finally:
-        form.show_tab(was)
-        st.adv.btn.setChecked(False)
-    # (its other settings, Pre-amp rounding and three more, went in 1.7.16: the user, 2026-12-05)
-    check("settings: More settings › Saved files has the heading “File types” over the tick boxes, and nothing else",
-          heads == ["File types"] and head < first and own == sorted("export." + k for k in exports.FORMATS),
-          (heads, head, first, own))
+        st.fold.btn.setChecked(False)
+    # (its other settings, Pre-amp rounding and three more, went in 1.7.16: the user, 2026-12-05. It was a tab of
+    # More settings with the heading "File types" in it until 2026-12-06: the section's heading says it now)
+    check("settings: Settings › Saved files has the file types' tick boxes under its heading, and nothing else (no "
+          "second heading “File types”)",
+          inner == [] and under and own == sorted("export." + k for k in exports.FORMATS), (inner, under, own))
 
 
 def test_every_number_box_steps_with_the_keys(places, check):
-    # (the debate's T44, 2026-11-28: every number box of Settings and More settings steps with ↑ ↓ and the wheel, with
+    # (the debate's T44, 2026-11-28: every number box of Settings steps with ↑ ↓ and the wheel, with
     # no − and +; the steps are eq_settings.KEY_STEPS. 11 boxes since four went in 1.7.16, eq.settings.FIXED)
     st = places.page.settings
     boxes = {p: f for form in (st.form, st.adv_form) for p, f in form.fields.items() if f.kind == "num"}
     without = sorted(p for p, f in boxes.items() if not f.step)
     buttons = sorted(p for p, f in boxes.items() if hasattr(f, "minus") or hasattr(f, "plus"))
-    check("settings: every number box of Settings and More settings has a step for ↑ ↓ and the wheel, and none has "
-          "− and +", len(boxes) >= 11 and without == [] and buttons == [], (len(boxes), without, buttons))
+    check("settings: every number box of Settings has a step for ↑ ↓ and the wheel, and none has − and +", len(boxes) >= 11 and without == [] and buttons == [], (len(boxes), without, buttons))

@@ -2,7 +2,7 @@
 bottom (the UI audit, 2026-11-08): Target and Measurement in one card (a row each, Find…, Add…, the Target's
 Adjust…), the graph (its title, History…, View, Y range, Channels, Hide previews), EQ method
 (Your EQ app, then the tabs Automatic and Manual: Settings to try, or Start from, with Name and
-Filters for Pasted filters; then the rows that open, Settings and More settings (ui/eq_settings.py); then Calculate,
+Filters for Pasted filters; then the row that opens, Settings (ui/eq_settings.py); then Calculate,
 or Start (Import an EQ file… for An EQ file) and, for An empty EQ, Add filter), Your result (its numbers, the
 filters, File name, Save filters, Use on device) and Listen (ui/listen.py). This is the file to restyle Make an EQ in.
 The look is Windows 11's (the restyle, 2026-10-23): Windows 11's symbols beside the main actions' words
@@ -75,7 +75,7 @@ class EqCards:
         yield "EQ method"
         from ui.eq_settings import EqSettings
         settings = EqSettings(self)
-        # (Adjust… onto the Target row; Settings and More settings, rows that open in EQ method, in their place,
+        # (Adjust… onto the Target row; Settings, a row that opens in EQ method, in its place,
         # under the way's own steps: in the Tab sequence too)
         yield from settings.build_parts(self.settings_slot, self.way_stack, self.target_row, self.target_under,
                                         self.rig_slot)
@@ -357,7 +357,7 @@ class EqCards:
         g.addWidget(name("Your EQ app", self.app_note), 0, 0)
         self.app_combo = SearchCombo()
         # (what to choose, in gray while nothing is: no row of the list, which had it as a choice that did the same as
-        # "Not in the list"; the control audit, 2026-11-27, UI-RULES 38. Reset all settings… shows it again)
+        # "Not in the list"; the control audit, 2026-11-27, UI-RULES 38)
         self.app_combo.setPlaceholderText("Select your EQ app")
         # (the entries for an EQ that isn't listed first, in their order, pinned on top: they took the place of More
         # settings › Best fit › Layout, the user, 2026-12-05. Then the apps, each with its platforms)
@@ -447,7 +447,7 @@ class EqCards:
         self.way_stack.addWidget(self.hand_w)
         v.addWidget(self.way_stack)
 
-        # Settings and More settings: rows that open, for the 2 ways (eq_settings puts them here in its own steps)
+        # Settings: a row that opens, for the 2 ways (eq_settings puts it here in its own steps)
         self.settings_slot = placed(v, QVBoxLayout())
         self.settings_slot.setSpacing(2)
 

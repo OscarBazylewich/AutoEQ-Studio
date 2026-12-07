@@ -45,7 +45,7 @@ def test_no_box_for_the_band_counts(eq_screen, rows, check):
                       st.fixed_note.isVisibleTo(page), [p for p in st.form.fields if "band_count" in p])
     st.auto_switched(False)
     want = ("5 EQs, 5 to 31 bands", "FxSound: 5 EQs (5, 10, 15, 20, and 31 bands), -12 to 12 dB (1 dB steps)", False,
-            False, "FxSound: Best fit adjusts band gains only. Edit range and step in More settings › Best fit.", True,
+            False, "FxSound: Best fit adjusts band gains only. Edit range and step under Limits.", True,
             [])
     check("band counts: with FxSound, Settings has no box for the band counts (Automatic settings on and off): "
           "Settings to try says 5 EQs, 5 to 31 bands, and the gray line under Best fit is as it was",

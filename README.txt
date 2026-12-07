@@ -101,8 +101,6 @@ The card of the Guide has:
 If you scroll while a demo plays, the demo waits. Continue scrolls to the step again. After a demo, the items that it
 changed are as they were before it. A demo does not select, calculate, save or download. If the Animation effects
 of Windows are off, a demo shows markers with numbers. The tracer has its Guide (on a sample graph).
-Reset all settings… (in More settings, below its tabs): all settings of Make an EQ get their default values. Your
-files do not change. Undo gives you your settings again.
 Help: every setting and term (Q, shelf, rig, pre-amp…), and answers to common problems, with a search box.
 
 
@@ -159,10 +157,10 @@ One column, from the top to the bottom:
   Keep to compare and Remove from History.
 - EQ method: first Your EQ app, for the two tabs. The EQ stays in its limits (the ⓘ after its label shows them),
   and Save writes its file. An EQ that is not in the list: the "Other" entries at the top. "Other parametric EQ, or
-  not sure" has no limits. "Other graphic EQ" has 10, 15 or 31 bands, or your own bands (More settings › Best fit ›
+  not sure" has no limits. "Other graphic EQ" has 10, 15 or 31 bands, or your own bands (Settings › Limits ›
   Band frequencies). These save an Equalizer APO file.
   Then select how to make the EQ, on two tabs: Automatic or Manual (it opens on the
-  tab that you selected last). Below the tabs: Settings and More settings (click to open or close them), then
+  tab that you selected last). Below the tabs: Settings (click to open or close it), then
   Calculate or Start.
   Automatic: Settings to try and Calculate. Settings to try shows the number of EQs that the app tries, and the time
   that is necessary on this PC. Its tooltip shows the settings.
@@ -179,8 +177,7 @@ One column, from the top to the bottom:
   from), then click Start. A copy of the selected EQ or a device's profile starts when you select it. The manual EQ
   is in Your result, the same as a calculated EQ. So, all the parts of Your result work for it.
   A measurement and a target are optional (if you select them, the graph shows your IEM with the EQ, and its error).
-  On Manual, Settings has only the fit range, and More settings has only Saved files: a manual EQ has no other
-  setting.
+  On Manual, Settings has only the fit range and Saved files: a manual EQ has no other setting.
   A calculation in progress continues when you start a manual EQ: its progress and Cancel stay in the card. When it
   ends, the manual EQ stays in Your result, and the calculated EQ is in "EQs that you made".
   The app reads files as Equalizer APO plays them (a shelf at its corner frequency moves to its center frequency, a
@@ -192,14 +189,14 @@ One column, from the top to the bottom:
   Close (on the right side of its title) shows the result that was there before the manual EQ, or no result. If you
   changed the EQ, it stays in "EQs that you made", and you can open it again. If it is empty, it closes. If it has no
   changes, it closes, and Undo in the message can open it again.
-- Settings and More settings (in EQ method, click to open or close them): the default values, which the app sets
-  for your files, or your values. Each label is above its box. Point at "default" after a value to see how the app
-  set it. A value that you change shows "custom", and ↺ makes it default again. "Revert to
-  defaults" does this for all your values. More settings has two tabs: Best fit and Saved files. In a number box
-  that you clicked, ↑ ↓ or the mouse wheel change the value by one step.
+- Settings (in EQ method, click to open or close it): all the settings, in four parts: Fit, Limits, Saved files
+  and Computer. The app sets default values for your files. Each label is above its box. Point at "default" after
+  a value to see how the app set it. A value that you change shows "custom", and ↺ makes it default again.
+  "Revert to defaults" sets every setting of Settings back to its default (Your EQ app stays), and Undo gives you
+  your settings again. In a number box that you clicked, ↑ ↓ or the mouse wheel change the value by one step.
   All lists are from A to Z (numbers in their sequence). A list with more than 15 items (Your EQ app, the Source
   list of Find…, …) opens with a search box at the top. The "Other" entries of Your EQ app stay at its top.
-  More settings › Best fit › Sample rate: select the rate of the device that plays the EQ (48000 at first). It
+  Settings › Computer › Sample rate: select the rate of the device that plays the EQ (48000 at first). It
   changes only the highest treble.
 - Your result:
     - The error, the pre-amp, the maximum gain and the maximum Q.

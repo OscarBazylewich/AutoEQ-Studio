@@ -1,4 +1,4 @@
-"""Your EQ app as the one control of Best fit's layout (the user, 2026-12-05: More settings › Best fit › Layout went):
+"""Your EQ app as the one control of Best fit's layout (the user, 2026-12-05: the Layout setting went):
 the entries for an EQ that isn't listed (eq\\eq_apps.py GENERIC), each layout reachable through the list, no two
 entries that do the same, and settings saved with a layout of Layout loading as the entry that sets it
 (eq\\settings.py app_sets_layout), with the same EQ from a run."""
@@ -60,7 +60,7 @@ def test_generic_entries_notes(check):
                     "other_graphic_10": "10 fixed bands (1-octave) · 31.25 Hz–16 kHz · Q 1.41",
                     "other_graphic_15": "15 fixed bands (2/3-octave) · 25 Hz–16 kHz · Q 2.15",
                     "other_graphic_31": "31 fixed bands (1/3-octave) · 20 Hz–20 kHz · Q 4.32",
-                    "other_bands": "Your band frequencies and Q (More settings › Best fit)"}
+                    "other_bands": "Your band frequencies and Q (Settings › Limits)"}
           and all(layouts.FIXED[g["layout"]][2] == float(g["note"].rsplit("Q ", 1)[1])
                   for g in eq_apps.GENERIC.values() if g["layout"] in layouts.FIXED), notes)
 

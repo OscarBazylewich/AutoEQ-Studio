@@ -68,7 +68,7 @@ def test_automatic_settings_off(eq_screen, fold, check):
 
 def test_rows_say_the_condition(eq_screen, check, monkeypatch):
     # (the Settings row says the fit range: until 1.7.14 "automatic" or "manual" came first, the state of the tick
-    # box Automatic settings, which went (the user, 2026-12-03); the More settings row lists only what the method in use has there;
+    # box Automatic settings, which went (the user, 2026-12-03);
     # the column title Value of Adjust… has no tooltip, as the ⓘ after it has those words)
     from PySide6.QtWidgets import QLabel
     page, st = eq_screen.page, eq_screen.page.settings
@@ -80,7 +80,6 @@ def test_rows_say_the_condition(eq_screen, check, monkeypatch):
         for on in (True, False):
             st.auto_switched(on)
             rows[on] = st.fold.summary.text()
-        more = st.adv.summary.text()
     finally:
         page.S["auto"] = kept
         page.changed()
@@ -89,10 +88,6 @@ def test_rows_say_the_condition(eq_screen, check, monkeypatch):
     check("ui: settings: the Settings row says the fit range, with no \"automatic\" or \"manual\" before it, and the "
           "code's switch puts no message in the status line",
           all(r.startswith("Fit range ") and " · " not in r for r in rows.values()) and said == [], (rows, said))
-    check("ui: settings: the More settings row lists the limits, the CPU and the saved files",
-          # (History has no tab there since 2026-11-27: its tick box is at the top of the History window; no Layout
-          # since 2026-12-05: Your EQ app sets it)
-          more == "Limits, CPU, and saved files", more)
     check("ui: Adjust…: the column title Value has no tooltip (the ⓘ after it has the words); Hz and Q have theirs",
           tips == {"Value": "", "Hz": "Shelf start frequency, or center frequency for half-tilt and ear gain",
                    "Q": "Shelf slope, or ear gain width"}, tips)
@@ -143,23 +138,3 @@ def test_settings_row_open_and_closed(eq_screen, check):
           "fit range and no button",
           seen == {True: (True, False, "Fit range"), False: (False, True, "Fit range")} and 0 < left < 40,
           (seen, left))
-
-
-def test_more_settings_line_only_while_closed(eq_screen, check):
-    # (the user, 2026-12-03: open, the tabs under the row say what More settings has, as the Settings row's fit
-    # range; the line is emptied, not hidden, so the title stays at the left)
-    from helpers import qt
-    st = eq_screen.page.settings
-    was = st.adv.btn.isChecked()
-    seen = {}
-    try:
-        for on in (True, False):
-            st.adv.btn.setChecked(on)
-            st.refresh()  # (a refresh while open does not put the line back)
-            qt.pump(5)
-            seen[on] = (st.adv.summary.text(), st.adv.btn.mapTo(st.adv, st.adv.btn.rect().topLeft()).x())
-    finally:
-        st.adv.btn.setChecked(was)
-    check("settings: the More settings row has its gray line only while it is closed, and its title stays at the "
-          "left when the line goes", seen[True][0] == "" and seen[False][0] == st.adv_words != ""
-          and seen[True][1] == seen[False][1], seen)

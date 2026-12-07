@@ -116,7 +116,7 @@ TERMS = [{'title': 'Curves and sound',
                      'title': 'Sample rate',
                      'body': ['The number of samples in each second of digital audio: 44100 (CD) or 48000 are '
                               'usual. At the top of the treble, digital filters change a little with it. '
-                              'So, select the rate of the device that plays the EQ (More settings › Best fit › '
+                              'So, select the rate of the device that plays the EQ (Settings › Computer › '
                               'Sample rate). An impulse response is always at 48000.'],
                      'see': ['impulse-response']}]},
          {'title': 'Rigs and measurements',
@@ -277,7 +277,7 @@ TERMS = [{'title': 'Curves and sound',
                               'measurement that filters cannot follow. Then the app selects the minimum number of '
                               'filters for the same sound as the nearest result. The result shows how far from the '
                               'target it is, and where.',
-                              'The other selection is in Settings › Error and selection › Best result. It selects the '
+                              'The other selection is in Settings › Fit › Best result. It selects the '
                               'lowest error, with no limit on the number of filters. (Until 1.0.9, there was also the '
                               'minimum number of filters in 0.1 dB of the best average error. An average does not '
                               'always show a wide difference that you can hear.)'],
@@ -368,7 +368,7 @@ TERMS = [{'title': 'Curves and sound',
                                'players.',
                                'Impulse response (.wav): convolution EQs.'],
                               'Each file stays in the limits of its app. This can change the EQ by 0.1 dB or more. '
-                              'Then the app tells you by how much when you save. In More settings › Saved files, you '
+                              'Then the app tells you by how much when you save. In Settings › Saved files, you '
                               'can '
                               'select other formats. The files go to your Saved EQs folder (Settings › Your files).'],
                      'see': ['eq-app', 'load-eq', 'impulse-response', 'preamp']},

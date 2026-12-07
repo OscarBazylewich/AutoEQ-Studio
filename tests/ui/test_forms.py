@@ -3,8 +3,8 @@ the limits (a value's range, whole numbers, a pair's order, clamping) as AutoEQ 
 selftest.py's qt_checks. Then their look in Windows 11's (the checkers' findings, 2026-10-23), drawn themed in a Python
 of their own: a fold's chevrons and its fill when pointed at, its chevron and content at a card's inset, and one label
 column for a whole form. And a form made in two halves (Form.add_sections, 2026-10-24: Make an EQ makes Advanced so,
-one half per step of its build) the same as one made at once. Last, a form with tabs (More settings, the review of
-2026-11-10): the tab it starts on, each tab's height, the names a screen reader says, a pair's width and its tags.
+one half per step of its build) the same as one made at once. Last, a form in a row that opens (the review of
+2026-11-10): the names a screen reader says, a pair's width and its tags.
 Then “custom ↺” clicked with the caret in its box, and a number box's steps (↑ ↓ and the wheel)."""
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
@@ -212,68 +212,18 @@ def test_a_form_made_in_two_halves(qapp, check):
         qt.close(halves)
 
 
-def _tab_form(sections, shown=None):
-    """A form with tabs (as More settings) in a closed fold, in a window of its own (a dialog: never a stray)."""
+def _fold_form(sections, shown=None):
+    """A form (as Settings') in a closed fold, in a window of its own (a dialog: never a stray)."""
     from PySide6.QtWidgets import QDialog, QVBoxLayout
     dlg = QDialog()
     lay = QVBoxLayout(dlg)
-    fold = forms.Fold("More settings", sub=True)
+    fold = forms.Fold("Settings", sub=True)
     form = forms.Form(sections, forms.Limits({}, []), lambda p: None, lambda p, v: None, lambda p: None,
-                      lambda s: None, tabs=True)
+                      lambda s: None)
     fold.add(form)
     lay.addWidget(fold)
     lay.addStretch(1)  # (as the page: the room under the cards is a stretch)
     return dlg, fold, form
-
-
-def test_tabs_start_on_a_tab_that_applies(qapp, check):
-    from helpers import qt
-    method = {"best_fit": False}
-    dlg, fold, form = _tab_form([("Best fit", [("Q from", [("best_fit.q_min", "num")], lambda: method["best_fit"])]),
-                                 ("Website", [("Around (Hz)", [("site.norm_hz", "num")])])])
-    try:
-        form.refresh()  # (as the page's build does: the fold closed, nothing shown yet)
-        closed = (form.pages.currentIndex(), [b.text() for b in form.tab_btns.values() if b.isChecked()])
-        dlg.show()
-        fold.btn.setChecked(True)
-        qt.pump(50)
-        opened = (form.pages.currentIndex(), [b.text() for b in form.tab_btns.values() if b.isChecked()],
-                  form.pages.currentWidget().isVisible())
-        # (2026-11-10: with a saved method other than Best fit, More settings opened on Best fit's empty page, no tab
-        # selected: the form changed tab only while it showed, and it is closed at the start)
-        check("settings boxes: a form with tabs, refreshed while its fold is closed, goes to the first tab that applies: "
-              "opened, that tab is selected and its page shows",
-              closed == (1, ["Website"]) and opened == (1, ["Website"], True), (closed, opened))
-    finally:
-        qt.close(dlg)
-
-
-def test_a_tab_as_high_as_its_own_page(qapp, check):
-    from helpers import qt
-    tall = [(f"Value {i}", [(f"best_fit.v{i}", "num")]) for i in range(12)]
-    dlg, fold, form = _tab_form([("Best fit", tall), ("This PC", [("CPU cores", [("performance.cores", "num")])])])
-    try:
-        form.refresh()
-        fold.btn.setChecked(True)
-        dlg.resize(600, 400)
-        dlg.show()
-        qt.pump(50)
-        tall_h = form.pages.height()
-        form.show_tab(1)
-        qt.pump(50)
-        page = form.pages.currentWidget()
-        own = page.layout().totalHeightForWidth(form.pages.width())
-        short_h = form.pages.height()
-        form.show_tab(0)
-        qt.pump(50)
-        back = form.pages.height()
-        # (2026-11-10: Qt's stack is as high as its highest page, so History and This PC had up to 330 px of empty room
-        # above Calculate)
-        check("settings boxes: each tab's page is as high as its own settings (a short tab is not as high as the "
-              "highest), and the tall tab is as high as before when it shows again",
-              abs(short_h - own) <= 2 and short_h < tall_h / 3 and back == tall_h, (tall_h, short_h, own, back))
-    finally:
-        qt.close(dlg)
 
 
 def test_tick_boxes_named_by_their_words(qapp, check):
@@ -304,7 +254,7 @@ def test_pairs_and_long_words(qapp, check):
     from PySide6.QtCore import QPoint
     from helpers import qt
     long_words = "Convolution impulse response: Viper4Android, JamesDSP, EasyEffects, Roon, foobar2000 (.wav)"
-    dlg, fold, form = _tab_form([("Best fit", [("Filters from (Hz)", [("a.0", "num"), ("a.1", "num")]),
+    dlg, fold, form = _fold_form([("Best fit", [("Filters from (Hz)", [("a.0", "num"), ("a.1", "num")]),
                                                ("Layout", [("best_fit.layout", "choice", [("x", "Parametric")])]),
                                                ("", [("export.convolution", "check")])])])
     try:
@@ -336,7 +286,7 @@ def test_pairs_and_long_words(qapp, check):
 
 def test_a_pair_both_automatic_shows_one_tag(qapp, check):
     from helpers import qt
-    dlg, fold, form = _tab_form([("Best fit", [("Gain from (dB)", [("best_fit.gain_min", "num"),
+    dlg, fold, form = _fold_form([("Best fit", [("Gain from (dB)", [("best_fit.gain_min", "num"),
                                                                    ("best_fit.gain_max", "numlist")])])])
     try:
         fold.btn.setChecked(True)
@@ -366,7 +316,7 @@ def test_a_pair_both_automatic_shows_one_tag(qapp, check):
 def test_a_group_ends_its_row_and_a_number_with_its_list(qapp, check):
     from PySide6.QtCore import QPoint
     from helpers import qt
-    dlg, fold, form = _tab_form([("Saved files", [("", [("export.apo", "check")]),
+    dlg, fold, form = _fold_form([("Saved files", [("", [("export.apo", "check")]),
                                                   ("", [("export.graphic", "check")], None, {"ends_row": True}),
                                                   ("More headroom (dB)", [("export.extra_headroom", "num")]),
                                                   ("Q from", [("best_fit.q_min", "num"), ("best_fit.q_max", "numlist")])])])

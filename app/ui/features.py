@@ -32,7 +32,7 @@ FEATURES = (
     ("graph_views", "View, Y range, Channels and Files", "Graph"),
     ("history", "History…", "Graph"),
     ("manual", "Manual", "EQ method"),
-    ("settings", "Settings and More settings", "EQ method"),
+    ("settings", "Settings", "EQ method"),
     ("handles", "The handles on the EQ graph", "Your result"),
     ("all_results", "All results…", "Your result"),
     ("compare", "Keep to compare", "Your result"),

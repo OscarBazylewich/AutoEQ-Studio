@@ -3,7 +3,7 @@ their default values" ticked their values are the defaults, and yours are put as
 (the user, 2026-12-02: values set in Advanced stayed in use on Simple, with no control to change them).
 
 - Adjust…: the target adjustments.
-- Settings and More settings: every value of their two forms, the automatic settings' tick box and your own values
+- Settings: every value of its two forms, the automatic settings' tick box and your own values
   of them. What Your EQ app sets (app_values) is that app's, not the settings' default.
 - View, Y range, Channels and Files: the graph's views.
 
@@ -71,7 +71,7 @@ class EqKept:
             self.S["target_adjust"] = dict(copy.deepcopy(d), **{k: v for k, v in mine.items() if k in d})
             self._kept_dirty = True
 
-    # ---------------------------------------------------------------- Settings and More settings
+    # ---------------------------------------------------------------- Settings
     def _settings_paths(self):
         return [p for f in (self.settings.form, self.settings.adv_form) for p in f.fields]
 

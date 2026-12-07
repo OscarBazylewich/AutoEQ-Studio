@@ -31,7 +31,7 @@ def test_the_way_first_and_only_its_steps(eq_screen, check):
                           "app": page.app_combo.isVisibleTo(page),
                           "run": page.run_btn.isVisibleTo(page) and page.sa.isVisibleTo(page),
                           "start": page.hand_start.isVisibleTo(page) and page.hand_source.isVisibleTo(page)}
-            folds.add((_y(page, page.settings.fold), _y(page, page.settings.adv)))
+            folds.add(_y(page, page.settings.fold))
         under_app = all(_y(page, page.app_combo) < _y(page, b) for b in page.way_btns.values())
         lined_up = _x(page, page.way_btns["auto"]) == _x(page, page.app_combo) - page.app_combo.x() +             page._way_labels[0].x()
         page.set_way("auto", remember=False)
@@ -43,10 +43,10 @@ def test_the_way_first_and_only_its_steps(eq_screen, check):
     finally:
         page.set_way(was, remember=False)
     # (the UI audit, 2026-11-08: Your EQ app above the tabs, as it is for the two; the tabs' words start at the labels'
-    # left edge; the card as high with either tab, so Settings, More settings and the cards under them do not move)
+    # left edge; the card as high with either tab, so Settings and the cards under it do not move)
     check("make the EQ: Your EQ app first, then the two ways as tabs (their words lined up with the labels), then only "
           "the chosen way's steps (Settings to try and Calculate, or Start from and Start), their boxes in one column; Settings "
-          "and More settings in one place with either tab",
+          "in one place with either tab",
           under_app and lined_up and shown == {"auto": {"tab": ["auto"], "app": True, "run": True, "start": False},
                                                "hand": {"tab": ["hand"], "app": True, "run": False, "start": True}}
           and len(column) == 1 and len(folds) == 1, (under_app, lined_up, shown, column, folds))

@@ -30,7 +30,7 @@ def _gated(page):
     return {"History…": page.hist_btn, "View": page.view_combo,
             "Y range": page.yrange_combo, "All results…": page.all_btn,
             "Settings": st.fold,
-            "More settings": st.adv, "Adjust…": st.adjust_btn, "Automatic": page.way_btns["auto"],
+            "Adjust…": st.adjust_btn, "Automatic": page.way_btns["auto"],
             "Manual": page.way_btns["hand"], "Blind test": L.blind_part}
 
 

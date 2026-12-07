@@ -229,7 +229,7 @@ def test_each_part_placed_in_the_step_that_makes_it(ahead, check):
     cell = adv.fields["site.sample_rate"].box.parentWidget().parentWidget().parentWidget()  # (its cell: label, then box)
     lab = next(w for w in cell.findChildren(QLabel) if w.text() == "Sample rate")
     from PySide6.QtWidgets import QVBoxLayout
-    cl = cell.layout()  # (More settings is closed: its parts are placed by their layouts, not drawn yet)
+    cl = cell.layout()  # (Settings is closed: its parts are placed by their layouts, not drawn yet)
     above = isinstance(cl, QVBoxLayout) and qt.layout_parts(cl)[:2] == [lab, adv.fields["site.sample_rate"].parentWidget()]
     # (a tick box is named by its words: Qt gives them as its name, eq_settings.label_checks)
     names = {p: (adv.fields[p].box.accessibleName() or getattr(adv.fields[p].box, "text", str)())
@@ -237,27 +237,26 @@ def test_each_part_placed_in_the_step_that_makes_it(ahead, check):
              for p in ("best_fit.layout", "site.sample_rate", "export.apo", "performance.cores")}
     seen = {"cards in order": cards == want, "a stretch last": bool(parts) and parts[-1] is None,
             "Adjust… last on the Target row": target_last is page.settings.adjust_btn,
-            "Settings and More settings in EQ method": slot == [page.settings.fold, page.settings.adv],
-            "Settings' sections": headings(form), "More settings' tabs": [b.text() for b in adv.tab_btns.values()],
+            "Settings in EQ method": slot == [page.settings.fold],
+            "Settings' sections": headings(form) + headings(adv),
             "a label above its box": above, "names": names,
             "shown": [a.isVisibleTo(page) for a in _content(page)], "opening shown": page.loading.isVisibleTo(page)}
-    # (the UI audit, 2026-11-08: Target and Measurement in one card above the graph; Settings and More settings rows
-    # in EQ method; labels above the boxes; a tab for each part of More settings)
+    # (the UI audit, 2026-11-08: Target and Measurement in one card above the graph; Settings a row in EQ method;
+    # labels above the boxes. One row with four sections since 2026-12-06: it was two rows, the second with tabs)
     check("eq page: the finished page's parts are where they were: the cards in order (Target and Measurement, the "
-          "graph, EQ method with Settings and More settings in it, Your result, Listen), Adjust… last on the Target "
-          "row, every section of Settings, a tab for each part of More settings (its two halves one form, a label "
-          "above its box, its boxes named for a screen reader)",
+          "graph, EQ method with Settings in it, Your result, Listen), Adjust… last on the Target "
+          "row, the four sections of Settings (the three after Fit one form, a label above its box, its boxes "
+          "named for a screen reader)",
           seen["cards in order"] and seen["a stretch last"] and seen["Adjust… last on the Target row"]
-          and seen["Settings and More settings in EQ method"]
-          and seen["Settings' sections"] == ["Best fit", "Error and selection"]
-          and seen["More settings' tabs"] == ["Best fit", "Saved files"]
+          and seen["Settings in EQ method"]
+          and seen["Settings' sections"] == ["Fit", "Limits", "Saved files", "Computer"]
           and seen["a label above its box"]
           # (no Layout row since 2026-12-05: Your EQ app sets the layout)
           and names == {"best_fit.layout": None, "site.sample_rate": "Sample rate",
                         "export.apo": "Equalizer APO / squig.link filters (.txt)",
                         "performance.cores": "CPU cores (0 = all but 1)"}
           and seen["shown"] == [True] and seen["opening shown"] is False,
-          ([k for k, v in seen.items() if v is False], seen["More settings' tabs"], seen["names"], seen["shown"]))
+          ([k for k, v in seen.items() if v is False], seen["Settings' sections"], seen["names"], seen["shown"]))
 
 
 def test_says_nothing_until_first_seen(ahead, check):

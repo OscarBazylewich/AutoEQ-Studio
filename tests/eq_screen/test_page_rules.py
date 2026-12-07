@@ -117,40 +117,33 @@ def test_settings_and_advanced_line_up_and_head_their_sections(eq_screen, check)
     page = eq_screen.page
     s = page.settings
     s.fold.btn.setChecked(True)
-    s.adv.btn.setChecked(True)
     qt.pump(100)
-    kept = s.adv_form.pages.currentIndex()
     try:
         # (on Automatic, whose rows follow the method: Manual shows no method's, and an EQ by hand made in an
         # earlier test of this file showed Manual)
         page.set_way("auto", remember=False)
         above, widths, seen = [], set(), set()
-        for i, b in s.adv_form.tab_btns.items():
-            if b.isHidden():
-                continue
-            s.adv_form.show_tab(i)
-            qt.pump(50)
-            for form in (s.form, s.adv_form):
-                for path, f in form.fields.items():
-                    if not f.isVisibleTo(page) or f.kind == "check":
-                        continue
-                    seen.add(path)
-                    cell = f.parentWidget().parentWidget()
-                    lab = cell.findChildren(QLabel)[0]
-                    above.append(lab.mapTo(page, QPoint(0, 0)).y() < f.box.mapTo(page, QPoint(0, 0)).y())
-                    # (a pair: two boxes in a cell, together as wide as one long box; since 2026-11-27 also a
-                    # "from" number and its list of "to" values, forms.py)
-                    widths.add("pair" if len(cell.findChildren(Field)) == 2 else f.box.width())
-        heads = [lab for lab in s.form.findChildren(QLabel) if lab.property("role") == "section"]
+        for form in (s.form, s.adv_form):
+            for path, f in form.fields.items():
+                if not f.isVisibleTo(page) or f.kind == "check":
+                    continue
+                seen.add(path)
+                cell = f.parentWidget().parentWidget()
+                lab = cell.findChildren(QLabel)[0]
+                above.append(lab.mapTo(page, QPoint(0, 0)).y() < f.box.mapTo(page, QPoint(0, 0)).y())
+                # (a pair: two boxes in a cell, together as wide as one long box; since 2026-11-27 also a
+                # "from" number and its list of "to" values, forms.py)
+                widths.add("pair" if len(cell.findChildren(Field)) == 2 else f.box.width())
+        heads = [lab for form in (s.form, s.adv_form) for lab in form.findChildren(QLabel)
+                 if lab.property("role") == "section" and lab.isVisibleTo(page)]
         weights = sorted({lab.font().weight() for lab in heads})
     finally:
-        s.adv_form.show_tab(kept)
         s.fold.btn.setChecked(False)
-        s.adv.btn.setChecked(False)
         qt.pump(50)
-    check("page: in Settings and More settings each label is above its box, the boxes have two widths (a number's, "
-          "every other box's), and Settings' sections' headings are semibold, as every section's heading",
-          above and all(above) and widths <= {SHORT, LONG, "pair"} and heads and weights == [QFont.DemiBold]
+    check("page: in Settings each label is above its box, the boxes have two widths (a number's, every other "
+          "box's), and its four sections' headings are semibold, as every section's heading",
+          above and all(above) and widths <= {SHORT, LONG, "pair"} and len(heads) == 4
+          and weights == [QFont.DemiBold]
           and "site.sample_rate" in seen, (above.count(False), widths, len(heads), weights, len(seen)))
 
 

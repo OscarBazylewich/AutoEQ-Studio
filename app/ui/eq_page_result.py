@@ -500,7 +500,7 @@ class EqResult:
             return
         from eq import exports
         if not any(self.S["export"].get(k) for k in exports.FORMATS):
-            bubble.tell(None, "No file type selected. Choose an EQ app, or pick formats in More settings › Saved files.",
+            bubble.tell(None, "No file type selected. Choose an EQ app, or pick formats in Settings › Saved files.",
                         near=self.save_btn)
             return
         name = self.name_edit.text().strip() or self.auto_name()

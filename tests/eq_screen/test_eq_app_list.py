@@ -1,5 +1,5 @@
 """Your EQ app's list on Make an EQ with the entries for an EQ that isn't listed (the user, 2026-12-05: they took the
-place of More settings › Best fit › Layout): the rows pinned on top, the layout and the rows of More settings that
+place of the Layout setting): the rows pinned on top, the layout and the rows of Settings that
 each entry gives, its ⓘ, and a layout put aside by Settings › Features before that loading as its entry. One page
 for the file (the eq_screen fixture)."""
 import copy
@@ -66,18 +66,18 @@ def test_each_entry_sets_its_layout_and_rows(eq_screen, check):
               "other_graphic_10": "10 fixed bands (1-octave) · 31.25 Hz–16 kHz · Q 1.41",
               "other_graphic_15": "15 fixed bands (2/3-octave) · 25 Hz–16 kHz · Q 2.15",
               "other_graphic_31": "31 fixed bands (1/3-octave) · 20 Hz–20 kHz · Q 4.32",
-              "other_bands": "Your band frequencies and Q (More settings › Best fit)"}, notes)
+              "other_bands": "Your band frequencies and Q (Settings › Limits)"}, notes)
     check("Your EQ app: with your own bands, the line in Settings says where to enter them",
-          fixed["other_bands"] == "Your bands: Best fit adjusts band gains only. Edit bands, range and step in More "
-                                  "settings › Best fit."
+          fixed["other_bands"] == "Your bands: Best fit adjusts band gains only. Edit bands, range and step under "
+                                  "Limits."
           and fixed["other_graphic_10"] == "10-band graphic EQ: Best fit adjusts band gains only. Edit range and "
-                                           "step in More settings › Best fit." and fixed["other"] == "", fixed)
+                                           "step under Limits." and fixed["other"] == "", fixed)
 
 
-def test_no_layout_row_in_more_settings(eq_screen, check):
+def test_no_layout_row_in_settings(eq_screen, check):
     st = eq_screen.page.settings
     labels = [w.text() for w in st.adv_form.findChildren(type(st.fixed_note))]
-    check("More settings: no Layout row and no box for the layout (Your EQ app sets it)",
+    check("Settings: no Layout row and no box for the layout (Your EQ app sets it)",
           not any("best_fit.layout" in f.fields for f in st.forms()) and "Layout" not in labels, labels)
 
 

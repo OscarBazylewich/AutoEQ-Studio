@@ -94,7 +94,7 @@ def test_demos(s, check):
     real_call, changing = page.svc.call, []
 
     def watched(path, body=None):
-        if path in ("/api/files/move", "/api/files/remove", "/api/use", "/api/reset", "/api/settings", "/api/target/save", "/api/run", "/api/download"):
+        if path in ("/api/files/move", "/api/files/remove", "/api/use", "/api/settings", "/api/target/save", "/api/run", "/api/download"):
             changing.append(path)
         return real_call(path, body) if body is not None else real_call(path)
     with pytest.MonkeyPatch.context() as m:  # (page.svc is eq.service: its call watched until the tour ends)

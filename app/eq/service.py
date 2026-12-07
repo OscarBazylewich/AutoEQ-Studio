@@ -152,14 +152,6 @@ def save_settings(body):
     return {"inputs": inputs.state(cfg)}
 
 
-@route("/api/reset")
-def reset(body):
-    cfg = settings.load()
-    new = settings.merge(settings.DEFAULTS, {"files": cfg["files"]})
-    settings.save(new)
-    return {"settings": new}
-
-
 @route("/api/curves")
 def curves(body):
     """The measurement and target as the graph shows them, the error without EQ and the rig note. What the automatic

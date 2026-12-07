@@ -23,7 +23,7 @@ page's controls and data, joined here with QWidget last:
 - ui/eq_page_files.py, EqFiles: the files, Find…'s call-backs, a picture pasted, the tracer, Other measurements of
   this model…
 - ui/eq_page_result.py, EqResult: running, the result, this session's runs, editing, Save, Use on device
-- ui/eq_page_history.py, EqHistory: History, Reset all settings…
+- ui/eq_page_history.py, EqHistory: History, the Undo of Settings' Revert to defaults
 - ui/eq_page_live.py, EqLive: the graph floating over the page while you edit the filters
 - ui/eq_page_parts.py: the names and small helpers they share
 This file keeps the opening, the settings and Qt's own handlers (a picture dropped, the EQ graph's words with no EQ,
@@ -379,7 +379,7 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
             names = [FORMAT_NAMES.get(f, f) for f in off]
             words = names[0] if len(names) == 1 else (" and ".join(names) if len(names) == 2
                                                       else ", ".join(names[:-1]) + ", and " + names[-1])
-            self.status(f"Unticked {words} in More settings › Saved files")
+            self.status(f"Unticked {words} in Settings › Saved files")
 
     def apply_bands(self, a):
         """A graphic EQ app's sliders: its range and steps, or the defaults when it states none (settings.js)."""

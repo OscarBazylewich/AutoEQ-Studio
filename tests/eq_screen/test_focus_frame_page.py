@@ -473,7 +473,7 @@ def test_one_move_of_the_focus_on_the_page(eq_screen, check):
     page = eq_screen.page
     _calculate_in_sight(page)
     got = _tab_to(page.run_btn)
-    pair = (page.run_btn, page.settings.adv.btn)
+    pair = (page.run_btn, page.settings.fold.btn)
     took = []
     for i in range(200):
         t0 = time.perf_counter()

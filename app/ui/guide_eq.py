@@ -61,25 +61,9 @@ def eq_steps(page):
     st = page.settings
     has_curves = lambda: bool(page.curves)
     settings_open, settings_close = fold_before_after(st.fold.btn, None)
-    more_open, more_close = fold_before_after(st.adv.btn, None)
-
-    was_tab = {}
-
-    def best_fit_tab():  # (More settings, open on its Best fit tab)
-        more_open()
-        was_tab["i"] = st.adv_form.pages.currentIndex()
-        st.adv_form.show_tab(0)
-
-    def tab_back():  # (your tab of More settings back, then the fold as it was: it stayed on Best fit, 2026-11-10)
-        if "i" in was_tab:
-            st.adv_form.show_tab(was_tab.pop("i"))
-        more_close()
-
-    tab_btn = lambda name: next(b for b in st.adv_form.tab_btns.values() if b.text() == name)
     auto_on, auto_off = way_before_after(page, "auto")
     # (the steps that show a method's settings: on Automatic, as Manual shows no method's rows)
     auto_fold_open, auto_fold_close = way_before_after(page, "auto", (settings_open, settings_close))
-    auto_settings_open, auto_settings_close = way_before_after(page, "auto", (best_fit_tab, tab_back))
     hand_on, hand_off = way_before_after(page, "hand")
     staged = {}
 
@@ -593,11 +577,11 @@ def eq_steps(page):
         yield from api.note("The names show, with the version that you picked. Try again mixes them again.",
                             L.blind_said, 1600)
 
-    def best_fit_demo(api):  # (the last two rows of the Best fit tab)
+    def computer_demo(api):  # (the row's last section)
         yield from api.at(st.adv_form.fields["site.sample_rate"].box, 0.3, 0.5, 1300,
                           say="Sample rate: the rate of the device that plays the EQ")
         yield from api.at(st.adv_form.fields["performance.cores"].box, 0.3, 0.5, 1100,
-                          say="CPU cores: last in the Best fit tab")
+                          say="CPU cores: how many the app uses to calculate")
 
     def history_demo(api):
         from PySide6.QtCore import QSize
@@ -678,7 +662,7 @@ def eq_steps(page):
         {"chapter": "2 · Settings", "title": "Automatic or manual", "target": lambda: list(page.way_btns.values()),
          "text": "EQ method has two tabs below Your EQ app: Automatic calculates the filters, Manual "
                  "lets you set them. The card shows the steps of the tab and opens on the tab you used last. "
-                 "Settings and More settings are for both tabs.",
+                 "Settings is for both tabs.",
          "demo": [{"run": way_demo, "say": "Each tab shows its steps"}]},
         # (with no EQ app chosen its ⓘ is hidden: then the step lights the list alone and leaves out the ⓘ, "alt")
         {"chapter": "2 · Settings", "title": "Your EQ app",
@@ -697,21 +681,21 @@ def eq_steps(page):
          "target": lambda: [st.fold.btn] if page.S["auto"]["enabled"] else None,
          "alt": lambda: [st.fold.btn], "before": auto_fold_open,
          "after": auto_fold_close,
-         "text": "Settings (above Calculate) has the settings that you can change: the filters, and Error and "
-                 "selection. The app sets their default values for your files. Point at “default” after a value "
-                 "to see how it was set. More settings has the rest. In a number box that you clicked, "
-                 "↑ ↓ or the mouse wheel change the value by one step.",
-         "alt_text": "Settings (above Calculate) has the settings that you can change: the filters, and Error "
-                     "and selection. More settings has the rest. In a number box that you clicked, ↑ ↓ or the "
-                     "mouse wheel change the value by one step.",
-         "demo": [{"at": lambda: st.fold.btn, "x": 0.1, "say": "Settings: the settings that you can change"},
+         "text": "Settings (above Calculate) has all the settings, in four parts: Fit, Limits, Saved files and "
+                 "Computer. The app sets default values for your files. Point at “default” after a value to see "
+                 "how it was set. In a number box that you clicked, ↑ ↓ or the mouse wheel change the value by "
+                 "one step.",
+         "alt_text": "Settings (above Calculate) has all the settings, in four parts: Fit, Limits, Saved files "
+                     "and Computer. In a number box that you clicked, ↑ ↓ or the mouse wheel change the value "
+                     "by one step.",
+         "demo": [{"at": lambda: st.fold.btn, "x": 0.1, "say": "Settings: all the settings of Make an EQ"},
                   {"at": lambda: st.form.fields["scoring.band_hz.1"].tag, "x": 0.5,
                    "say": "Their default values change with the measurement and the target that you selected"},
                   {"at": lambda: st.form.fields["scoring.band_hz.0"].box, "x": 0.5,
                    "say": "A number box: ↑ ↓ or the mouse wheel, one step"},
                   {"at": lambda: st.form.fields["scoring.band_hz.1"].tag, "x": 0.5,
                    "say": "Point at “default”: how the app set the value"}],
-         "alt_demo": [{"at": lambda: st.fold.btn, "x": 0.1, "say": "Settings: the settings that you can change"},
+         "alt_demo": [{"at": lambda: st.fold.btn, "x": 0.1, "say": "Settings: all the settings of Make an EQ"},
                       {"at": lambda: st.form.fields["scoring.band_hz.0"].box, "x": 0.5,
                        "say": "A number box: ↑ ↓ or the mouse wheel, one step"}]},
         {"chapter": "2 · Settings", "title": "The settings that the app tries", "target": lambda: [page.sa],
@@ -848,16 +832,20 @@ def eq_steps(page):
          "demo": [{"at": lambda: win.nav["devices"], "say": "The EQ of each device"},
                   {"at": lambda: win.nav["profiles"], "say": "Your EQs, as profiles"},
                   {"at": lambda: win.nav["settings"], "say": "The hotkeys: the next EQ, and EQ off and on to compare"}]},
-        {"chapter": "More", "title": "Settings", "target": lambda: st.adv.btn, "before": auto_settings_open,
-         "after": auto_settings_close,
-         "text": "More settings (below Settings) has two tabs: Best fit and Saved files. Reset all settings… is "
-                 "below them. The Settings screen (top bar) has your files' location, backups, Offline and Start "
-                 "with Windows.",
-         # (More settings open on its Best fit tab for the step)
-         "demo": lambda: [{"at": lambda: st.adv.btn, "x": 0.1, "say": "More settings: the settings that the app sets for you"},
-                          {"run": best_fit_demo},
-                          {"at": lambda: tab_btn("Saved files"), "say": "Saved files: the file types that Save filters writes"},
-                          {"at": lambda: st.reset_btn, "say": "Reset all settings…: the default values (your files stay)"}]
+        {"chapter": "More", "title": "Settings", "target": lambda: st.fold.btn, "before": auto_fold_open,
+         "after": auto_fold_close,
+         "text": "Below Fit, Settings has Limits, Saved files and Computer. Revert to defaults sets every "
+                 "setting of this row back to its default. The Settings screen (top bar) has your files' "
+                 "location, backups, Offline and Start with Windows.",
+         # (Settings open for the step, on Automatic: Limits and Computer do not show on Manual)
+         "demo": lambda: [{"at": lambda: st.adv_form.fields["best_fit.gain_min"].box
+                           if st.adv_form.applies("best_fit.gain_min")
+                           else st.adv_form.fields["best_fit.bands.gain_min"].box,
+                           "say": "Limits: how far the filters can go"},
+                          {"at": lambda: st.adv_form.fields["export.apo"].box, "x": 0.1,
+                           "say": "Saved files: the file types that Save filters writes"},
+                          {"run": computer_demo},
+                          {"at": lambda: st.revert_btn, "say": "Revert to defaults: every setting of this row"}]
          + ([{"at": lambda: win.nav["settings"], "say": "The settings of the app"}] if hasattr(win, "nav") else [])},
         {"chapter": "More", "title": "Help, and the end of the Guide", "target": lambda: win.help_btn, "top bar": True,
          "text": "Help has every setting and term, and answers to common problems. Some settings also show a "

@@ -1,7 +1,7 @@
 """The Tab sequence of Make an EQ's page (ui\\eq_page_parts.py's tab_order; found by the verifier of the focus work,
 2026-11-16: Tab on EQ method's last button gave the focus to the Target row's Adjust…, and the page went to its top, 597 px to 0, as a
 click on Calculate had). Qt puts a new control at the end of its window's Tab sequence, wherever it is on the page.
-The page makes Adjust…, Settings and More settings after the cards under them, and it makes the filters' columns,
+The page makes Adjust… and Settings after the cards under them, and it makes the filters' columns,
 the versions' buttons and the rows of the EQs to compare again with each change: each came after the controls under
 it. In one more place the keys stopped: Qt's own Tab in the filters' table (gone since 2026-12-04) went from cell to
 cell and never left the table.
@@ -166,20 +166,19 @@ def test_tab_at_the_parts_made_after_the_cards_under_them(eq_screen, check):
     check("eq page: Tab on the Target row's Add… goes to its Adjust…, Tab on Adjust… to Rig change, then to "
           "Measurement; Shift+Tab goes the opposite way (Adjust… came after EQ method's buttons)",
           got == [adjust, rig, page.measurement_combo, add, rig], [_name(w) for w in got])
-    fold, more = page.settings.fold.btn, page.settings.adv.btn
+    fold = page.settings.fold.btn
     hand = page.way_btns["hand"]
-    got = [_tab(page, hand)[0], _tab(page, fold)[0], _tab(page, more)[0],
+    got = [_tab(page, hand)[0], _tab(page, fold)[0],
            _tab(page, page.run_btn, Qt.Key_Backtab)[0], _tab(page, fold, Qt.Key_Backtab)[0]]
-    check("eq page: Tab on the tab Manual goes to Settings, then to More settings, then to Calculate; Shift+Tab on "
-          "Calculate goes to More settings, and on Settings to the tab Manual (Settings and More settings came after "
-          "EQ method's buttons)",
-          got == [fold, more, page.run_btn, more, hand], [_name(w) for w in got])
+    check("eq page: Tab on the tab Manual goes to Settings, then to Calculate; Shift+Tab on Calculate goes to "
+          "Settings, and on Settings to the tab Manual (Settings came after EQ method's buttons)",
+          got == [fold, page.run_btn, fold, hand], [_name(w) for w in got])
 
 
 def test_tab_sequence_with_no_result(eq_screen, check):
     page = _open(eq_screen)
-    fold, more, form = page.settings.fold.btn, page.settings.adv.btn, page.settings.adv_form
-    was = (fold.isChecked(), more.isChecked(), form.pages.currentIndex())
+    fold = page.settings.fold.btn
+    was = fold.isChecked()
     wrong = {}
 
     def measure(state):
@@ -189,35 +188,29 @@ def test_tab_sequence_with_no_result(eq_screen, check):
         return seq
     try:
         fold.setChecked(False)
-        more.setChecked(False)
         measure("Automatic")
         fold.setChecked(True)
-        measure("Settings open")
-        more.setChecked(True)
-        tabs = {b.text(): i for i, b in form.tab_btns.items() if not b.isHidden()}
-        for words, i in tabs.items():
-            form.show_tab(i)
-            measure(f"Settings and More settings open, its tab {words}")
-        fold.setChecked(False)
-        form.show_tab(tabs["Best fit"])
-        seq = measure("More settings open")
-        # (the tabs' buttons before the settings of the tab shown: each came after its own tab's settings)
-        names = [_name(w) for w in seq]
-        tab_row = names[names.index(_name(more)) + 1:][:len(tabs)]
-        more.setChecked(False)
+        seq = measure("Settings open")
+        # (Revert to defaults, in the row, before the row's settings; the last box of Settings is CPU cores)
+        st = page.settings
+        at = {name: seq.index(w) if w in seq else None for name, w in (
+            ("Settings", fold), ("Revert to defaults", st.revert_btn),
+            ("Fit range", st.form.fields["scoring.band_hz.0"].box),
+            ("CPU cores", st.adv_form.fields["performance.cores"].box), ("Calculate", page.run_btn))}
         page.set_way("hand", remember=False)
+        measure("Manual, Settings open")
+        fold.setChecked(False)
         measure("Manual")
     finally:
         page.set_way("auto", remember=False)
-        fold.setChecked(was[0])
-        more.setChecked(was[1])
-        form.show_tab(was[2])
+        fold.setChecked(was)
     check("eq page: with no result, the Tab sequence goes down the page (never back up, nor back to the left in a "
           "row), stops at every control that shows, and Shift+Tab goes the opposite way: Automatic, Settings "
-          "open, More settings open on each of its tabs, and Manual", not wrong and len(tabs) == 2, (wrong, tabs))
-    check("eq page: in More settings, Tab goes from More settings through the tabs' buttons, then to the settings of "
-          "the tab shown (each button came after its own tab's settings)",
-          tab_row == [f"QPushButton {words!r}" for words in tabs], (tab_row, list(tabs)))
+          "open, and Manual with Settings open and closed", not wrong, wrong)
+    check("eq page: with Settings open, Tab goes from Settings to Revert to defaults, then through the settings from "
+          "Fit range to CPU cores, then to Calculate",
+          None not in at.values() and list(at.values()) == sorted(at.values())
+          and at["Revert to defaults"] == at["Settings"] + 1, at)
 
 
 def test_tab_sequence_with_pasted_filters(eq_screen, check):
@@ -282,9 +275,9 @@ def test_tab_sequence_while_a_run_goes_on(eq_screen, check):
     qt.pump(150)
     check("eq page: while a run goes on, Tab on Cancel gives the focus to the next control down the page, and the page "
           "does not go up (the focus went to the Target row's Adjust…, and the page to its top); Shift+Tab on Cancel "
-          "goes to More settings",
+          "goes to Settings",
           running and still and done and _under(page, page.cancel_btn, got) and at > 0 and after >= at
-          and back is page.settings.adv.btn, (running, still, done, _name(got), at, after, _name(back)))
+          and back is page.settings.fold.btn, (running, still, done, _name(got), at, after, _name(back)))
     check("eq page: while a run goes on, the Tab sequence goes down the page, stops at every control that shows, and "
           "Shift+Tab goes the opposite way", running and still and not wrong, (running, still, wrong))
 

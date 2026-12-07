@@ -38,15 +38,13 @@ def test_every_control_named_and_reachable(eq_screen, as_old, check):
     lis = page.listen
     kept = len(lis.pins)
     lis.add_selected()  # (an EQ to compare: its row on Listen's card is looked at too)
-    folds = (page.settings.fold.btn.isChecked(), page.settings.adv.btn.isChecked())
+    fold = page.settings.fold.btn.isChecked()
     page.settings.fold.btn.setChecked(True)
-    page.settings.adv.btn.setChecked(True)
     page.window().show()
     qt.pump(300)  # (shown for 0.3 s, as the old check: laid out)
     found = {"Make an EQ": (a11y.unnamed(page), a11y.unreachable(page))}
     pins = len(lis.pins) - kept
-    page.settings.fold.btn.setChecked(folds[0])
-    page.settings.adv.btn.setChecked(folds[1])
+    page.settings.fold.btn.setChecked(fold)
     if pins:  # (taken out again: the card as it was)
         lis.pins = lis.pins[:kept]
         lis.save_pins()

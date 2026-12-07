@@ -84,7 +84,7 @@ def bands(bf, n=None):
 def sliders(bf):
     """(lowest, highest, step) of a fixed-band layout's sliders: best_fit.bands', kept within a graphic EQ app's stated
     range and in its steps (as device_settings keeps a parametric app's: a range left from another app, or set in
-    More settings, can't go past what the app's sliders do)."""
+    Settings, can't go past what the app's sliders do)."""
     from . import settings  # (it imports this module)
     b, own = bf["bands"], SLIDERS.get(bf["layout"], {})
     lo, hi = own.get("gain", (-math.inf, math.inf))

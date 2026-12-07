@@ -15,7 +15,7 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
             'fixed-bands',
             'file-formats'],
  'sa': ['', 'speed-accuracy', 'best-fit'],
- '#auto-on': ['Makes all your custom values default again', 'automatic-settings', 'q-yours'],
+ '#auto-on': ['Sets every setting here back to its default', 'automatic-settings', 'q-yours'],
  'rig_convert.enabled': ['Compensates for rig differences so the EQ corrects the device, not the rig', 'rig-conversion', 'rig', 'q-rigs'],
  'target_adjust.tilt': ['Tilts the full target: − gives more bass, + gives more treble', 'target-adjustments'],
  'target_adjust.bass_gain': ['', 'target-adjustments', 'shelf'],
@@ -88,7 +88,6 @@ HELP_EQ = {'slot:target': ['', 'target', 'rig'],
  'library.folders': ['', 'databases'],
  'databases': ['', 'databases', 'rig-tags'],
  'performance.cores': '',
- '#reset-settings': '',
  '#target-adjust': ['Adjust target tilt, bass, half-tilt, ear gain, treble, and air',
                     'target-adjustments'],
  '#target-save': '',
@@ -145,11 +144,11 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                            'body': ['The app or device that will use the EQ. The EQ stays in its limits. These are the '
                                     'number of bands, the gain, Q and frequency ranges, and the sliders of a graphic '
                                     'EQ. Save filters writes the file that the app imports. Of the EQ files, only its file type stays '
-                                    'ticked in More settings › Saved files. A message names the ones unticked. The ⓘ '
+                                    'ticked in Settings › Saved files. A message names the ones unticked. The ⓘ '
                                     'after the label Your EQ app tells its limits, with a link to their source.',
                                     'An EQ that is not in the list: the entries at the top. “Other parametric EQ, or '
                                     'not sure” has no limits. “Other graphic EQ” has 10, 15 or 31 bands, or your own '
-                                    'bands. Enter your own in More settings › Best fit › Band frequencies. These '
+                                    'bands. Enter your own in Settings › Limits › Band frequencies. These '
                                     'entries save an Equalizer APO file, which many apps can read.']},
                           {'key': 'sa',
                            'title': 'Settings to try',
@@ -161,12 +160,14 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'about 90 seconds.']},
                           {'key': '#auto-on',
                            'title': 'Revert to defaults',
-                           'body': ['The app sets the default values for your measurement and target. '
-                                    'These are the fit range, the filter counts, the minimum and maximum gain, the Q '
-                                    'limits and the shelves. A setting that you change shows “custom”, and the app '
-                                    'keeps it. This button makes all your custom values default again. You can '
-                                    'use it while a setting that shows here is custom.',
-                                    'More settings has the other settings, and the app sets them for you too.']}]},
+                           'body': ['The app sets default values for your measurement and target. These are '
+                                    'the fit range, the filter counts, the minimum and maximum gain, the Q limits '
+                                    'and the shelves. A setting that you change shows “custom”, and the app keeps '
+                                    'it. Its “custom ↺” makes that setting default again.',
+                                    'This button sets every setting of Settings back to its default. These are your '
+                                    'custom values, the sliders of a graphic EQ, the file types, the sample rate and '
+                                    'the CPU cores. Your EQ app stays, with its limits and its file type. Undo, '
+                                    'adjacent to the message at the bottom, puts your settings back.']}]},
                {'title': 'Target › Adjust',
                 'items': [{'key': 'target_adjust.tilt',
                            'title': 'Tilt (dB/oct)',
@@ -227,83 +228,7 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                           {'key': 'target_adjust.air_q',
                            'title': 'Air: Q',
                            'body': ['The slope of the step of the air shelf (0.707 is a standard shelf).']}]},
-               {'title': 'Best fit',
-                'items': [{'key': 'best_fit.filter_counts',
-                           'title': 'Filter counts to try',
-                           'body': ['How many peaking filters to try, for example 1-10 or 4, 6, 8. Each count gives a '
-                                    'result (the app adds one filter at a time, to the maximum). Then Error and '
-                                    'selection selects the minimum number of filters for the same sound as the target. '
-                                    'Automatic settings stop where '
-                                    'more filters do not make the result better.']},
-                          {'key': 'best_fit.low_shelf',
-                           'title': 'Low shelf',
-                           'body': ['Best fit also adjusts a low shelf: a wide change (+ or −) of the bass below a '
-                                    'corner frequency. It helps if all the bass is too high or too low. Automatic '
-                                    'settings enable it if the bass is 3 dB or more from the target.']},
-                          {'key': 'best_fit.freq_range',
-                           'title': 'Filters from … to (Hz)',
-                           'body': ['Where the app can put peaking filters (from … to). The app calculates the error '
-                                    'only in the fit range. So, this range usually continues above it.']},
-                          {'key': 'best_fit.gain_min',
-                           'title': 'Gain from (dB)',
-                           'body': ['The lowest gain that a filter can have, in dB.']},
-                          {'key': 'best_fit.gain_max',
-                           'title': 'Gain “to” values (dB)',
-                           'body': ['The highest gain that a filter can have, in dB. The app tries each value in the '
-                                    'list, for example 6, 9. With a lower gain, a smaller pre-amp is necessary.']},
-                          {'key': 'best_fit.q_min',
-                           'title': 'Q from',
-                           'body': ['The lowest permitted Q (the widest filter). A filter with Q 0.5 is more than two '
-                                    'octaves wide.']},
-                          {'key': 'best_fit.q_max',
-                           'title': 'Q “to” values',
-                           'body': ['The highest permitted Q. The app tries each value in the list, for example 3, 5. '
-                                    'A high Q can correct a sharp peak. But the position of your IEM or headphone can '
-                                    'be different from the measurement. Then the filter can be at the wrong '
-                                    'frequency.']},
-                          {'key': 'site.sample_rate',
-                           'title': 'Sample rate',
-                           'body': ['The sample rate that the app uses to calculate the filters. Select the rate '
-                                    'of the device that plays the EQ. The rate changes only the highest treble, '
-                                    'by a small value. Most devices use 48000.',
-                                    'In More settings › Best fit.']},
-                          {'key': 'performance.cores',
-                           'title': 'CPU cores',
-                           'body': ['How many CPU threads the app uses when it calculates. 0 = all but 1, '
-                                    'and not more than the free memory can hold. If the PC becomes slow while the app '
-                                    'calculates, use a lower value.',
-                                    'Last in More settings › Best fit.']},
-                          {'key': '#reset-settings',
-                           'title': 'Reset all settings…',
-                           'body': ['This button sets all settings of Make an EQ to their default values. These are '
-                                    'your EQ app, the automatic settings and your values, the target adjustments and '
-                                    'More settings. Your files do not change: the target and the measurement stay. '
-                                    'Undo, adjacent to the message at the bottom, loads the previous settings again.',
-                                    'In More settings, below its tabs.']}]},
-               {'title': 'More settings › Best fit: the bands of a graphic EQ',
-                'items': [{'key': 'best_fit.bands.freqs',
-                           'title': 'Band frequencies (Hz)',
-                           'body': ['The slider frequencies of your graphic EQ in Hz, as the EQ shows them below its '
-                                    'sliders. For example: 31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000.',
-                                    'It shows when Your EQ app is “Other graphic EQ · your own bands”, with Q of '
-                                    'each band.']},
-                          {'key': 'best_fit.bands.q',
-                           'title': 'Q of each band',
-                           'body': ['How wide each band is (Q). It is 1.41 for sliders 1 octave apart (10 bands) and '
-                                    '2.15 for 2/3 octave (15). For 1/3 octave (31), it is 4.32. If your app gives a Q '
-                                    'for its bands, use that value.']},
-                          {'key': 'best_fit.bands.gain_min',
-                           'title': 'Sliders from (dB)',
-                           'body': ['The lowest value of the sliders, in dB (for example, −12). The slider rows show '
-                                    'when Your EQ app is a graphic EQ.']},
-                          {'key': 'best_fit.bands.gain_max',
-                           'title': 'Sliders to (dB)',
-                           'body': ['The highest value of the sliders, in dB (for example, +12).']},
-                          {'key': 'best_fit.bands.step',
-                           'title': 'Slider step (dB)',
-                           'body': ['The step of the sliders in dB (1, 0.5 or 0.1). Each gain is an integer number of '
-                                    'steps. So, the app calculates the error with the values that you set.']}]},
-               {'title': 'Error and selection',
+               {'title': 'Settings › Fit',
                 'items': [{'key': 'scoring.band_hz',
                            'title': 'Fit range (Hz)',
                            'body': ['The frequency range in which the app calculates the error (from … to). At other '
@@ -328,7 +253,74 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'difference, smooth for the ear. With pink noise, 0.25 dB was about the '
                                     'smallest wide change that people heard (Toole and Olive, 1988). So, you '
                                     'usually cannot hear a smaller difference. With music, it is about 0.5 '
-                                    'dB.']}]},
+                                    'dB.']},
+                          {'key': 'best_fit.filter_counts',
+                           'title': 'Filter counts to try',
+                           'body': ['How many peaking filters to try, for example 1-10 or 4, 6, 8. Each count gives a '
+                                    'result (the app adds one filter at a time, to the maximum). Then Best result '
+                                    'selects the minimum number of filters for the same sound as the target. '
+                                    'Automatic settings stop where '
+                                    'more filters do not make the result better.']},
+                          {'key': 'best_fit.low_shelf',
+                           'title': 'Low shelf',
+                           'body': ['Best fit also adjusts a low shelf: a wide change (+ or −) of the bass below a '
+                                    'corner frequency. It helps if all the bass is too high or too low. Automatic '
+                                    'settings enable it if the bass is 3 dB or more from the target.']}]},
+               {'title': 'Settings › Limits',
+                'items': [{'key': 'best_fit.bands.freqs',
+                           'title': 'Band frequencies (Hz)',
+                           'body': ['The slider frequencies of your graphic EQ in Hz, as the EQ shows them below its '
+                                    'sliders. For example: 31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000.',
+                                    'It shows when Your EQ app is “Other graphic EQ · your own bands”, with Q of '
+                                    'each band.']},
+                          {'key': 'best_fit.bands.q',
+                           'title': 'Q of each band',
+                           'body': ['How wide each band is (Q). It is 1.41 for sliders 1 octave apart (10 bands) and '
+                                    '2.15 for 2/3 octave (15). For 1/3 octave (31), it is 4.32. If your app gives a Q '
+                                    'for its bands, use that value.']},
+                          {'key': 'best_fit.bands.gain_min',
+                           'title': 'Sliders from (dB)',
+                           'body': ['The lowest value of the sliders, in dB (for example, −12). The slider rows show '
+                                    'when Your EQ app is a graphic EQ.']},
+                          {'key': 'best_fit.bands.gain_max',
+                           'title': 'Sliders to (dB)',
+                           'body': ['The highest value of the sliders, in dB (for example, +12).']},
+                          {'key': 'best_fit.bands.step',
+                           'title': 'Slider step (dB)',
+                           'body': ['The step of the sliders in dB (1, 0.5 or 0.1). Each gain is an integer number of '
+                                    'steps. So, the app calculates the error with the values that you set.']},
+                          {'key': 'best_fit.freq_range',
+                           'title': 'Filters from … to (Hz)',
+                           'body': ['Where the app can put peaking filters (from … to). The app calculates the error '
+                                    'only in the fit range. So, this range usually continues above it.']},
+                          {'key': 'best_fit.gain_min',
+                           'title': 'Gain from (dB)',
+                           'body': ['The lowest gain that a filter can have, in dB.']},
+                          {'key': 'best_fit.gain_max',
+                           'title': 'Gain “to” values (dB)',
+                           'body': ['The highest gain that a filter can have, in dB. The app tries each value in the '
+                                    'list, for example 6, 9. With a lower gain, a smaller pre-amp is necessary.']},
+                          {'key': 'best_fit.q_min',
+                           'title': 'Q from',
+                           'body': ['The lowest permitted Q (the widest filter). A filter with Q 0.5 is more than two '
+                                    'octaves wide.']},
+                          {'key': 'best_fit.q_max',
+                           'title': 'Q “to” values',
+                           'body': ['The highest permitted Q. The app tries each value in the list, for example 3, 5. '
+                                    'A high Q can correct a sharp peak. But the position of your IEM or headphone can '
+                                    'be different from the measurement. Then the filter can be at the wrong '
+                                    'frequency.']}]},
+               {'title': 'Settings › Computer',
+                'items': [{'key': 'site.sample_rate',
+                           'title': 'Sample rate',
+                           'body': ['The sample rate that the app uses to calculate the filters. Select the rate '
+                                    'of the device that plays the EQ. The rate changes only the highest treble, '
+                                    'by a small value. Most devices use 48000.']},
+                          {'key': 'performance.cores',
+                           'title': 'CPU cores',
+                           'body': ['How many CPU threads the app uses when it calculates. 0 = all but 1, '
+                                    'and not more than the free memory can hold. If the PC becomes slow while the app '
+                                    'calculates, use a lower value.']}]},
                {'title': 'The result',
                 'items': [{'key': 'res.error',
                            'title': 'Error',
@@ -435,8 +427,8 @@ SETTINGS_EQ = [{'title': 'Select and calculate',
                                     'A calculation in progress continues when you start a manual EQ: its progress '
                                     'and Cancel stay in the card. When it ends, the manual EQ stays in Your result. '
                                     'The calculated EQ is in “EQs that you made”.',
-                                    'On Manual, Settings has only the fit range, and More settings has only '
-                                    'Saved files: a manual EQ has no other setting.']},
+                                    'On Manual, Settings has only the fit range and Saved files: a manual EQ has no '
+                                    'other setting.']},
                           {'key': '#hand-start',
                            'title': 'Start and Import an EQ file… (Manual)',
                            'body': ['Below Start from on the Manual tab. It starts a manual EQ from the item in '
