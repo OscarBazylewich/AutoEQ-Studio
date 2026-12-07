@@ -30,7 +30,7 @@ It is a Windows desktop app (Python and Qt), not a website. It also operates wit
   or the profile of a device. The app reads them as Equalizer APO plays them. You can drag each filter on the EQ graph
   (frequency and gain), and the mouse wheel changes its Q. When a device uses the EQ, the device plays each change
   while you edit.
-- **Saved files for 34 EQ apps and devices**, each in the limits of that app: Equalizer APO, Peace, foobar2000, Roon,
+- **Saved files for 32 EQ apps and devices**, each in the limits of that app: Equalizer APO, Peace, foobar2000, Roon,
   Wavelet, Poweramp, USB Audio Player PRO, Qudelix, FiiO, miniDSP, EasyEffects and other apps.
 - **Listen:** you hear the EQ through your headphones, at the same level. A blind test hides the names, and you
   pick the version that sounds best.
@@ -40,7 +40,8 @@ It is a Windows desktop app (Python and Qt), not a website. It also operates wit
   opens the website in your browser. Then it automatically traces an image of the graph that you copy.
 - **Devices and the tray:** profiles for each device, a tray icon, a hotkey, notifications, and a test that shows if
   Equalizer APO uses the EQ. The on/off hotkey disables the EQ of the active device and enables it again, to compare.
-  “Off” has the same loudness as the EQ: only the sound is different. You can also update a profile with a new EQ.
+  Each “off” has the same loudness as the EQ: only the sound is different (a setting makes “off” no EQ, with no
+  other change). You can also update a profile with a new EQ.
   The devices that have the profile on use the new EQ, and Undo is available. You can remove a device that is not
   connected from Devices.
 - **Help in the app:** the Guide with demos, and Help for each setting and each name in the app. You can also use
