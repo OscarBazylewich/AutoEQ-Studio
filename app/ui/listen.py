@@ -731,7 +731,7 @@ class Listen(QGroupBox):
         self.apo_box.setVisible(on)
         if on:
             from switcher.core import shown
-            self.apo_text.setText(f"{shown(rec)} has “{name}” active, which also applies to the sound in Listen. "
+            self.apo_text.setText(f"{shown(rec)} has “{name}” active, which also affects the sound you hear in Listen. "
                                   "Disable it while comparing.")
 
     def device_eq_off(self):
