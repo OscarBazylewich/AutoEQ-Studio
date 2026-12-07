@@ -17,7 +17,7 @@ SHORT (110 px), every other box, list and "from … to" pair LONG (360 px; a "fr
 too: the number SHORT, the list the rest), so their tags are in one column. A form
 with tabs=True shows each section as a tab (More settings: less height; a section whose rows all hide has no tab).
 A Fold is a part that opens and closes: a card (the tracer's About these settings), or a row in a card (sub=True:
-Settings and More settings in EQ method, About these settings in Settings).
+Settings and More settings in EQ method).
 """
 import re
 
@@ -386,8 +386,9 @@ class Field(QWidget):
     def _commit(self, v):
         self.committed.emit(self.path, v)
 
-    def set_tag(self, state):
-        """None (no tag), "auto" or "yours"."""
+    def set_tag(self, state, why=""):
+        """None (no tag), "auto" or "yours". why: how the default value was set, the tooltip of "default" (the
+        user, 2026-12-06: in place of the list About these settings)."""
         was, self._state = self._state, state
         # (your value made automatic: the box shows the value in use, also with the caret in it. A click on the tag
         # with the mouse leaves the focus in the box (a tag takes none on a click), so the box kept your value under
@@ -406,7 +407,7 @@ class Field(QWidget):
         self.tag.setVisible(bool(state))
         if state:
             self.tag.setText("custom ↺" if state == "yours" else "default")
-            self.tag.setToolTip("Click to revert to default" if state == "yours" else "Edit to make it custom")
+            self.tag.setToolTip("Click to revert to default" if state == "yours" else why or "Edit to make it custom")
             self.tag.setEnabled(state == "yours")
         if self._pair is not None:
             self._pair_tags()
@@ -687,12 +688,13 @@ class Form(QWidget):
         for k, b in self.tab_btns.items():
             b.setChecked(k == i)
 
-    def refresh(self, tags=None, shown=None):
+    def refresh(self, tags=None, shown=None, why=None):
         """Show the settings' values (shown: {path: value} shown in place of the setting's own, which stays as it is);
-        hide what doesn't apply; the automatic settings' tags ({path: state}); the tabs of the sections that apply."""
+        hide what doesn't apply; the automatic settings' tags ({path: state}) and how each default value was set
+        (why: {path: words}); the tabs of the sections that apply."""
         for path, f in self.fields.items():
             f.show_value((shown or {}).get(path, self.get(path)))
-            f.set_tag((tags or {}).get(path))
+            f.set_tag((tags or {}).get(path), (why or {}).get(path, ""))
         for widgets, show in self.rows:
             if show is not None:
                 on = bool(show())

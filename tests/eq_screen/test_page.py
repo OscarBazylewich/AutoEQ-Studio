@@ -166,7 +166,7 @@ def test_yours_and_the_legend_read_well(eq_screen, check):
     try:
         st.auto_switched(True)
         page.refresh_auto()
-        st.changed("best_fit.filter_counts", [1, 2, 3, 4, 5, 6])  # (a value of yours: “yours” in Why these values)
+        st.changed("best_fit.filter_counts", [1, 2, 3, 4, 5, 6])  # (a value of yours: its tag says “custom ↺”)
         for mode in ("dark", "light"):
             theme.apply(qapp, dark=mode == "dark")
             qapp.processEvents()
@@ -175,7 +175,8 @@ def test_yours_and_the_legend_read_well(eq_screen, check):
             grey = lambda c: c.name() if c is not None else "#969696"
             legend = grey(page.legend.opts.get("labelTextColor"))
             drawn = {grey(label.opts.get("color")) for _sample, label in page.legend.items}
-            found[mode] = {"yours": (t["accent_text"] in st.why.text(), ">custom</span>" in st.why.text(),
+            tag = st.form.fields["best_fit.filter_counts"].tag
+            found[mode] = {"yours": (tag.text() == "custom ↺", tag.isEnabled(),
                                      round(theme_tokens.contrast(t["accent_text"], t["card"]), 2)),
                            "legend": (legend, drawn == {legend}, round(theme_tokens.contrast(legend, g["bg"]), 2))}
     finally:
@@ -183,39 +184,43 @@ def test_yours_and_the_legend_read_well(eq_screen, check):
         qapp.processEvents()
         page.S["auto"], page.S["best_fit"]["filter_counts"] = kept
         page.changed()
-    check("look: “custom” in Why these values is the accent's text colour, as the “custom ↺” tags, and the graph's "
-          "legend the axes' grey: each 4.5:1 on its card, light and dark",
+    check("look: the accent's text colour, which the “custom ↺” tags have, and the graph's legend, the axes' "
+          "grey: each 4.5:1 on its card, light and dark",
           len(found) == 2 and all(f["yours"][0] and f["yours"][1] and f["yours"][2] >= 4.5 and f["legend"][1]
                                   and f["legend"][2] >= 4.5 for f in found.values()), found)
 
 
-def test_overridden_follows_a_note_without_a_period(eq_screen, check):
-    # (2026-11-24: a note of the automatic settings that ends with a period showed as "… cause. (overridden)" for a
-    # value of yours; "(overridden)" now follows the note with no period before it. A note without a period, and
-    # a note of a value that is not yours, show as they are)
-    import re
+def test_default_says_how_it_was_set(eq_screen, check):
+    # (the user, 2026-12-06: the list About these settings went. How a default value was set is the tooltip of its
+    # “default”; a value of yours keeps “Click to revert to default”, and a value with no note the general line)
     page = eq_screen.page
     st = page.settings
     kept = (json.loads(json.dumps(page.S["auto"])), list(page.S["best_fit"]["filter_counts"]), page.auto)
+    low = st.form.fields["best_fit.low_shelf"]
+    hz, counts, ear = (st.form.fields[p] for p in ("scoring.band_hz.1", "best_fit.filter_counts", "scoring.ear_db"))
     try:
         st.auto_switched(True)
         page.refresh_auto()
         st.changed("best_fit.filter_counts", [1, 2, 3, 4, 5, 6])  # (a value of yours)
         page.auto = dict(page.auto or {}, notes=[
-            {"path": "best_fit.filter_counts", "text": "Maximum 16 filters: made up for the test, with its cause."},
-            {"path": "best_fit.filter_counts", "text": "Maximum 16 filters: no period"},
-            {"path": "best_fit.gain_max", "text": "Not a value of yours."}])
+            {"path": "best_fit.filter_counts", "text": "Maximum 16 filters: made up for the test"},
+            {"path": "scoring.band_hz.1", "text": "Fit up to 10 kHz (default): made up for the test"},
+            {"path": "best_fit.low_shelf", "text": "Low shelf on: made up for the test"}])
         st.refresh()
-        lines = [re.sub(r"<[^>]+>", "", li) for li in st.why.text().split("<li>")[1:]]
+        got = [(f.tag.text(), f.tag.toolTip()) for f in (hz, low, counts, ear)]
+        st.auto_switched(False)
+        off = [f.tag.isVisibleTo(st.fold) for f in (hz, low, counts)]
     finally:
         page.S["auto"], page.S["best_fit"]["filter_counts"] = kept[0], kept[1]
         page.auto = kept[2]
         page.changed()
-    check("settings: in About these settings, “(overridden)” follows the note of a value of yours with no period "
-          "before it; the other notes show as they are",
-          lines == ["custom · Default: Maximum 16 filters: made up for the test, with its cause (overridden)",
-                    "custom · Default: Maximum 16 filters: no period (overridden)", "Not a value of yours."],
-          lines)
+    check("settings: the tooltip of a value's “default” says how the app set it; a value of yours says “Click to "
+          "revert to default”, a default value with no note “Edit to make it custom”; no list About these settings, "
+          "and no tag while the automatic settings are off",
+          got == [("default", "Fit up to 10 kHz (default): made up for the test"),
+                  ("default", "Low shelf on: made up for the test"), ("custom ↺", "Click to revert to default"),
+                  ("default", "Edit to make it custom")]
+          and off == [False, False, False] and not hasattr(st, "why_fold") and not hasattr(st, "why"), (got, off))
 
 
 def test_long_names_and_empty_notes(eq_screen, check):
@@ -339,26 +344,8 @@ def test_your_eq_app_placeholder(eq_screen, check):
           "or not sure”", marks == [True, False, True], marks)
 
 
-def test_about_these_settings_hidden_while_automatic_settings_is_off(eq_screen, check):
-    # (2026-11-28, the debate with Gemini: the gray line "Automatic settings are off." removed; the row that opens is
-    # hidden then, so no empty row stays)
-    page = eq_screen.page
-    st = page.settings
-    was, was_open = bool(page.S["auto"]["enabled"]), st.fold.btn.isChecked()
-    st.fold.btn.setChecked(True)
-    try:
-        st.auto_switched(True)
-        on = (st.why_fold.isVisibleTo(st.fold), st.why.text() != "")
-        st.auto_switched(False)
-        off = (st.why_fold.isVisibleTo(st.fold), st.why.text())
-        st.auto_switched(True)
-        again = st.why_fold.isVisibleTo(st.fold)
-    finally:
-        st.auto_switched(was)
-        st.fold.btn.setChecked(was_open)
-    check("settings: About these settings shows while the automatic settings are on, and is hidden with no words "
-          "while they are off (the code's switch: no control has it)",
-          on == (True, True) and off == (False, "") and again, (on, off, again))
+def test_no_automatic_settings_tick_box(eq_screen, check):
+    st = eq_screen.page.settings
     from PySide6.QtWidgets import QCheckBox
     boxes = [c.text() for c in st.fold.findChildren(QCheckBox) if c.text() == "Automatic settings"]
     check("settings: no tick box Automatic settings, and no line of the custom values (the user, 2026-12-03)",

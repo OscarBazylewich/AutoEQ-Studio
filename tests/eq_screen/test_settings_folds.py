@@ -63,9 +63,7 @@ def test_automatic_settings_off(eq_screen, fold, check):
     st, f = fold["st"], fold["f"]
     st.auto_switched(False)
     # was eq_checks.py:1526
-    check("ui: settings: with automatic settings off, no tags and nothing in Why these values",
-          # (2026-11-28, the debate with Gemini: no "Automatic settings are off." line; the row that opens is hidden)
-          not f.tag.isVisible() and st.why.text() == "" and not st.why_fold.isVisibleTo(st.fold), st.why.text())
+    check("ui: settings: with automatic settings off, no tags", not f.tag.isVisible(), f.tag.text())
 
 
 def test_rows_say_the_condition(eq_screen, check, monkeypatch):
@@ -125,8 +123,7 @@ def test_one_search(eq_screen, check):
 
 def test_settings_row_open_and_closed(eq_screen, check):
     # (the user, 2026-12-03: Revert to defaults in the Settings row, after the title, while Settings is open; the
-    # row's fit range only while it is closed, as the Fit range boxes say it when open; About these settings under
-    # the fields)
+    # row's fit range only while it is closed, as the Fit range boxes say it when open)
     from helpers import qt
     st = eq_screen.page.settings
     was = st.fold.btn.isChecked()
@@ -138,15 +135,14 @@ def test_settings_row_open_and_closed(eq_screen, check):
             seen[on] = (st.revert_btn.isVisibleTo(st.fold), st.fold.summary.isVisibleTo(st.fold),
                         st.fold.summary.text()[:9])
             if on:
-                under = st.fold.body_lay.indexOf(st.why_fold) > st.fold.body_lay.indexOf(st.form) >= 0
                 left = st.revert_btn.mapTo(st.fold, st.revert_btn.rect().topLeft()).x() - \
                     st.fold.btn.mapTo(st.fold, st.fold.btn.rect().topRight()).x()
     finally:
         st.fold.btn.setChecked(was)
     check("settings: open, the Settings row has Revert to defaults after its title and no fit range; closed, the "
-          "fit range and no button; About these settings is under the fields",
-          seen == {True: (True, False, "Fit range"), False: (False, True, "Fit range")} and under and 0 < left < 40,
-          (seen, under, left))
+          "fit range and no button",
+          seen == {True: (True, False, "Fit range"), False: (False, True, "Fit range")} and 0 < left < 40,
+          (seen, left))
 
 
 def test_more_settings_line_only_while_closed(eq_screen, check):

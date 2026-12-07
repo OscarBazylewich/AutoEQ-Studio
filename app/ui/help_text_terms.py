@@ -303,7 +303,7 @@ TERMS = [{'title': 'Curves and sound',
                                'The maximum and minimum gain.',
                                'The maximum Q.',
                                'If it uses a low shelf.'],
-                              '“About these settings” gives the cause of each value.',
+                              'Point at “default” after a value to see how it was set.',
                               'A value that the app set shows “default”. If you change a setting, it shows '
                               '“custom”, and the app keeps your value. “custom ↺” makes it default again. '
                               '“Revert to defaults” does this for all your values.'],
@@ -497,7 +497,7 @@ QUESTIONS = [{'id': 'q-error',
               'see': ['automatic-settings']},
              {'id': 'q-auto-why',
               'q': 'How the automatic settings get their values',
-              'body': ['Each value in “About these settings” comes from your measurement and target. It also comes '
+              'body': ['Each default value comes from your measurement and target. It also comes '
                        'from tests on measurements of IEMs and headphones:',
                        ['Fit range: to the frequency where the files of your measurement (seatings, channels) '
                         'agree, often about 10 kHz. Above it, a measurement changes with the position '

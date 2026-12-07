@@ -176,8 +176,7 @@ def test_manually_shows_only_a_manual_eqs_settings(places, check):
         tabs = [t.text() for t in st.adv_form.tab_btns.values() if not t.isHidden()]
         seen[name] = ("".join("y" if _applies(st, p) else "-" for p in rows), tabs,
                       "best_fit.filter_counts" in notes, page.S["mode"])
-        shown[name] = (st.why.text().count("<li>"), st.why_head.text(), st.adv.summary.text(),
-                       st.fold.summary.text()[:9])
+        shown[name] = (st.adv.summary.text(), st.fold.summary.text()[:9])
     try:
         look("Best fit")
         page.set_way("hand", remember=False)
@@ -194,10 +193,8 @@ def test_manually_shows_only_a_manual_eqs_settings(places, check):
           "rate, no CPU cores); Automatic shows them again; the automatic values are Best fit's on both",
           seen == {"Best fit": best, "Manual": hand, "Automatic again": best}, seen)
     m, b = shown["Manual"], shown["Best fit"]
-    check("settings: on Manual, About these settings lists only the settings in sight (the fit range's line), "
-          "and More settings' summary names only the saved files",
-          1 <= m[0] < b[0] and m[1] == f"About these settings ({m[0]})" and m[2] == "Saved files"
-          and b[2].startswith("Limits, CPU") and m[3] == "Fit range", shown)
+    check("settings: on Manual, More settings' summary names only the saved files",
+          m[0] == "Saved files" and b[0].startswith("Limits, CPU") and m[1] == "Fit range", shown)
 
 
 def test_rig_change_in_the_target_card(places, check):

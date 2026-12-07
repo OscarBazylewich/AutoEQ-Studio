@@ -5,8 +5,8 @@ settings that it uses, and the result 2,000 px below it).
 Settings (the ones used most):
 - The automatic settings: Revert to defaults, gray with no custom value (each one is made default again with
   its "custom ↺", all with this button; no tick box "Automatic settings" and no line of the custom values since
-  1.7.15: the user, 2026-12-03); About these settings (n), a row that opens (closed at the start, kept as you left it): each value and
-  the fact about your files it comes from
+  1.7.15: the user, 2026-12-03). How a default value was set (the fact about your files it comes from) is the tooltip of its
+  "default" (the user, 2026-12-06: the list About these settings went)
 - Best fit's filter counts and shelves
 - Error and selection: the range the match is judged over, how a result is picked
 More settings, a tab for each section (less height): Best fit (a graphic EQ's bands, limits, the sample rate, CPU
@@ -30,7 +30,7 @@ between): Adjust… (its button on the Target row) with Rig change, the Settings
 (tab_order: Qt puts a part made later at the sequence's end). Adjust…'s window is made at its first use (adjust()),
 not in the build: it was most of the build's "adjust" step (34 ms, now under 1 ms, offscreen, 2026-11-10).
 """
-from PySide6.QtCore import QEvent, QObject, QTimer, Qt
+from PySide6.QtCore import QEvent, QObject, QTimer
 from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget)
 
 from ui import features, help_window, icons, placed, theme
@@ -164,8 +164,8 @@ class EqSettings:
 
         # ---------------------------------------------------------------- Settings (a row that opens, in EQ method)
         self.fold = Fold("Settings", sub=True)
-        # (Revert to defaults in the Settings row after its summary, in sight while Settings is open; About these
-        # settings under the fields, above More settings: the user, 2026-12-03)
+        # (Revert to defaults in the Settings row after its summary, in sight while Settings is open: the user,
+        # 2026-12-03)
         self.revert_btn = QPushButton("Revert to defaults")
         self.revert_btn.clicked.connect(lambda: self.make_auto(None))
         help_window.tag(self.revert_btn, "#auto-on")
@@ -194,7 +194,6 @@ class EqSettings:
 ]),
         ], self.limits, get, changed, make_auto, say, key_steps=KEY_STEPS)
         self.fold.add(self.form)
-        self.fold.add(self._about_box())
         self._label_checks()
         slot.addWidget(self.fold)
         features.gate(self.fold, "settings")
@@ -444,22 +443,6 @@ class EqSettings:
         """A checkbox's words beside it (the form's rows have them as the label: moved into the box)."""
         label_checks(form or self.form)
 
-    # ---------------------------------------------------------------- the automatic settings' box
-    def _about_box(self):
-        # About these settings: a row that opens, closed at the start (the UI audit, 2026-11-08: its list was between
-        # the tick box and the settings; as the tracer's, UI-RULES 12); kept open or closed for the next start
-        sw = self.page.sw
-        self.why_fold = Fold("About these settings", open_=bool(sw is not None and sw.s.get("about_settings_open")),
-                             sub=True)
-        self.why_head = self.why_fold.btn
-        self.why = QLabel()
-        self.why.setWordWrap(True)
-        self.why.setTextFormat(Qt.RichText)  # (the list)
-        self.why_fold.add(self.why)
-        self.why_fold.toggled.connect(lambda on: sw is not None and sw.s.get("about_settings_open") != on
-                                      and sw.set("about_settings_open", on, tell=False))
-        return self.why_fold
-
     # ---------------------------------------------------------------- reading and changing
     def get(self, path):
         return self.eq_settings.get_path(self.page.S, path)
@@ -504,28 +487,9 @@ class EqSettings:
         # code and the tests can have them off)
         on = bool(S["auto"]["enabled"])
         mine = [p for p in self.your_values() if self.is_auto_path(p)]
-        notes = (a.get("notes") or []) if on else []
+        # (how each default value was set, for the tooltip of its "default". A value with no box has no line)
+        why = {n.get("path"): n["text"] for n in (a.get("notes") or [])} if on else {}
         hand = self.method() == "manual"
-        if hand:  # (only the lines of the settings in sight there: the others are Best fit's, with no box)
-            notes = [n for n in notes if any(f.applies(n.get("path")) for f in self.forms())]
-        t = theme.tokens()
-        items = []
-        for n in notes:
-            text = n["text"].replace("&", "&amp;").replace("<", "&lt;")
-            # ("custom" in the accent as text: 4.5:1 on the card, light or dark)
-            if n.get("path") in mine:
-                # (a note that is a sentence, as the limits of an EQ app, loses its last period here: "(overridden)"
-                # follows it as the last word of the line)
-                text = text[:-1] if text.endswith(".") and not text.endswith("..") else text
-                items.append(f"<li><span style='color:{t['accent_text']}'>custom</span> · Default: {text} "
-                             "(overridden)</li>")
-            else:
-                items.append(f"<li>{text}</li>")
-        self.why.setText("<ul style='margin-left:-20px'>" + "".join(items) + "</ul>" if items else
-                         ("Select a target and measurement to set the default values" if on else ""))
-        self.why_head.setText(f"About these settings ({len(notes)})" if notes else "About these settings")
-        # (hidden while the automatic settings are off: it has nothing to tell then)
-        self.why_fold.setVisible(on)
         # (only the custom values whose boxes show now. One with a box in no form (best_fit.high_shelf) is named
         # too: Revert to defaults resets it)
         forms = self.forms()
@@ -534,7 +498,7 @@ class EqSettings:
         self.revert_btn.setEnabled(on and bool(seen))
         tags = {p: ("yours" if p in mine else "auto") for p in self.auto_paths} if on else {}
         for form in self.forms():
-            form.refresh(tags)
+            form.refresh(tags, why=why)
         if self._adjust is not None:  # (not made yet: adjust() shows the values as it makes it)
             self._show_adjust_values()
         adj = self.adjusted()

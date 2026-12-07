@@ -61,7 +61,6 @@ def eq_steps(page):
     st = page.settings
     has_curves = lambda: bool(page.curves)
     settings_open, settings_close = fold_before_after(st.fold.btn, None)
-    about_open, about_close = fold_before_after(st.why_fold.btn, settings_open)  # (About these settings: in Settings)
     more_open, more_close = fold_before_after(st.adv.btn, None)
 
     was_tab = {}
@@ -79,8 +78,6 @@ def eq_steps(page):
     tab_btn = lambda name: next(b for b in st.adv_form.tab_btns.values() if b.text() == name)
     auto_on, auto_off = way_before_after(page, "auto")
     # (the steps that show a method's settings: on Automatic, as Manual shows no method's rows)
-    auto_about_open, auto_about_close = way_before_after(page, "auto",
-                                                         (about_open, lambda: (about_close(), settings_close())))
     auto_fold_open, auto_fold_close = way_before_after(page, "auto", (settings_open, settings_close))
     auto_settings_open, auto_settings_close = way_before_after(page, "auto", (best_fit_tab, tab_back))
     hand_on, hand_off = way_before_after(page, "hand")
@@ -694,15 +691,15 @@ def eq_steps(page):
                      "listed. The EQ stays in its limits, and Save filters saves its file type. With an app "
                      "selected, an ⓘ after the label shows its limits.",
          "demo": [{"click": lambda: page.app_combo, "say": "Click Your EQ app", "then": app_demo}]},
-        # (About these settings is hidden while the automatic settings are off, which only the code and the tests
-        # can do: then the step lights the rest, "alt")
+        # (no "default" shows while the automatic settings are off, which only the code and the tests can do: then
+        # the step has its "alt" words and demo)
         {"chapter": "2 · Settings", "title": "Default values",
-         "target": lambda: [st.fold.btn, st.why_fold.btn] if page.S["auto"]["enabled"] else None,
-         "alt": lambda: [st.fold.btn], "before": auto_about_open,
-         "after": auto_about_close,
+         "target": lambda: [st.fold.btn] if page.S["auto"]["enabled"] else None,
+         "alt": lambda: [st.fold.btn], "before": auto_fold_open,
+         "after": auto_fold_close,
          "text": "Settings (above Calculate) has the settings that you can change: the filters, and Error and "
-                 "selection. The app sets their default values for your files, and About these settings tells "
-                 "you how each value was set. More settings has the rest. In a number box that you clicked, "
+                 "selection. The app sets their default values for your files. Point at “default” after a value "
+                 "to see how it was set. More settings has the rest. In a number box that you clicked, "
                  "↑ ↓ or the mouse wheel change the value by one step.",
          "alt_text": "Settings (above Calculate) has the settings that you can change: the filters, and Error "
                      "and selection. More settings has the rest. In a number box that you clicked, ↑ ↓ or the "
@@ -712,8 +709,8 @@ def eq_steps(page):
                    "say": "Their default values change with the measurement and the target that you selected"},
                   {"at": lambda: st.form.fields["scoring.band_hz.0"].box, "x": 0.5,
                    "say": "A number box: ↑ ↓ or the mouse wheel, one step"},
-                  {"at": lambda: st.why, "x": 0.3, "y": 0.3,
-                   "say": "About these settings tells you how the app adjusts each value"}],
+                  {"at": lambda: st.form.fields["scoring.band_hz.1"].tag, "x": 0.5,
+                   "say": "Point at “default”: how the app set the value"}],
          "alt_demo": [{"at": lambda: st.fold.btn, "x": 0.1, "say": "Settings: the settings that you can change"},
                       {"at": lambda: st.form.fields["scoring.band_hz.0"].box, "x": 0.5,
                        "say": "A number box: ↑ ↓ or the mouse wheel, one step"}]},

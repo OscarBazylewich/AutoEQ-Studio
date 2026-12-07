@@ -162,7 +162,7 @@ class EqGraph:
                                                         # the name of an app, "foobar2000", which keeps its letters)
                                                         f"Est. time: {a['time']}" if a.get("time") else "") if x))
         if hasattr(self, "settings"):
-            self.settings.refresh()  # (the values filled in, "About these settings")
+            self.settings.refresh()  # (the values filled in, and how each was set)
 
     def _recolour(self, draw=True):
         """The theme changed (light or dark, Windows' accent): what the page draws in its own colours, again."""
