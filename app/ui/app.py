@@ -128,7 +128,12 @@ class App:
             return "Compare: EQ off" + ("" if not c["matched"] else " (level match skipped)" if c.get("louder")
                                         else " (same level)")
         name = self.sw.profile_name(rec["active"])
-        return f"EQ: {name}" if name else "EQ off"
+        if name:
+            return f"EQ: {name}"
+        # (Match loudness when EQ is off: every "off" plays at the loudness of the device's last EQ)
+        off = next((self.sw.off_level(k) for k, r in self.sw.s["devices"].items() if r is rec), None)
+        return "EQ off" + ("" if not off else " (level match skipped)" if off["louder"]
+                           else " (same level)" if off["db"] else "")
 
     def add_profile_for(self, key):
         """The tray's "Add a profile…", under the playing device: Devices, on that device (it opened on the device

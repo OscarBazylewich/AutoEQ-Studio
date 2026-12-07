@@ -71,23 +71,6 @@ class SettingsScreen:
         c = self.features_combo
         c.setCurrentIndex(max(0, c.findData(features.mode())))
 
-    def _take_matched(self):
-        """Match loudness hidden: its two settings as at the start (the on/off hotkey's on, the profiles' off)."""
-        mine = {"onoff_matched": bool(self.sw.s.get("onoff_matched", True)),
-                "profiles_matched": bool(self.sw.s.get("profiles_matched"))}
-        if mine == {"onoff_matched": True, "profiles_matched": False}:
-            return None
-        self._give_matched({"onoff_matched": True, "profiles_matched": False})
-        return mine
-
-    def _give_matched(self, mine):
-        if not isinstance(mine, dict):
-            return
-        if bool(mine.get("onoff_matched", True)) != bool(self.sw.s.get("onoff_matched", True)):
-            self.sw.set("onoff_matched", bool(mine.get("onoff_matched", True)))
-        if bool(mine.get("profiles_matched")) != bool(self.sw.s.get("profiles_matched")):
-            self.sw.set_profiles_matched(bool(mine.get("profiles_matched")))
-
     def open_features(self):
         from ui.features_window import FeaturesWindow
         dlg = FeaturesWindow(self, self.sw)
@@ -211,7 +194,7 @@ class SettingsScreen:
             g.addWidget(same, row, 1, 1, 2)
             return box, label
         self.chk_matched, self.matched_words = tick(
-            MATCHED_WORDS, lambda on: self.sw.set("onoff_matched", bool(on)), "#onoff-matched", 3)
+            MATCHED_WORDS, lambda on: self.sw.set_onoff_matched(on), "#onoff-matched", 3)
         self.onoff_note = QLabel()
         self.onoff_note.setWordWrap(True)
         theme.mark(self.onoff_note, role="warn")
@@ -219,9 +202,8 @@ class SettingsScreen:
         # (with the other loudness match, though no hotkey is needed for it: the user, 2026-12-01, one tick box here)
         self.chk_profiles, self.profiles_words = tick(
             PROFILES_WORDS, lambda on: self.sw.set_profiles_matched(on), "#profiles-matched", 5)
-        for part in (self.chk_matched.parentWidget(), self.chk_profiles.parentWidget()):
-            features.gate(part, "match_loudness")
-        features.keep("match loudness", "match_loudness", self._take_matched, self._give_matched)
+        # (the two always show: no feature of Features since 1.7.16 (the user, 2026-12-06). "Off" in Devices follows
+        # the first one, so Simple could not hide it)
         lay.addWidget(box)
 
         # (the condition first, with its symbol and colour, as the line about the EQ on Devices; the folder's path under

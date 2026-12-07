@@ -19,6 +19,9 @@ Off for now, to compare (compare_toggle: the on/off hotkey, 2026-10-26): the pla
 pressed again, never saved (a start, or any other choice for the device, ends it). Level-matched (onoff_matched, on
 to start with): instead of nothing, the device plays COMPARE_FILE, a pre-amp alone that turns it down to the EQ's
 loudness (switcher\\level.py, Listen's measure), so "off" isn't louder and the louder one doesn't win for that.
+Every "off" is that one (the user, 2026-12-06: Off in Devices differed from the hotkey's off): with onoff_matched, a
+device switched off plays a pre-amp alone at the loudness of the EQ it had on last (off_level), in its part of
+APO's file. Without it, or with no such EQ among its profiles, "off" is nothing at all.
 
 A device's profiles at the same loudness (profiles_matched, off to start with; the user, 2026-12-01): the device's
 part of APO's file gets a pre-amp before its profile, which turns it down to the loudness of the device's quietest
@@ -132,6 +135,12 @@ class Switcher:
         hidden = s.get("hidden_devices")  # (older settings have none; a damaged value: none hidden)
         out["hidden_devices"] = list(hidden) if isinstance(hidden, list) and all(isinstance(k, str) for k in hidden) \
             else []
+        # (Match loudness was a feature of Features until 1.7.16: its two settings, put aside while it was hidden,
+        # come back, as its tick boxes always show now)
+        kept = out.get("features_kept")
+        mine = kept.pop("match loudness", None) if isinstance(kept, dict) else None
+        if isinstance(mine, dict):
+            out.update({k: bool(mine[k]) for k in ("onoff_matched", "profiles_matched") if k in mine})
         return out
 
     def save(self):
@@ -478,6 +487,7 @@ class Switcher:
                 d["profiles"].remove(pid)
             if d["active"] == pid:
                 d["active"] = None
+                d.pop("last", None)  # (the EQ it had on last is this one: "off" is not matched to an older one)
                 self._clear_compare(key)
             if d.get("last") == pid:
                 d.pop("last")
@@ -548,6 +558,7 @@ class Switcher:
         d["profiles"].remove(pid)
         if d["active"] == pid:
             d["active"] = None
+            d.pop("last", None)  # (as in remove_profile)
             self._clear_compare(key)
         if d.get("last") == pid:
             d.pop("last")
@@ -664,9 +675,10 @@ class Switcher:
             return None
         return got[1]
 
-    def profile_cut(self, key):
+    def profile_cut(self, key, as_on=None):
         """How much the device's profile is turned down (dB, 0 or less) to play as loud as the quietest of the
-        device's profiles (profiles_matched). 0: the setting off, one profile only, no profile on."""
+        device's profiles (profiles_matched). 0: the setting off, one profile only, no profile on. as_on: for this
+        one of its profiles, as if it were on."""
         d = self.record(key)
         if not self.s.get("profiles_matched") or not d:
             return 0.0
@@ -675,12 +687,32 @@ class Switcher:
             lv = self._level_of(self.s["profiles"][pid]["file"])
             if lv:
                 dbs[pid] = lv["db"]
-        if d["active"] not in dbs or len(dbs) < 2:
+        on = as_on if as_on is not None else d["active"]
+        if on not in dbs or len(dbs) < 2:
             return 0.0
-        return round(min(0.0, min(dbs.values()) - dbs[d["active"]]), 1)
+        return round(min(0.0, min(dbs.values()) - dbs[on]), 1)
 
     def set_profiles_matched(self, on):
         self.set("profiles_matched", bool(on))
+        self.apply()
+
+    def off_level(self, key):
+        """A device that is off, with onoff_matched: how "off" plays, {"db": the pre-amp (0 or less), "louder": the
+        EQ is louder than none (no pre-amp: "off" is never turned up), "complete", "name"} for the EQ it had on
+        last, as that EQ plays. None: plainly off (the setting off, an EQ on, no last EQ among its profiles)."""
+        d = self.record(key)
+        if not d or d["active"] is not None or not self.s.get("onoff_matched", True) \
+                or d.get("last") not in d["profiles"]:
+            return None
+        lv = self._level_of(self.s["profiles"][d["last"]]["file"])
+        if not lv:
+            return None
+        db = lv["db"] + self.profile_cut(key, d["last"])
+        return {"db": round(min(0.0, db), 1), "louder": db > 0.05, "complete": lv["complete"],
+                "name": self.profile_name(d["last"])}
+
+    def set_onoff_matched(self, on):
+        self.set("onoff_matched", bool(on))
         self.apply()
 
     # ---------------------------------------------------------------- APO's file
@@ -690,7 +722,8 @@ class Switcher:
         for key, d in self.s["devices"].items():
             p = self.s["profiles"].get(d["active"])
             file = p["file"] if p else None
-            cut = self.profile_cut(key) if file else 0.0
+            off = None if file else self.off_level(key)
+            cut = self.profile_cut(key) if file else off["db"] if off else 0.0
             if self.compare and self.compare["key"] == key:
                 file, cut = (COMPARE_FILE if self.compare["matched"] else None), 0.0
             out.append((d["label"], d["guids"], file, cut))

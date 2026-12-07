@@ -383,7 +383,9 @@ the EQ with no EQ, on all sound. When you press the hotkey again, it enables the
 also has it: "EQ off, to compare").
 With "Match loudness when EQ is off" (on at first), "off" has the same loudness as the EQ, with a lower volume. The
 app measures the loudness as Listen does: pink noise, as the ear hears it. So, the EQ is not better only because it
-has more loudness. The notification shows the difference in dB.
+has more loudness. The notification shows the difference in dB. This is for each "off": "Off" in Devices and in
+the tray also has the loudness of the EQ that the device had on last (the line below "Off" shows the pre-amp).
+Without "Match loudness when EQ is off", each "off" is no EQ, with no other change.
 The app does not save this condition: if you select an EQ for the device, or start AutoEQ Studio again, the EQ is
 on again. When the EQ is off, a bar at the top of the window shows it, with "Enable it again". If no EQ is on, the
 hotkey enables the last EQ of the device.

@@ -304,6 +304,17 @@ class DevicesScreen:
         off.setProperty("card_place", "off")
         group.addButton(off)
         bl.addWidget(off)
+        # (Match loudness when EQ is off: "Off" plays a pre-amp alone, at the loudness of the EQ that the device
+        # had on last. Said here, so that Off hides nothing: the user, 2026-12-06)
+        lv = self.sw.off_level(key)
+        if lv and (lv["db"] or lv["louder"]):
+            how = muted("Level match skipped to avoid clipping" if lv["louder"]
+                        else f"Pre-amp {lv['db']:g} dB, for the same loudness as “{lv['name']}”"
+                        + ("" if lv["complete"] else " (approximate)"))
+            theme.mark(how, small=True)
+            how.setContentsMargins(26, 0, 0, 2)
+            how.setProperty("card_place", "off-level")
+            bl.addWidget(how)
 
         def two_lines(row, rb, data):
             col = placed(row, QVBoxLayout(), 1)

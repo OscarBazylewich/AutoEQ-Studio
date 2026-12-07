@@ -129,6 +129,38 @@ def test_devices_while_off_for_now(on_device, qapp, check):
           (line, words[:300], no_key, no_check, card_gone))
 
 
+def test_devices_says_how_off_plays(on_device, qapp, check):
+    # (the user, 2026-12-06: each "off" is the off to compare. Off in Devices says its pre-amp, so it hides nothing)
+    from PySide6.QtWidgets import QLabel
+    from ui.app import App
+    w = on_device
+    win = w.win
+    win.show_page("devices", remember=False)
+    win.selected = KEY
+
+    def line():
+        win.render_all()
+        qapp.processEvents()
+        return [lab.text() for lab in win.pages["devices"].findChildren(QLabel)
+                if lab.property("card_place") == "off-level" and lab.isVisibleTo(win)]
+    on = line()
+    w.sw.set_active(KEY, None)
+    try:
+        db = w.sw.off_level(KEY)["db"]
+        off = line()
+        tray = App.eq_text(types.SimpleNamespace(sw=w.sw), w.sw.record(KEY))
+        win.render_settings()
+        win.chk_matched.setChecked(False)
+        plain = (line(), w.sw.off_level(KEY), App.eq_text(types.SimpleNamespace(sw=w.sw), w.sw.record(KEY)))
+    finally:
+        w.sw.set_onoff_matched(True)
+        win.render_settings()
+    check("off: Devices says under Off the pre-amp that it plays for the loudness of the device's last EQ, and the "
+          "tray “same level”; with an EQ on, or Match loudness when EQ is off unticked, no line and a plain “EQ off”",
+          on == [] and db < 0 and off == [f"Pre-amp {db:g} dB, for the same loudness as “Compare me”"]
+          and tray == "EQ off (same level)" and plain == ([], None, "EQ off"), (on, db, off, tray, plain))
+
+
 def test_the_apps_notices(check):
     from ui.app import App
     said = []

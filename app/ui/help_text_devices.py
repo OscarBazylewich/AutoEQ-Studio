@@ -81,14 +81,16 @@ SETTINGS_DEVICES = [{'title': 'Devices',
                                          'device is off, a bar at the top of the window shows it. The bar has Enable '
                                          'it again.']},
                                {'key': '#onoff-matched',
-                                'title': 'Match loudness when EQ is off (the on/off hotkey)',
+                                'title': 'Match loudness when EQ is off',
                                 'body': ['On (the default setting): “off” is no EQ, at a lower volume. It has the same '
                                          'loudness as the EQ (pink noise as the ear hears it, as in Listen). So, you '
                                          'compare the sound, not the volume. A sound with more loudness is almost '
                                          'always better to the ear. The notification shows the difference. An EQ with '
                                          'no pre-amp can have more loudness than no EQ. Then the same level is not '
                                          'possible without clipping, and the notification shows this. Off: “off” is no '
-                                         'EQ, with no other change.']},
+                                         'EQ, with no other change. This is for each “off”: the on/off hotkey, Off in '
+                                         'Devices, the tray and the Next EQ hotkey. Off in Devices uses the EQ that the '
+                                         'device had on last, and the line below Off shows the pre-amp.']},
                                {'key': '#features',
                                 'title': 'Features',
                                 'body': ['Selects how much of the app shows. Simple shows the usual steps: select '

@@ -92,6 +92,76 @@ def test_truly_off_when_not_level_matched(sw, check):
           off[0] == "off" and not off[1]["matched"] and "Include:" not in section.split("Device: all")[0], section)
 
 
+def test_every_off_is_the_off_to_compare(sw, check):
+    # (the user, 2026-12-06: Off in Devices was a plain off while the hotkey's off was at the EQ's loudness. With
+    # Match loudness when EQ is off, each "off" is the same one; without it, each is no EQ and nothing else)
+    want = round(min(0.0, level.level(_read(os.path.join(sw.apo.profiles, "Mine.txt")))["db"]), 1)
+    sw.compare_toggle(KEY)
+    hotkey = ([x for x in _section(sw).splitlines() if x.startswith(("Preamp", "Include"))],
+              _read(sw.compare_path()).strip())
+    sw.compare_toggle(KEY)
+    sw.set_active(KEY, None)  # (Off in Devices and in the tray; the Next EQ hotkey ends on it too)
+    off = (sw.off_level(KEY), [x for x in _section(sw).splitlines() if x.startswith(("Preamp", "Include"))])
+    kept = sw.make(sw.path).off_level(KEY)  # (a start: Off stays as it was)
+    sw.set_onoff_matched(False)
+    plain = (sw.off_level(KEY), [x for x in _section(sw).splitlines() if x.startswith(("Preamp", "Include"))])
+    sw.set_onoff_matched(True)
+    ticked = [x for x in _section(sw).splitlines() if x.startswith(("Preamp", "Include"))]
+    sw.set_active(KEY, sw.pid)
+    on = (sw.off_level(KEY), [x for x in _section(sw).splitlines() if x.startswith(("Preamp", "Include"))])
+    sw.set_active(KEY, None)
+    sw.remove_from_device(KEY, sw.pid)  # (no EQ that it had on: nothing to match)
+    none = (sw.off_level(KEY), [x for x in _section(sw).splitlines() if x.startswith(("Preamp", "Include"))])
+    check("off: with Match loudness when EQ is off, a device switched off plays a pre-amp alone at the loudness of "
+          "the EQ it had on last, the same as the hotkey's off, also after a start; with the setting off, nothing "
+          "at all; ticked again, the pre-amp again; an EQ on has none of it; with no EQ left for the device, "
+          "nothing",
+          want < 0 and hotkey == (["Include: profiles\\_compare.txt"], f"Preamp: {want:.1f} dB")
+          and off == ({"db": want, "louder": False, "complete": True, "name": "Mine"}, [f"Preamp: {want:.1f} dB"])
+          and kept == off[0] and plain == (None, []) and ticked == off[1]
+          and on == (None, ["Include: profiles\\Mine.txt"]) and none == (None, []),
+          (want, hotkey, off, kept, plain, ticked, on, none))
+
+
+def test_off_follows_the_eq_as_it_played(sw, check):
+    # (off is matched to the EQ as it played: turned down with the device's other profiles; an EQ louder than none
+    # gets no pre-amp, as "off" is never turned up; an EQ taken off the device while on leaves nothing to match)
+    quiet = sw.import_profile(_write(os.path.join(sw.top, "Quiet.txt"), "Preamp: -12 dB\n"), "Quiet")
+    loud = sw.import_profile(_write(os.path.join(sw.top, "Loud.txt"),
+                                    "Filter 1: ON PK Fc 1000 Hz Gain 6 dB Q 0.7\n"), "Loud")
+    lines = lambda: [x for x in _section(sw).splitlines() if x.startswith(("Preamp", "Include"))]
+    sw.add_to_device(KEY, loud, switch_on=True)
+    sw.set_active(KEY, None)
+    louder = (sw.off_level(KEY), lines())
+    sw.add_to_device(KEY, quiet, switch_on=False)
+    sw.set_profiles_matched(True)
+    sw.set_active(KEY, sw.pid)
+    cut = sw.profile_cut(KEY)
+    sw.set_active(KEY, None)
+    want = round(min(0.0, level.level(_read(os.path.join(sw.apo.profiles, "Mine.txt")))["db"] + cut), 1)
+    matched = (sw.off_level(KEY)["db"], lines())
+    sw.set_active(KEY, loud)  # (Mine was on before it: the device's "last" is an older EQ than the one removed)
+    sw.remove_from_device(KEY, loud)
+    removed = (sw.record(KEY)["active"], sw.off_level(KEY), lines())
+    check("off: an EQ louder than none gets no pre-amp, and it is said; with the device's profiles at the same "
+          "loudness, off is as loud as the EQ played, turned down too; an EQ removed from the device while it was "
+          "on leaves a plain off, not matched to an older EQ",
+          louder[0]["louder"] and louder[0]["db"] == 0 and louder[1] == []
+          and cut < 0 and matched == (want, [f"Preamp: {want:.1f} dB"]) and removed == (None, None, []),
+          (louder, cut, want, matched, removed))
+
+
+def test_settings_put_aside_by_features_come_back(sw, check):
+    # (Match loudness's two tick boxes were a feature of Features until 1.7.16: hidden, your two settings were put
+    # aside in "features_kept" and the defaults used. The boxes always show now, so a start gives yours back)
+    sw.s["features_kept"] = {"match loudness": {"onoff_matched": False, "profiles_matched": True}, "other": 5}
+    sw.save()
+    again = sw.make(sw.path)
+    got = (again.s["onoff_matched"], again.s["profiles_matched"], again.s["features_kept"])
+    check("settings: Match loudness's two settings that Features had put aside are in use again after a start, "
+          "and no longer aside; another feature's value stays aside", got == (False, True, {"other": 5}), got)
+
+
 def test_another_choice_ends_it(sw, check):
     sw.compare_toggle(KEY)
     sw.set_active(KEY, sw.pid)  # (the same EQ chosen again, e.g. in the tray: it's back)

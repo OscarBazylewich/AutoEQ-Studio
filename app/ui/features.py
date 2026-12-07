@@ -39,7 +39,6 @@ FEATURES = (
     ("update_profile", "Update a profile", "Your result"),
     ("hide_names", "Blind test", "Listen"),
     ("edit_profile", "Edit in Make an EQ", "Profiles"),
-    ("match_loudness", "The two Match loudness settings", "Settings"),
 )
 KEYS = tuple(k for k, _n, _g in FEATURES)
 MODES = (("simple", "Simple"), ("advanced", "Advanced"), ("custom", "Custom"))
