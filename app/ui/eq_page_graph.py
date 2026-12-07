@@ -29,6 +29,7 @@ EMPTY_DB = (-15, 15)  # (the dB scale of the empty graph: as a levelled IEM's cu
 
 NO_EFFECT_DB = 0.005  # (an EQ with no gain over this anywhere changes nothing: no "With the EQ" curve)
 FIXED_CURVES = ("target", "meas", "with", "mine")  # (the keys of the curves that the graph has for every EQ)
+PREVIEW = "preview:"  # (the start of a preview's key: its name follows)
 
 
 class HoverEnd(QObject):
@@ -262,6 +263,18 @@ class EqGraph:
         now = {k for k, _n, _p in getattr(self, "_curve_list", [])} | set(FIXED_CURVES)
         self.set_graph_option(hidden=sorted((set(g.get("hidden") or []) & now) ^ {key}))
 
+    def remove_curve(self, key):
+        """A click on the ✕ of a preview's name: that preview off the graph (Hide previews takes them all). It is
+        not hidden any more either, so the same preview shows when it is added again."""
+        if not key.startswith(PREVIEW):
+            return
+        g = self.sw.s.get("graph") or {}
+        if key in (g.get("hidden") or []):
+            self.set_graph_option(hidden=[k for k in g["hidden"] if k != key])
+        self.previews = [p for p in self.previews if p[1] != key[len(PREVIEW):]]
+        self.preview_bodies = {k: b for k, b in self.preview_bodies.items() if self.has_preview(k)}
+        self.draw()
+
     def fill_files_menu(self):
         """Files (beside Channels): a row with a tick for each file of the measurement; a tick cleared takes that
         file's curve out of the graph (for these files only: not kept)."""
@@ -283,7 +296,8 @@ class EqGraph:
     def _after_draw(self):
         cl = getattr(self, "_curve_list", [])
         self.curve_names.set_items([(n, p) for _k, n, p in cl], [k for k, _n, _p in cl],
-                                   getattr(self, "_curves_off", set()))
+                                   getattr(self, "_curves_off", set()),
+                                   removable={k for k, _n, _p in cl if k.startswith(PREVIEW)})
         self.eq_empty.setVisible(not self.current()[1])
         nothing = not self.curves and self.graph_note.text() in NOT_SELECTED
         self.empty_words().setVisible(nothing)
@@ -379,7 +393,7 @@ class EqGraph:
         self.clear_prev_btn.setVisible(bool(self.previews))
         for i, (_, name, vals) in enumerate(self.previews):  # (from the search: shown, not in use)
             if len(vals) == len(f):
-                curve(f"preview:{name}", f"{name} (preview)", sub(vals),
+                curve(PREVIEW + name, f"{name} (preview)", sub(vals),
                       pg.mkPen(t[("c3", "c5", "c4", "c2")[i % 4]], width=1.6, style=Qt.DotLine))
         if hasattr(self, "listen"):
             from eq import engines

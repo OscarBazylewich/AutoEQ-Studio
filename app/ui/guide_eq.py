@@ -759,7 +759,8 @@ def eq_steps(page):
          "avoid": lambda: [page.plot],
          "text": "View › “Difference from target” shows only what the EQ must correct (0 dB = on the target). "
                  "Y range zooms in, and Channels shows the curve of each file (Files: which of them). The line "
-                 "below names each curve in its color. Click a name to hide or show its curve.",
+                 "below names each curve in its color. Click a name to hide or show its curve. The ✕ after a "
+                 "preview's name removes that preview.",
          "demo": lambda: [{"click": lambda: page.view_combo, "say": "Difference from target: the difference to correct",
                            "then": lambda api: views_demo(api, view="rel")},
                           {"click": lambda: page.yrange_combo, "say": "Y range: zoom in (for example, 30 dB)",

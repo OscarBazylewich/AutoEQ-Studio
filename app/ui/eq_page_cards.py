@@ -166,6 +166,7 @@ class EqCards:
         # pyqtgraph's legend still gathers them, hidden)
         self.curve_names = CurveNames()
         self.curve_names.clicked.connect(self.toggle_curve)  # (a click on a name: that curve hidden, or shown)
+        self.curve_names.removed.connect(self.remove_curve)  # (a click on a preview's ✕: that preview goes)
         help_window.tag(self.curve_names, "#curve-names")
         v.addWidget(self.curve_names)
         self.plot = pg.PlotWidget()

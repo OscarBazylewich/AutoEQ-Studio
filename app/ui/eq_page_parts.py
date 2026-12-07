@@ -436,27 +436,33 @@ class CurveNames(QWidget):
     With keys (set_items' keys, one for each name), a click on a name tells its key (clicked): the graph then hides
     or shows that curve (the user, 2026-12-02). Such a name has a small eye after it, so that it looks like a thing
     to click (the user, 2026-12-02: of five looks, the eye); the eye is darker under the pointer. A name in `off`
-    is a curve not drawn now: gray, its short line gray too, its eye crossed out."""
+    is a curve not drawn now: gray, its short line gray too, its eye crossed out. A name whose key is in
+    `removable` has a small ✕ after its eye: a click there tells its key with `removed` (the user, 2026-12-06: one
+    preview off the graph, where Hide previews takes them all)."""
     SAMPLE, GAP, SPACE = 20, 6, 18  # (px: the line, from it to the name, between two names)
     EYE, EYE_GAP = 14, 5  # (px, names that take a click: the eye's size, from the name to it)
+    X, X_GAP = 10, 6  # (px: the ✕ of a name that can be removed, from the eye to it)
     clicked = Signal(object)
+    removed = Signal(object)
 
     def __init__(self):
         super().__init__()
-        self.items, self.keys, self.off = [], None, set()
+        self.items, self.keys, self.off, self.removable = [], None, set(), set()
         self._over = None  # (the key of the name under the pointer)
+        self._over_x = False  # (the pointer is on that name's ✕)
         from PySide6.QtWidgets import QSizePolicy
         sp = QSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         sp.setHeightForWidth(True)
         self.setSizePolicy(sp)
 
-    def set_items(self, items, keys=None, off=()):
+    def set_items(self, items, keys=None, off=(), removable=()):
         """items: [(name, pen)]; keys: one for each item, if a click on a name is to tell it; off: the keys of the
-        curves that are not drawn now."""
+        curves that are not drawn now; removable: the keys of the names with a ✕."""
         keep = [i for i, (n, _p) in enumerate(items) if n]
         self.items = [(str(items[i][0]), items[i][1]) for i in keep]
         self.keys = [keys[i] for i in keep] if keys is not None else None
         self.off = set(off) if keys is not None else set()
+        self.removable = set(removable) if keys is not None else set()
         self.setMouseTracking(self.keys is not None)
         hidden = [n for (n, _p), k in zip(self.items, self.keys or []) if k in self.off]
         self.setAccessibleName("Curves: " + ", ".join(n for n, _p in self.items)
@@ -482,14 +488,31 @@ class CurveNames(QWidget):
         x, y, out, h = 0, 0, [], fm.height() + 4
         eye = self.EYE_GAP + self.EYE if self.keys is not None else 0  # (names that take a click: the eye, in w)
         room = max(0, width - self.SAMPLE - self.GAP - eye)  # (for the words of a name alone on its line)
-        for name, pen in self.items:
-            shown = name if fm.horizontalAdvance(name) <= room else fm.elidedText(name, Qt.ElideRight, room)
-            w = self.SAMPLE + self.GAP + fm.horizontalAdvance(shown) + eye
+        for i, (name, pen) in enumerate(self.items):
+            cross = self._cross(i)
+            shown = name if fm.horizontalAdvance(name) <= room - cross else \
+                fm.elidedText(name, Qt.ElideRight, room - cross)
+            w = self.SAMPLE + self.GAP + fm.horizontalAdvance(shown) + eye + cross
             if x and x + w > width:
                 x, y = 0, y + h
             out.append((x, y, w, shown, pen, name))
             x += w + self.SPACE
         return out, (y + h if out else 0)
+
+    def _cross(self, i):
+        """The room of name i's ✕ (0 for a name with none)."""
+        return self.X_GAP + self.X if self.keys is not None and self.keys[i] in self.removable else 0
+
+    def remove_at(self, pos):
+        """The key of the name whose ✕ is at pos, or None."""
+        if self.keys is None:
+            return None
+        from PySide6.QtGui import QFontMetrics
+        h = QFontMetrics(self.font()).height() + 4
+        for i, (x, y, w, _s, _p, _n) in enumerate(self._places(self.width())[0]):
+            if self._cross(i) and x + w - self.X - self.X_GAP / 2 <= pos.x() <= x + w and y <= pos.y() < y + h:
+                return self.keys[i]
+        return None
 
     def shown_names(self):
         """The names as drawn at the present width (a long one ends in "…")."""
@@ -522,14 +545,15 @@ class CurveNames(QWidget):
             self.setCursor(Qt.PointingHandCursor)
         else:
             self.unsetCursor()
-        if key != self._over:
-            self._over = key
+        on_x = self.remove_at(e.position().toPoint()) is not None
+        if key != self._over or on_x != self._over_x:
+            self._over, self._over_x = key, on_x
             self.update()
         super().mouseMoveEvent(e)
 
     def leaveEvent(self, e):
         if self._over is not None:
-            self._over = None
+            self._over, self._over_x = None, False
             self.update()
         super().leaveEvent(e)
 
@@ -539,7 +563,10 @@ class CurveNames(QWidget):
             super().mousePressEvent(e)
             return
         e.accept()
-        self.clicked.emit(key)
+        if self.remove_at(e.position().toPoint()) is not None:
+            self.removed.emit(key)
+        else:
+            self.clicked.emit(key)
 
     def event(self, e):
         from PySide6.QtCore import QEvent
@@ -547,7 +574,9 @@ class CurveNames(QWidget):
             from PySide6.QtWidgets import QToolTip
             whole = self.full_name_at(e.pos())
             key = self.key_at(e.pos())
-            if key is not None:
+            if self.remove_at(e.pos()) is not None:
+                whole = "Remove preview"
+            elif key is not None:
                 does = "Click to show" if key in self.off else "Click to hide"
                 whole = f"{whole}. {does}" if whole else does
             if whole:
@@ -602,10 +631,18 @@ class CurveNames(QWidget):
             off = eyes and self.keys[i] in self.off  # (a curve not drawn now)
             mid = y + (fm.height() + 4) / 2
             if eyes:
+                cross, over = self._cross(i), self.keys[i] == self._over
                 p.setFont(symbols)
-                p.setPen(QColor(t["ink2" if self.keys[i] == self._over else "muted"]))
-                p.drawText(QRectF(x + w - self.EYE, mid - self.EYE / 2, self.EYE, self.EYE), Qt.AlignCenter,
+                p.setPen(QColor(t["ink2" if over and not self._over_x else "muted"]))
+                p.drawText(QRectF(x + w - cross - self.EYE, mid - self.EYE / 2, self.EYE, self.EYE), Qt.AlignCenter,
                            chr(int(icons.GLYPHS["hide" if off else "view"], 16)))
+                if cross:
+                    small = QFont(symbols)
+                    small.setPixelSize(self.X)
+                    p.setFont(small)
+                    p.setPen(QColor(t["ink2" if over and self._over_x else "muted"]))
+                    p.drawText(QRectF(x + w - self.X, mid - self.X / 2, self.X, self.X), Qt.AlignCenter,
+                               chr(int(icons.GLYPHS["close"], 16)))
                 p.setFont(plain)
             line = self.sample_pen(pen)
             if off:

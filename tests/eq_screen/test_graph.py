@@ -203,3 +203,45 @@ def test_long_curve_name_ends_in_dots(eq_screen, check):
           shown[0].endswith("…") and long.startswith(shown[0][:-1].rstrip()) and shown[1] == "Target"
           and all(r <= found["width"] for r in found["right edges"]) and found["tooltip whole"] and tip_short == ""
           and found["items"] == [long, "Target"], found)
+
+
+def test_a_previews_x_removes_only_that_preview(eq_screen, check):
+    # (the user, 2026-12-06: one preview off the graph from its name; Hide previews takes them all)
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    from helpers import qt
+    page = eq_screen.page
+    names = page.curve_names
+    kept = (list(page.previews), dict(page.preview_bodies), dict(page.sw.s.get("graph") or {}))
+    seen = {}
+    try:
+        n = len(page._drawn["f"])
+        page.add_preview("k1", "First", [60.0] * n)
+        page.add_preview("k2", "Second", [62.0] * n)
+        qt.pump(60)
+        seen["with a ✕"] = sorted(names.removable)
+        places = names._places(names.width())[0]
+        at = {names.keys[i]: (x, y, w) for i, (x, y, w, *_r) in enumerate(places)}
+        x, y, w = at["preview:First"]
+        cross, name = QPoint(x + w - 3, y + 6), QPoint(x + 30, y + 6)
+        tx, ty, tw_ = at["target"]
+        seen["where"] = (names.remove_at(cross), names.remove_at(name), names.remove_at(QPoint(tx + tw_ - 3, ty + 6)))
+        QTest.mouseClick(names, Qt.LeftButton, Qt.NoModifier, name)  # (the name: hidden, not removed)
+        qt.pump(60)
+        seen["a click on the name"] = ([p[1] for p in page.previews], "preview:First" in names.off)
+        QTest.mouseClick(names, Qt.LeftButton, Qt.NoModifier, cross)
+        qt.pump(60)
+        seen["a click on the ✕"] = ([p[1] for p in page.previews], sorted(names.removable),
+                                    "preview:First" in ((page.sw.s.get("graph") or {}).get("hidden") or []),
+                                    page.clear_prev_btn.isVisible())
+    finally:
+        page.previews, page.preview_bodies = kept[0], kept[1]
+        page.sw.s["graph"] = kept[2]
+        page.draw()
+        qt.pump(60)
+    check("graph: each preview's name has a ✕ (no other name has one); a click on a preview's name hides its curve, "
+          "a click on its ✕ removes that preview only, hidden no more, and Hide previews stays for the other",
+          seen == {"with a ✕": ["preview:First", "preview:Second"],
+                   "where": ("preview:First", None, None),
+                   "a click on the name": (["First", "Second"], True),
+                   "a click on the ✕": (["Second"], ["preview:Second"], False, True)}, seen)
