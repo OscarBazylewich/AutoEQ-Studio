@@ -234,7 +234,8 @@ def test_f1_in_the_tracer_as_before(eq_screen, f1, check):
     seen = {}
     try:
         qt.pump(100)
-        tagged = [w for w in tw.findChildren(QWidget) if w.property("help_key") and w.isVisible()
+        # (one that can have the focus: Revert to defaults, the first tagged control, is off with no custom value)
+        tagged = [w for w in tw.findChildren(QWidget) if w.property("help_key") and w.isVisible() and w.isEnabled()
                   and help_window.entry_of_widget(w)]
         seen["tagged controls in sight"] = len(tagged)
         if tagged:
