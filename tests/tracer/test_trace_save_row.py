@@ -54,8 +54,9 @@ def test_save_range_boxes_show_their_values(eq_screen, tmp_path, check):
                 seen[(which, key, value)] = text_room(box)
         seen[(which, "size")] = (tw.width(), tw.height(), tw.side_scroll.verticalScrollBar().isVisible())
         seen[(which, "past")] = past_the_side(tw)
-    for key in ("fmin", "fmax"):  # (your values: each tag says "custom ↺")
-        tw.boxes[key].setText("20000" if key == "fmax" else "30")
+    # (your values: each tag says "custom ↺". Not the default values: set back to those, a value is default again)
+    for key in ("fmin", "fmax"):
+        tw.boxes[key].setText("19000" if key == "fmax" else "30")
         tw.value_typed(key, "trace.save")
     qt.pump(150)
     seen[("smallest", "past with your values")] = (past_the_side(tw), tw.tags["fmax"].text())

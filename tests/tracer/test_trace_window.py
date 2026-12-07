@@ -371,6 +371,40 @@ def test_range_custom_when_only_its_end_is_set(eq_screen, check):
           and d[3] and not d[4] and not d[5], seen)
 
 
+def test_a_value_set_back_to_its_default_is_default_again(eq_screen, check):
+    # (the user, 2026-12-06, as Make an EQ's settings: a value changed and set back still said "custom ↺")
+    tw, _truth, _msgs = eqpage.open_traced_sample(eq_screen)
+    t = tw.t
+    seen = {}
+    try:
+        t.make_auto()
+        tw.render_auto_settings()
+        was = {k: t.v[k] for k in ("tol", "ppo", "fmax", "dashed")}
+        tw.tol_moved(int(was["tol"]) + 7)
+        seen["tol"] = [tw.tags["tol"].text()]
+        tw.tol_moved(int(was["tol"]))
+        seen["tol"].append(tw.tags["tol"].text())
+        tw.dashed_changed(not was["dashed"])
+        seen["dashed"] = [tw.tags["dashed"].text()]
+        tw.dashed_changed(was["dashed"])
+        seen["dashed"].append(tw.tags["dashed"].text())
+        b = tw.boxes["fmax"]
+        b.setText("15000")
+        tw.value_typed("fmax", BOX_LIMITS["fmax"])
+        seen["fmax"] = [tw.tags["fmax"].text()]
+        b.setText(str(was["fmax"]))
+        tw.value_typed("fmax", BOX_LIMITS["fmax"])
+        seen["fmax"].append(tw.tags["fmax"].text())
+        seen["left"] = sorted(t.ta["manual"])
+    finally:
+        t.make_auto()
+        tw.close()
+    check("tracer: color tolerance, dashed or dotted line and the range's “to” say “custom ↺” when changed, and "
+          "“default” again when set back to the default value",
+          seen == {"tol": ["custom ↺", "default"], "dashed": ["custom ↺", "default"],
+                   "fmax": ["custom ↺", "default"], "left": []}, seen)
+
+
 def test_find_axes_again_off_with_no_picture(eq_screen, monkeypatch, check):
     # (the control audit of 2026-11-27: with no picture, Find axes again was on and a click did nothing, while Read
     # labels beside it and the rest of the side were off)

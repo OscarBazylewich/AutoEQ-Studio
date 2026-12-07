@@ -473,8 +473,11 @@ class EqSettings:
         if self.get(path) == value:
             return
         self.eq_settings.set_path(S, path, value)
-        if self.is_auto_path(path) and path not in self.your_values():
-            self.your_values().append(path)
+        if self.is_auto_path(path):
+            # (a value set back to the one the automatic settings give it is default again, not "custom ↺": the
+            # user, 2026-12-06. With no files selected they give none: the setting's own default then)
+            auto = ((self.page.auto or {}).get("values") or {}).get(path, self.default_of(path))
+            S["auto"]["manual"] = [p for p in self.your_values() if p != path] + ([] if value == auto else [path])
         self.page.changed(curves=any(path.startswith(k) for k in CURVE_KEYS))
         self.refresh()
 

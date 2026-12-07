@@ -1588,7 +1588,8 @@ class TraceWindow(QWidget):
         self.load_closes = self.closes  # (a close while it loads is a close after the picture came)
         shown = self.entry_name(entry) if entry else name
         t = self.t
-        v, ta = dict(t.v), dict(t.ta, manual=set(t.ta["manual"]), notes=dict(t.ta["notes"]))
+        v, ta = dict(t.v), dict(t.ta, manual=set(t.ta["manual"]), notes=dict(t.ta["notes"]),
+                               auto=dict(t.ta["auto"]))
         if not self.loading:  # (a load that starts during a load: the status line says LOADING)
             # (a message of say() about a step that ended does not come back after the load: IDLE. HAS_PICTURE
             # showed next to the box that says the picture could not open, 2026-11-15)
@@ -1950,7 +1951,7 @@ class TraceWindow(QWidget):
         self._reading_graph(False)
         t.unload()  # (also the typed values and moved lines: trace_core)
         t.v.update(d1="", d2="", f1="", f2="", name="")
-        t.ta.update(notes={}, dashed_found=False, last_ocr=None, last_trace=None)
+        t.ta.update(notes={}, auto={}, dashed_found=False, last_ocr=None, last_trace=None)
         if t.ta["enabled"] and not t.is_your_value("dashed"):
             t.v["dashed"] = False
         self.reading = False

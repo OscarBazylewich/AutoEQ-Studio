@@ -41,7 +41,7 @@ NAMES = {"tol": "Color tolerance", "ppo": "Points per octave", "fmin": "Save fro
 # Copied from the other tracer: what describes the picture and what was read from it.
 TAKE_COPIED = ("px", "W", "H", "h_lines", "v_lines", "grid_x", "box", "label_words", "src_name", "curves", "cur", "cal",
                "bg", "dbg", "axis_note", "detect_note",
-               "ta.jpeg", "ta.noise", "ta.px_oct", "ta.notes", "ta.dashed_found", "ta.last_ocr", "ta.last_trace",
+               "ta.jpeg", "ta.noise", "ta.px_oct", "ta.notes", "ta.auto", "ta.dashed_found", "ta.last_ocr", "ta.last_trace",
                "v.name", "v.f1", "v.f2", "v.d1", "v.d2", "v.every")
 # Kept: the user's selections that are not for one picture (with the automatic settings on, fit_settings() then sets
 # tol, ppo, fmin and fmax, and "dashed" is set as load() sets it).
@@ -311,7 +311,8 @@ class Tracer:
     """One picture and what's traced on it. The window shows it and passes clicks in; tests drive it directly."""
 
     def __init__(self):
-        self.ta = {"enabled": True, "manual": set(), "notes": {}, "noise": 0.0, "jpeg": False,
+        # ("auto": the value that the automatic settings give each setting, also one that is yours now)
+        self.ta = {"enabled": True, "manual": set(), "notes": {}, "auto": {}, "noise": 0.0, "jpeg": False,
                    "px_oct": 0.0, "last_ocr": None, "last_trace": None, "dashed_found": False}
         self.v = {"d1": "", "d2": "", "f1": "", "f2": "", "tol": 64, "ppo": 48, "fmin": 20, "fmax": 20000,
                   "dashed": False, "snap": True, "every": True, "name": ""}
@@ -786,7 +787,7 @@ class Tracer:
                         ta["dashed_found"] = True
                         ta["notes"]["dashed"] = "Dashed or dotted line: bridges gaps where tracing stopped"
                     if o.get("tol"):
-                        self.v["tol"] = o["tol"]
+                        self.v["tol"] = ta["auto"]["tol"] = o["tol"]
                         ta["notes"]["tol"] = (f"Color tolerance {o['tol']}: increased because the curve's color varies "
                                               "more than expected")
                     if span(got) >= full:
@@ -1259,6 +1260,7 @@ class Tracer:
 
     def set_auto_value(self, k, v, why):
         self.ta["notes"][k] = why
+        self.ta["auto"][k] = v
         if self.ta["enabled"] and not self.is_your_value(k):
             self.v[k] = v
 
@@ -1298,8 +1300,15 @@ class Tracer:
             self.set_auto_value("fmax", fmax, None)
 
     def mark_your_value(self, k):
-        """A control the user changed: theirs (with the automatic settings on: no control turns them off)."""
-        if self.ta["enabled"] and not self.is_your_value(k):
+        """A control the user changed: theirs (with the automatic settings on: no control turns them off). Set
+        back to the value that the automatic settings give it, it is default again (the user, 2026-12-06, as Make an
+        EQ's settings; a box holds its value as text)."""
+        if not self.ta["enabled"]:
+            return
+        auto = bool(self.ta["dashed_found"]) if k == "dashed" else self.ta["auto"].get(k)
+        if auto is not None and str(self.v[k]).strip() == str(auto):
+            self.ta["manual"].discard(k)
+        else:
             self.ta["manual"].add(k)
 
     def make_auto(self, k=None):

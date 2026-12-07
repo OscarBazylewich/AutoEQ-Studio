@@ -382,6 +382,38 @@ def test_a_changed_from_box_says_custom(eq_screen, check):
           "again", froms == sorted(rows) and all(v == good for v in seen.values()), (froms, seen))
 
 
+def test_a_value_set_back_to_its_default_is_default_again(eq_screen, check):
+    # (the user, 2026-12-06: Best result changed to Lowest error and back to Fewest filters for the same sound still
+    # said "custom ↺"; the same for the other values that the automatic settings fill in)
+    page = eq_screen.page
+    st = page.settings
+    kept = (json.loads(json.dumps(page.S)), page.auto)
+    other = {"scoring.pick": "lowest", "scoring.ear_db": 0.5, "best_fit.low_shelf": None, "scoring.band_hz.1": 9000,
+             "best_fit.filter_counts": [1, 2, 3]}
+    seen = {}
+    try:
+        st.auto_switched(True)
+        page.refresh_auto()
+        st.make_auto(None)
+        for path, value in other.items():
+            form = next(f for f in st.forms() if path in f.fields)
+            tag, was = form.fields[path].tag, st.get(path)
+            st.changed(path, (not was) if value is None else value)
+            changed = (tag.text(), path in page.S["auto"]["manual"])
+            st.changed(path, was)
+            seen[path] = (changed, tag.text(), path in page.S["auto"]["manual"], st.get(path) == was)
+    finally:
+        page.S.clear()
+        page.S.update(kept[0])
+        page.auto = kept[1]
+        page.changed(curves=True)
+        st.refresh()
+    check("settings: a value that the automatic settings fill in says “custom ↺” when it is changed, and “default” "
+          "again when it is set back to the default value (Best result, Same sound below, Low shelf, Fit range's "
+          "“to”, Filter counts to try)",
+          all(v == (("custom ↺", True), "default", False, True) for v in seen.values()), seen)
+
+
 def test_no_automatic_settings_tick_box(eq_screen, check):
     st = eq_screen.page.settings
     from PySide6.QtWidgets import QCheckBox
