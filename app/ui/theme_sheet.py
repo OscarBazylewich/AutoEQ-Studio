@@ -434,8 +434,7 @@ def listen(t, img):
 
 def tracer(t, img):
     """The tracer's window (ui\\trace_window.py, by its objectNames and its own tr* properties): the empty picture's
-    heading (Fluent's subtitle size), the tracer's About these settings (its card's heading) and its
-    fold (flat inside that card), the tools as one group (trTool: only the group's two ends rounded), the zoom bar's
+    heading (Fluent's subtitle size), the tools as one group (trTool: only the group's two ends rounded), the zoom bar's
     buttons and a curve's dot and ✕ a little smaller than other buttons (trCompact: they're the shared quiet buttons,
     quiet=true; trIcon: a symbol without words, centred), the chosen curve's row (trRow="chosen": as a chosen list row,
     the accent's bar beside it, its words in a chosen row's text colour, which a contrast theme needs, its dot and ✕ too
@@ -444,8 +443,6 @@ def tracer(t, img):
     button's are greyer). The picture's card itself is drawn by the window in the same colours (trace_window.Stage)."""
     return f"""
     QLabel#trDropHead {{ font-family: "Segoe UI Variable Display"; font-size: 13.5pt; font-weight: 600; }}
-    QFrame#trWhy {{ background: transparent; border: none; padding: 0px; }}
-    QFrame#trWhy QToolButton[fold="true"] {{ font-size: {FONT}pt; padding: 4px 0px; }}
     QPushButton[trTool="first"] {{ border-top-right-radius: 0px; border-bottom-right-radius: 0px; }}
     QPushButton[trTool="mid"] {{ border-radius: 0px; border-left-width: 0px; }}
     QPushButton[trTool="last"] {{ border-top-left-radius: 0px; border-bottom-left-radius: 0px;

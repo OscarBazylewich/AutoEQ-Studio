@@ -58,11 +58,12 @@ def trace_steps(tw):
          "demo": [{"at": lambda: tw.stage, "x": 0.5, "y": 0.5, "say": "Drag, paste or open an image here"},
                   {"drag": lambda: tw.stage, "from": (0.35, 0.6), "to": (0.55, 0.45),
                    "say": "The right mouse button (or Space) moves the image. The mouse wheel zooms in and out."}]},
-        {"chapter": "Image", "title": "Default values", "target": lambda: tw.why.parentWidget(),
+        {"chapter": "Image", "title": "Default values", "target": lambda: tw.revert_btn,
          "text": "The default values of these settings are set for the image: color tolerance, points per octave, "
                  "the range to save and dashed lines. If a traced line stops before the end of the curve, it is "
                  "traced again. A setting that you change shows “custom” until you click ↺ or open a new image. "
-                 "Revert to defaults makes all your values default again."},
+                 "Revert to defaults makes all your values default again. Point at “default” to see how a "
+                 "value was set."},
         {"chapter": "1 · Axes", "title": "Check the axes", "target": lambda: tw.boxes["d1"].parentWidget(),
          "before": tab(0),
          "text": "The red lines mark two dB grid lines, and the blue lines two frequency grid lines. Drag a wrong "

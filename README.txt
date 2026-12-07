@@ -191,8 +191,8 @@ One column, from the top to the bottom:
   changed the EQ, it stays in "EQs that you made", and you can open it again. If it is empty, it closes. If it has no
   changes, it closes, and Undo in the message can open it again.
 - Settings and More settings (in EQ method, click to open or close them): the default values, which the app sets
-  for your files, or your values. Each label is above its box. "About these settings" (click to open it) tells you
-  how the app sets each value. A value that you change shows "custom", and ↺ makes it default again. "Revert to
+  for your files, or your values. Each label is above its box. Point at "default" after a value to see how the app
+  set it. A value that you change shows "custom", and ↺ makes it default again. "Revert to
   defaults" does this for all your values. More settings has two tabs: Best fit and Saved files. In a number box
   that you clicked, ↑ ↓ or the mouse wheel change the value by one step.
   All lists are from A to Z (numbers in their sequence). A list with more than 15 items (Your EQ app, the Source

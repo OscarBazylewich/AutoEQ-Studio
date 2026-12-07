@@ -70,7 +70,7 @@ def test_tab_in_the_tracer_goes_to_boxes_lists_and_sliders_but_to_no_button_of_t
     zoom = list(tw.stage.zoom_btns.values())
     # (a control of each tab that must be among those in sight: the checks below are not empty)
     known = ((tw.boxes["d1"], tw.detect_btn, tw.snap), (tw.tol, tw.auto_btn, tw.dashed),
-             (tw.shows, tw.save_btn, tw.why.btn))
+             (tw.shows, tw.save_btn, tw.tab_btns[2]))
     seen, to_each, to_no_button = {}, True, True
     for i, tab in enumerate(("1 Axes", "2 Trace", "3 Save")):
         tw.show_tab(i)

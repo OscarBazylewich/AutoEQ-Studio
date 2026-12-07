@@ -16,7 +16,7 @@ the label is directly above its box, and on a wide window the settings use less 
 SHORT (110 px), every other box, list and "from … to" pair LONG (360 px; a "from" number and its list of "to" values
 too: the number SHORT, the list the rest), so their tags are in one column. A form
 with tabs=True shows each section as a tab (More settings: less height; a section whose rows all hide has no tab).
-A Fold is a part that opens and closes: a card (the tracer's About these settings), or a row in a card (sub=True:
+A Fold is a part that opens and closes: a card (All results' How they're ranked), or a row in a card (sub=True:
 Settings and More settings in EQ method).
 """
 import re
@@ -717,8 +717,7 @@ class Fold(QFrame):
     """A part that opens and closes: its title (and a short summary after it, with no "·" before it) is the button,
     Windows 11's chevron at its left (the theme's settings_boxes part: right when closed, down when open; filled when
     pointed at). A card (its chevron and its content start at a card's inset, as a card's title and content do), or
-    with sub=True a row in a card (its title 14 px bold, a title in a card: Settings and More settings in EQ method,
-    About these settings)."""
+    with sub=True a row in a card (its title 14 px bold, a title in a card: Settings and More settings in EQ method)."""
     toggled = Signal(bool)
 
     def __init__(self, title, open_=False, sub=False):

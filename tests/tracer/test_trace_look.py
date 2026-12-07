@@ -217,24 +217,27 @@ def test_chosen_rows_buttons_pointed_at(eq_screen, check):
 
 
 def test_cards_content_at_one_inset(eq_screen, check):
-    # (2026-10-23: the card of About these settings (then Automatic settings), a card frame, kept Qt's own 9 px layout margin on top of the card's
-    # padding: its heading, its fold and its words started 5 px further in than the numbered cards' under it)
+    # (2026-10-23: a card frame kept Qt's own 9 px layout margin on top of the card's padding, so its content
+    # started 5 px further in)
     from PySide6.QtCore import QPoint
     from ui import theme_sheet
     tw = _new(eq_screen)
-    auto, axes = tw.why.parentWidget(), tw.boxes["d1"].parentWidget()
+    axes = tw.boxes["d1"].parentWidget()
     red = next(lab for lab in axes.findChildren(QLabel) if lab.text() == "Red lines (dB)")
 
     def sides(w, card):  # (how far in from the card's left edge, and from its right edge)
         at = w.mapTo(card, QPoint(0, 0)).x()
         return at, card.width() - at - w.width()
-    got = {"About these settings": sides(tw.why, auto)[0],
-           "the card's right": sides(tw.why, auto)[1], "1 Axes": sides(red, axes)[0],
-           "1 Axes' right": sides(tw.boxes["d2"], axes)[1]}
+    got = {"1 Axes": sides(red, axes)[0], "1 Axes' right": sides(tw.boxes["d2"], axes)[1]}
+    row = tw.tab_btns[0].parentWidget()
+    ends = row.width() - tw.revert_btn.mapTo(row, QPoint(0, 0)).x() - tw.revert_btn.width()
+    after = tw.revert_btn.mapTo(row, QPoint(0, 0)).x() - tw.tab_btns[2].mapTo(row, QPoint(0, 0)).x() \
+        - tw.tab_btns[2].width()
     qt.close(tw)
     inset = theme_sheet.CARD + 1  # (inside its 1 px border)
-    check("tracer: the content of the card of About these settings starts and ends at a card's inset, as the numbered cards' "
-          "under it", set(got.values()) == {inset}, (got, inset))
+    check("tracer: the content of the card 1 Axes starts and ends at a card's inset; Revert to defaults is at the "
+          "end of the tabs' row, clear of 3 Save", set(got.values()) == {inset} and 0 <= ends <= 12 and after >= 8,
+          (got, inset, ends, after))
 
 
 def test_nothing_cut_at_the_new_sizes(eq_screen, check):
@@ -389,7 +392,7 @@ def test_one_step_at_a_time(eq_screen, check):
     for i in range(3):
         tw.show_tab(i)
         qt.pump(30)
-        shown.append([w.isVisible() for w in (tw.boxes["d1"], tw.auto_btn, tw.save_btn)] + [tw.why.btn.isVisible()])
+        shown.append([w.isVisible() for w in (tw.boxes["d1"], tw.auto_btn, tw.save_btn)] + [tw.revert_btn.isVisible()])
     tw.show_tab(0)
     tw.activateWindow()
     tw.keyPressEvent(QKeyEvent(QEvent.KeyPress, Qt.Key_T, Qt.NoModifier))

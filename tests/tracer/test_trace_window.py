@@ -344,23 +344,31 @@ def test_value_box_tooltip_after_a_bad_value(eq_screen, check):
 
 
 def test_range_custom_when_only_its_end_is_set(eq_screen, check):
-    # (a review of the text survey, 2026-11-24: with only the "to" box of Save from … to set by hand, About these
-    # settings and Active settings said the range was automatic: its note and row are under "fmin")
+    # (a review of the text survey, 2026-11-24: with only the "to" box of Save from … to set by hand, the range
+    # read as automatic. Since 2026-12-06 the note of a default value is the tooltip of its "default": the list
+    # About these settings went)
     tw, _truth, _msgs = eqpage.open_traced_sample(eq_screen)
     t = tw.t
     try:
         b = tw.boxes["fmax"]
         b.setText("15000")
         tw.value_typed("fmax", BOX_LIMITS["fmax"])
-        seen = {"yours": sorted(t.ta["manual"]), "notes": tw.auto_notes.text(), "active": tw.auto_eff.text()}
+        seen = {"yours": sorted(t.ta["manual"]), "to": (tw.tags["fmax"].text(), tw.tags["fmax"].toolTip()),
+                "from": (tw.tags["fmin"].text(), tw.tags["fmin"].isHidden())}
         t.make_auto()
         tw.render_auto_settings()
+        seen["default"] = (tw.tags["fmax"].text(), tw.tags["fmax"].toolTip(), tw.tags["fmin"].isHidden(),
+                           tw.tags["tol"].toolTip(), hasattr(tw, "why"), tw.revert_btn.isEnabled())
     finally:
         tw.close()
     # (the words of the range note: test_trace_messages.py's test_range_note_follows_the_range)
-    check("tracer: the range to save is custom in About these settings and in Active settings when only its “to” box "
-          "is set by hand", seen["yours"] == ["fmax"] and "<i>custom</i> · Default: Save " in seen["notes"]
-          and "Save range: <b>" in seen["active"] and "Hz</b> <i>custom</i>" in seen["active"], seen)
+    d = seen["default"]
+    check("tracer: with only the “to” box of the range set by hand, its tag says “custom ↺” and the “from” box "
+          "shows its “default”; with both default, one “default” whose tooltip says how the range was set (no "
+          "list About these settings); Revert to defaults is then off",
+          seen["yours"] == ["fmax"] and seen["to"] == ("custom ↺", "Click to revert to default")
+          and seen["from"] == ("default", False) and d[0] == "default" and d[1].startswith("Save ") and d[2]
+          and d[3] and not d[4] and not d[5], seen)
 
 
 def test_find_axes_again_off_with_no_picture(eq_screen, monkeypatch, check):

@@ -4,7 +4,7 @@ frequency-response graph (a maker's sheet, a review's screenshot) becomes a meas
 - the picture (open, drop or paste it): the four calibration lines (red: dB, blue: Hz) dragged onto grid lines, the
   traces drawn over it, zoom (wheel, + / -, Show all) and move (Move, Space or the right button); the Hz and dB under
   the pointer
-- the side: About these settings and Revert to defaults (gray with no custom value), 1 Axes (the four values, Align with grid lines, Follow
+- the side: the tabs' row with Revert to defaults at its end (gray with no custom value), 1 Axes (the four values, Align with grid lines, Follow
   all grid lines, Find axes again, Read labels), 2 Trace (Trace automatically; Curves: the curves with their
   names, Add a curve; Trace manually: Click curve, Draw, Erase, Move, then Smooth, Undo, Redo, Clear; Line
   settings: Color tolerance, Dashed or dotted line),
@@ -77,7 +77,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
 
 import textfile
 from ui import help_window, icons, placed, tasks, theme
-from ui.forms import Fold, Limits, help_of
+from ui.forms import Limits, help_of
 from ui import trace_core as tc
 from ui.search_combo import SearchCombo
 from ui.theme_sheet import CARD
@@ -892,9 +892,8 @@ class TraceWindow(QWidget):
         sv = QVBoxLayout(side)
         sv.setContentsMargins(0, 0, 6, 0)
         sv.setSpacing(8)
-        sv.addWidget(self._auto_box())
         # (one step at a time: the tabs 1 Axes, 2 Trace and 3 Save, and the step's card under them, so the side does not
-        # scroll. The card of About these settings stays above them, as it is for all the steps. The UI audit, 2026-11-08)
+        # scroll. The UI audit, 2026-11-08)
         tabs = placed(sv, QHBoxLayout())
         tabs.setSpacing(20)
         self.tab_btns = []
@@ -906,6 +905,16 @@ class TraceWindow(QWidget):
             tabs.addWidget(b)
             self.tab_btns.append(b)
         tabs.addStretch(1)
+        # (no tick box "Automatic settings" since 1.7.15 (the user, 2026-12-03, as Make an EQ's): the values that you
+        # did not change are always set for the picture; a tag shows which are yours, and Revert to defaults, gray
+        # with no custom value, makes them all default again. It is for all the steps, so it is in the tabs' row:
+        # the card About these settings above the tabs went (the user, 2026-12-06), and how a default value was set
+        # is the tooltip of its "default")
+        self.tags = {}
+        self.revert_btn = QPushButton("Revert to defaults")
+        self.revert_btn.setToolTip(help_of("#tr-auto-on"))
+        self.revert_btn.clicked.connect(lambda: self.make_auto(None))
+        tabs.addWidget(self.revert_btn)
         self.pages = QStackedWidget()
         for box in (self._axes_box(), self._trace_box(), self._save_box()):
             page = QWidget()  # (the card at its own height, not the tallest card's)
@@ -927,7 +936,7 @@ class TraceWindow(QWidget):
         self.status = _label("", "muted")  # (what the tracer did, and the words of a wait)
         self.status.setFixedWidth(SIDE)
         col.addWidget(self.status)
-        for w, key in ((self.why.btn, "#tr-auto-on"), (self.revert_btn, "#tr-auto-on"), (self.snap, "#tr-snap"),
+        for w, key in ((self.revert_btn, "#tr-auto-on"), (self.snap, "#tr-snap"),
                        (self.every, "#tr-every"),
                        (self.tol, "#tr-tol"), (self.ppo, "#tr-ppo"), (self.fmin, "#tr-fmin"), (self.fmax, "#tr-fmin"),
                        (self.name, "#tr-name"), (self.dashed, "#tr-dashed"), (self.shows, "#tr-shows"),
@@ -959,42 +968,8 @@ class TraceWindow(QWidget):
         self.tags[key] = b
         return b
 
-    def _auto_box(self):
-        self.tags = {}
-        box = QFrame()
-        theme.mark(box, card=True)
-        v = QVBoxLayout(box)
-        # (a card frame's padding leaves 4 px for its layout's margin, theme_sheet's cards part, as a fold card's: with
-        # Qt's own 9 px its content started 5 px further in than the cards under it, 2026-10-23)
-        v.setContentsMargins(4, 2, 4, 4)
-        # (no tick box "Automatic settings" since 1.7.15 (the user, 2026-12-03, as Make an EQ's): the values that you
-        # did not change are always set for the picture; a tag shows which are yours, and Revert to defaults, gray
-        # with no custom value, makes them all default again)
-        why = Fold("About these settings")
-        why.setObjectName("trWhy")  # (flat inside this card: no card in a card)
-        why.layout().setContentsMargins(0, 0, 0, 0)
-        self.why = why
-        self.auto_notes = _label("")
-        self.auto_notes.setTextFormat(Qt.RichText)
-        why.body_lay.addWidget(self.auto_notes)
-        why.body_lay.addWidget(_label("Active settings", "muted"))  # (no label's colon: UI-RULES 15)
-        self.auto_eff = _label("")
-        self.auto_eff.setTextFormat(Qt.RichText)
-        why.body_lay.addWidget(self.auto_eff)
-        why.body_lay.addWidget(_label("The default values are set for each image. A value that you change shows "
-                                      "“custom” and is kept.", "muted"))
-        v.addWidget(why)
-        # (in the row of About these settings, after the title, as Make an EQ's in its Settings row: the user,
-        # 2026-12-03)
-        self.revert_btn = QPushButton("Revert to defaults")
-        self.revert_btn.setToolTip(help_of("#tr-auto-on"))
-        self.revert_btn.clicked.connect(lambda: self.make_auto(None))
-        why.add_to_head(self.revert_btn)
-        return box
-
     def _card(self):
-        """A step's card (its tab is its title): a card frame, its content at a card's inset, as the About these settings
-        card's."""
+        """A step's card (its tab is its title): a card frame, its content at a card's inset."""
         box = QFrame()
         theme.mark(box, card=True)
         v = QVBoxLayout(box)
@@ -1258,28 +1233,15 @@ class TraceWindow(QWidget):
     def render_auto_settings(self):
         t, ta = self.t, self.t.ta
         on = ta["enabled"]  # (no control turns them off: the code and the tests can)
-        esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;")
-        notes = [(k, x) for k, x in ta["notes"].items() if x]
-        if on:
-            items = "".join(f"<li><i>custom</i> · Default: {esc(x)}</li>" if t.is_custom(k)
-                            else f"<li>{esc(x)}</li>" for k, x in notes) or "<li>Open an image to set the default values</li>"
-        else:
-            items = ""
-        self.auto_notes.setText(f"<ul style='margin-left: -24px'>{items}</ul>")
-        tv = t.v
-        eff = [("Color tolerance", tv["tol"], "tol"), ("Points per octave", tv["ppo"], "ppo"),
-               ("Save range", f"{tv['fmin']}–{tv['fmax']} Hz", "fmin"),
-               ("Dashed or dotted line", "yes" if tv["dashed"] else "no", "dashed")]
-        def whose(k):
-            return f" <i>{'custom' if t.is_custom(k) else 'default'}</i>" if on and k else ""
-        self.auto_eff.setText("<br>".join(f"{a}: <b>{esc(str(b))}</b>" + whose(k) for a, b, k in eff))
+        # (how each default value was set: the range to save has one note, under "fmin", for its two boxes)
+        why = dict(ta["notes"], fmax=ta["notes"].get("fmax") or ta["notes"].get("fmin"))
         self.revert_btn.setEnabled(on and bool(ta["manual"]))
         for k, b in self.tags.items():
             yours = t.is_your_value(k)
             b.setVisible(on)
             b.setEnabled(yours)
             b.setText("custom ↺" if yours else "default")
-            b.setToolTip("Click to revert to default" if yours else "Edit to make it custom")
+            b.setToolTip("Click to revert to default" if yours else why.get(k) or "Edit to make it custom")
         # (Save from … to with both values default reads "20 to 20000 default", one tag after the range, as a range
         # of Make an EQ; with a custom value each box has its tag)
         self.tags["fmin"].setVisible(on and (t.is_your_value("fmin") or t.is_your_value("fmax")))
