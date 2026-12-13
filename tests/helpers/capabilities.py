@@ -84,9 +84,9 @@ def ruff():
 
 
 def claude_notes():
-    """Claude's notes (.claude\\CLAUDE.md): on the developer's PC only (git leaves .claude out)."""
-    p = os.path.join(paths.PROJECT, ".claude", "CLAUDE.md")
-    return (True, p) if os.path.isfile(p) else (False, "no .claude\\CLAUDE.md here (Claude's notes are on the "
+    """The AI notes (NOTES.md in the main folder): on the developer's PC only (git leaves them out)."""
+    p = os.path.join(paths.PROJECT, "NOTES.md")
+    return (True, p) if os.path.isfile(p) else (False, "no NOTES.md here (the AI notes are on the "
                                                        "developer's PC only: git leaves them out)")
 
 
