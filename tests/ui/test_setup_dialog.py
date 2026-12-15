@@ -1,4 +1,4 @@
-"""Set up (ui\\window.py's SetUpDialog; ui\\setup_dialog.py once the window is split): config.txt's EQ files added as
+"""Set up (ui\\setup_dialog.py's SetUpDialog): config.txt's EQ files added as
 profiles, the one on now becoming the playing device's EQ, and EQ Switcher's Start with Windows turned off and EQ
 Switcher asked to quit (both stand-ins here: tests\\ui\\conftest.py's set_up_window, which runs the dialog once for
 this file). Then its look in Windows 11's, in a Python of
