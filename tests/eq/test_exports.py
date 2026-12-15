@@ -1,8 +1,7 @@
 """The EQ files (eq\\exports.py): the text of each EQ app's file (Equalizer APO, SoundSource, Poweramp, USB Audio
 Player PRO, Voicemeeter, Rockbox, the convolution WAV), what each app can't hold refused and said, the notes on how
 much an app's limits change the EQ, your filters read from pasted text, filters that can't be used named, file names,
-and every file written in one step. Moved from eq_checks.py's module_checks and review2_maths_checks (the names and
-the conditions as they were)."""
+and every file written in one step."""
 import os
 import types
 
@@ -13,15 +12,15 @@ from helpers.checks import raises
 
 
 def shelf_and_peak():
-    """F in the old checks (eq_checks.py line 164): a low shelf and a peak. Made new for each test (no function here
-    changes the filters it's given, so this is the same as the old checks' one list)."""
+    """A low shelf and a peak. Made new for each test (no function here changes the filters it's given, so this is
+    the same as one shared list)."""
     return [{"type": "LSQ", "freq": 105, "gain": 3.5, "q": 0.7}, {"type": "PK", "freq": 1000, "gain": -2.3, "q": 1.41}]
 
 
 def test_apo_text(eq_cfg, check):
     cfg, F = eq_cfg, shelf_and_peak()
-    # (the Preamp line too, line 0: the old check read only the first filter's, so a pre-amp with the wrong sign, an
-    # EQ louder than it should be and clipping, would have passed)
+    # (the Preamp line too, line 0: a check of only the first filter's line would pass a pre-amp with the wrong sign, an
+    # EQ louder than it should be and clipping)
     lines = exports.apo_text(cfg, F, -3.5).splitlines()[:2]
     check("formats: Equalizer APO text", lines == ["Preamp: -3.5 dB", "Filter 1: ON LSC Fc 105 Hz Gain 3.5 dB Q 0.700"],
           lines)
@@ -80,8 +79,8 @@ def test_poweramp_gain_limit_said(check):
 
 
 def test_gain_limit_range_has_no_minus_at_the_dash(check):
-    # (the owner, 2026-11-24: "-20–+20 dB" had the minus sign adjacent to the dash. A range with a negative minimum
-    # reads "-20 to 20 dB" (no "+": the owner's "-36 to 35 dB"); a range of positive numbers keeps the dash, as Rockbox's Q
+    # ("-20–+20 dB" had the minus sign adjacent to the dash. A range with a negative minimum
+    # reads "-20 to 20 dB" (no "+", the user's choice); a range of positive numbers keeps the dash, as Rockbox's Q
     # above)
     notes, vm = [], []
     exports.uapp_xml([{"type": "PK", "freq": 1000, "gain": 25, "q": 12}], -25, "x", notes)
@@ -103,8 +102,8 @@ def test_small_preamp_by_hand_not_blamed(eq_cfg, check):
 def test_your_filters_read(check):
     got = exports.parse_filters("Preamp: -6 dB\nFilter 1: ON LSC Fc 105 Hz Gain 5,5 dB Q 0.70\nFilter 2: OFF PK Fc 2000 Hz "
                                 "Gain 3 dB Q 2\nFilter: ON HS Fc 8000 Hz Gain -3 dB\n# mine\n200 3 1\nLSQ 50 2 0.6")
-    # was eq_checks.py:192 (a shelf with no Q: Equalizer APO's own steepness, S 0.9, as its Q at that gain, 0.670, since
-    # 2026-10-26: it was read as Q 0.71; eqtext's tests check every form against APO's maths)
+    # (a shelf with no Q: Equalizer APO's own steepness, S 0.9, as its Q at that gain, 0.670; it was once read as
+    # Q 0.71. eqtext's tests check every form against APO's maths)
     check("formats: your filters read from Equalizer APO lines and frequency-gain-Q lines (off ones skipped)",
           [(f["type"], f["freq"], f["gain"], round(f["q"], 3)) for f in got]
           == [("LSQ", 105, 5.5, 0.7), ("HSQ", 8000, -3, 0.67), ("PK", 200, 3, 1), ("LSQ", 50, 2, 0.6)], got)
@@ -125,15 +124,14 @@ def test_voicemeeter_refuses_more_than_6(check):
 
 def test_voicemeeter_cells(check):
     F = shelf_and_peak()
-    notes = []  # (the old check passed the list the refusal above had filled: what's in it doesn't change the file)
+    notes = []  # (what's in it doesn't change the file)
     vm = exports.voicemeeter_xml(F, -3.5, notes)
     check("formats: Voicemeeter: 8 channels x 6 cells, unused off", vm.count("<Bus ") == 48 and vm.count('EQon="1"') == 16, vm[:200])
 
 
 @pytest.fixture(scope="module")
 def impulse():
-    """The filters F as an impulse response at 48 kHz (eq_checks.py lines 202-203): one test checks its sound, the
-    next its WAV."""
+    """The filters F as an impulse response at 48 kHz: one test checks its sound, the next its WAV."""
     fs = 48000
     return exports.impulse_response(shelf_and_peak(), -3.5, fs), fs
 
@@ -204,8 +202,8 @@ def test_unknown_format_refused(eq_cfg, check):
 
 @pytest.fixture(scope="module")
 def atomic(tmp_path_factory):
-    """eq_checks.py lines 349-357: every file format switched on, an EQ written into a folder of its own (made by
-    exports.write, as the old checks' "Saved EQs\\atomic" was) with textfile.write_atomic wrapped to note each file's
+    """Every file format switched on, an EQ written into a folder of its own (made by
+    exports.write) with textfile.write_atomic wrapped to note each file's
     name. The next two tests use what it leaves: the names written in one step,
     and the folder with its files."""
     import textfile
@@ -236,7 +234,7 @@ def test_not_asked_about_a_file_it_wont_write(atomic, check):
 
 
 def test_many_filters_note_names_each_limit(eq_cfg, tmp_path, check):
-    # (the text survey, 2026-11-24: one short note; its second limit shows only for an EQ with more filters than it)
+    # (one short note; its second limit shows only for an EQ with more filters than it)
     said = {}
     for n in (20, 21, 32, 33):
         notes = []
@@ -251,10 +249,9 @@ def test_many_filters_note_names_each_limit(eq_cfg, tmp_path, check):
 
 
 def test_pasted_filter_outside_limits_plain_number_and_filter(check):
-    # (2026-11-24: a shelf with a slope of 1 dB and a gain of 90 dB is read as a shelf at 3.16e15 Hz. The message gave
-    # that number as "3.16228e+15".) The filter is named by its number after "Your filters: ", the words the owner
-    # kept in the text survey (answers-area-10.json, eq-errors-2-filters-other-error-filters: "keep"; the form with
-    # the line was its option a, not selected). Line 1 is empty, line 2 a comment, line 3 a good filter.
+    # (a shelf with a slope of 1 dB and a gain of 90 dB is read as a shelf at 3.16e15 Hz. The message gave
+    # that number as "3.16228e+15".) The filter is named by its number after "Your filters: ", the words the user
+    # chose to keep (not the line itself). Line 1 is empty, line 2 a comment, line 3 a good filter.
     said = [raises(exports.parse_filters, text) for text in (
         "\n# mine\n100 3 1\nFilter 2: ON LS 1 dB Fc 100 Hz Gain 90 dB", "100 3 0.00001", "100 3 1\n\n200 50 1")]
     check("your filters: a value outside the limits shows as a plain number (no exponent), after “Your filters: ” "
@@ -268,7 +265,7 @@ def test_pasted_filter_outside_limits_plain_number_and_filter(check):
 
 
 def test_value_outside_limits_is_short_and_as_typed(check):
-    # (2026-11-24: with no exponent form at all, a Q of 1e-320 was a message of more than 320 zeros in a message
+    # (with no exponent form at all, a Q of 1e-320 was a message of more than 320 zeros in a message
     # box, and 1e300 Hz one of 301 digits; a Q of 123456789 showed as "123457000", not the number typed)
     said = [raises(exports.parse_filters, text) for text in (
         "100 3 1e-320", "1e30 3 1", "1e300 3 1", "100 3 123456789", "100 3 0.000000002", "100 123.4567891 1")]

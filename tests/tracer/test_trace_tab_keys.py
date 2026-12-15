@@ -4,7 +4,7 @@ Remove image and Guide. So a change of the focus policy of a control of the trac
 The buttons, the tabs and the tick boxes of the side take no focus on purpose (_no_focus: Space stays the
 picture's; with the focus on it, Add as measurement took Space and added the curve), nor do the zoom buttons on the
 picture.
-Measured 2026-11-22 with real Tab keys on the app's sample graph with 2 traced curves, from the picture (where the
+Measured with real Tab keys on the app's sample graph with 2 traced curves, from the picture (where the
 app puts the focus after a new picture):
   1 Axes   the 4 boxes of the red and blue lines
   2 Trace  the slider Color tolerance and the name box of each curve

@@ -421,7 +421,7 @@ def test_whole_runs(tmp_path, capsys, check):
 
 @pytest.mark.timeout(600)
 def test_detail_over_several_lines_counted_once(tmp_path, capsys, check):
-    # (the verification, V2: Ruff's report, a detail over several lines, made the summary count one failure twice:
+    # (Ruff's report, a detail over several lines, made the summary count one failure twice:
     # the test's own failure ended with the report's last line, so it wasn't known as the checks')
     proj = make_project(tmp_path / "proj", {"lint/test_lint_like.py": MANY_LINES})
     code = run_tests.run(["tests/lint"], jobs=1, root=proj)
@@ -437,7 +437,7 @@ def test_detail_over_several_lines_counted_once(tmp_path, capsys, check):
 
 @pytest.mark.timeout(600)
 def test_quick_run_says_what_it_left_out(tmp_path, capsys, check):
-    # (the verification, V2: relevant_tests.py --run --quick said "All checks passed." for a change only slow tests
+    # (relevant_tests.py --run --quick said "All checks passed." for a change only slow tests
     # check, e.g. the Guide's: every one of them was left out)
     proj = make_project(tmp_path / "proj", {"good/test_good.py": PASSING, "slow/test_slow.py": ALL_SLOW,
                                             "some/test_some.py": SOME_SLOW})
@@ -494,9 +494,9 @@ def test_timeout_ends_everything(tmp_path, capsys, check):
 
 @pytest.mark.timeout(600)
 def test_a_process_left_running_is_named(tmp_path, capsys, check):
-    # (the fix-ups' recheck, 2026-10-22: since each test process has a job of its own, the part's job saw nothing left
-    # running, so a test that leaks a process, e.g. a copy of the app not stopped, was named nowhere. The test process
-    # now says so itself at its very end, in the check log, and its job ends the process)
+    # (since each test process has a job of its own, the part's job sees nothing left
+    # running, so a test that leaks a process, e.g. a copy of the app not stopped, would be named nowhere. The test
+    # process says so itself at its very end, in the check log, and its job ends the process)
     proj = make_project(tmp_path / "proj", {"leaves/test_leaves.py": LEAVES})
     out = os.path.join(str(tmp_path), "out")
     code = run_tests.run(["tests/leaves"], out=out, root=proj)

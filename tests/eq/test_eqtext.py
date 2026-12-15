@@ -1,4 +1,4 @@
-"""Reading EQ text made elsewhere (eq\\eqtext.py, 2026-10-26): every Filter line Make an EQ reads draws the curve
+"""Reading EQ text made elsewhere (eq\\eqtext.py): every Filter line Make an EQ reads draws the curve
 Equalizer APO plays for it, checked against APO's own maths (its BiQuadFilterFactory, BiQuadFilter and BiQuad,
 transcribed below from its source: how it reads each form, then its coefficients and its gainAt): shelves at a corner
 frequency moved to their centre, slopes and widths in octaves as the Q that draws the same curve, decimal commas,
@@ -190,7 +190,7 @@ Preamp: -0,5 dB
 
 
 def test_filter_outside_a_range_with_a_negative_minimum(check):
-    # (the owner, 2026-11-24: "outside -36–35 dB" had the minus sign adjacent to the dash)
+    # ("outside -36–35 dB" had the minus sign adjacent to the dash)
     from eq import settings
     lim = settings.UI_LIMITS["edit.gain"]
     gain = eqtext.outside_limits({"freq": 1000, "gain": lim["min"] - 4, "q": 1})
@@ -231,7 +231,7 @@ def test_pasted_filters_read_the_same_way(check):
           and apo["freq"] > 200, got)
     check("eqtext: the strict reader still refuses a filter type an EQ here can't have, by its name",
           "“HP” filters aren't supported" in (raises(exports.parse_filters, "Filter 1: ON HP Fc 30 Hz") or ""))
-    # From test_exports.py::test_apo_width_and_slopes_read (the test audit, 2026-11-25). The only check that reads a
+    # The only check that reads a
     # width in octaves through exports.parse_filters: it fails when parse_filters hands filter_line another sample
     # rate than 48 kHz. Equalizer APO reads the width at 48 kHz: Q 1.377 at 3 kHz, where the analog formula gives
     # 1.414. The slope wins over the Q written after it (S 1 = Q 0.707).

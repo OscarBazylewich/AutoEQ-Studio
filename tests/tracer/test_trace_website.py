@@ -9,7 +9,7 @@ stands in for trace_auto.read_strip), so that they do not depend on the reader o
 real reader, and skips, with the reason, where Windows has none. The cached results of the `read` fixture are not
 changed by any test: a test that changes a tracer reads its own picture (`fresh`).
 
-The review of 2026-11-10 (its findings A1 to A11 and T1 to T10) added: a failing case for each check, with its
+Also: a failing case for each check, with its
 reason; the dB axis from 3 or more labels; the channels kept where they are apart, at the grid's edges and at the
 faded ends; text in the curve's color; the target line where the band hides it; the input forms; read_strip."""
 import ast
@@ -116,7 +116,7 @@ def test_all_checks_pass(read, check):
     check("website graph: the curve has the color of the drawn channels (within 30)",
           min(math.dist(colour, d) for d in drawn) <= 30, colour)
     check("website graph: a PNG is not loaded as a JPEG", t.ta["jpeg"] is False, t.ta["jpeg"])
-    # (both range checks pass: 1 Axes' note is the short form of the two axes, the owner's words of the text survey)
+    # (both range checks pass: 1 Axes' note is the short form of the two axes, in the user's words)
     want = "Axes: 20 Hz to 20 kHz, 40 to 80 dB"
     check("website graph: the axis note gives the two axes in one line", t.axis_note == want == t.detect_note,
           (t.axis_note, t.detect_note, want))
@@ -257,7 +257,7 @@ def test_target_where_the_band_hides_it(qapp, monkeypatch, check):
 
 
 def test_target_off_the_line(qapp, monkeypatch, check):
-    """The third review's targets that were wrong with ok=True (SHOULD FIX 1): follow() went from the line onto text
+    """Targets that were wrong with ok=True: follow() went from the line onto text
     far from the band (30 dB), or past a part's end (1 to 3 dB). No target, or each point 1.0 dB or less from the
     true target."""
     avg = lambda f: (wg._left(f) + wg._right(f)) / 2  # noqa: E731
@@ -296,7 +296,7 @@ def test_target_off_the_line(qapp, monkeypatch, check):
 
 
 def test_target_near_gray_text(qapp, monkeypatch, check):
-    """The fourth review's targets with a dB axis that puts the band near the gray text at the top right (MUST FIX 2):
+    """Targets with a dB axis that puts the band near the gray text at the top right:
     a short traced part on the text stayed after target_ends (14.07 dB at 1 point, 6.26 dB at 5 points)."""
     avg = lambda f: (wg._left(f) + wg._right(f)) / 2  # noqa: E731
     for w, jpeg, kind, fn, rng, what in ((700, None, "dashed", lambda f: avg(f) - 1, (32, 72), "dashed, 1 dB under"),
@@ -319,7 +319,7 @@ def test_target_known_limit(qapp, monkeypatch, check):
 
 
 def test_target_with_two_level_parts(qapp, monkeypatch, check):
-    """The fifth review's targets that were wrong with ok=True (MUST FIX 2): a target with two level parts moved the
+    """Targets that were wrong with ok=True: a target with two level parts moved the
     fit of the dB rows, and the 60 dB grid line was the target (12.37 dB at 399 points); JPEG marks in the
     background's color beside a grid line were the target (5.62 dB at 53 points)."""
     truth, _rgb, r = fresh(monkeypatch, 1600, 30, target="solid",
@@ -382,7 +382,7 @@ def test_no_text_reader(qapp, monkeypatch, check):
           reason(r2, "axes_hz_labels") == "Couldn't read frequency labels."
           and reason(r2, "axes_db_labels") == "Couldn't read dB labels." and r2.curve is not None,
           (reason(r2, "axes_hz_labels"), reason(r2, "axes_db_labels")))
-    # (the text survey removed the words of the checks that fail only after a label check: the frequency axis set
+    # (no words for the checks that fail only after a label check: the frequency axis set
     # from the grid lines, the unknown dB axis and the difference of the channels with no dB axis. They still fail,
     # with no words, and the window shows the label check's words, as it is the first one that fails)
     later = {c.name: (c.ok, c.reason) for c in r2.checks if c.name in ("axes_hz_range", "axes_db_range", "trace_band")}
@@ -612,7 +612,7 @@ def test_db_labels_each_by_itself(qapp, monkeypatch, check):
 
 def test_db_range(qapp, monkeypatch, check):
     # (no check of the values of DB_MIN_SPAN, DB_LOWEST and DB_HIGHEST: an estimate in trace_auto.py, no decision
-    # of the owner; the checks below hold the rule. The test audit of 2026-11-25)
+    # of the user; the checks below hold the rule)
     _t, _rgb, r = fresh(monkeypatch, words=lambda truth: _db(truth, {v: f"{v + 60}" for v in range(40, 81, 5)}))
     check("all dB labels read 60 dB too high (they agree): the dB range check fails, its highest value is not usual",
           reason(r, "axes_db_range") == "Detected dB range is 100 to 140 dB. Unusual range for an IEM or headphone graph."
@@ -665,7 +665,7 @@ def test_band_check(qapp, monkeypatch, check):
               f"left or right (offset {off:+} dB)", abs(x - true) <= 0.3, (x, round(true, 2), reason(r, "trace_band")))
 
 
-# ---------------------------------------------------------------- the review's cases of the curve
+# ---------------------------------------------------------------- hard cases of the curve
 def test_channel_cut_from_the_band(qapp, monkeypatch, check):
     truth, _rgb, r = fresh(monkeypatch, 1000, 60, colours=ORANGE)
     e = errors(r.points, truth["avg"])
@@ -680,7 +680,7 @@ def test_channel_out_of_the_grid(qapp, monkeypatch, check):
         check(f"one channel goes below the grid: the read fails, or the curve is less than 0.5 dB from the true average "
               f"({kw})", not r.ok or (e and e[1] < 0.5), (r.ok, failed(r), e))
     # one line near the grid's edge where the other channel would be past the edge (1000 px; and 600 px, JPEG 60); and
-    # a channel under the grid's bottom row at 9.8 to 10.8 kHz (the third review: 1.08 dB with ok=True before)
+    # a channel under the grid's bottom row at 9.8 to 10.8 kHz (once 1.08 dB off with ok=True)
     for w, jpeg, kw in ((600, 60, {"db_range": (46, 76), "db_step": 2, "offset_db": -3}),
                         (1000, None, {"db_range": (40, 70), "offset_db": -3}),
                         (1000, None, {"db_range": (50, 76), "db_step": 2, "offset_db": -3}),
@@ -771,7 +771,7 @@ def test_legend_on_the_curve(qapp, monkeypatch, check):
 
 
 def test_legend_known_limit(qapp, monkeypatch, check):
-    """The legend's words along a steep part at 700 px (the third review, MUST FIX 2): a known limit of trace_auto
+    """The legend's words along a steep part at 700 px: a known limit of trace_auto
     (its docstring gives the largest error for each size). The error must not become larger than that number."""
     for xy in ((680, 220), (680, 184)):
         truth, _rgb, r = fresh(monkeypatch, 700, legend_xy=xy)
@@ -783,7 +783,7 @@ def test_legend_known_limit(qapp, monkeypatch, check):
 
 def test_light_colour_known_limit(qapp, monkeypatch, check):
     """A dB grid line next to a curve in a light color near the grid's color gets the curve's color in a JPEG and is
-    read as a part of the band (the fifth review, MUST FIX 3): a known limit of trace_auto, with its numbers in the
+    read as a part of the band: a known limit of trace_auto, with its numbers in the
     docstring. The error must not become larger than the largest of them."""
     truth, _rgb, r = fresh(monkeypatch, 700, 40, colours=("#d9a05b", "#c08a45"), offset_db=1.5)
     e = _worst(truth, r)
@@ -793,7 +793,7 @@ def test_light_colour_known_limit(qapp, monkeypatch, check):
 
 
 def test_legend_words_at_600_px(qapp, monkeypatch, check):
-    """At 600 px a word of the legend is one piece of 2 to 3 % of the grid's width (the second review, M1)."""
+    """At 600 px a word of the legend is one piece of 2 to 3 % of the grid's width."""
     for xy in ((300, 212), (300, 196), (590, 84), (300, 120), (650, 188), (650, 84)):
         truth, _rgb, r = fresh(monkeypatch, 600, legend_xy=xy)
         e = errors(r.points, truth["avg"], 20, 20000)
@@ -866,10 +866,10 @@ def test_near_pieces(check):
 
 def test_piece_beside_the_widest_piece(check):
     """band() keeps a piece beside the widest piece, in the columns of a wide piece, only when it is near that wide
-    piece (the fourth review, MUST FIX 1: a word of the legend far below the curve was a part of the band): the
-    median of its distances to the wide pieces in each of its columns, 0.15 of the grid's height or less (the fifth
-    review, SHOULD FIX 3: the smallest or the largest distance, the first wide piece only, or half or 2 times that
-    height passed the tests)."""
+    piece (a word of the legend far below the curve was a part of the band): the
+    median of its distances to the wide pieces in each of its columns, 0.15 of the grid's height or less (the
+    smallest or the largest distance, the first wide piece only, or half or 2 times that
+    height would pass the tests)."""
     rgb = np.full((300, 800, 3), CREAM, np.uint8)
     rgb[100:103, 10:490] = BLUE  # (the widest piece)
     rgb[104:107, 500:700] = BLUE  # (a wide piece beside it: 200 of 780 columns)
@@ -922,8 +922,8 @@ def test_piece_beside_the_widest_piece(check):
 
 
 def test_word_beside_a_kept_piece(check):
-    """band(): a piece kept beside the widest piece gives its rows to the distance test too (the fifth review, SHOULD
-    FIX 1: two pieces of 18 % of the width, not wide, beside the widest piece, and a word far from each)."""
+    """band(): a piece kept beside the widest piece gives its rows to the distance test too (two pieces of 18 % of
+    the width, not wide, beside the widest piece, and a word far from each)."""
     rgb = np.full((300, 800, 3), CREAM, np.uint8)
     rgb[100:103, 10:490] = BLUE  # (the widest piece)
     rgb[104:107, 500:640] = BLUE  # (a piece beside it: 140 of 780 columns, 18 %: not wide)
@@ -940,7 +940,7 @@ def test_word_beside_a_kept_piece(check):
 
 
 def test_channel_far_from_the_band(qapp, monkeypatch, check):
-    """The fifth review's look-alikes (MUST FIX 1): on a dB axis of 30 dB the channels 5.5 dB apart are more than
+    """Look-alikes: on a dB axis of 30 dB the channels 5.5 dB apart are more than
     0.15 of the grid's height apart, and a JPEG cut the second channel into pieces that band() does not keep. The
     band was the first channel only, with each check passed (3.71 and 3.72 dB at all points). Now trace_single fails
     (band()'s "apart": 0.71 and 0.37, 0.2 or more). And a drawn band: a line far from the band is "apart", a word is
@@ -971,7 +971,7 @@ def test_channel_far_from_the_band(qapp, monkeypatch, check):
 
 
 def test_word_far_from_the_curve(qapp, monkeypatch, check):
-    """The look-alikes of the fourth review where a JPEG cut the lighter channel into pieces and a word of the legend
+    """Look-alikes where a JPEG cut the lighter channel into pieces and a word of the legend
     at its usual place (far under the curve) was a part of the band: 10.93 dB at 11 points with ok=True (olive), and
     12.39 dB at 69 points where a different check failed by chance (light blue)."""
     for w, jpeg, colours, off in ((800, 30, ("#a4b000", "#7d8700"), 1.5), (500, 85, ("#74a9f7", "#5c93e6"), 1)):
@@ -1094,7 +1094,7 @@ def _steep(n=300, lost=200):
 
 
 def test_lost_channel_at_a_gap_and_a_junk_run(check):
-    """lost_channel() (the third review, MUST FIX 1 and 3): a channel lost after a short gap, after a junk run, and
+    """lost_channel(): a channel lost after a short gap, after a junk run, and
     two runs of one line that do not end the lost stretch; each way (from the left and from the right)."""
     n = 500
     top, c1 = np.full(n, 100.0), np.full(n, 101.5)
@@ -1137,8 +1137,7 @@ def test_lost_channel_at_a_gap_and_a_junk_run(check):
 
 def test_lost_channel_parts_and_middle(check):
     """lost_channel(): a short part between long gaps, the distance of LOST_APART from the band's full width, the
-    middle from the median of the 3 columns, and two lines again at 0.6 of the distance (the fourth review, SHOULD FIX
-    2: each rule with a test)."""
+    middle from the median of the 3 columns, and two lines again at 0.6 of the distance (each rule with a test)."""
     n = 500
     nan = lambda: np.full(n, np.nan)  # noqa: E731
     top, bot, c1, c2, runs = nan(), nan(), nan(), nan(), np.zeros(n, int)
@@ -1188,8 +1187,7 @@ def _worst(truth, r, lo=20, hi=20000):
 
 
 def test_lost_channel_look_alikes(qapp, monkeypatch, check):
-    """The look-alikes of the third review where one channel is lost after a gap in the band (MUST FIX 1) or after a
-    junk run (MUST FIX 3)."""
+    """Look-alikes where one channel is lost after a gap in the band or after a junk run."""
     for w, jpeg, kw in ((1600, 30, {"colours": ("#74a9f7", "#5c93e6"), "offset_db": -4}),
                         (900, 85, {"colours": ("#a4b000", "#7d8700"), "offset_db": 4})):
         truth, _rgb, r = fresh(monkeypatch, w, jpeg, **kw)
@@ -1206,7 +1204,7 @@ def test_lost_channel_look_alikes(qapp, monkeypatch, check):
 
 
 def test_lost_channel_and_the_text_cut(qapp, monkeypatch, check):
-    """band() looks for a lost channel before and after the text rule's cut (the fourth review, SHOULD FIX 3): each
+    """band() looks for a lost channel before and after the text rule's cut: each
     of these look-alikes passed with a wrong curve when lost_channel looked at one of the two only."""
     for w, jpeg, colours, off, before in ((1800, 20, ("#00a8c6", "#0087a0"), -3, "1.87 dB at 16 points"),
                                           (1000, 30, ORANGE, -2.5, "2.02 dB at 29 points")):
@@ -1243,8 +1241,7 @@ def test_text_beside_a_steep_part(check):
 
 
 def test_one_channel_on_a_stretch(qapp, monkeypatch, check):
-    """Channels 3 dB apart and JPEG: the band can lose a channel on a stretch at the steep part near 8 to 10 kHz (the
-    second review, M2)."""
+    """Channels 3 dB apart and JPEG: the band can lose a channel on a stretch at the steep part near 8 to 10 kHz."""
     for w, colours, off, jpeg in ((1000, ("#00a8c6", "#0087a0"), 3, 60), (1000, ("#74a9f7", "#5c93e6"), -3, 40),
                                   (1000, ("#e84393", "#c2337a"), 3, 60), (1000, ("#00a8c6", "#0087a0"), 3, 40),
                                   (1400, ORANGE, -3, 40)):
@@ -1304,7 +1301,7 @@ def test_two_measurements(qapp, monkeypatch, check):
         check(f"a second measurement in another color: the one-measurement check fails ({what})",
               "trace_single" in failed(r) and reason(r, "trace_single") == "Multiple measurements detected; traced the "
                                                                               "most prominent one", failed(r))
-    # a second measurement in a near color, 3 dB from the first and crossing it, JPEG 60 (the second review, S1): its
+    # a second measurement in a near color, 3 dB from the first and crossing it, JPEG 60: its
     # pieces near the band are not the band's other channel (the band has its two channels there)
     near = lambda f: wg._iem(f) + 3 * math.sin(math.log2(f) * 0.5)  # noqa: E731
     _truth, _rgb, r = fresh(monkeypatch, 1000, 60, extra=[(near, "#5a48c0")])
@@ -1604,7 +1601,7 @@ def test_real_reader(qapp, monkeypatch, check):
           (failed(r), reason(r, "axes_hz_range")))
 
 
-# ---- the limits of round 5's rules, each from its two sides
+# ---- the limits of the rules, each from its two sides
 def test_apart_limit(qapp, monkeypatch, check):
     """trace_single fails at an "apart" of 0.2 or more, and passes below (the limit from the two sides)."""
     real = trace_auto.band

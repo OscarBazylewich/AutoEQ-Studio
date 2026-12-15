@@ -1,7 +1,7 @@
-"""The layout of Devices, Profiles and Settings after the UI audit (2026-11-08, the user's selections): the device's
+"""The layout of Devices, Profiles and Settings (the user's selections): the device's
 name, condition and Rename… in one card; each profile on two lines; Make an EQ in Add a profile's menu; Profiles'
 general commands first, a line, then those for a profile, and a gray line in its empty table; Settings' cards in two
-columns on a wide window (2026-12-06), the APO card's condition first with its symbol, Add AutoEQ Studio to APO… in the accent."""
+columns on a wide window, the APO card's condition first with its symbol, Add AutoEQ Studio to APO… in the accent."""
 import os
 
 from helpers import qt
@@ -50,8 +50,8 @@ def test_the_device_card_and_its_rows(devices_window, check):
 
 
 def test_the_card_texts_that_the_text_survey_removed_or_changed(devices_window, check):
-    # (the text survey, area 27, 2026-11-24: the Make an EQ row of Add a profile has no tooltip, and the last line of
-    # the card has the owner's words, with each hotkey only when it is set)
+    # (the Make an EQ row of Add a profile has no tooltip, and the last line of
+    # the card has the user's words, with each hotkey only when it is set)
     from PySide6.QtWidgets import QLabel, QPushButton
     w = devices_window
     win, sw = w.win, w.sw
@@ -130,7 +130,7 @@ def test_settings_width_and_the_apo_card(devices_window, check):
     win.resize(1040, 760)
     win.show_page("devices", remember=False)
     (a, k, o), (a2, _k2, o2), (a1, k1, o1) = seen["wide"], seen["very wide"], seen["narrow"]
-    # (the user, 2026-12-06: one column of 900 px left the right half of a wide window empty)
+    # (one column of 900 px left the right half of a wide window empty)
     check("settings: four cards (Backup is in Your files, the version in AutoEQ Studio: each had a card)",
           titles == ["AutoEQ Studio", "Hotkeys", "Equalizer APO", "Your files"]
           and win.btn_backup.parentWidget() is win.btn_files_open.parentWidget(), titles)

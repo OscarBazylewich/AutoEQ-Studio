@@ -1,7 +1,7 @@
 """The bits of Windows the app uses directly (ui\\winsys.py): the hotkey written as Windows takes it (and Windows
 taking one), Start with Windows (the command, the launcher named AutoEQ Studio, which entries count as on), APO's
-Configurator started without this app's Qt on PATH (moved from selftest.py's qt_checks), and Windows 11's window
-materials asked of Windows' DWM as it takes them (Mica, rounded pop-ups, the title bar's dark or light: 2026-10-23,
+Configurator started without this app's Qt on PATH, and Windows 11's window
+materials asked of Windows' DWM as it takes them (Mica, rounded pop-ups, the title bar's dark or light:
 with Windows stood in, since the tests draw off-screen)."""
 import ctypes
 import filecmp
@@ -29,7 +29,7 @@ def test_f13_shift_win_9_none(qapp, check):
 
 
 def test_punctuation_keys(qapp, check):
-    # (2026-12-01, the user: Ctrl+Alt+, and every other punctuation key had no Windows code here, so Settings said
+    # (Ctrl+Alt+, and every other punctuation key had no Windows code here, so Settings said
     # "Windows rejected …. Another app or hotkey may already use it" for each of them)
     mods = winsys.MOD_NOREPEAT | winsys.MOD_CONTROL | winsys.MOD_ALT
     got = {c: winsys.to_windows("Ctrl+Alt+" + c) for c in (",", ".", "/", ";", "[", "]", "-", "=")}

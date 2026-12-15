@@ -1,9 +1,8 @@
-"""The Target's Adjust… (ui\\eq_settings.py): on the Target row, it opens a window (the UI audit, 2026-11-08) with
+"""The Target's Adjust… (ui\\eq_settings.py): on the Target row, it opens a window with
 no graph of its own; + and ↑ step the tilt and the target is drawn again; a gain's Hz and Q stay in place, greyed
 while it's 0; Clear adjustments puts them back to 0 (Undo, in the window's own line, brings them back). And Save as a target…: the adjusted target kept as a target of its own, in use, the adjustments back to
-0, its rig kept; Undo puts it all back. Moved from eq_checks.py's adjust_checks (lines 2383-2425) and
-target_save_checks (2428-2471), on a page opened as the old checks opened it (the eq_screen fixture), the target
-unadjusted at the start of each (each puts it back after, as there)."""
+0, its rig kept; Undo puts it all back. On a page opened by the eq_screen fixture, the target unadjusted at the
+start of each (each puts it back after)."""
 import os
 
 
@@ -40,7 +39,7 @@ def test_adjust_on_the_target_card(eq_screen, check):
     st.adjust_footer.line.undo_btn.click()  # (the window's own line's Undo: UI-RULES 7)
     undone = page.S["target_adjust"]["tilt"]
     import pyqtgraph as pg
-    drawn = not dlg.findChildren(pg.PlotWidget)  # (no graph of its own: the user, 2026-12-02)
+    drawn = not dlg.findChildren(pg.PlotWidget)  # (no graph of its own: the user decided this)
     bass, bass_hz = st.adjust_form.fields["target_adjust.bass_gain"], st.adjust_form.fields["target_adjust.bass_freq"]
     hz_greyed = bass_hz.box.isVisibleTo(dlg) and not bass_hz.box.isEnabled()
     bass.plus.click()
@@ -53,7 +52,7 @@ def test_adjust_on_the_target_card(eq_screen, check):
           on_card and opened and hz_greyed and hz_usable and stepped == 0.1 and redrawn and keyed == (0.2, "0.2")
           and "tilt +0.2" in summary and shown and reset == (0.0, "0", False) and undone == 0.2 and drawn,
           (on_card, opened, hz_greyed, hz_usable, stepped, redrawn, keyed, summary, shown, reset, undone, drawn))
-    # (the user, 2026-12-02: a − and a + button of 30 px each after every value, in a window of 560 x 380)
+    # (the user decided: a − and a + button of 30 px each after every value, in a window of 560 x 380)
     check("target: a value's two small arrows are at its box's right, up over down, together as high as the box; "
           "Adjust…'s window opens no wider or taller than its parts need",
           0 <= up_at[0] - (box_at[0] + box_at[2]) <= 4 and up_at[0] == down_at[0] and up_at[1] == box_at[1]
@@ -70,8 +69,8 @@ def test_save_as_a_target(eq_screen, monkeypatch, check):
     from eq import paths as eq_paths, rigs
     page, wait_for = eq_screen.page, eq_screen.wait_for
     S = page.S
-    # (the target chosen by its name, as the old checks had it by then: History's Show had chosen it (line 1583),
-    # which sets it and saves the settings at once, as here. On a fresh page none is chosen by name, the first is
+    # (the target chosen by its name, as History's Show chooses it,
+    # which sets it and saves the settings at once. On a fresh page none is chosen by name, the first is
     # used, and "its rig kept" would compare the new target's rig with no file's)
     if not S["files"].get("active_target"):
         S["files"]["active_target"] = page.inputs["active_target"]
@@ -80,9 +79,9 @@ def test_save_as_a_target(eq_screen, monkeypatch, check):
     hidden = not page.settings.save_target_btn.isEnabled()  # (greyed until the target is adjusted)
 
     def reload_curves():
-        """The curves loaded again, and waited for until the new ones are there (made firm 2026-10-22: the old
-        check waited only for "some curves", which the page always had, so "drawn the same" compared the curves with
-        themselves and could never fail)."""
+        """The curves loaded again, and waited for until the new ones are there (a wait only for "some curves",
+        which the page always has, would make "drawn the same" compare the curves with themselves, and it could
+        never fail)."""
         old = page.curves
         page.load_curves()
         return wait_for(lambda: page.curves is not None and page.curves is not old, 30)

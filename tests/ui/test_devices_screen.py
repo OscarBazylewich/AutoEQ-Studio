@@ -1,13 +1,13 @@
 """Devices (the window's device screen, ui\\window.py; ui\\devices_screen.py once the window is split): the banner
 asking to set APO up, the device playing chosen and APO missing on it said, the device's line saying whether its EQ
 applies (Equalizer APO asked, by itself or with Check again: a stand-in answers for APO's Benchmark here), your name
-for a device, and the device's choices. Moved from selftest.py's qt_checks.
+for a device, and the device's choices.
 
 One window for the whole file (tests\\ui\\conftest.py's devices_window, then set_up_window: the same window after
-Set up), its tests in the old checks' order: each one starts from the state the one before left, as the old checks
-did (the device's line keeps the last answer; the EQ choices count on the earlier tests putting things back).
-Then the screen's look in Windows 11's (the restyle, 2026-10-23): its rows, a profile's quiet ✕ (drawn in a Python of
-its own, themed), and the symbols beside its buttons' words. Last, Remove in a device's card (2026-11-12): it removes
+Set up), its tests in order: each one starts from the state the one before left (the device's line keeps the last
+answer; the EQ choices count on the earlier tests putting things back).
+Then the screen's look in Windows 11's: its rows, a profile's quiet ✕ (drawn in a Python of
+its own, themed), and the symbols beside its buttons' words. Last, Remove in a device's card: it removes
 only a device that is not connected (for a connected one, a bubble at it tells why), Undo, the row selected after
 it, the lists of devices in agreement, and pictures of the card, the bubble and the message (in a Python of its own,
 themed). It is in this file, not in a file of its own, so a change
@@ -158,7 +158,7 @@ def apo_on(set_up_window):
 
 
 def _bubbles_told(monkeypatch, told):
-    """Check again's answer: a bubble at its button since the control audit (2026-11-27, 1-3), recorded in told as
+    """Check again's answer: a bubble at its button, recorded in told as
     ("bubble", the button, the words); it was a message box that waited for OK."""
     from ui import bubble
     monkeypatch.setattr(bubble, "tell", lambda anchor, text, *a, **k: told.append(("bubble", anchor, text)))
@@ -190,12 +190,12 @@ def test_check_again(set_up_window, check, monkeypatch):
         chk[0].click()
         qt.wait_for(lambda: len(told) >= 2, 10)
     told = [(x[0], x[2]) if _at_examine_again(win, x) else x for x in told]
-    monkeypatch.undo()  # (put back before the line is read, as the old check did)
+    monkeypatch.undo()  # (put back before the line is read)
     line = win.check_label.text() if win.check_label is not None else ""
     bar = (win.check_warn is not None and win.check_warn.isVisibleTo(win), win.check_warn_text.text()
            if win.check_warn is not None else "", win.check_row is not None and win.check_row.isVisibleTo(win))
     name = sw.profiles()[rec["active"]]["name"]
-    # was selftest.py:424. (The owner, 2026-11-25: the card's own warning bar says that APO isn't installed on the
+    # (the user decided: the card's own warning bar says that APO isn't installed on the
     # device, so the line shows the rest of the answer, a gray note with no ✓, not a second warning bar)
     check("window: Check again asks APO for the device's endpoint and says all it found in a bubble at Examine again "
           "(its EQ applies, but APO isn't on the device); the device's line shows the rest, not a second warning bar",
@@ -214,7 +214,7 @@ def _visible_not_installed(win):
 
 
 def test_one_not_installed_sentence_on_a_device_without_apo(set_up_window, check, monkeypatch):
-    # (the owner, 2026-11-25: on a device without Equalizer APO, the card's warning bar says so; a problem of the
+    # (the user decided: on a device without Equalizer APO, the card's warning bar says so; a problem of the
     # configuration still shows as the line's warning bar, with Check again, but without "Also, Equalizer APO isn't
     # installed …", and every other finding stays; the bubble of Check again has all of the answer)
     from switcher import check as apo_check
@@ -265,11 +265,11 @@ def test_check_again_on_a_device_with_apo(apo_on, check, monkeypatch):
         qt.wait_for(lambda: len(told) >= 2, 10)
     # (the line's Check again went with the bad answer: the bubble is at the warning bar's, which shows)
     told = [(x[0], x[2], x[1] is not chk[0]) if _at_examine_again(win, x) else x for x in told]
-    monkeypatch.undo()  # (put back before the line is read, as the old check did)
+    monkeypatch.undo()  # (put back before the line is read)
     line = win.check_label.text() if win.check_label is not None else ""
     bar = (win.check_warn is not None and win.check_warn.isVisibleTo(win), win.check_warn_text.text()
            if win.check_warn is not None else "", win.check_row is not None and win.check_row.isVisibleTo(win))
-    # was selftest.py:424 (the UI audit, 2026-11-08: a bad answer is Windows 11's warning bar, with Check again in it)
+    # (a bad answer is Windows 11's warning bar, with Check again in it)
     check("window: Check again asks APO for the device's endpoint and says all it found in a bubble at the Examine "
           "again that shows (the profile is selected, but APO isn't loading its file); the device's line says it too, "
           "as a warning bar in the line's place",
@@ -281,7 +281,7 @@ def test_check_again_on_a_device_with_apo(apo_on, check, monkeypatch):
 
 
 def test_examine_again_shows_no_wait_message(apo_on, check, monkeypatch):
-    # (the text survey, area 27, 2026-11-24: Check again shows no message while it waits; the line beside it says
+    # (Check again shows no message while it waits; the line beside it says
     # "Checking Equalizer APO…", and then a bubble at Check again shows all the results)
     from switcher import check as apo_check
     win = apo_on.win
@@ -302,7 +302,7 @@ def test_examine_again_shows_no_wait_message(apo_on, check, monkeypatch):
 
 
 def test_examine_again_answer_after_leaving_the_card(apo_on, check, monkeypatch):
-    # (the control audit, 2026-11-27, 1-3: Benchmark may answer up to 60 s later. With the device's card no longer in
+    # (Benchmark may answer up to 60 s later. With the device's card no longer in
     # sight (another screen), no bubble points at a hidden button: the window's message says the answer, with the
     # device's name; it was a message box on any screen)
     from switcher import check as apo_check
@@ -363,8 +363,8 @@ def test_line_keeps_a_profiles_name_whole(check):
                               "1.3 or newer."),
              check_line(False, "Equalizer APO isn't installed on this device, so EQ won't apply. Enable it in APO "
                                "Configurator, then restart Windows.")]
-    # was selftest.py:489. (2026-11-24, the text survey, area 27: the line is one sentence or fragment, so it has no end
-    # period (style.md, rule 4 of the checklist), as the owner typed these texts; check_line added one)
+    # (the line is one sentence or fragment, so it has no end
+    # period (style.md, rule 4 of the checklist), as the user typed these texts; check_line once added one)
     check("window: the device's line keeps a profile's name whole (brackets, a full stop) and drops the rest, with no "
           "end period",
           lines == ["APO is using “Truthear GATe (Diffuse field)”",
@@ -386,8 +386,8 @@ def test_eq_switched_while_apo_is_asked(apo_on, check, monkeypatch, qapp):
     switched = threading.Event()
 
     def slow(apo, guid, timeout=60):
-        # (APO slow to answer: the first question lasts until the EQ has been switched; the old stand-in slept 0.4 s,
-        # which a busy PC can outlast before the switch)
+        # (APO slow to answer: the first question lasts until the EQ has been switched; a stand-in that slept 0.4 s
+        # could be outlasted by a busy PC before the switch)
         pid = sw.record(key)["active"]
         asked.append(sw.profile_name(pid))
         switched.wait(qt.time_limit(10))
@@ -409,7 +409,7 @@ def test_eq_switched_while_apo_is_asked(apo_on, check, monkeypatch, qapp):
         check("window: the EQ switched while APO is asked: it's asked again, and the answer is about the EQ on now",
               asked == [sw.profile_name(first), sw.profile_name(other)] and sw.profile_name(other) in told
               and sw.profile_name(first) not in told, (asked, told))
-    finally:  # (as the old check left it, lines 526-528: EarPods on again, Samson off the device)
+    finally:  # (EarPods on again, Samson off the device)
         sw.set_active(key, first)
         sw.remove_from_device(key, other)
         qapp.processEvents()
@@ -476,7 +476,7 @@ def test_device_rows_and_a_quiet_take_off(themed_window, check, fake_apo, tmp_pa
 
 
 def test_device_dots_in_the_themes_colours(themed_window, check, fake_apo, tmp_path, shapes):
-    # (2026-10-23: EQ Switcher's own colours, #1f9d55, #2f6fde and #9aa0a6, whatever the theme: the grey 2.5:1 on the
+    # (EQ Switcher's own colours, #1f9d55, #2f6fde and #9aa0a6, whatever the theme: the grey 2.5:1 on the
     # light list, and neither Windows' accent nor its contrast themes followed)
     from ui import theme_tokens
     out = subproc.run_python(themed_window + DOTS.replace("{shapes}", shapes), session.SESSION.app, str(tmp_path))
@@ -488,7 +488,7 @@ def test_device_dots_in_the_themes_colours(themed_window, check, fake_apo, tmp_p
                    for k in ("playing", "connected", "away")) and len(set(got.values())) == 3
 
     def on_chosen_row():
-        # (2026-10-23: in a contrast theme the playing dot is Windows' highlight colour, the chosen row's fill too, and
+        # (in a contrast theme the playing dot is Windows' highlight colour, the chosen row's fill too, and
         # the device playing is the one chosen when Devices opens: its dot was gone there. On the chosen row it's in
         # the row's text colour now)
         got, want = (d.get("contrast, chosen row") or [{}, {}])
@@ -555,7 +555,7 @@ def _card_focus(win):
 
 
 def test_the_card_keeps_the_focus_in_its_place(set_up_window, check, qapp, tmp_path):
-    # (2026-11-13, measured with the fault of Calculate: Off, a profile and a profile's ✕ make the card again, and the
+    # (measured with the fault: Off, a profile and a profile's ✕ make the card again, and the
     # focus went to the window's Make an EQ button, where Space opened Make an EQ. Now the focus stays at the same place
     # in the new card: the same control, or the row in the place of a removed row, else Add a profile)
     from PySide6.QtCore import Qt
@@ -619,7 +619,7 @@ def test_the_card_keeps_the_focus_in_its_place(set_up_window, check, qapp, tmp_p
 
 
 def test_the_card_keeps_its_place_in_a_small_window(set_up_window, check, qapp, tmp_path):
-    # (2026-11-15, the verifier of round 2: the old parts hid one by one with the focus, and each gave it to the next
+    # (the old parts hid one by one with the focus, and each gave it to the next
     # control of the card: the card scrolled to its end, and a profile at the top of the view went out of sight)
     from PySide6.QtCore import QPoint, QRect, Qt
     from PySide6.QtTest import QTest
@@ -678,7 +678,7 @@ def test_the_card_keeps_its_place_in_a_small_window(set_up_window, check, qapp, 
 
 
 def test_a_selection_before_does_not_move_the_focus_later(set_up_window, check, qapp, tmp_path):
-    # (2026-11-15, round 3 of the fault of Calculate: the card keeps the round button that a selection with the
+    # (the card keeps the round button that a selection with the
     # keyboard selected only while it makes the card for that selection, _card_choose. Kept after it, the next card,
     # made for another reason with the focus on Off, gave the focus to that profile)
     from PySide6.QtCore import Qt
@@ -734,8 +734,8 @@ def test_a_selection_before_does_not_move_the_focus_later(set_up_window, check, 
 
 
 def test_the_device_list_keeps_the_focus_when_the_card_is_made_again(set_up_window, check, qapp):
-    # (2026-11-15, the verifier of round 3: the card's panel takes the focus before its old parts hide only when a
-    # control of the card has it. Always, it took the focus from the device list. No test found that)
+    # (the card's panel takes the focus before its old parts hide only when a
+    # control of the card has it. Always, it took the focus from the device list)
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication
     win = set_up_window.win
@@ -819,7 +819,7 @@ def _examine_again(w, monkeypatch, start, new, how):
 
 
 def test_examine_again_keeps_the_focus_in_the_card(set_up_window, check, qapp, monkeypatch):
-    # (2026-11-16, the verifier of the merged focus work: Check again asks Equalizer APO again. While it waits, the
+    # (Check again asks Equalizer APO again. While it waits, the
     # line shows in the place of the warning bar, and a bad answer puts the bar in the place of the line. The part
     # that hid had the focus on its Check again: the focus went to the window's Make an EQ button, where the next
     # Space opened Make an EQ. Now the Check again of the part that shows takes it)
@@ -866,7 +866,7 @@ def test_examine_again_keeps_the_focus_in_the_card(set_up_window, check, qapp, m
 
 
 def test_examine_again_keeps_the_focus_when_the_card_is_made_again(apo_on, check, qapp, monkeypatch):
-    # (2026-11-16: the EQ hotkey changes the device's EQ while Check again in the warning bar has the focus. The
+    # (the EQ hotkey changes the device's EQ while Check again in the warning bar has the focus. The
     # card is made again and asks Equalizer APO again: the line shows, with its own Check again. The two buttons
     # had different places in the card, so the focus went to Add a profile, where Space opened its menu)
     from PySide6.QtCore import Qt
@@ -918,7 +918,7 @@ def test_examine_again_keeps_the_focus_when_the_card_is_made_again(apo_on, check
                                    ["Check again", False, True]), (start, wait, after))
 
 
-# ---------------------------------------------------------------- Remove (a device), 2026-11-12
+# ---------------------------------------------------------------- Remove (a device)
 # (after an update of Equalizer APO or a driver, Windows can give a device a new entry, and the old one stayed in
 # Devices for good: Remove removes only a device that is not connected, with Undo; the lists of devices agree.
 # For a connected device Remove stays on and a bubble at it tells why: UI-RULES 25)
@@ -974,10 +974,9 @@ def test_the_button_on_with_its_tooltip(devices_window, qapp, check):
 
 
 def test_the_help_of_remove_says_from_devices(check):
-    # (2026-11-12: a source line of 121 characters. The 120-character limit stays: the commit e883995 of 2026-11-23
-    # kept it. The test audit of 2026-11-25 took out two parts: the lines were cut at the text {'key': '#use-device'
-    # (the next entry, with these quotes), so a change of the quotes or of the order of the entries broke the check;
-    # they are now the lines from the entry's key to the next key, in either quotes. And the empty line of
+    # (a source line of 121 characters once. The 120-character limit stays. The lines are those from the entry's key
+    # to the next key, in either quotes: cut at the text {'key': '#use-device' (the next entry, with these quotes),
+    # a change of the quotes or of the order of the entries would break the check. The empty line of
     # "#dev-remove" in HELP: tests\eq_screen\test_help_tags.py's test_controls_without_a_tooltip checks it with the
     # other empty lines, NO_TOOLTIP)
     import re
@@ -997,9 +996,9 @@ def test_the_help_of_remove_says_from_devices(check):
 
 
 def test_rename_and_examine_again_without_a_help_line(apo_on, check, monkeypatch):
-    # (2026-11-24, the text survey, area 30: the Help lines of "#dev-rename" and "#dev-check" removed. Rename… and the
+    # (the Help lines of "#dev-rename" and "#dev-check" removed. Rename… and the
     # two Check again buttons keep the tooltips that their own code gives them, and a screen reader reads their
-    # name (the title of their Help entry), then their tooltip (the owner's rule of 2026-11-24); the line about
+    # name (the title of their Help entry), then their tooltip (the user's rule); the line about
     # Equalizer APO keeps its tag for F1, and a screen reader reads its tooltip, all of the answer, after its name)
     from PySide6.QtWidgets import QPushButton
     from switcher import check as apo_check
@@ -1020,7 +1019,7 @@ def test_rename_and_examine_again_without_a_help_line(apo_on, check, monkeypatch
     monkeypatch.undo()
     exam_tip = "Run Equalizer APO's read-only Benchmark again and show full results"
     exam = (exam_tip, "Does Equalizer APO use the EQ? (Check again)", exam_tip, "#dev-check")
-    # (2026-11-27: Rename…'s tooltip removed; its name and F1 tag stay)
+    # (Rename… has no tooltip; its name and F1 tag stay)
     check("devices: Rename… shows no tooltip and keeps its name and F1 tag; Examine again keeps its own tooltip, which "
           "a screen reader reads after its name; the line about Equalizer APO keeps its name and its tag for F1, and a "
           "screen reader reads its tooltip",
@@ -1032,11 +1031,10 @@ def test_rename_and_examine_again_without_a_help_line(apo_on, check, monkeypatch
 
 
 def test_every_tagged_control_reads_its_tooltip(apo_on, check):
-    # (the owner's rule of 2026-11-24: the line a screen reader reads after a control's name is its tooltip. A review
-    # of the text survey found help_window.tag giving the Help line as the description, which stayed when the
-    # control's own code gave it a different tooltip: Remove (a device) was the first case found, and its own test
-    # went in the test audit of 2026-11-25, as this one fails for it too. Every control of the window tagged for F1,
-    # on each screen)
+    # (the user's rule: the line a screen reader reads after a control's name is its tooltip. A fault this caught:
+    # help_window.tag gave the Help line as the description, which stayed when the
+    # control's own code gave it a different tooltip, as for Remove (a device). Every control of the window tagged for
+    # F1, on each screen)
     from PySide6.QtWidgets import QWidget
     win = apo_on.win
     tagged = [w for w in win.findChildren(QWidget) if w.property("help_key")]

@@ -1,7 +1,6 @@
 """The EQ part's settings (eq\\settings.py): the defaults, settings of the wrong kind or past their limits put right,
 settings.json read whatever it was saved as, kept aside when broken, waited for when another program has it open;
-settings taken out of the app leaving an older copy's settings. Moved from eq_checks.py's
-module_checks and removed_settings_checks."""
+settings taken out of the app leaving an older copy's settings."""
 import json
 import os
 import types
@@ -13,7 +12,7 @@ from eq import settings
 
 @pytest.fixture(scope="module")
 def wrong_kinds():
-    """Settings of every wrong kind and past every limit, put right (eq_checks.py lines 116-119)."""
+    """Settings of every wrong kind and past every limit, put right."""
     bad = {"mode": 3, "site": "x", "scoring": {"band_hz": [15000, 100]},
            "best_fit": {"filter_counts": list(range(-5, 500)), "gain_max": []}, "auto": {"level": "90", "manual": "x"},
            "files": {"excluded": "abc"}, "performance": {"cores": 1e9}}
@@ -26,7 +25,7 @@ def test_defaults_valid(check):
 
 
 def test_every_path_has_a_default(check):
-    # (the old check spoke only when a path was missing; here each path says ok, under the same name)
+    # (each path says ok, under the same name)
     for p in settings.ALL_AUTO_PATHS + list(settings.LIMITS):
         check(f"settings: {p} exists in the defaults",
               not (settings.get_path(settings.DEFAULTS, p) is None and not settings.LIMITS.get(p, {}).get("empty")))
@@ -51,7 +50,7 @@ def test_pairs_in_order(wrong_kinds, check):
 
 
 def test_loaded_settings_have_the_automatic_settings_on(tmp_path, check):
-    # (the user, 2026-12-03: the tick box Automatic settings went, so settings saved with them off would have no
+    # (the user decided: no tick box Automatic settings, so settings saved with them off would have no
     # control to turn them on. A file with "fixed" keeps them as they are: the tests' starting settings)
     got = {}
     for name, auto in (("off", {"enabled": False, "manual": ["best_fit.q_max"]}), ("on", {"enabled": True}),
@@ -109,7 +108,7 @@ def test_locked_file_said_and_kept(tmp_path, monkeypatch, check):
     msg = ""
     with monkeypatch.context() as m:
         # (the file in use: its reading refused; settings' waits made instant. Only settings' own time is stood in
-        # for, not every thread's, as the old check did with time.sleep)
+        # for, not every thread's)
         m.setattr(textfile, "read", lambda p: (_ for _ in ()).throw(PermissionError(13, "The file is in use")))
         m.setattr(settings, "time", types.SimpleNamespace(sleep=lambda s: None, time=settings.time.time,
                                                           monotonic=settings.time.monotonic))
@@ -138,7 +137,7 @@ def test_removed_settings_leave_older_copies(check):
 
 # ---------------------------------------------------------------- the Website AutoEQ methods, out in 1.7.16
 def test_website_methods_settings_dropped(tmp_path, check):
-    # (the user, 2026-12-04: the two Website methods went; the curves' values are the app's own and none shows,
+    # (the user decided: no Website methods; the curves' values are the app's own and none shows,
     # except the sample rate, which stays yours)
     saved = {"mode": "site_sweep", "site_sweep": {"filter_rows": [4]}, "site_single": {"rows": 5},
              "panel": {"gain": [-12, 12]},
@@ -165,7 +164,7 @@ def test_website_methods_settings_dropped(tmp_path, check):
 
 
 def test_added_databases_off_mark(check):
-    # (the control audit, 2026-11-27, 4-1: an added database switched off in Sources is listed in "extra_off". Settings
+    # (an added database switched off in Sources is listed in "extra_off". Settings
     # saved before have no such list: they load with an empty one; in a list with something that is not text, only the
     # text stays, as in the other lists of databases)
     old = settings.clamp(settings.with_auto({"databases": {"extra": ["https://a.example.org/"], "disabled": []}}))
@@ -175,7 +174,7 @@ def test_added_databases_off_mark(check):
           and odd["databases"]["extra_off"] == ["https://a.example.org/"], (old["databases"], odd["databases"]))
 
 
-# (the six settings whose boxes went in 1.7.16, the user, 2026-12-05, each with a value other than its default)
+# (the six settings whose boxes went in 1.7.16, each with a value other than its default)
 OLD_SIX = {"best_fit": {"low_shelf_freq": [100, 300], "fight_penalty": [0.0]},
            "export": {"convolution_rate": 96000, "preamp_rounding": "site", "extra_headroom": 6.0, "q_decimals": 1},
            "auto": {"enabled": True, "manual": ["best_fit.fight_penalty", "best_fit.q_max"]}}

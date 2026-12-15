@@ -1,4 +1,4 @@
-"""More checks of the load of a picture (proposed by the verifier): an error outside Tracer.load in the thread, a tool
+"""More checks of the load of a picture: an error outside Tracer.load in the thread, a tool
 key while a large picture loads over a picture, and 3 Save's changes that go with a new picture."""
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QKeyEvent
@@ -73,7 +73,7 @@ def test_new_picture_clears_the_changes_of_3_save(eq_screen, check):
 
 
 def _old_background(px):
-    """Tracer.background as it was before 2026-11-12 (keys in int32 from a copy of the picture >> 4), to compare."""
+    """Tracer.background as it was before (keys in int32 from a copy of the picture >> 4), to compare."""
     import math
 
     import numpy as np
@@ -92,7 +92,7 @@ def _old_background(px):
 
 
 def test_background_as_the_old_formula(check):
-    # (2026-11-12: the keys of background are made in place, a channel at a time; a key from a wrong channel passed
+    # (the keys of background are made in place, a channel at a time; a key from a wrong channel passed
     # every test. Random pictures, also with a most common colour and noise, and sizes that skip pixels)
     import numpy as np
     from ui import trace_core

@@ -1,4 +1,4 @@
-"""Where Make an EQ's settings are (the control audit of 2026-11-27): Revert to defaults for a custom value with no
+"""Where Make an EQ's settings are: Revert to defaults for a custom value with no
 box; a "from" box and its list of "to" values in one cell; Sample rate and CPU cores in Computer, the last section;
 History keeps in the History window; Rig change in the Target and Measurement card; Saved files' file types under their heading. A page of its own,
 offline, opened with Best fit."""
@@ -19,7 +19,7 @@ def _applies(st, path):
 
 
 def test_custom_value_with_no_box_named(places, check):
-    # (a review of 2026-11-27: a custom value whose setting has a box in no form (High shelf, kept from older settings)
+    # (a custom value whose setting has a box in no form (High shelf, kept from older settings)
     # was no longer named, so Custom values stayed hidden and Make all automatic, now Revert to defaults, could not
     # reset it)
     from eq import settings
@@ -100,8 +100,7 @@ def test_sample_rate_and_cpu_cores_in_computer(places, check):
     finally:
         st.fold.btn.setChecked(False)
     # (CPU cores had a tab of its own, This PC, for one box; Sample rate was in the Website tab, which went with the
-    # Website AutoEQ methods in 1.7.16: the user, 2026-12-04. Both were last in More settings' Best fit tab until
-    # 2026-12-06)
+    # Website AutoEQ methods in 1.7.16)
     check("settings: Sample rate and CPU cores are in Computer, the last section of Settings",
           seen == {"site.sample_rate": ("Computer", True), "performance.cores": ("Computer", True)}, seen)
     check("settings: Sample rate is a list of the 4 rates, 48000 at first, and a rate selected is in the settings",
@@ -130,7 +129,7 @@ def test_history_keeps_in_the_history_window(places, check):
         st.changed("history.keep", "saved")
         qt.close(w)
     # (it was in More settings › History, and History's gray line said "Change in More settings › History.")
-    # (2026-11-27: its tooltip removed; its Help entry stays)
+    # (no tooltip; its Help entry stays)
     check("history: History keeps is a list in the History window (its label above it, its Help, no tooltip), and a "
           "choice there is the setting, saved",
           before == ("saved", "History keeps", "history.keep", False) and after == ("all", "all")
@@ -195,7 +194,7 @@ def test_manually_shows_only_a_manual_eqs_settings(places, check):
         st.fold.btn.setChecked(False)
     hand = ("-----y-y", ["Fit", "Saved files"], True, "best_fit")
     best = ("yyyyyyyy", ["Fit", "Limits", "Saved files", "Computer"], True, "best_fit")
-    # (the user, 2026-12-02: Best fit's rows on Manual, the control audit's item E, were settings of a calculation
+    # (Best fit's rows on Manual were settings of a calculation
     # beside an EQ that you edit yourself)
     check("settings: on Manual, Settings shows only the fit range and Saved files (no Limits, no Computer with "
           "Sample rate and CPU cores); Automatic shows them again; the automatic values are Best fit's on both",
@@ -258,8 +257,8 @@ def test_saved_files_file_types_as_a_group(places, check):
         own = sorted(p for p, f in form.fields.items() if _section_of(form, f) == "Saved files")
     finally:
         st.fold.btn.setChecked(False)
-    # (its other settings, Pre-amp rounding and three more, went in 1.7.16: the user, 2026-12-05. It was a tab of
-    # More settings with the heading "File types" in it until 2026-12-06: the section's heading says it now)
+    # (its other settings, Pre-amp rounding and three more, went in 1.7.16. The section's heading says "File
+    # types")
     check("settings: Settings › Saved files has the file types' tick boxes under its heading, and nothing else (no "
           "second heading “File types”)",
           inner == [] and under and own == sorted("export." + k for k in exports.FORMATS), (inner, under, own))
@@ -267,7 +266,7 @@ def test_saved_files_file_types_as_a_group(places, check):
 
 def test_every_number_box_steps_with_the_keys(places, check):
     # (every number box of Settings steps with ↑ ↓ and the wheel, with
-    # no − and +; the steps are eq_settings.KEY_STEPS. 11 boxes since four went in 1.7.16, eq.settings.FIXED)
+    # no − and +; the steps are eq_settings.KEY_STEPS. 11 boxes: four went in 1.7.16, eq.settings.FIXED)
     st = places.page.settings
     boxes = {p: f for form in (st.form, st.adv_form) for p, f in form.fields.items() if f.kind == "num"}
     without = sorted(p for p, f in boxes.items() if not f.step)

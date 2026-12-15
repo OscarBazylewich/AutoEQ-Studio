@@ -2,12 +2,10 @@
 one): the folder found and writable, the EQ files config.txt uses offered, the lines on now found, setting up (the
 other lines turned off, one line added, the BOM, CRLF and the first copy of config.txt kept) and taking it out again,
 AutoEQ Studio's per-device file (switcher.txt) as APO reads it and written only when it changes, and APO's
-Configurator found by either of its names. Moved from selftest.py's apo_checks, and the Configurator's names from its
-qt_checks (they need no window).
+Configurator found by either of its names (they need no window).
 
-apo_checks worked on one folder from start to end; here each check that stands alone gets a new stand-in folder (as
-it was when the old check ran), and the two chains (set up, then "set up" and taking it out; switcher.txt written
-twice, then no temporary files) keep theirs in a module-wide fixture, their tests in the old order."""
+Each check that stands alone gets a new stand-in folder, and the two chains (set up, then "set up" and taking it out;
+switcher.txt written twice, then no temporary files) keep theirs in a module-wide fixture, their tests in order."""
 import os
 import types
 
@@ -36,8 +34,8 @@ def test_lines_on_found(fake_apo, check):
 
 @pytest.fixture(scope="module")
 def set_up(tmp_path_factory):
-    """AutoEQ Studio set up twice on a new stand-in folder (selftest.py lines 94-105): the lines turned off, then
-    config.txt and the copy kept of it, as bytes. The two tests after it use it in the old order: set up (and "set up"),
+    """AutoEQ Studio set up twice on a new stand-in folder: the lines turned off, then
+    config.txt and the copy kept of it, as bytes. The two tests after it use it in order: set up (and "set up"),
     taken out again."""
     conf = stand_in.fake_apo(str(tmp_path_factory.mktemp("apo-set-up")))
     a = Apo(conf)
@@ -55,7 +53,7 @@ def test_setting_up(set_up, check):
     check("apo: setting up turns the other lines off, adds its line once, keeps the BOM, CRLF and the first copy",
           off == ["Include: EarPods.txt"] and raw.startswith(b"\xef\xbb\xbf") and raw.count(INCLUDE_LINE.encode()) == 1
           and (OFF_MARK + "Include: EarPods.txt\r\n").encode() in raw and backup == stand_in.CONFIG, raw)
-    # (a test of its own before the test audit of 2026-11-25, on the same fixture)
+    # (on the same fixture)
     check("apo: set up", set_up.a.includes_studio())
 
 
@@ -85,7 +83,7 @@ def test_ids_with_braces(check):
 
 @pytest.fixture(scope="module")
 def written(tmp_path_factory):
-    """switcher.txt written twice with the same sections on a new stand-in folder (selftest.py lines 123-124):
+    """switcher.txt written twice with the same sections on a new stand-in folder:
     whether each write wrote. The second test after it looks in the folder those writes made."""
     a = Apo(stand_in.fake_apo(str(tmp_path_factory.mktemp("apo-written"))))
     first = a.write_switcher([("A", ["{5}"], None)])
@@ -110,7 +108,7 @@ def test_empty_config(fake_apo, check):
 
 def test_configurator_names(fake_apo, tmp_path, check):
     # (APO's Configurator: DeviceSelector.exe in APO 1.3 and later, Configurator.exe before. Four stand-in APO
-    # program folders, in this test's own folder: the old check made them with tempfile.mkdtemp and removed them)
+    # program folders, in this test's own folder)
     found = []
     for i, names in enumerate((["DeviceSelector.exe"], ["Configurator.exe"], ["DeviceSelector.exe", "Configurator.exe"], [])):
         inst = os.path.join(tmp_path, f"apo-install-{i}")

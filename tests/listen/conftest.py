@@ -3,8 +3,8 @@
 What every file here shares:
 - it starts from the same state, whatever ran before it (helpers.eq.file_reset: no run going, nothing set aside,
   offline, the studio as new, no window left open), as the files of tests\\eq and tests\\eq_screen do;
-- nothing is ever played: Play's sound card is stood in for by a silent one for the whole file (eq_checks.py line 2926
-  did the same for the rest of its run, and never put it back), and the sound card's rate is fixed at 48 kHz (the real
+- nothing is ever played: Play's sound card is stood in for by a silent one for the whole file, and the sound card's
+  rate is fixed at 48 kHz (the real
   one asks Windows' audio devices, which differ from PC to PC).
 """
 import pytest

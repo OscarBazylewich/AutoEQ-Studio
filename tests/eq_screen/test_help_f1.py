@@ -1,8 +1,8 @@
-"""F1 in the windows that block the others (2026-11-11, the review's note N1): Find…, the wait for a picture over it,
+"""F1 in the windows that block the others: Find…, the wait for a picture over it,
 Sources over Find…, Which measurement and History. F1 on a tagged control opens its entry in Help, and Help is then
 usable: in front of the window (the top one of the windows that block the others), with input, and the window under
 it stays open and takes input again when Help closes. Before, the main window's F1 was a QShortcut, which Qt does not
-give while such a window is open: F1 did nothing there. Since 2026-11-12 such a window gets a shortcut F1 of its
+give while such a window is open: F1 did nothing there. Now such a window gets a shortcut F1 of its
 own when it becomes the window with the focus (not an event filter on the application: it made each event slower),
 also with no control that takes the focus; a window that blocks nothing (the tracer) gets none. Also: F1 in a
 text box, a drop-down's list and a menu does not stop their other keys; Help open before Find… comes in front with
@@ -36,7 +36,7 @@ def f1(eq_screen):
     qt.pump(50)
     yield watch
     # (the F1 shortcuts that this stand-in's watch put on windows that stay, as Help, go with it: they call the
-    # stand-in, and a later file's F1 in the main window was given to one of them, 2026-11-12)
+    # stand-in, and a later file's F1 in the main window was given to one of them)
     from PySide6.QtGui import QShortcut
     from PySide6.QtWidgets import QApplication
     for w in QApplication.topLevelWidgets():
@@ -247,7 +247,7 @@ def test_f1_in_the_tracer_as_before(eq_screen, f1, check):
                 and QApplication.activeModalWidget() is None
             if hw is not None:
                 hw.close()
-            # (2026-11-12: only a window that blocks the others gets an F1 of its own; the main window's F1 works in
+            # (only a window that blocks the others gets an F1 of its own; the main window's F1 works in
             # the tracer. A check of the window with the focus in place of the one that blocks passed every test)
             tw.activateWindow()
             tagged[0].setFocus()
@@ -368,7 +368,7 @@ def test_one_help_for_each_f1(eq_screen, f1, monkeypatch, check):
 @pytest.mark.parametrize("f1_in_help", [False, True], ids=["F1 in the wait", "then F1 in Help too"])
 def test_help_when_the_wait_ends(eq_screen, f1, f1_in_help, check):
     # (Help over the wait for a picture; the wait gets a picture and closes by itself, then Find… under it closes, as
-    # the page does then: Help stays open and blocks nothing, so each window takes input again. Before 2026-11-12, Help
+    # the page does then: Help stays open and blocks nothing, so each window takes input again. Once, Help
     # blocked the others until it closed: the tracer then got no input)
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication
@@ -406,7 +406,7 @@ def test_help_when_the_wait_ends(eq_screen, f1, f1_in_help, check):
 
 
 def test_f1_of_a_window_with_no_control_that_takes_the_focus(eq_screen, f1, check):
-    # (2026-11-12: F1Anywhere was told of each change of the focus control and of the focus window, and a test with
+    # (F1Anywhere was told of each change of the focus control and of the focus window, and a test with
     # only one of the two passed. Measured: a window that blocks and has no control that takes the focus gets its F1
     # only from the change of the focus window; the change of the focus control is not connected now)
     from PySide6.QtCore import Qt
@@ -417,7 +417,7 @@ def test_f1_of_a_window_with_no_control_that_takes_the_focus(eq_screen, f1, chec
         return len(w.findChildren(QShortcut, f1.NAME, Qt.FindDirectChildrenOnly))
     seen = {}
     # (the same start whatever test ran before: the page's window has the focus and no control in it has the focus.
-    # Measured 2026-11-12: with a control that has the focus first, the dialog takes the focus from it, and a watch
+    # Measured: with a control that has the focus first, the dialog takes the focus from it, and a watch
     # of the change of the focus control (focusChanged) also puts the F1; a test from that start passed with that
     # watch in place of the watch of the focus window. From this start only the change of the focus window occurs)
     page_window = eq_screen.page.window()
@@ -478,7 +478,7 @@ def _show_count(w):
 
 
 def test_help_hides_and_shows_only_when_it_must(eq_screen, f1, check):
-    # (2026-11-12, the review's H7: Help's watch of an older window under it, not removed, hid and showed Help again
+    # (Help's watch of an older window under it, not removed, hid and showed Help again
     # when that older window closed while Help was over a different one)
     from PySide6.QtWidgets import QApplication
     from ui.picker import Picker
@@ -509,7 +509,7 @@ def test_help_hides_and_shows_only_when_it_must(eq_screen, f1, check):
 
 
 def test_help_shows_once_when_its_window_goes(eq_screen, f1, check):
-    # (2026-11-12, the review's H8: the second of two late calls, after Help blocked nothing already, hid and showed
+    # (the second of two late calls, after Help blocked nothing already, hid and showed
     # it again. The wait closes, Help is opened again over Find…, then Find… closes: two calls come after that)
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication
@@ -547,7 +547,7 @@ def test_help_shows_once_when_its_window_goes(eq_screen, f1, check):
 
 @pytest.mark.parametrize("over", [True, False], ids=["over a window that it blocks", "a window of its own"])
 def test_a_minimized_help_when_its_window_goes(eq_screen, f1, over, check):
-    # (2026-11-12: a minimized Help that blocks the others makes the window under it take no input; when the window
+    # (a minimized Help that blocks the others makes the window under it take no input; when the window
     # that it was over closes and it blocks a different one, it comes back; as a window of its own, it stays minimized)
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication

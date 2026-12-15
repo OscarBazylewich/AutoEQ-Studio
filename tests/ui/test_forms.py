@@ -1,10 +1,10 @@
 """The settings boxes (ui\\forms.py): lists read and shown back as AutoEQ Local read and showed them, and
-the limits (a value's range, whole numbers, a pair's order, clamping) as AutoEQ Local's limits.js. Moved from
-selftest.py's qt_checks. Then their look in Windows 11's (the checkers' findings, 2026-10-23), drawn themed in a Python
+the limits (a value's range, whole numbers, a pair's order, clamping) as AutoEQ Local's limits.js. Then their look
+in Windows 11's, drawn themed in a Python
 of their own: a fold's chevrons and its fill when pointed at, its chevron and content at a card's inset, and one label
-column for a whole form. And a form made in two halves (Form.add_sections, 2026-10-24: Make an EQ makes Advanced so,
-one half per step of its build) the same as one made at once. Last, a form in a row that opens (the review of
-2026-11-10): the names a screen reader says, a pair's width and its tags.
+column for a whole form. And a form made in two halves (Form.add_sections: Make an EQ makes Advanced so,
+one half per step of its build) the same as one made at once. Last, a form in a row that opens: the names a screen
+reader says, a pair's width and its tags.
 Then “custom ↺” clicked with the caret in its box, and a number box's steps (↑ ↓ and the wheel)."""
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
@@ -140,7 +140,7 @@ def test_folds_as_windows_11(check, shapes):
     out = subproc.run_python(FOLD.replace("{shapes}", shapes), session.SESSION.app)
     d = out.data or {}
     seen = [d.get(m) or {} for m in ("dark", "light")]
-    # (2026-10-23: Qt's small filled triangles, and no fill when pointed at)
+    # (not Qt's small filled triangles, and a fill when pointed at)
     check("folds: Windows 11's chevrons (pointing right when closed, down when open), the fold's and the Target "
           "card's Adjust's, and a fill when pointed at, as Windows 11's expanders; light and dark",
           len(seen) == 2 and all(all(m.get(f"{n} {s}") is True for n in ("fold", "adjust") for s in ("closed", "open"))
@@ -153,8 +153,8 @@ def test_folds_as_windows_11(check, shapes):
           len(seen) == 2 and all(0 <= (m.get("chevron_x") or -9) - inset <= 4
                                  and all(abs(x - inset) <= 2 for x in (m.get("labels") or {"": -9}).values())
                                  for m in seen), d or out.stderr[-300:])
-    # (the section headings sat 3 px right of the labels under them: Qt's own indent for a label with padding. The UI
-    # audit, 2026-11-08: each label directly above its box, the boxes in columns that start at the same places, so a
+    # (the section headings sat 3 px right of the labels under them: Qt's own indent for a label with padding. Now
+    # each label directly above its box, the boxes in columns that start at the same places, so a
     # row that shows moves no box before it)
     check("settings boxes: each label is directly above its box, a section's first box starts where the form's first "
           "does, a row that shows moves no other box, the section headings in line with the labels under them",
@@ -239,7 +239,7 @@ def test_tick_boxes_named_by_their_words(qapp, check):
             iface = QAccessible.queryAccessibleInterface(form.fields[path].box)
             return iface.text(QAccessible.Name) if iface is not None else ""
         names = {p: said(p) for p in form.fields}
-        # (2026-11-10: a tick box without a label was named by its setting's path, "export.apo")
+        # (a tick box without a label was named by its setting's path, "export.apo")
         check("settings boxes: a screen reader says a tick box's own words (never the setting's path), and a box's "
               "label",
               names == {"export.apo": "Equalizer APO / squig.link filters (.txt)",
@@ -271,7 +271,7 @@ def test_pairs_and_long_words(qapp, check):
         on_box = [t for t in tags for bx in boxes if t[0] < bx[1] and bx[0] < t[1]]
         conv = form.fields["export.convolution"].box
         # (UI-RULES 26: a pair as wide as a LONG box, so the tags are in one column; it was 11 px narrower, and a
-        # "from" box's tag sat between its box and "to", 2026-11-10)
+        # "from" box's tag sat between its box and "to")
         check("settings boxes: a \"from … to\" pair is exactly as wide as one long box, its tags after it in the tags' "
               "column (never on a box), and a tick box's long words are not cut when the form is wide enough",
               pair == forms.LONG == x(long_box, True) - x(long_box) and not on_box
@@ -327,7 +327,7 @@ def test_a_group_ends_its_row_and_a_number_with_its_list(qapp, check):
         pos = lambda p: form.fields[p].mapTo(form, QPoint(0, 0))
         apo, report, head = pos("export.apo"), pos("export.graphic"), pos("export.extra_headroom")
         lo, hi = form.fields["best_fit.q_min"].box, form.fields["best_fit.q_max"].box
-        # (the control audit, 2026-11-27: the settings of the files sat beside the last file type, in its row)
+        # (the settings of the files sat beside the last file type, in its row)
         check("settings boxes: after a cell that ends its group's row, the next cell starts a row at the left, though "
               "the width holds more cells", apo.y() == report.y() and head.y() > report.y() and head.x() == apo.x(),
               (apo, report, head))
@@ -339,8 +339,8 @@ def test_a_group_ends_its_row_and_a_number_with_its_list(qapp, check):
 
 
 def test_a_box_is_described_by_its_tooltip(qapp, check):
-    # (the owner's rule of 2026-11-24: a screen reader reads a control's tooltip after its name. A box of the settings
-    # had its line of Help as the description, without the limits of its tooltip, a review of the text survey found.
+    # (the user's rule: a screen reader reads a control's tooltip after its name. A box of the settings
+    # had its line of Help as the description, without the limits of its tooltip.
     # The box sets no description, and Qt gives the tooltip: helpers.qt.description)
     from helpers import qt
     form = forms.Form([("Saved files", [("", [("export.apo", "check")]),
@@ -423,7 +423,7 @@ def test_custom_tag_clicked_with_the_caret_in_the_box(qapp, check):
         box = (b.S[COUNTS], one.box.text(), one.tag.text(), one.box.hasFocus())
     finally:
         qt.close(b.dlg)
-    # (the critique of feature 4, 2026-11-24: the tag takes no focus on a click, and the box kept your value under
+    # (the tag takes no focus on a click, and the box kept your value under
     # "default", so your next key made it yours again)
     check("settings boxes: a mouse click on “custom ↺” with the caret in a list's box shows the automatic value in "
           "the box", before == ("custom ↺", [4, 5, 6, 7, 8, 9]) and box == ([1, 2, 3], "1-3", "default", True),
@@ -516,7 +516,7 @@ def test_a_step_stays_within_its_limits_and_its_pair(qapp, check):
 
 
 def test_a_step_on_a_bad_text_at_a_limit_shows_the_value_in_use(qapp, check):
-    # (a review of 2026-11-29: "abc" in a box whose setting is at its limit stayed after ↓, with its bad mark)
+    # ("abc" in a box whose setting is at its limit stayed after ↓, with its bad mark)
     b = _Boxes(key_steps={Q: 0.1})
     try:
         q = b.q

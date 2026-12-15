@@ -2,7 +2,7 @@
 
 sample_load(cfg=None)  the sample target and device loaded as a run loads them (pipeline.load): (curves, measurement
                        texts, target text)
-DbGuard                the online databases' module state saved and put back (as eq_checks.py did by hand), and
+DbGuard                the online databases' module state saved and put back, and
                        downloads stood in for (stub_get)
 Api                    requests to the EQ part as the window makes them (service.call), a run waited for, and what it
                        was asked to open (never opened)

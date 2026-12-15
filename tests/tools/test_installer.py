@@ -1,7 +1,6 @@
 """The installer's script (app\\tools\\installer.iss) compiles with Inno Setup, as the real build and as the test build
 (make_installer.py --test-build), on a tiny stand-in program in the test folder (seconds, not the real installer's
-minutes). Needs Inno Setup 6: without it the check says it's skipped and why. Moved from selftest.py's
-installed_checks."""
+minutes). Needs Inno Setup 6: without it the check says it's skipped and why."""
 import os
 import subprocess
 
@@ -20,7 +19,7 @@ def test_installer_script_compiles(qapp, tmp_path, check):
     # (the stand-in program's icon is drawn: the tests' QApplication (qapp) is made first, or the drawing would make a
     # plain one and no window could be made in this process afterwards)
     brand_exe = project.import_tool("brand_exe")
-    project.import_tool("make_installer")  # (as the old check: it imports; Inno Setup is found below, not by its list)
+    project.import_tool("make_installer")  # (it imports; Inno Setup is found below, not by its list)
     # (Inno Setup is looked for where make_installer.ISCC looks, but in the folders the run started with: on this PC
     # it's installed for the user only, under the real AppData, which the tests' session replaces)
     capabilities.require("iscc", check, NAME)

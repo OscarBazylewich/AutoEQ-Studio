@@ -1,7 +1,7 @@
 """Make an EQ's fixture (a pytest plugin, loaded by tests\\conftest.py).
 
-eq_screen  (one per test file) Make an EQ opened on the session as the old EQ screen checks opened it, on the
-           settings they started from (helpers.eqpage.OLD_START), offline, with a stand-in device and APO folder;
+eq_screen  (one per test file) Make an EQ opened on the session, on the
+           starting settings helpers.eqpage.OLD_START, offline, with a stand-in device and APO folder;
            closed after the file's last test. Every test using it is marked slow (tests\\conftest.py).
 A file that needs other starting settings opens its own page with helpers.eqpage.open_screen(tmp, settings) in a
 fixture of its own (marked slow too: its module imports helpers.eqpage).

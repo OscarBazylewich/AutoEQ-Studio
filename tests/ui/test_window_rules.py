@@ -1,4 +1,4 @@
-"""The window's screens by the UI rules (2026-10-27; the rules are .claude\\notes\\UI-RULES.md, on the developer's
+"""The window's screens by the UI rules (.claude\\notes\\UI-RULES.md, on the developer's
 PC): the tray menu's order (Open first, Quit last), a profile taken off a device with
 Undo (back in its place, on only if it was), Online / Offline one width either way, the banner's website asked for
 while offline said in the window's line, Settings' hotkeys lined up as a form, and deleting a profile asked with No
@@ -41,7 +41,7 @@ def test_the_tray_menu_open_first_quit_last(devices_window, check):
 
 
 def test_the_tray_texts(devices_window, check):
-    """The words of the tray (the text survey, 2026-11-24): the icon's tooltip on 3 lines, and an EQ off to compare."""
+    """The words of the tray: the icon's tooltip on 3 lines, and an EQ off to compare."""
     from ui.app import App
     w = devices_window
     sw = w.sw
@@ -62,7 +62,7 @@ def test_the_tray_texts(devices_window, check):
 
 
 def test_a_level_match_that_was_skipped_is_not_called_the_same_level(devices_window, check):
-    # (the wording audit, 2026-11-30: an EQ louder than no EQ is not matched, "off" is never turned up; the compare
+    # (an EQ louder than no EQ is not matched, "off" is never turned up; the compare
     # bar and the tray said "same level" then)
     from ui.app import App
     w = devices_window
@@ -86,7 +86,7 @@ def test_a_level_match_that_was_skipped_is_not_called_the_same_level(devices_win
 
 
 def test_the_trays_add_a_profile_opens_devices_on_the_playing_device(devices_window, check):
-    # (the wording audit, 2026-11-30: the item is under the playing device's name, and Devices opened on the device
+    # (the item is under the playing device's name, and Devices opened on the device
     # clicked last)
     from PySide6.QtCore import QCoreApplication, QEvent
     from PySide6.QtWidgets import QMenu
@@ -131,7 +131,7 @@ def _ink_box(img, x0, x1, y0, y1, ink):
 
 def test_the_tray_marks_its_eq_with_a_dot(devices_window, qapp, check):
     # (UI-RULES 33: in a menu, one of a group (a device's EQs in the tray) has a dot; a type or an on/off item has a
-    # check mark. The tray's EQ in use had the check mark of "EQ off, to compare": faults-seen.md, 2026-11-27)
+    # check mark. The tray's EQ in use had the check mark of "EQ off, to compare")
     from PySide6.QtCore import QCoreApplication, QEvent
     from PySide6.QtGui import QAction, QActionGroup, QColor
     from PySide6.QtWidgets import QMenu
@@ -213,7 +213,7 @@ def test_a_profile_taken_off_a_device_comes_back_with_undo(devices_window, qapp,
 
 
 def test_top_bar_has_no_online_button(devices_window, check):
-    # (the user, 2026-12-06: Online, a green toggle after Help, was the one green button of the app, and Settings has
+    # (the user decided: Online, a green toggle after Help, was the one green button of the app, and Settings has
     # the tick box Offline for the same thing)
     from PySide6.QtWidgets import QPushButton
     win = devices_window.win
@@ -257,7 +257,7 @@ def test_settings_hotkeys_lined_up_as_a_form(devices_window, check):
         in_box = [e.isClearButtonEnabled() for e in (win.hotkey_edit, win.onoff_edit)]
     finally:
         win.show_page("devices", remember=False)
-    # (the UI audit, 2026-11-08: Clear is a ✕ in each box, as the search boxes have; the Clear buttons went)
+    # (Clear is a ✕ in each box, as the search boxes have; no Clear buttons)
     check("settings: the two hotkeys as a form, their boxes lined up in one column (Level-matched under them), each "
           "with its ✕ in the box and no Clear button",
           len(set(boxes)) == 1 and clears == [] and in_box == [True, True], (boxes, clears, in_box))
@@ -288,7 +288,7 @@ def test_deleting_a_profile_asks_with_no_the_default(devices_window, monkeypatch
 
 
 def test_a_devices_profile_has_rename(devices_window, monkeypatch, check):
-    # (the user, 2026-12-01: Rename… for each EQ in Devices, not only in Profiles)
+    # (the user decided: Rename… for each EQ in Devices, not only in Profiles)
     from PySide6.QtWidgets import QRadioButton, QToolButton
     from ui import help_window, window_parts
     w = devices_window
@@ -326,7 +326,7 @@ def test_a_devices_profile_has_rename(devices_window, monkeypatch, check):
 
 
 def test_dialogs_ask_with_windows_11s_band(devices_window, monkeypatch, check):
-    # (2026-10-27, the rules' review: the name boxes (Rename…, Save as…) were Qt's own, OK and Cancel at their right,
+    # (the name boxes (Rename…, Save as…) were Qt's own, OK and Cancel at their right,
     # while Paste filters and Set up had Windows 11's band; Set up's words were 18 px from its edges, the others' 24)
     from PySide6.QtWidgets import QDialog, QFrame, QPushButton, QWidget
     from ui import window_parts

@@ -1,11 +1,10 @@
 """Editing the result's filters on Make an EQ (ui\\filter_editor.py under ui\\eq_page.py): a typed value changes the
 error, the title, the file name and the line on how it sounds at once; a value past the edit limits is red and not
 used; Revert gives the run's filters back and Sort alone isn't an edit; the sliders edit the same filters.
-Moved from eq_checks.py's ui_checks: one page for the file (the eq_screen fixture), a quick run of its own (the
-result the old checks edited), then the edits one after another in the old order. Then the editor's look
-(Windows 11's, 2026-10-23) on an editor of its own in a window taller than it: as tall as its sliders, its colours
-the theme's, light and dark (read from what's drawn). Then each filter's gain box (2026-12-04, the user: the table
-went, and the sliders got a box for the gain)."""
+One page for the file (the eq_screen fixture), a quick run of its own, then the edits one after another. Then the
+editor's look (Windows 11's) on an editor of its own in a window taller than it: as tall as its sliders, its colours
+the theme's, light and dark (read from what's drawn). Then each filter's gain box (the user decided: no table; the
+sliders have a box for the gain)."""
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
@@ -16,9 +15,9 @@ from helpers import eqpage, qt
 
 @pytest.fixture(scope="module")
 def chain(eq_screen):
-    """The Run button's result on the card (eq_checks.py lines 1528-1532), and what each edit leaves for the next."""
+    """The Run button's result on the card, and what each edit leaves for the next."""
     page = eq_screen.page
-    page.choose_app("apo")  # (your EQ app as the old checks had chosen it before their run, line 1491)
+    page.choose_app("apo")
     eqpage.quick_run(eq_screen)  # (raises when the run makes no result)
     run, r = page.current()
     return {"run": run, "r": r}
@@ -26,7 +25,7 @@ def chain(eq_screen):
 
 def test_editing_a_filter(eq_screen, chain, check):
     page, run = eq_screen.page, chain["run"]
-    # (lines 1537-1541: filter 1's gain box typed 3 dB higher, as a person types it; in the table until 2026-12-04)
+    # (filter 1's gain box typed 3 dB higher, as a person types it)
     before = (page.chips["error"].text(), page.name_edit.text())
     box = page.editor.control("Filter 1 gain (dB)")
     box.setText(str(page.EDIT[0]["gain"] + 3))
@@ -68,7 +67,7 @@ def test_sliders_edit_the_same_filters(eq_screen, chain, check):
     page.undo_all()  # (lines 1562-1563: the run's own filters)
 
 
-# ---------------------------------------------------------------- the look (the restyle's stage 2, 2026-10-23)
+# ---------------------------------------------------------------- the look
 def _columns(ed):
     """How many filter columns the editor shows (a gain slider each)."""
     return len(ed.sliders_scroll.widget().findChildren(QSlider))
@@ -80,7 +79,7 @@ FILTERS = [{"enabled": True, "type": "LSQ", "freq": 105, "gain": 3.5, "q": 0.7},
 
 
 def test_remove_said_with_undo(eq_screen, check):
-    # (the control audit, 2026-11-27, 2-2: ✕ took the filter with no word, and only Undo all brought it back, which
+    # (✕ took the filter with no word, and only Undo all brought it back, which
     # also lost every other edit: for an EQ begun empty, every filter)
     page = eq_screen.page
     page.start_manual([dict(f) for f in FILTERS], "pasted", "Removed")
@@ -111,7 +110,7 @@ def test_remove_said_with_undo(eq_screen, check):
 
 
 def test_undo_of_a_removed_filter_after_undo_all_and_sort(eq_screen, check):
-    # (a review of 2026-11-27: Undo all refills the same list, so a later Undo of a removed filter showed it twice;
+    # (Undo all refills the same list, so a later Undo of a removed filter showed it twice;
     # after Sort it came back at its old number, between other filters)
     page = eq_screen.page
     page.start_manual([dict(f) for f in FILTERS], "pasted", "Removed")
@@ -266,16 +265,16 @@ def test_pre_amp_set_apart_from_the_sliders(own_editor, check):
           and seen["column, bar"][0] >= seen["column, bar"][1] + 2 * PRE_ROOM, seen)
 
 
-# ---------------------------------------------------------------- the sliders as a graphic EQ (2026-10-27)
+# ---------------------------------------------------------------- the sliders as a graphic EQ
 def _sliders(ed):
     qt.pump(150)
     return ed.sliders_scroll.widget().findChildren(QSlider)
 
 
 def test_sliders_drawn_as_a_graphic_eq(own_editor, check):
-    # (the user's ask: the sliders more polished. Each filled from 0 dB to its gain in the accent, its track in the
+    # (the user decided the sliders' look: each filled from 0 dB to its gain in the accent, its track in the
     # theme's, the dB marked at the left with a line across at each, each filter's number as on the EQ graph. The
-    # columns start at the left, each as wide as its parts: the user, 2026-12-02; they shared the card's width)
+    # columns start at the left, each as wide as its parts, not sharing the card's width)
     from PySide6.QtWidgets import QLabel
     from ui import filter_editor, theme
     ed = own_editor
@@ -343,7 +342,7 @@ def test_slider_moves_where_it_is_clicked_and_dragged(own_editor, check):
 
 
 def test_knobs_set_frequency_and_q(own_editor, check):
-    # (the user, 2026-12-02: the Sliders view had a slider for the gain only; frequency and Q were boxes)
+    # (the user decided: frequency and Q are set with knobs too, not only typed in boxes)
     from PySide6.QtCore import QPoint, Qt
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QLineEdit
@@ -402,7 +401,7 @@ def test_knobs_set_frequency_and_q(own_editor, check):
 
 
 def test_tooltips_of_the_filter_controls(own_editor, check):
-    # (the text survey, 2026-11-24: the type, the tick box and the ✕ of a slider column show no tooltip; a screen
+    # (the type, the tick box and the ✕ of a slider column show no tooltip; a screen
     # reader still reads their names. The slider and the gain, frequency and Q boxes keep a tooltip)
     from PySide6.QtWidgets import QCheckBox, QLineEdit, QToolButton
     from ui.search_combo import SearchCombo
@@ -430,7 +429,7 @@ def test_tooltips_of_the_filter_controls(own_editor, check):
 
 
 def test_tooltip_back_after_a_value_that_is_not_permitted(own_editor, check):
-    # (2026-11-24: the box kept the problem message as its tooltip after a correct value was typed)
+    # (the box kept the problem message as its tooltip after a correct value was typed)
     ed = own_editor
     seen = {}
     qt.pump(50)
@@ -455,7 +454,7 @@ def test_tooltip_back_after_a_value_that_is_not_permitted(own_editor, check):
               and done == (usual, None) for usual, problem, typed, done in seen.values()), seen)
 
 
-# ---------------------------------------------------------------- the gain boxes (the user, 2026-12-04)
+# ---------------------------------------------------------------- the gain boxes
 def test_gain_box_typed_moves_its_slider(own_editor, check):
     ed = own_editor
     said = []
@@ -561,7 +560,7 @@ def test_names_of_the_column_controls_unique(own_editor, check):
 
 
 def test_nan_typed_in_a_box_is_no_number(own_editor, check):
-    # (the separate check, 2026-12-05: float("nan") passed the limits, the filter's gain became nan, and the slider
+    # (float("nan") passed the limits, the filter's gain became nan, and the slider
     # and every later rebuild raised ValueError)
     ed = own_editor
     seen = {}

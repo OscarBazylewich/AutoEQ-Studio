@@ -1,4 +1,4 @@
-"""The parts every window shares (ui\\window_parts.py; .claude\\notes\\UI-RULES.md, 2026-10-27, the user's ask: the
+"""The parts every window shares (ui\\window_parts.py; .claude\\notes\\UI-RULES.md, the user's ask: the
 same kind of thing done the same way everywhere): the message line (what was just done, Undo beside it when it can be
 undone, which puts it back; the line never grows or shrinks as Undo comes and goes, so nothing above it moves; longer
 words kept longer), a window's footer (its extras at the left, its message line, its main action, Close at the right,
@@ -35,7 +35,7 @@ def test_message_line_with_undo(qapp, check):
 
 
 def test_a_time_asked_for_never_shortens_a_message(qapp, check):
-    # (2026-10-27, the rules' review: a time passed in skipped the line's own, so messages went in 4 or 5 s, and a long
+    # (a time passed in skipped the line's own, so messages went in 4 or 5 s, and a long
     # one's 10 s was less than its words need)
     from ui.window_parts import READ_MS, SAID_MS, UNDO_MS, MessageLine
     line = MessageLine()
@@ -81,7 +81,7 @@ def test_footer_order(qapp, check):
 
 
 def test_enter_on_a_focused_button_presses_it(qapp, check):
-    # (2026-10-27, the code's review: the footers' buttons don't take Enter by themselves, so Enter on a focused Close
+    # (the footers' buttons don't take Enter by themselves, so Enter on a focused Close
     # pressed Run several's Start, on History's Undo its Show, and on Set up's Cancel Set up itself; and the keypad's
     # Enter slipped past, pressing a button Qt chose)
     from PySide6.QtCore import Qt

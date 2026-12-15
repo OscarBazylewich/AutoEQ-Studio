@@ -1,8 +1,9 @@
 """This PC's list (eq\\library.py) after a change to the app's own folders: a file added (the tracer, Add…, a drop and
 a paste all use /api/files/add), moved, used from this PC or removed is in Which measurement's answer (/api/compare)
 and in the list at once, also when This PC was searched less than a minute before (a search asked for then starts
-none: RESCAN_AFTER). And a search that runs while a file is added keeps the new file (2026-11-11: a measurement just
-traced was not in "Other measurements of this model" until the next search, and a deleted one was still offered)."""
+none: RESCAN_AFTER). And a search that runs while a file is added keeps the new file (a fault this caught: a measurement
+just traced was not in "Other measurements of this model" until the next search, and a deleted one was still
+offered)."""
 import os
 import shutil
 import time

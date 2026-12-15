@@ -1,8 +1,7 @@
-"""The copy of the app that edge_probe.py and the README pictures work on (app\\tools\\app_copy.py, moved unchanged
-from the old EQ checks, eq_checks.py, which made one on every full run): make_copy puts the program without its
-tools, the samples, the sample target in Targets, the sample device's measurements in Measurements and the database
-lists into a new temporary folder; use_copy points the EQ part at it; remove_copy deletes it. Here with the tests'
-own small lists (never this PC's downloaded ones), in the test folder."""
+"""The copy of the app that edge_probe.py and the README pictures work on (app\\tools\\app_copy.py): make_copy puts the
+program without its tools, the samples, the sample target in Targets, the sample device's measurements in Measurements
+and the database lists into a new temporary folder; use_copy points the EQ part at it; remove_copy deletes it. Here with
+the tests' own small lists (never this PC's downloaded ones), in the test folder."""
 import os
 
 from helpers import paths as project

@@ -1,9 +1,8 @@
 """Accessibility on Make an EQ (app\\tools\\a11y.py): every control on the page (both settings folds open) and in its
 windows (All results, Compare, Run several, History, Find…, Sources) has a name a screen reader reads, and Tab
 reaches it; the tracer's buttons stay out of the Tab order on purpose (Space is the picture's), so there only the
-names. Moved from eq_checks.py's a11y_checks (lines 2540-2584), on a page opened as the old checks opened it (the
-eq_screen fixture), with the result the old checks had on the card by then (two runs, saved as "UI check" and
-brought back with History's Show: lines 1528-1587; All results reads the result shown), offline. Since 2026-10-23 an
+names. On a page opened by the eq_screen fixture, with a result on the card (two runs, saved as "UI check" and
+brought back with History's Show; All results reads the result shown), offline. An
 EQ to compare is kept on Listen's card first, so its row (the name box, Graph, ✕) is looked at too: a screen reader
 read its name box as nothing, and no check had one there to see it."""
 import pytest
@@ -15,8 +14,8 @@ COVERS = ("a11y",)  # (app\tools\a11y.py, imported through helpers.paths.import_
 
 @pytest.fixture(scope="module")
 def as_old(eq_screen):
-    """The result card and History as the old checks had them from line 1528 on: Best fit's Run (3 and 5 filters),
-    run again, saved as "UI check" (a saved EQ in History), brought back with History's Show (lines 1528-1587):
+    """The result card and History: Best fit's Run (3 and 5 filters),
+    run again, saved as "UI check" (a saved EQ in History), brought back with History's Show:
     three runs this session. The saved EQ's History entry."""
     eqpage.quick_run(eq_screen)
     eqpage.quick_run(eq_screen)  # (a second run: two runs this session)
@@ -41,7 +40,7 @@ def test_every_control_named_and_reachable(eq_screen, as_old, check):
     fold = page.settings.fold.btn.isChecked()
     page.settings.fold.btn.setChecked(True)
     page.window().show()
-    qt.pump(300)  # (shown for 0.3 s, as the old check: laid out)
+    qt.pump(300)  # (shown for 0.3 s: laid out)
     found = {"Make an EQ": (a11y.unnamed(page), a11y.unreachable(page))}
     pins = len(lis.pins) - kept
     page.settings.fold.btn.setChecked(fold)

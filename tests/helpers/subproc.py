@@ -122,8 +122,8 @@ def job_others() -> list[int]:
 def _say_left_running():
     """At the very end of a test process (its pools of workers already shut down: Python does that before the exit
     functions): what its tests started and left running goes into the check log, so run_tests.py names it; the job
-    then ends it with this process. (Since the test process has a job of its own, the part's job in run_tests.py no
-    longer sees such a process still running: the fix-ups' recheck, 2026-10-22.)"""
+    then ends it with this process. (Since the test process has a job of its own, the part's job in run_tests.py
+    does not see such a process still running.)"""
     left = job_others()
     end = time.monotonic() + 2  # (a process that's just ending still counts for a moment)
     while left and time.monotonic() < end:
@@ -196,7 +196,7 @@ def kill_tree(pid):
 # ---------------------------------------------------------------- copies of the app
 def app_copy(dest, *, installed=False, test_build=False) -> str:
     """The project's app\\ copied to dest\\app, without its tools, Python's caches, data, installed.txt and
-    test-build.txt (selftest.py's _app_copy); installed.txt (an installed copy) and test-build.txt (the installer's
+    test-build.txt; installed.txt (an installed copy) and test-build.txt (the installer's
     test build) written when asked. Returns the copy's app folder."""
     app = os.path.join(dest, "app")
     shutil.copytree(paths.PROJECT_APP, app, ignore=shutil.ignore_patterns(

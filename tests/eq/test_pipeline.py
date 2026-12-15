@@ -1,7 +1,6 @@
 """Loading the curves and running the EQ methods (eq\\pipeline.py): the sample curves loaded, averaged and finite;
 the time estimate's question "was this sweep run just now?" answered without reading the files again; and Best fit
-grown one filter at a time (every count a result, the progress, the audible pick where the growing stops). Moved from
-eq_checks.py's module_checks (and grow_checks, which it ran).
+grown one filter at a time (every count a result, the progress, the audible pick where the growing stops).
 
 The curves are the sample target and device (the sample_curves fixture: those files by name). The two growing runs
 start a pool of worker processes, as the app's runs do (AUTOEQSTUDIO_MAX_WORKERS caps it: 2 in the tests)."""
@@ -83,7 +82,7 @@ NARROW = "Frequency range ({}–{} Hz) is too narrow and needs at least 2 curve 
 
 
 def test_scored_range_message_fits_its_cause(sample_curves, check):
-    # (2026-11-24: a range between two points of the curves, inside 20 Hz-20 kHz, said "has no curve data (curves
+    # (a range between two points of the curves, inside 20 Hz-20 kHz, said "has no curve data (curves
     # cover 20 Hz-20 kHz)": that hint does not explain it. And the score took a range with 1 point, while the check
     # before a run refused it.) The curves have points at 19,897 and 20,186 Hz and none between.
     curves = sample_curves[0]
@@ -106,7 +105,7 @@ def test_scored_range_message_fits_its_cause(sample_curves, check):
 
 
 def test_fit_range_in_the_wrong_order_said_first(sample_curves, check):
-    # (2026-11-24: Fit from 10005 with Fit up to 10000 gave the message of a range with no curve points: that check
+    # (Fit from 10005 with Fit up to 10000 gave the message of a range with no curve points: that check
     # ran before the one of minimum and maximum)
     cfg = settings.with_auto({"mode": "best_fit"})
     cfg["scoring"]["band_hz"] = [10005, 10000]

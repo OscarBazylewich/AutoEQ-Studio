@@ -80,7 +80,7 @@ def test_leaves_one_set_aside(qapp):
 
 
 def test_qt_leftovers_set_aside(pytester, monkeypatch, check):
-    # (2026-10-24, the checkers: Make an EQ's opening runs gc.freeze(), which takes what's alive out of the
+    # (Make an EQ's opening runs gc.freeze(), which takes what's alive out of the
     # collector's reach for good, so a Qt object left in a loop of references before it was never found)
     from helpers import qt
     result, log = inner.run(pytester, monkeypatch, {"test_inner_frozen.py": LEFTOVER_FROZEN}, "-q")

@@ -2,19 +2,18 @@
 its long list drawn in batches and keeping its place, asking only for the lists' counts while they haven't changed,
 the rig filter, Show (a curve on the graph without using it), an online entry offline, Use (a file from this PC into
 the app, with Undo); Enter in Find…'s and History's search boxes pressing no button; and every list A to Z. Its
-Windows 11 look (the restyle, 2026-10-23): rows whole at the new text size, the accent on one Use only, each row's ✕
-quiet, the download mark read as words, and its size within a laptop's screen at 150 % and 175 % (stood in); and the
-recheck's (the same day): its rows as wide as the list after it's made narrower, everything whole in a frame as
+Windows 11 look: rows whole at the new text size, the accent on one Use only, each row's ✕
+quiet, the download mark read as words, and its size within a laptop's screen at 150 % and 175 % (stood in); and
+its rows as wide as the list after it's made narrower, everything whole in a frame as
 narrow as the Guide's (its filters on two lines, a long name ending in "…"), Files with Windows 11's chevron.
 
-Moved from eq_checks.py's ui_checks (lines 1380-1472), review_checks (1743-1763), review_low_checks (1862-1881) and
-order_checks (2324-2380), on one page (the eq_screen fixture), offline throughout.
-- The first eight are one chain, as there: one Find… window (the `find` fixture), its rows for "gate" made by the
+On one page (the eq_screen fixture), offline throughout.
+- The first eight are one chain: one Find… window (the `find` fixture), its rows for "gate" made by the
   fixture for all of them (each passes alone and in any sequence; Use has a window of its own). Its This PC rows are
-  the studio's samples (This PC's search is set to them): the old run found the user's own files there too.
-- The old checks from line 1528 on had a result on the card and a saved EQ in History (two runs, Save, History's
-  Show), and by the A to Z check the page also owned windows earlier checks had left there (Which measurement,
-  Sources, the tracer), whose drop-downs its sweep of every drop-down went through. Both are built here
+  the studio's samples (This PC's search is set to them), never the user's own files.
+- The later checks need a result on the card and a saved EQ in History (two runs, Save, History's
+  Show), and the A to Z check needs the page to own the windows other parts open (Which measurement,
+  Sources, the tracer), whose drop-downs its sweep of every drop-down goes through. Both are built here
   before those checks (the `as_old` fixture, and _windows_as_old)."""
 import os
 
@@ -22,7 +21,7 @@ import pytest
 
 from helpers import eqpage, qt, session
 
-# (as the old checks: the names of the two checks that say "skip" when this PC lacks what they need)
+# (the names of the two checks that say "skip" when this PC lacks what they need)
 OFFLINE_ENTRY = "ui: offline, an online entry never downloaded says it needs the internet (nothing fetched)"
 USE_UNDO = "review: Use offers Undo, which takes the file it made away and puts the measurement back"
 # (a 1920 x 1080 laptop's room above the taskbar at 150 % and 175 %, as Qt gives it; and Windows 11's title bar there)
@@ -38,10 +37,10 @@ def _rows(pk):
 
 @pytest.fixture(scope="module")
 def find(eq_screen):
-    """Find… for a measurement as the old checks opened it (lines 1381-1386): offline, This PC's search on the
+    """Find… for a measurement: offline, This PC's search on the
     studio's samples, shown, its lists and This PC's search waited for, then "gate" searched. The tests of the
     chain share it: `rows` (its rows for "gate") and `loaded` are made here, so each test of the chain passes alone
-    and in any sequence (2026-11-11: in the opposite sequence four of them failed, as the first test made these)."""
+    and in any sequence (four of them failed in the opposite sequence when the first test made these)."""
     import net
     from ui.picker import Picker
     page = eq_screen.page
@@ -79,7 +78,7 @@ def test_long_list_in_batches_keeps_its_place(eq_screen, find, monkeypatch, chec
     first = len(_rows(pk))
     eq_screen.wait_for(lambda: not pk._pending, 10)
     every = len(_rows(pk))
-    # (review 2) drawn again with the same search (Show, a file ticked, a list loaded): the place in the list stays
+    # drawn again with the same search (Show, a file ticked, a list loaded): the place in the list stays
     pk.resize(700, 500)
     QApplication.processEvents()
     bar = pk.list.verticalScrollBar()
@@ -95,7 +94,7 @@ def test_long_list_in_batches_keeps_its_place(eq_screen, find, monkeypatch, chec
     pk.render()
     pk.finish_list()
     narrowed = [r["name"] for r in _rows(pk)]
-    monkeypatch.undo()  # (the real lists and source back, as the old check put them back here)
+    monkeypatch.undo()  # (the real lists and source back)
     pk.q.setText("gate")
     pk.render()
     pk.finish_list()
@@ -120,7 +119,7 @@ def test_asks_only_for_the_counts(eq_screen, find, monkeypatch, check):
     monkeypatch.setattr(pk, "render", lambda: drawn.append(1))
     pk._load()
     eq_screen.wait_for(lambda: not pk._fetching, 10)
-    monkeypatch.undo()  # (both put back before the check, as the old check did)
+    monkeypatch.undo()  # (both put back before the check)
     check("ui: Find… asks only for the lists' counts while they haven't changed, and doesn't draw its list again",
           asked and not any(items for _r, items in asked) and not drawn, (asked, len(drawn)))
 
@@ -158,8 +157,7 @@ def test_online_entry_offline(eq_screen, find, monkeypatch, check):
     from PySide6.QtWidgets import QMessageBox
     page, pk = eq_screen.page, find["pk"]
     db_row = next((r for r in pk.db_rows([]) if not r.get("link") and r["src"] == "db"), None)
-    # (one new list for what the page says in its status line and the message boxes, as the old check had: it
-    # rebound its `said`, which the page's status line wrote into too)
+    # (one new list for what the page says in its status line and the message boxes)
     said = []
     monkeypatch.setattr(page, "status", lambda text, ms=0: said.append(text))
     monkeypatch.setattr(QMessageBox, "warning", staticmethod(lambda *a, **k: said.append(a[2])))
@@ -190,9 +188,9 @@ def test_use_from_this_pc(eq_screen, find, check):
 
 @pytest.fixture(scope="module")
 def as_old(eq_screen):
-    """The result card and History as the old checks had them from line 1528 on: Best fit's Run (3 and 5 filters),
-    run again, saved as "UI check" (a saved EQ in History), brought back with History's Show (lines
-    1528-1587): three runs this session. The saved EQ's History entry."""
+    """The result card and History: Best fit's Run (3 and 5 filters),
+    run again, saved as "UI check" (a saved EQ in History), brought back with History's Show:
+    three runs this session. The saved EQ's History entry."""
     eqpage.quick_run(eq_screen)
     eqpage.quick_run(eq_screen)  # (a second run: two runs this session)
     entry = eqpage.save_result(eq_screen)
@@ -229,9 +227,9 @@ def test_enter_presses_no_button(eq_screen, as_old, check):
 
 
 def _windows_as_old(s):
-    """The windows the old checks had made on the page by the A to Z check, closed but still there (each a child of
-    the page): Which measurement (line 1475), Sources (2032), and the tracer (2079). The check's sweep
-    of every drop-down the page owns went through theirs too."""
+    """The windows other parts open on the page, closed but still there (each a child of
+    the page): Which measurement, Sources, and the tracer. The A to Z check's sweep
+    of every drop-down the page owns goes through theirs too."""
     from ui.compare_window import CompareWindow
     from ui.sources_window import Sources
     page = s.page
@@ -259,8 +257,8 @@ def test_lists_a_to_z(eq_screen, as_old, check):
     names = [page.target_combo.itemText(i) for i in range(page.target_combo.count())]
     devs = list(page.groups)
     pk = Picker(page, "measurement")
-    # (made firm 2026-10-22: the old check read the rows at once, before This PC's search had finished, so it saw no
-    # This PC rows and its "A to Z" for them could never fail. Now its lists and This PC's search are waited for, and
+    # (read at once, before This PC's search had finished, the rows had no
+    # This PC rows and the "A to Z" for them could never fail. So its lists and This PC's search are waited for, and
     # This PC's rows (the studio's samples: six) must be there to put in order; the app has one measurement set)
     loaded = eq_screen.wait_for(lambda: not pk.db.get("loading") and not pk.lib.get("scanning"), 120)
     pk.render()
@@ -281,17 +279,17 @@ def test_lists_a_to_z(eq_screen, as_old, check):
     shown = [pop.list.item(k).text() for k in range(pop.list.count()) if not pop.list.item(k).isHidden()]
     QApplication.sendEvent(pop.q, QKeyEvent(QEvent.KeyPress, Qt.Key_Return, Qt.NoModifier))
     chosen = (big.currentIndex() == big.count() - 1, pop.isVisible())
-    lay = page.app_combo  # (a long list of the page: Your EQ app; the Layout setting went on 2026-12-05)
+    lay = page.app_combo  # (a long list of the page: Your EQ app)
     rule = (big.has_search_box(), small.has_search_box(), isinstance(lay, SearchCombo) and lay.has_search_box(),
             all(isinstance(b, SearchCombo) for b in page.findChildren(QComboBox)))
-    # (deleted now, not left for Python's garbage collector: big and its pop-up hold each other, and on GitHub's run
-    # of 2026-10-22 the collector deleted them in the next test, while Qt was handing the pop-up an event: a crash)
+    # (deleted now, not left for Python's garbage collector: big and its pop-up hold each other, and in a GitHub run
+    # the collector deleted them in the next test, while Qt was handing the pop-up an event: a crash)
     qt.close(big)
     qt.close(small)
     # every drop-down A to Z, numbers as numbers (a first "Choose…" or "Automatic…" may stay on top, or the special
-    # choices a list pins there: its sort_items' pinned, 2026-10-27); Find…'s filters keep their own order (any,
+    # choices a list pins there: its sort_items' pinned); Find…'s filters keep their own order (any,
     # "fits", then "not known" and mixed: the special choices on top). Source has no "In the app" or "Your files on
-    # this PC" since the control audit, 2026-11-27 (4-5): the tabs do it
+    # this PC": the tabs do it
     unsorted = []
     for c in page.findChildren(SearchCombo):
         # (the Target and Measurement lists: A to Z by name, their own check above; the counts after a name aside.
@@ -341,7 +339,7 @@ def test_use_offers_undo(eq_screen, dialogs, check):
 
 
 def test_move_said_in_finds_own_line(eq_screen, check):
-    # (2026-10-27, the rules' review: "Moved … to Measurement." and its Undo were said in the main window's line,
+    # ("Moved … to Measurement." and its Undo were said in the main window's line,
     # behind Find…, as a file that couldn't be used was)
     import os
     from eq import paths as eq_paths
@@ -369,7 +367,7 @@ def test_move_said_in_finds_own_line(eq_screen, check):
           and said[2] == [] and back, (said, back))
 
 
-# ---------------------------------------------------------------- the Windows 11 look (the restyle, 2026-10-23)
+# ---------------------------------------------------------------- the Windows 11 look
 def _shown_picker(page, query):
     """Find… for a measurement, shown, its lists and This PC's search waited for, `query` searched, every row made
     and laid out."""
@@ -474,7 +472,7 @@ def test_x_buttons_quiet(eq_screen, check):
         seen["target"] = (len(xs), sum(b.property("quiet") == "true" and _plain_at_rest(b) for b in xs))
     finally:
         _close(pk)
-    # (the UI audit, 2026-11-08: a row's other commands, Delete… among them, in its ⋯ menu)
+    # (a row's other commands, Delete… among them, in its ⋯ menu)
     check("restyle: Find…'s ⋯ (a measurement, each of its files, a target: its menu has Delete…) is quiet as every "
           "row's: no fill or border until pointed at", seen["measurement"][0] >= 2 and seen["target"][0] >= 1
           and all(n == quiet for n, quiet in seen.values()), seen)
@@ -595,7 +593,7 @@ def test_fits_a_small_screen(eq_screen, monkeypatch, check):
           and big["opens"] == (900, 720) and big["smallest"] == 420 and big["bottom row in sight"], seen)
 
 
-# ---------------------------------------------------------------- the recheck's (2026-10-23)
+# ---------------------------------------------------------------- narrow and resized
 def _rows_in_sight(pk):
     """[(the row's width, where its last control ends)] of each of Find…'s rows in sight, in the list's own
     coordinates, and the list's width."""
@@ -615,7 +613,7 @@ def _rows_in_sight(pk):
 
 
 def test_rows_follow_a_narrower_window(eq_screen, check):
-    # (the recheck, 2026-10-23: made narrower after it opened, e.g. dragged from 900 to its smallest, 680, Find… kept
+    # (made narrower after it opened, e.g. dragged from 900 to its smallest, 680, Find… kept
     # every row as wide as before: each row's rig tag, Files, ✕ and Use ended at x 855 in a list 644 wide, out of sight
     # with no sideways scrolling, until the list was drawn again. Qt places the rows' widgets before it takes the
     # list's new width; narrower at the same height too, where a list laid out again on each resize still kept them)
@@ -707,7 +705,7 @@ def _in_the_guides_frame(page, kind, width):
 
 
 def test_whole_in_the_guides_frame(eq_screen, check):
-    # (the recheck, 2026-10-23: in the Guide's frame for it, 598 px wide at the app's own size and 523 at its smallest,
+    # (in the Guide's frame for it, 598 px wide at the app's own size and 523 at its smallest,
     # Find… was squeezed under its one line of filters: its boxes read "Any sour", "Any ri", "Any ty", "Made for any
     # ty", its tick "Downloadal"; the in-use row's name was cut mid-letter, "…(L800 IEI", and the status line stopped
     # mid-sentence)
@@ -730,7 +728,7 @@ def test_whole_in_the_guides_frame(eq_screen, check):
 
 
 def test_files_says_show_or_hide(eq_screen, check):
-    # (2026-10-27, UI-RULES 12: a measurement's Files says what it does in words. The UI audit, 2026-11-08: it is the
+    # (UI-RULES 12: a measurement's Files says what it does in words. It is the
     # first item of the row's ⋯ menu, Show files or Hide files, then Delete… after a line)
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QPushButton
@@ -758,7 +756,7 @@ def test_files_says_show_or_hide(eq_screen, check):
 
 
 def test_more_menus_made_when_needed(eq_screen, check):
-    # (2026-11-10, the code's review: each row made its ⋯ with its menu at once, the online rows a hidden ⋯ too, and
+    # (each row made its ⋯ with its menu at once, the online rows a hidden ⋯ too, and
     # Find… took 142 ms to open where it took 96 before the ⋯ menus. Now a row in the app has a ⋯ whose menu is made
     # when it can be needed (the pointer on it, focus, a press, menu()); the other rows keep its room, so every Use is
     # still in one column)
@@ -793,7 +791,7 @@ def test_more_menus_made_when_needed(eq_screen, check):
 
 
 def test_tab_counts_follow_the_search(eq_screen, check):
-    # (2026-11-10, the code's review: each source's tab said how many items it had, whatever was typed in the search
+    # (each source's tab said how many items it had, whatever was typed in the search
     # box; "This PC" counted targets too. Now each tab says how many results it shows for the search and selections)
     import re
     pk = _shown_picker(eq_screen.page, "")
@@ -821,7 +819,7 @@ def test_tab_counts_follow_the_search(eq_screen, check):
 
 
 def test_website_entry_row(eq_screen, check):
-    # (2026-11-11, the picture from a website: a row of a database that does not let other programs download its files
+    # (the picture from a website: a row of a database that does not let other programs download its files
     # (the fixture's Hangout.Audio 5128 list) says what Use does, and has no Preview)
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QLabel, QPushButton
@@ -843,7 +841,7 @@ def test_website_entry_row(eq_screen, check):
 
 
 def test_survey_texts(eq_screen, monkeypatch, check):
-    # (the text survey, 2026-11-24: while the online lists load, an empty list says "No results · Still loading online
+    # (while the online lists load, an empty list says "No results · Still loading online
     # lists…" and has no row "The database lists load…" of its own (the gray line above the list says it); Available
     # to download shows the first line of its Help entry; Hide, Trace a graph image… and Show files have no tooltip;
     # (a menu item with no tooltip of its own gives Qt's default, its words); a rig tag puts how the app knows the rig on a line of its own)
@@ -879,7 +877,7 @@ def test_survey_texts(eq_screen, monkeypatch, check):
         seen["rig tags"] = [pk._rig_tag({"rig": key + "?", "src": "db", "how": "From its name"}),
                             pk._rig_tag({"rig": "zz-none", "src": "db", "is_target": True, "how": "From its name"}),
                             pk._rig_tag({"rig": key, "src": "db"})]
-        # (2026-11-25, the owner: ", likely" after the rig's name, with or without brackets at its end)
+        # (", likely" after the rig's name, with or without brackets at its end)
         monkeypatch.setitem(pk.meta, "rigs", {"zz-brackets": "711-type coupler (IEC 60318-4)", "zz-plain": "GRAS 43AG"})
         seen["likely"] = [pk._rig_tag({"rig": k + "?", "src": "db"}) for k in ("zz-brackets", "zz-plain")]
     finally:
@@ -904,7 +902,7 @@ def test_survey_texts(eq_screen, monkeypatch, check):
 
 
 def test_more_rows_note_names_the_tab(eq_screen, monkeypatch, check):
-    # (a review of the text survey, 2026-11-24: in All, the row after This PC's first rows said "…, or switch to
+    # (in All, the row after This PC's first rows said "…, or switch to
     # this pc above": the name of the tab in lower case. The tab is "This PC")
     from ui import picker as picker_mod
     pk = _shown_picker(eq_screen.page, "")
@@ -927,7 +925,7 @@ def test_more_rows_note_names_the_tab(eq_screen, monkeypatch, check):
 
 
 def test_source_lists_the_databases_only(eq_screen, check):
-    # (the control audit, 2026-11-27, 4-5: Source had "In the app" and "Your files on this PC", which the tabs do, and
+    # (Source had "In the app" and "Your files on this PC", which the tabs do, and
     # a tab and a Source that disagreed gave an empty list. A Source saved as one of them is dropped on load; a
     # database saved as the Source stays)
     from ui.picker import Picker
@@ -959,7 +957,7 @@ def test_source_lists_the_databases_only(eq_screen, check):
 
 
 def test_source_keeps_the_own_tabs_rows(eq_screen, check):
-    # (a review of 2026-11-27: with Source set to a database, the tabs In the app and This PC were empty, as their
+    # (with Source set to a database, the tabs In the app and This PC were empty, as their
     # rows' source is the app or this PC. In All, Source still hides them, counted in the "hidden by filters" line)
     import re
     from PySide6.QtCore import Qt
@@ -991,7 +989,7 @@ def test_source_keeps_the_own_tabs_rows(eq_screen, check):
 
 
 def test_how_the_rig_is_known_starts_upper_case(eq_screen, check):
-    # (a review of the text survey, 2026-11-24: the second line of a rig tag's tooltip is how the app knows the rig,
+    # (the second line of a rig tag's tooltip is how the app knows the rig,
     # and rigmap.site_notes gives it in lower case: "from source (…)")
     from ui.picker import Picker
     pk = Picker(eq_screen.page, "measurement")

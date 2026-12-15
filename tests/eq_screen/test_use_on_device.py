@@ -1,7 +1,7 @@
 """Use on device on Make an EQ (ui\\eq_page.py over switcher\\core.py): the result becomes the device's profile,
-switched on, in Equalizer APO's file. Moved from eq_checks.py's ui_checks: one page for the file (the eq_screen
+switched on, in Equalizer APO's file. One page for the file (the eq_screen
 fixture: a stand-in APO folder in the test's own folder and one stand-in device, Headset (EarPods), connected and
-playing), with the EQ the old checks had on the card: a quick run saved as "UI check" and brought back with History's Show."""
+playing), with an EQ on the card: a quick run saved as "UI check" and brought back with History's Show."""
 import os
 
 import pytest
@@ -16,10 +16,9 @@ def _read(path):
 
 @pytest.fixture(scope="module")
 def history_eq(eq_screen):
-    """The History EQ on the result card (eq_checks.py lines 1528-1532, 1573-1574 and 1583: a quick run, saved as
-    "UI check", brought back with History's Show)."""
+    """The History EQ on the result card (a quick run, saved as "UI check", brought back with History's Show)."""
     page = eq_screen.page
-    page.choose_app("apo")  # (your EQ app as the old checks had chosen it before their run, line 1491)
+    page.choose_app("apo")
     eqpage.quick_run(eq_screen)  # (raises when the run makes no result)
     entry = eqpage.save_result(eq_screen, "UI check")
     eqpage.show_from_history(eq_screen, entry)

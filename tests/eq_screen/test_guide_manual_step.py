@@ -1,4 +1,4 @@
-"""The Guide's step "Or make it manually" (ui\\guide_eq.py, 2026-11-25): it lights Add filter only while Add filter shows
+"""The Guide's step "Or make it manually" (ui\\guide_eq.py): it lights Add filter only while Add filter shows
 (An empty EQ in Start from), and its demo (Pasted filters, An EQ file, then Add filter on An empty EQ) keeps the Make the
 EQ card at one height while it plays and puts back Start from, its rows and the page's runs when it ends. On Make an EQ
 opened as the other screen tests open it (the eq_screen fixture)."""

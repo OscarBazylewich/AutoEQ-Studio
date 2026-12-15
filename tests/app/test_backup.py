@@ -1,7 +1,7 @@
 """Settings › Backup (backup.py): everything of yours in one .zip (by the names backups have always had; not the log,
 downloads or the trial file of versions before 1.7.16) and back again, keeping how things were first and this PC's
 folder for your files; a backup's odd names never written outside its parts, and a file that isn't a backup, or one
-from a newer AutoEQ Studio, said plainly. Moved from selftest.py's backup_checks.
+from a newer AutoEQ Studio, said plainly.
 
 The app's folders are pointed at this file's own test folder for its tests (AUTOEQSTUDIO_ROOT and AUTOEQSTUDIO_DATA,
 then paths.locate()), and put back afterwards, even when a test fails. The first two run as a chain, in this order:
@@ -21,8 +21,8 @@ from helpers import session
 
 @pytest.fixture(scope="module")
 def place(tmp_path_factory):
-    """The app's folders in this file's own test folder, with nine files of the kinds a backup takes or leaves out
-    (selftest.py lines 679-695); put back as the session's when the file is done (lines 742-748)."""
+    """The app's folders in this file's own test folder, with nine files of the kinds a backup takes or leaves out;
+    put back as the session's when the file is done."""
     top = str(tmp_path_factory.mktemp("backup"))
     mp = pytest.MonkeyPatch()
     try:

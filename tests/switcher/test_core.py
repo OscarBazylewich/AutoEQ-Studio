@@ -2,12 +2,12 @@
 settings files in the test's own folder, with two stand-in playback devices the tests change: settings with junk in
 them, other parts' settings kept, a damaged or a locked settings file (nothing written over), profiles imported, put
 on devices and switched with the hotkey, a device starting to play, a profile removed or renamed, the settings read
-back, setting APO up, and importing without APO. Moved from selftest.py's core_checks.
+back, setting APO up, and importing without APO.
 
-core_checks was one long chain on one Switcher. Here its state is in module-wide fixtures, made in the old order, and
+One long chain on one Switcher: its state is in module-wide fixtures, made in order, and
 the tests run in the chain's order (pytest runs a file's tests in the order written): `start` is the Switcher and
-what it works on; `locked`, `imported`, `on_devices` and `started_playing` each do the old steps a later check needs,
-so the whole file does exactly what core_checks did, and a test run alone still has what it needs.
+what it works on; `locked`, `imported`, `on_devices` and `started_playing` each do the steps a later check needs,
+so a test run alone still has what it needs.
 
 textfile keeps a list of the files it set aside (a damaged one kept as .bad), and a Switcher takes it as it starts:
 it's emptied before each Switcher whose start the checks depend on, and after the damaged start, so nothing another
@@ -23,18 +23,18 @@ from switcher import core
 from switcher import devices as D
 from switcher.apo import Apo
 
-EP, BUDS = "Headset|EarPods", "Headphones|Buds"  # (the two devices' keys, selftest.py line 202)
+EP, BUDS = "Headset|EarPods", "Headphones|Buds"  # (the two devices' keys)
 
 
 def _read(path, **kw):
-    """A file's text (the old checks read with open(path, ...).read())."""
+    """A file's text."""
     with open(path, **kw) as fh:
         return fh.read()
 
 
 @pytest.fixture(scope="module")
 def start(tmp_path_factory):
-    """core_checks' start (selftest.py lines 136-143): a stand-in APO folder, a settings file with junk in it, two
+    """The start: a stand-in APO folder, a settings file with junk in it, two
     stand-in endpoints (the headset {5} connected, the earbuds {1} not) that tests change, a holder for the device
     playing ({5}), and the Switcher on them (it saves the cleaned settings and writes APO's switcher.txt)."""
     top = str(tmp_path_factory.mktemp("core"))
@@ -58,7 +58,7 @@ def test_junk_dropped(start, check):
 
 def test_other_parts_kept(start, check):
     c, sw = start, start.sw
-    # (review #29: other parts' choices, e.g. Listen's, kept from one start to the next)
+    # (other parts' choices, e.g. Listen's, kept from one start to the next)
     sw.s["listen"] = {"vol": -40}
     sw.save()
     again = core.Switcher(c.data, Apo(c.conf), endpoints=lambda: list(c.eps), playing=lambda: c.now["playing"])
@@ -68,7 +68,7 @@ def test_other_parts_kept(start, check):
 
 def test_damaged_settings(start, check):
     c = start
-    # (review #5: a settings file that can't be read is never written over)
+    # (a settings file that can't be read is never written over)
     bad = os.path.join(c.top, "bad", "settings.json")
     os.makedirs(os.path.dirname(bad))
     with open(bad, "w") as fh:
@@ -99,7 +99,7 @@ def _in_use(path, kind):
 
 @pytest.fixture(scope="module")
 def locked(start):
-    """A Switcher started while another program holds the settings file (selftest.py lines 168-175): APO's file says
+    """A Switcher started while another program holds the settings file: APO's file says
     "kept" first, and textfile.read_json_kept raises PermissionError while the Switcher starts (a stand-in, put back
     at once)."""
     c = start
@@ -136,7 +136,7 @@ def test_locked_refuses_apo(locked, check):
 @pytest.fixture(scope="module")
 def imported(start):
     """A listener noting what the Switcher tells (and whether the device playing changed), then EarPods.txt,
-    Samson.txt and EarPods.txt again imported as profiles (selftest.py lines 192-196): their ids."""
+    Samson.txt and EarPods.txt again imported as profiles: their ids."""
     c = start
     told = []
     c.sw.listeners.append(lambda what, info: told.append((what, info.get("playing_changed"))))
@@ -161,7 +161,7 @@ def test_profile_is_the_files_bytes(start, imported, check):
 
 @pytest.fixture(scope="module")
 def on_devices(start, imported):
-    """EarPods and Samson (not switched on) put on the headset, Samson on the earbuds (selftest.py lines 202-205)."""
+    """EarPods and Samson (not switched on) put on the headset, Samson on the earbuds."""
     sw = start.sw
     sw.add_to_device(EP, imported.ear)
     sw.add_to_device(EP, imported.sam, switch_on=False)
@@ -188,7 +188,7 @@ def test_profile_not_on_device_refused(start, on_devices, check):
 
 @pytest.fixture(scope="module")
 def started_playing(start, on_devices):
-    """The earbuds start to play (selftest.py lines 213-217): what was told forgotten, their Hands-Free endpoint {2}
+    """The earbuds start to play: what was told forgotten, their Hands-Free endpoint {2}
     appears, {1} plays and is connected, and the devices are read again. Whether that changed something."""
     c = start
     on_devices.told.clear()
@@ -224,7 +224,7 @@ def test_rename_to_a_name_in_use(start, imported, check):
 
 
 def test_a_rename_names_the_file_too(start, imported, check):
-    # (the user, 2026-12-01: a renamed profile kept its file's first name in APO's profiles folder)
+    # (a renamed profile kept its file's first name in APO's profiles folder)
     sw, pid = start.sw, imported.again
     folder = sw.apo.profiles
     was_name, was_file = sw.profile_name(pid), sw.profiles()[pid]["file"]
@@ -261,7 +261,7 @@ def test_a_rename_names_the_file_too(start, imported, check):
 
 
 def test_a_rename_names_the_file_it_was_made_from(start, check, tmp_path):
-    # (the user, 2026-12-01: "the eq file itself, not just the profile": the file in the From column)
+    # (the user's ask: "the eq file itself, not just the profile": the file in the From column)
     sw = start.sw
     eq = "Preamp: -2 dB\nFilter 1: ON PK Fc 900 Hz Gain 2 dB Q 1\n"
     mine = tmp_path / "mine"
@@ -324,7 +324,7 @@ def test_without_apo(start, check):
 
 
 def test_another_parts_set_aside_file_does_not_hold_apo_file(tmp_path, check):
-    # (2026-11-24, the text survey's older faults: any file set aside before the start, also one of another part such
+    # (older faults: any file set aside before the start, also one of another part such
     # as history.json, set hold, so APO's file was not written although the switcher's own settings loaded; and a
     # set-aside file's words replaced the words of a locked settings file)
     top = str(tmp_path)
@@ -382,7 +382,7 @@ def test_a_trial_file_of_an_older_version_goes_at_start(tmp_path, check):
 
 
 def test_a_profile_named_as_the_old_trial_file_stays(tmp_path, check):
-    # (the separate check, 2026-12-05: a profile named "_trying" had the file _trying.txt, which the next start
+    # (a profile named "_trying" had the file _trying.txt, which the next start
     # removed; one named "_compare" had the file that the on/off hotkey writes)
     top = str(tmp_path)
     conf = stand_in.fake_apo(top)

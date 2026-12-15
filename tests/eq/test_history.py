@@ -1,9 +1,9 @@
 """History (eq\\history.py): past EQs kept in data\\eq\\history.json. The same EQ saved again updates its entry (and
 it stays saved), an EQ without a name or with bad filters is refused, past its size the oldest unsaved EQs go first,
 one entry or all removed, a damaged file kept aside as history.json.bad (never written over), and 12 saves at the
-same moment all kept. Moved from eq_checks.py's module_checks.
+same moment all kept.
 
-The tests work on the session's own data folder (as the old checks worked on their copy's) and run in the order
+The tests work on the session's own data folder and run in the order
 written: two chains, each step on what the one before left (pytest runs a file's tests in that order)."""
 import os
 import threading
@@ -15,8 +15,7 @@ from helpers.checks import raises
 
 
 def entry():
-    """e in the old checks (eq_checks.py lines 649-650): a saved EQ (history.add changes nothing in it; made new for
-    each test all the same)."""
+    """A saved EQ (history.add changes nothing in it; made new for each test all the same)."""
     return {"key": "a-1", "device": "IEM", "target": "T", "mode": "best_fit",
             "filters": [{"type": "PK", "freq": 100, "gain": 2, "q": 1}],
             "rms": 0.3, "preamp": -2.1, "n_filters": 1, "saved": True}
@@ -24,8 +23,8 @@ def entry():
 
 def _remove_left_over():
     """What an earlier test of the session may have left in the EQ part's data folder: copies of a damaged
-    history.json kept aside (history.json.bad, history.json.2.bad ...) and temporary files of a write. The old checks'
-    copy had none: the damaged-file test needs no .bad there before it, and the 12-saves test counts every
+    history.json kept aside (history.json.bad, history.json.2.bad ...) and temporary files of a write. None may be
+    there: the damaged-file test needs no .bad there before it, and the 12-saves test counts every
     temporary file in the folder."""
     folder, name = os.path.split(history.PATH)
     for n in os.listdir(folder) if os.path.isdir(folder) else []:
@@ -35,7 +34,7 @@ def _remove_left_over():
 
 @pytest.fixture(scope="module")
 def emptied():
-    """History emptied before the first test (eq_checks.py line 648) and after the last; nothing left over beside it."""
+    """History emptied before the first test and after the last; nothing left over beside it."""
     import textfile
     _remove_left_over()
     history.remove(None)
@@ -66,7 +65,7 @@ def test_oldest_unsaved_go_first(emptied, monkeypatch, check):
     for i in range(5):
         history.add({**e, "key": f"u{i}", "saved": False})
     keys = [x["key"] for x in history.entries()]
-    monkeypatch.undo()  # (MAX back, as the old check put it back before checking)
+    monkeypatch.undo()  # (MAX back before checking)
     check("history: past its size, the oldest unsaved EQs go first", keys == ["a-1", "u3", "u4"], keys)
 
 
@@ -76,7 +75,7 @@ def test_one_removed_then_all(emptied, check):
 
 
 def test_restore_puts_one_back_in_its_place(emptied, check):
-    # (2026-10-27, History's ✕ with Undo, UI-RULES 20: the entry back as it was, its time too, in its place; one whose
+    # (History's ✕ with Undo, UI-RULES 20: the entry back as it was, its time too, in its place; one whose
     # key is there again meanwhile isn't doubled. After the test before: History is empty)
     e = entry()
     for k in ("r1", "r2", "r3"):
@@ -93,7 +92,7 @@ def test_restore_puts_one_back_in_its_place(emptied, check):
 
 
 def test_restore_keeps_to_the_limit(emptied, monkeypatch, check):
-    # (2026-10-27, the code's review: an entry put back after others were added could leave one over the limit until
+    # (a fault this caught: an entry put back after others were added could leave one over the limit until
     # the next add)
     monkeypatch.setattr(history, "MAX", 3)
     e = entry()
@@ -124,7 +123,7 @@ def test_damaged_file_kept_aside(emptied, check):
         bad = fh.read()
     check("history: a damaged file is kept as history.json.bad, and a new one started", [x["key"] for x in items] == ["after"]
           and bad == whole[:-5], items)
-    os.remove(history.PATH + ".bad")  # (as the old checks did after, lines 730-731)
+    os.remove(history.PATH + ".bad")
     history.remove(None)
     textfile.take_set_aside()  # (the notice it left for the window: no later test should see it)
 

@@ -88,7 +88,7 @@ def reset(settings=None):
         _remove(os.path.join(eq_data, rel))
     # (what damaged-file tests and failed writes leave: History's and EQs to compare's damaged copies kept aside
     # (history.json.bad, history.json.2.bad ...) and half-written files (<file>.<process>-<thread>.tmp). A test of a
-    # damaged file needs none there before it, and the old checks' fresh copy had none)
+    # damaged file needs none there before it)
     for pattern in ("history.json*.bad", "listen.json*.bad", "*.tmp"):
         for path in glob.glob(os.path.join(glob.escape(eq_data), pattern)):
             _remove(path)

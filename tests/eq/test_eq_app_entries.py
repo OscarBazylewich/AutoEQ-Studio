@@ -1,4 +1,4 @@
-"""Your EQ app as the one control of Best fit's layout (the user, 2026-12-05: the Layout setting went):
+"""Your EQ app as the one control of Best fit's layout (the user decided: no Layout setting):
 the entries for an EQ that isn't listed (eq\\eq_apps.py GENERIC), each layout reachable through the list, no two
 entries that do the same, and settings saved with a layout of Layout loading as the entry that sets it
 (eq\\settings.py app_sets_layout), with the same EQ from a run."""
@@ -66,7 +66,7 @@ def test_generic_entries_notes(check):
 
 
 def test_old_layouts_load_as_their_entry(check):
-    # (settings saved before 2026-12-05: Your EQ app "other" or none, and a layout chosen in Layout)
+    # (settings saved by an older version: Your EQ app "other" or none, and a layout chosen in Layout)
     bands = {"freqs": [100, 1000, 5000], "q": 1, "step": 0.5, "gain_min": -6, "gain_max": 6}
     old = {(app, lay): settings.with_auto({"mode": "best_fit", "eq_app": app,
                                            "best_fit": {"layout": lay, "bands": bands}})

@@ -70,7 +70,7 @@ def test_running_copy_needs_its_own_data_folder(tmp_path, check):
     ok = subproc.RunningCopy(str(tmp_path), dict(os.environ, AUTOEQSTUDIO_DATA=os.path.join(tmp_path, "data")))
     check("subproc: a running copy is refused without a test data folder of its own (none, or one outside the session)",
           refused == [True, True] and ok.start_py == os.path.join(str(tmp_path), "start.py"), refused)
-    # (the foundation's review: without the stand-in APO folder a copy would use the real one, where --uninstall
+    # (without the stand-in APO folder a copy would use the real one, where --uninstall
     # takes AutoEQ Studio's line out of config.txt; nor may it be given any of your real folders)
     S = session.SESSION
     real_apo = os.path.join(S.real_env.get("ProgramFiles") or "C:\\Program Files", "EqualizerAPO", "config")

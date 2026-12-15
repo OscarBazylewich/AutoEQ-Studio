@@ -1,7 +1,7 @@
 """The project's own files: no control characters in its text files (a \\b or \\f a shell wrote as one) and CRLF line
 endings in its .bat files (Windows' cmd misreads them otherwise); and the deepest file of the Python environment
-setup.bat makes fits under Windows' 260-character limit below a main folder up to 80 characters long. Moved from
-selftest.py's file_checks (its third check, about Claude's notes, is tests\\tools\\test_notes.py)."""
+setup.bat makes fits under Windows' 260-character limit below a main folder up to 80 characters long. The check of
+the AI notes is tests\\tools\\test_notes.py."""
 import os
 
 from helpers import capabilities
@@ -50,7 +50,7 @@ INVISIBLE = {chr(0x2028): "a line separator", chr(0x2029): "a paragraph separato
 
 
 def test_no_invisible_characters(check):
-    # (2026-10-23, the restyle: an edit turned the escape for U+2028 in a Python string into the line separator
+    # (an edit turned the escape for U+2028 in a Python string into the line separator
     # itself; Python ran it and every check passed, and it was seen only by eye in the diff. Written as escapes, as
     # the code does, they show)
     bad = []
@@ -67,9 +67,9 @@ def test_no_invisible_characters(check):
 
 
 def test_deepest_package_file_fits(check):
-    # ((review #1) setup.bat moves the environment out of a main folder longer than 80 characters; the deepest file in
+    # (setup.bat moves the environment out of a main folder longer than 80 characters; the deepest file in
     # it must fit under Windows' 260-character limit below such a folder. Measured in the environment running the
-    # tests, from the folder holding it (as the old check measured .venv from the main folder): from a worktree, the
+    # tests, from the folder holding it: from a worktree, the
     # main folder's .venv measured from the worktree would gain ..\..\..\ in front)
     venv = capabilities.require(capabilities.project_venv, check, DEEPEST)
     top = os.path.dirname(os.path.normpath(venv))

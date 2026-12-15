@@ -1,5 +1,5 @@
 """A profile put back on a device where it was (Switcher.add_to_device's at=, the Devices screen's Undo after a
-profile's ✕, 2026-10-27): back in its place in the device's list (the hotkey's order), on only if it was; a device
+profile's ✕): back in its place in the device's list (the hotkey's order), on only if it was; a device
 whose only profile was off stays off (added without at=, a device's only profile is switched on when none is, as
 before). On a stand-in APO folder and settings in the test's own folder."""
 import os
@@ -56,7 +56,7 @@ def test_an_only_profile_put_back_stays_off(tmp_path, check):
 
 
 def test_the_eq_it_had_last_comes_back(tmp_path, check):
-    # (2026-10-27, the code's review: taking a profile off a device forgets it as the EQ the device had last, and Undo
+    # (taking a profile off a device forgets it as the EQ the device had last, and Undo
     # didn't bring that back: the on/off hotkey then switched another profile on)
     top = str(tmp_path)
     sw = _switcher(top)

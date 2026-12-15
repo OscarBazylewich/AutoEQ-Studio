@@ -20,7 +20,7 @@ ENTRY = {"name": "Sample Target", "tag": "Site 1", "site": "Sample.Site", "link"
 HEAD = "Traced target “Sample Target” from “Sample.Site”."
 END = "Verify it against the image, then click Add as target."
 # (the first and the last traced frequency, in 3 Save's note: the line has no points under a label and where the
-# website fades it, 2026-11-13)
+# website fades it)
 NOTE = re.compile(re.escape(HEAD) + r" Target traced from \d+(\.\d)? Hz to \d+(\.\d)? kHz\n"
                   + re.escape(END) + "$")
 
@@ -48,7 +48,7 @@ def test_target_alone_in_3_save(eq_screen, monkeypatch, tmp_path, check):
     tw = page.tracer
     img, truth = target_graph(1200)
     _read(tw, monkeypatch, img, truth, ENTRY)
-    target = [("Add as target", True), ("Save .txt…", False)]  # (one add button since 2026-11-16)
+    target = [("Add as target", True), ("Save .txt…", False)]  # (one add button)
     seen = {"ok": tw.read_ok, "read_target": tw.read_target, "tab": tw.pages.currentIndex(),
             "note": tw.save_note.text(), "row": save_row(tw), "line button": tw.save_line.isVisible(),
             "shows": tw.shows.currentData(),
@@ -144,7 +144,7 @@ def test_kind_of_entry_and_picture_disagree(eq_screen, monkeypatch, tmp_path, ch
     seen["as a measurement"] = (tw.read_ok, tw.save_note.text().endswith("click Add as measurement."), save_row(tw)[0],
                                 tw.shows.currentData())
     tw.remove_image()
-    # (two target lines, 8 dB apart: trace_single of a target line alone, the verifier's M2)
+    # (two target lines, 8 dB apart: trace_single of a target line alone)
     img, truth = website_graph(plot_w=1396, target="solid", curves=False, db_range=(-20, 20),
                                target_fn=lambda f: 2 + 8 / (1 + (f / 100) ** 2),
                                extra=[(lambda f: 10 + 8 / (1 + (f / 100) ** 2), "#b0b0b0")])
@@ -154,7 +154,7 @@ def test_kind_of_entry_and_picture_disagree(eq_screen, monkeypatch, tmp_path, ch
     tw.remove_image()
     tw.close()
     head = "Couldn't auto-trace this image. "
-    # (2026-11-13, the verifier's M3: the words of a measurement and the step to correct, no curve "Target")
+    # (the words of a measurement and the step to correct, no curve "Target")
     check("tracer: an entry of a measurement, a picture with only a target line: the read is not OK, 2 Trace is in "
           "sight, the status line has the reason of a measurement, the sentence about the gray line and the step to "
           "correct, and the tracer has no curve",

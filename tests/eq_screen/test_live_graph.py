@@ -1,6 +1,6 @@
-"""Make an EQ's graph while you edit the filters (ui\\eq_page_live.py; the user's ask, 2026-10-27: changing a slider
-or a table's value far below the graph, its result couldn't be seen): it floats over the page while the filters are
-in sight and the graph is not, with no edit needed (the user's ask, 2026-11-30), clear of the filters (or of the
+"""Make an EQ's graph while you edit the filters (ui\\eq_page_live.py; the user's ask: changing a slider
+or a value far below the graph, its result couldn't be seen): it floats over the page while the filters are
+in sight and the graph is not, with no edit needed (the user's ask), clear of the filters (or of the
 control in use), following each edit with the page's own curves; it goes when the graph comes back into sight; the tick box beside the filters' tools, or its ✕, turns it off
 and that's kept. One page for the file (the eq_screen fixture), a run's result on its card."""
 import numpy as np
@@ -125,6 +125,6 @@ def test_turned_off_and_kept(eq_screen, check):
     check("live graph: unticked, an edit shows nothing and that's kept; ticked again it floats; "
           "its ✕ hides it and turns it off (the tick box unticked, kept)",
           off == (True, False) and on and closed == (True, False, False), (off, on, closed))
-    # (the control audit, 2026-11-27, 2-8: the ✕ turned it off for good without a word)
+    # (the ✕ turned it off for good without a word)
     check("live graph: its ✕ says “Graph hidden” with Undo; Undo turns it on again (the tick box ticked, kept) and "
           "shows it again", said == (["Graph hidden"], True) and back == (True, True, True), (said, back))

@@ -1,6 +1,6 @@
 """The load of a picture into the tracer (ui\\trace_window.py's load_image, prepared and picture_loaded): a picture of
 more than SYNC_PIXELS loads in a thread, so the window does not stop (a 3840 x 2160 picture stopped it for 286 ms,
-2026-11-11). While it loads, the tracer says so and takes no input; a new picture or Remove image meanwhile wins, the
+measured). While it loads, the tracer says so and takes no input; a new picture or Remove image meanwhile wins, the
 close of the window is safe, and a picture whose load fails is said. The result is the same as a load on the
 window's thread (Tracer.load). Also: Tracer.unload and Remove image set the typed values and the moved lines back.
 
@@ -86,7 +86,7 @@ def test_large_picture_loads_in_a_thread(eq_screen, monkeypatch, check):
     during = (tw.loading, tw.status.text(), tw.stage.isEnabled(), tw.side_scroll.isEnabled(),
               tw.guide_btn.isEnabled(), tw.t.has_image)
     # (Space, as the key: with no picture, a tool key such as D does nothing also without the load's stop in
-    # keyPressEvent, so that check could not fail (the test audit, 2026-11-25). Space holds the hand of the picture
+    # keyPressEvent, so that check could not fail. Space holds the hand of the picture
     # with no picture too: only the load's stop keeps it off here. A tool key over a picture:
     # test_trace_load_more.py's test_tool_key_while_loading_over_a_picture)
     tw.setFocus()  # (not in a text box: there Space types, and the check would pass also without the stop)
@@ -217,8 +217,7 @@ def test_picture_that_cannot_be_read(eq_screen, monkeypatch, tmp_path, check):
     tw.open_file(str(path))
     not_picture = DIALOGS.asked[asked:]
     tw.close()
-    # (and it names the app's log where it is: data\app.log was not the place of an installed copy's log, a review
-    # of the text survey, 2026-11-24)
+    # (and it names the app's log where it is: data\app.log was not the place of an installed copy's log)
     check("tracer: a large picture whose load fails (in its thread): the message says so and names the app's log, the "
           "tracer is empty and takes input, and the status line no longer says that it opens the picture", len(said) == 1
           and "Couldn't detect graph axes (no axes)" in said[0][1]
@@ -288,7 +287,7 @@ def test_scale_and_copy_in_strips(qapp, monkeypatch, check):
     of the PC): rgb_of draws the scaled picture in strips of STRIP_ROWS rows at most (each strip made white in its
     own draw, no fill of all the picture), with the same pixels as one draw; stage_image copies the pixels with NumPy
     (no QImage.copy); squared_colour_distance looks up DISTANCE_ROWS rows at most at a time. (One draw kept the lock
-    for 40 ms at 6000 x 4000, 2026-11-12.)"""
+    for 40 ms at 6000 x 4000.)"""
     from PySide6.QtCore import QRectF
     from PySide6.QtGui import QColor, QPainter
     img, _s = sample_image()
@@ -343,7 +342,7 @@ def test_scale_and_copy_in_strips(qapp, monkeypatch, check):
         for e, f, d in zip(scale[0::3], scale[1::3], scale[2::3]))
     st = np.frombuffer(stage.constBits(), np.uint8, count=stage.bytesPerLine() * H).reshape(H, -1)[:, :W * 3]
     # (the strips are small: 256 rows at most, so one draw or one look-up keeps the lock for a short time only;
-    # a STRIP_ROWS as large as the picture made one strip and passed the checks below, the verifier, 2026-11-12)
+    # without the check of the size, a STRIP_ROWS as large as the picture made one strip and passed the checks below)
     check("tracer: the strips have 256 rows at most (STRIP_ROWS, DISTANCE_ROWS), and this picture has 4 strips or more",
           trace_window.STRIP_ROWS <= 256 and trace_core.DISTANCE_ROWS <= 256 and len(clips) >= 4,
           (trace_window.STRIP_ROWS, trace_core.DISTANCE_ROWS, len(clips)))
@@ -411,7 +410,7 @@ def test_read_that_ends_during_a_load(eq_screen, monkeypatch, check):
     """The automatic read of a picture from a website ends while a large picture loads: its result does not go into
     the tracer during the load (no 3 Save, the status line still says that the app opens the picture), and it goes
     when the new picture comes (graph_token). When the load fails, the picture before stays, and its read goes in
-    then. (2026-11-12: the read put its result into the tracer during the load, with 3 Save and its own words.)"""
+    then. (The read once put its result into the tracer during the load, with 3 Save and its own words.)"""
     from helpers.dialogs import DIALOGS
     tw = _tracer(eq_screen)
     tw.remove_image()
@@ -451,8 +450,7 @@ def test_read_that_ends_during_a_load(eq_screen, monkeypatch, check):
 
 def test_remove_image_no_during_a_load_takes_the_read(eq_screen, monkeypatch, dialogs, check):
     """Remove image during a load, over a picture from a website with curves, and the answer No: the load is dropped,
-    the picture stays, and its automatic read that ended during the load goes in. (2026-11-12: in the code, no test
-    held it.)"""
+    the picture stays, and its automatic read that ended during the load goes in."""
     from PySide6.QtWidgets import QMessageBox
     tw = _tracer(eq_screen)
     tw.remove_image()

@@ -1,9 +1,9 @@
-"""The tracer's automatic read (ui\\trace_auto.py) of a website graph with the forms of a real screen copy (2026-11-11,
-Hangout.Audio, B&K 5128): steep, narrow peaks and dips at 8 to 16 kHz where the left and right curves are apart and
+"""The tracer's automatic read (ui\\trace_auto.py) of a website graph with the forms of a real screen copy
+(Hangout.Audio, B&K 5128): steep, narrow peaks and dips at 8 to 16 kHz where the left and right curves are apart and
 cross, and a curve that goes out of the grid at the bottom before 20 kHz (the website does not draw it past the dB
 axis). helpers.website_graph draws these forms (STEEP_END, clip_db, top_logo): no real picture is kept here.
 
-The read with the code before this work (b271bfc): the real screen copy and its look-alike at 1396 px failed
+Before these rules the read failed this way: the real screen copy and its look-alike at 1396 px failed
 trace_curve and trace_gaps (a channel cut off by _continued at the steep parts, a dip cut as text, the end where a
 channel went out of the grid counted as not traced); at 1675 and 2234 px the look-alike passed with a curve 1.01 and
 7.37 dB off. Each read here uses the true words of the picture (helpers.website_graph.truth_reader) in place of
@@ -171,7 +171,7 @@ def test_dip_out_of_the_grid(qapp, monkeypatch, check):
 def test_one_channel_out_in_the_middle(qapp, monkeypatch, check):
     """One channel goes out of the grid in the middle and the website cuts it at the bottom dB grid line (the usual
     look-alike on a dB axis of 48 to 88 dB: the right channel under 48 dB at 10.5 to 11 kHz). The band there is the
-    other channel only: band() leaves those columns out, and the columns next to them touch the edge. On 593a54e all
+    other channel only: band() leaves those columns out, and the columns next to them touch the edge. Once, all
     checks passed with the curve 0.62 to 0.72 dB off at 2 to 4 points; now the gaps check fails with its reason. A
     curve on the same dB axis where the website draws the curves past the edge (no cut) still passes."""
     for w, jpeg in ((800, None), (1000, None), (1000, 85), (1300, None)):
@@ -195,8 +195,8 @@ def test_one_channel_out_in_the_middle(qapp, monkeypatch, check):
 def test_narrow_gap_next_to_the_edge(qapp, monkeypatch, check):
     """A gap of only 1 to 5 columns next to a column at the bottom edge where the website cuts the curves (the usual
     look-alike on a dB axis of 47.5 to 87.5 dB, and 44.5 to 84.5 dB with the right channel 3 dB lower). The straight
-    line across the gap is nearly correct (0.17 to 0.27 dB): it is not a part out of the grid. On 38286f9 each of these
-    correct curves failed the gaps check."""
+    line across the gap is nearly correct (0.17 to 0.27 dB): it is not a part out of the grid. Each of these correct
+    curves once failed the gaps check."""
     for lo, w, off in ((47.5, 800, 0.0), (47.5, 1000, 0.0), (47.5, 1396, 0.0), (44.5, 1396, -3.0)):
         truth, r = read(monkeypatch, w, chan_fns=None, clip_db=True, top_logo=False, colours=("#1a48a0", "#0d357d"),
                         db_range=(lo, lo + 40), db_step=5, offset_db=off)
@@ -236,7 +236,7 @@ def test_end_and_middle_out_of_the_grid(qapp, monkeypatch, check):
 def test_wide_part_out_in_the_middle(qapp, monkeypatch, check):
     """A wide part out of the grid in the middle (the usual look-alike on a dB axis of 52 to 92 dB, a solid target:
     7.6 to 13.1 kHz) counts for MIN_IN_GRID too: the gaps check is the first check that fails, and the status line
-    shows its true reason (on 593a54e: the curve check failed first, "only 89 %")."""
+    shows its true reason (not the curve check first, "only 89 %")."""
     _truth, r = read(monkeypatch, 1000, chan_fns=None, clip_db=True, top_logo=False, colours=("#1a48a0", "#0d357d"),
                      target="solid", db_range=(52, 92), db_step=5)
     check("a wide part out of the grid in the middle (1000 px): the gaps check is the first check that fails, and the "
@@ -274,7 +274,7 @@ def test_curve_that_ends_early(qapp, monkeypatch, check):
           "check fails, and only it (MIN_IN_GRID is 90 %)", e and e[1] <= 0.5 and failed(r) == ["trace_curve"]
           and words.startswith("Curve covers only 88% "), (failed(r), e, words))
     # (the real screen copy's form, 97 %, that passes: its curve check's words, test_real_form_is_read; its
-    # out_words, test_save_note_tells_the_end. A copy of them here went, the test audit of 2026-11-25)
+    # out_words, test_save_note_tells_the_end)
     _truth, r = read(monkeypatch, 1000, chan_fns=None, clip_db=False, top_logo=False)
     check("a curve that stays in the grid: out_words is empty", r.ok and r.out_words == "", r.out_words)
 
@@ -283,8 +283,8 @@ def test_target_when_the_curve_is_out(qapp, monkeypatch, check):
     """A target line on a graph whose curve is out of the grid for a part: no target (before, on a dB axis of 55 to
     85 dB at 800 px, all checks passed with a target 6.57 dB (solid) or 6.63 dB (dashed) off at 29 points: it followed
     its own name). The curve on less than MIN_TRACED of the grid gives no target, except when the curve passes the
-    curve check and is out of the grid only at its ends: a bass roll-off under the grid keeps its correct target (on
-    593a54e: no target, and the user had to add it)."""
+    curve check and is out of the grid only at its ends: a bass roll-off under the grid keeps its correct target (it
+    once got no target, and the user had to add it)."""
     for kind in ("solid", "dashed"):
         for clip in (False, True):
             truth, r = read(monkeypatch, 800, chan_fns=None, clip_db=clip, top_logo=False,
@@ -611,7 +611,7 @@ def test_line_middles(check):
 def test_status_line_of_a_failed_read(eq_screen, monkeypatch, tmp_path, check):
     """The status line after an automatic read that failed, in its longest form: the curve check fails with the words
     of the two ends out of the grid (the real form with a bass roll-off on a dB axis of 50 to 90 dB, 1396 px: 6
-    sentences). The instruction to correct the step starts a new line (on 593a54e: 8 sentences in one paragraph). The
+    sentences). The instruction to correct the step starts a new line (not 8 sentences in one paragraph). The
     status line shows all of its words at the usual and the smallest size of the window (pictures in light and
     dark)."""
     from helpers import qt

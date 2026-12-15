@@ -1,5 +1,5 @@
 """Drop-down lists (ui\\search_combo.py, every drop-down in the app) in Windows 11's look: a short list and one with its
-search box (over SEARCH_FROM choices) look alike (the checkers' finding of 2026-10-23: the short one opened square on
+search box (over SEARCH_FROM choices) look alike (the short one opened square on
 the menus' colour with its chosen row only outlined, the long one on the cards' colour with a box of its own inside).
 Drawn themed in a Python of their own (applying the theme restyles the whole application), dark and light. Their
 order and search are checked with Find… (tests\\eq_screen\\test_picker.py)."""
@@ -100,7 +100,7 @@ def test_short_and_long_lists_alike(check):
           "chosen row filled with the accent's bar beside it, the long one's list without a box of its own and its "
           "look the theme's; light and dark",
           len(seen) == 2 and all(alike(m) for m in seen), d or out.stderr[-300:])
-    # (2026-10-23, the one look's own first try: Qt's list was only as wide as its drop-down, a long name cut, and
+    # (Qt's list was only as wide as its drop-down, a long name cut, and
     # showed 10 choices; Fusion's menu-like list before it widened itself and showed them all)
     check("drop-down lists: a short list shows every choice whole, as wide as its longest name (a drop-down narrower "
           "than it, as a name's in a small window) and all of them in sight",
@@ -110,7 +110,7 @@ def test_short_and_long_lists_alike(check):
 
 
 def test_long_list_stays_on_the_screen(check):
-    # (2026-11-10, the user: Your EQ app's list, opened low in a maximized window scrolled just so, went up past the
+    # (Your EQ app's list, opened low in a maximized window scrolled just so, went up past the
     # screen's top: no search box in sight. It had no room below, and above only less than its height)
     from PySide6.QtCore import QRect
     from ui.search_combo import place_list
@@ -174,8 +174,8 @@ print(json.dumps(out))
 '''
 
 
-# A drop-down with a gray placeholder and nothing chosen (Your EQ app's "Select your EQ app"; the control audit,
-# 2026-11-27): a short one and a long one (its list with the search box), each read back as drawn (the darkest, or in
+# A drop-down with a gray placeholder and nothing chosen (Your EQ app's "Select your EQ app"): a short one and a long
+# one (its list with the search box), each read back as drawn (the darkest, or in
 # dark the lightest, pixel of the words), then sorted, opened, a row chosen and nothing chosen again
 PLACEHOLDER = r'''
 import json, sys
@@ -275,7 +275,7 @@ def test_placeholder_while_nothing_is_chosen(check):
 
 
 def test_choice_whole_at_the_drop_downs_own_size(check):
-    # (2026-11-11, seen in a picture of the tracer: Points per octave showed "…", not "48". At its own size a
+    # (seen in a picture of the tracer: Points per octave showed "…", not "48". At its own size a
     # drop-down's room is just its widest choice's width, and the "…" rule kept 4 pixels free)
     out = subproc.run_python(OWN_SIZE, session.SESSION.app)
     d = out.data or {}

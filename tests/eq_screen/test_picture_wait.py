@@ -9,8 +9,8 @@ for trace_core.auto_read (a made AutoRead on the app's sample graph: OK, or one 
 window's logic, not the accuracy of the automatic read; the last one uses the real automatic read on a drawn
 look-alike of the website's graph (helpers.website_graph, its words given by truth_reader). Online is stood in for
 net.offline() only: net.check() stays offline, so nothing can connect. The tests at the end are about the keyboard
-focus in the tracer: after a read, when a picture comes or goes, and when the tracer opens (2026-11-15); and about
-the status line after a load that does not change the picture, and a message during a load or a read (2026-11-15)."""
+focus in the tracer: after a read, when a picture comes or goes, and when the tracer opens; and about
+the status line after a load that does not change the picture, and a message during a load or a read."""
 import math
 import os
 import time
@@ -246,7 +246,7 @@ def test_paste_takes_old_picture(eq_screen, flow, check):
     came = _picture_came(page)
     check("website flow: Paste the image takes the picture that was there before", came and _closed(wait)
           and page.tracer.entry["name"] == ENTRY, came)
-    # (2026-11-24, the text survey: the owner removed the button's own tooltip and then its Help line, so it has no
+    # (the user removed the button's own tooltip and then its Help line, so it has no
     # tooltip; its tag stays, and F1 still opens Help in this window)
     check("website flow: Paste the image is the main button (the accent, Enter's) and has its help tag, with no "
           "tooltip", main == (True, "#pw-paste", "Paste the image", ""), main)
@@ -259,7 +259,7 @@ def test_paste_with_nothing(eq_screen, flow, check):
     check("website flow: Paste the image with no picture says so, and the wait continues",
           wait.isVisible() and "No image on clipboard" in wait.note.text() and wait.note.isVisible(),
           wait.note.text())
-    # (from test_window_in_front_of_the_graph, the test audit of 2026-11-25: the tooltip is read here, with the note
+    # (the tooltip is read here, with the note
     # shown; test_paste_takes_old_picture reads it only before a paste, so a tooltip set by the no-picture branch
     # of paste() was caught by this check alone)
     check("website flow: Paste the image has no tooltip (its own and its Help line are removed)",
@@ -353,8 +353,7 @@ def test_no_browser_says_so(eq_screen, flow, monkeypatch, check):
 
 # (that the flow's messages are whole in Find…'s line, which wraps them, at 680, 900 and 1000 px in light and dark:
 # tests\eq_screen\test_picker_fit.py's test_messages_whole, with the same words (its test_messages_are_the_apps_words
-# keeps them the app's); test_offline, test_time_limit and test_no_browser_says_so pin the words that the flow gives.
-# test_messages_fit_finds_line went, 2026-11-25)
+# keeps them the app's); test_offline, test_time_limit and test_no_browser_says_so pin the words that the flow gives)
 def test_tracer_with_curves_not_added(eq_screen, flow, check):
     page, pk = flow["page"], flow["pk"]
     page.open_trace()
@@ -755,7 +754,7 @@ def test_screen_reader(eq_screen, flow, monkeypatch, check):
     check("website flow: the wait window's description has the folder words and the folder's path, and the window "
           "has its name for a screen reader", f"{WHERE} {os.path.normpath(_downloads())}" in desc
           and wait.accessibleName() == "Image from the website", (desc, wait.accessibleName()))
-    # (2026-11-24: the words of the text survey have no period after some lines; the two lines of step 2 ran together
+    # (some lines have no period after them; the two lines of step 2 ran together
     # in the description, "drag over the graph Or click …")
     check("website flow: in the wait window's description, each line of a step ends with a period, also where the "
           "window shows none",
@@ -800,7 +799,7 @@ def test_all_checks_ok(eq_screen, flow, monkeypatch, check):
     check("website flow: all checks OK, the tracer shows 3 Save and its note names the entry and the website",
           came and tw.pages.currentIndex() == 2 and tw.read_ok is True and f"“{ENTRY}”" in note and SITE in note
           and "Add as measurement" in note and not tw.save_line.isVisible(), (tw.pages.currentIndex(), note))
-    # (was test_no_target_line, 2026-11-25: the same picture with no target line; its note must not name one)
+    # (the same picture with no target line; its note must not name one)
     check("website flow: no target line, the button is not shown", came and not tw.save_line.isVisible()
           and "target line" not in note, note)
     check("website flow: the automatic read gets the picture's pixels, the entry's name with its tag and Windows' "
@@ -831,7 +830,7 @@ def test_reading_takes_no_input(eq_screen, flow, monkeypatch, check):
           and not during[3], during)
     check("website flow: after the automatic read, the stage and the side panel accept input again",
           came and tw.stage.isEnabled() and tw.side_scroll.isEnabled())
-    # (was test_guide_button_off_during_the_read, 2026-11-25: the same read, so one flow fewer)
+    # (the same read, so one flow fewer)
     check("website flow: while the automatic read runs, the Guide button does not accept input (and accepts it after)",
           came and during[0] and not during[4] and tw.guide_btn.isEnabled(), during)
 
@@ -886,7 +885,7 @@ def test_error_of_the_read(eq_screen, flow, monkeypatch, check):
 
 # (a picture pasted in the tracer after a poor read keeps the entry: test_ctrl_v_two_times_or_held_keeps_the_entry,
 # through the key that reaches the same paste(); after a read that was OK a different picture is a picture of yours:
-# test_same_picture_again_keeps_the_result. test_paste_after_poor_picture_keeps_entry went, 2026-11-25)
+# test_same_picture_again_keeps_the_result)
 class _Drop:
     """A stand-in for Qt's drop event: its data only."""
 
@@ -1205,8 +1204,7 @@ def test_target_line(eq_screen, fresh_studio, flow, monkeypatch, check):
           "measurement curve and how to keep it out of the measurement",
           not tw.save_line.isVisible() and tw.save_note.text() == CHANGED_LINE and len(tw.outputs()) == 2,
           tw.save_note.text())
-    # (was the second check of test_one_measurement_curve_and_a_target_line_have_no_note, 2026-11-25: the same change
-    # of the target line, through changed() and render_curves, not through a rename)
+    # (the change of the target line through changed() and render_curves, not through a rename)
     check("website flow: with two measurement curves the note of 2 Trace shows",
           tw.curves_note.text().startswith("Saved as one measurement") and len(tw.outputs()) == 2,
           tw.curves_note.text())
@@ -1215,9 +1213,7 @@ def test_target_line(eq_screen, fresh_studio, flow, monkeypatch, check):
 def test_rename_of_target_line(eq_screen, flow, monkeypatch, check):
     """2 Trace's note about one file for each curve: not for one measurement curve and the marked target line (Add as
     measurement saves one file); a rename of the target line makes it a measurement curve, and the note shows at
-    once. (2026-11-25: with the checks of test_renamed_target_line_shows_the_note and the first check of
-    test_one_measurement_curve_and_a_target_line_have_no_note, which had the same picture; that test's second check,
-    the note after a change of the target line, is in test_target_line.)"""
+    once. (The note after a change of the target line is in test_target_line.)"""
     from PySide6.QtWidgets import QLineEdit
     came, tw = _traced(flow, monkeypatch, stand_in(target=True))
     tw.show_tab(1)
@@ -1308,7 +1304,7 @@ def test_entry_words_on_one_line(eq_screen, flow, monkeypatch, check):
     from ui.picture_wait import PictureWait, one_line
     words = [one_line(t) for t in (" Gate\tX\N{NEXT LINE}Y\x9bZ\x07 ", "\x00Gate\x7f")]
     fmt = [one_line(f"A{c}B") for c in FORMAT]
-    # (2026-11-11: a format character has no width, so it goes with no space: this check had "A B")
+    # (a format character has no width, so it goes with no space, not "A B")
     check("website flow: one_line makes a tab, U+0085, a C1 and a C0 control character one space, removes each format "
           "character with no space, and removes the spaces at the ends", words == ["Gate X Y Z", "Gate"]
           and fmt == ["AB"] * len(FORMAT), (words, [ascii(f) for f in fmt if f != "AB"]))
@@ -1350,10 +1346,9 @@ def test_entry_words_on_one_line(eq_screen, flow, monkeypatch, check):
 
 def _no_width_in_a_word(flow, check):
     """A character with no width in a word of an entry's name (a zero-width space, a joiner, a direction mark, the
-    byte order mark, a soft hyphen) goes with no space: the name showed as "Ga te" (2026-11-11). A line end, a tab
-    and a control character still become one space. (Was test_zero_width_character_in_a_word, 2026-11-25: now a
-    part of test_entry_words_on_one_line, so one flow fewer; the tracer is emptied and closed after it, so that Use
-    in that test is not stopped by this picture.)"""
+    byte order mark, a soft hyphen) goes with no space: the name showed as "Ga te". A line end, a tab
+    and a control character still become one space. (A part of test_entry_words_on_one_line, so one flow fewer; the
+    tracer is emptied and closed after it, so that Use in that test is not stopped by this picture.)"""
     from ui.picture_wait import PictureWait, clean_entry, one_line
     no_width = [*FORMAT, chr(0xAD), chr(0x061C), chr(0x180E)]  # (also the soft hyphen, two marks of other scripts)
     words = {ascii(c): one_line(f"Ga{c}te") for c in no_width}
@@ -1467,8 +1462,8 @@ def test_long_entry_name(eq_screen, flow, check):
         wait.reject()
         wait.deleteLater()
     qt.pump(50)
-    # (2026-11-25, the test audit: the window's width is compared with the width for a usual name, not with the
-    # number 520 (picture_wait.WIDTH, which no decision of the owner set): the fault was a window wider for a long name)
+    # (the window's width is compared with the width for a usual name, not with the
+    # number 520 (picture_wait.WIDTH, which no decision of the user set): the fault was a window wider for a long name)
     usual = seen[ENTRY[:5]][0]
     long_ok = all(v[0] == usual and not v[1] and v[2] <= NAME_MAX + 1 and v[3] for k, v in seen.items()
                   if k != ENTRY[:5])
@@ -1558,9 +1553,8 @@ def test_window_as_high_as_its_words(eq_screen, flow, monkeypatch, check):
     from PySide6.QtGui import QScreen
     from ui.picture_wait import PictureWait
     seen = {}
-    # (2026-11-11: a site of 600 words made it higher than two thirds of the screen; the site is cut at NAME_MAX
-    # characters now, so a screen with 490 px of room is stood in: two thirds of it is less than the window needs;
-    # 520 px until the shorter words of the text survey, 2026-11-24, made the window lower)
+    # (a site of 600 words made it higher than two thirds of the screen; the site is cut at NAME_MAX
+    # characters now, so a screen with 490 px of room is stood in: two thirds of it is less than the window needs)
     for site, room in ((SITE, None), (SITE, 490)):
         if room:
             monkeypatch.setattr(QScreen, "availableGeometry", lambda self, room=room: QRect(0, 0, 1097, room))
@@ -1583,7 +1577,7 @@ def test_window_as_high_as_its_words(eq_screen, flow, monkeypatch, check):
 
 def test_window_never_higher_than_its_screen(eq_screen, flow, monkeypatch, check):
     """On a screen with less room than the wait window needs (340 px stood in: the window with its note needs about
-    370 px with its title bar since the shorter words of the text survey, 2026-11-24; 380 px before), the window is not higher than that room (its title bar too), and it moves up into it."""
+    370 px with its title bar), the window is not higher than that room (its title bar too), and it moves up into it."""
     from PySide6.QtCore import QRect
     from PySide6.QtGui import QScreen
     from ui.picture_wait import PictureWait
@@ -1611,7 +1605,7 @@ SCALED_ROOMS = {"100 %": None, "125 %": (1536, 825), "150 %": (1280, 672), "175 
 
 def test_window_in_front_of_the_graph(eq_screen, flow, monkeypatch, check):
     """Step 1 tells the user to close a window of the website in front of the graph (at the first visit, a website
-    shows "Welcome to Squiglink" on top of the graph: the screen copy then had no graph, 2026-11-11), and Help
+    shows "Welcome to Squiglink" on top of the graph: the screen copy then had no graph), and Help
     #pw-paste tells it too. The window is not wider for it, and no word is cut at 100 %, 125 %, 150 % and 175 % (the
     room of each scale stood in). (That Paste the image has no tooltip is checked in test_paste_takes_old_picture
     and test_paste_with_nothing: the scale and the step's words do not change it.)"""
@@ -1639,7 +1633,7 @@ def test_window_in_front_of_the_graph(eq_screen, flow, monkeypatch, check):
     body = help_window._by_id()[help_window.entry_for("#pw-paste")]["body"]
     para = next((p for p in body if "popups over the graph" in p), "")
     sentences = [s for s in para.replace("…", "").split(". ") if s.strip()]
-    # (2026-11-12: then the sentence for an entry that the graph does not show: its share link is not verified on
+    # (then the sentence for an entry that the graph does not show: its share link is not verified on
     # each website)
     step = FRONT_WINDOW + " " + picture_wait.NOT_SHOWN
     check("website flow: step 1 of the wait window tells the user to close a window of the website in front of the "
@@ -1649,15 +1643,15 @@ def test_window_in_front_of_the_graph(eq_screen, flow, monkeypatch, check):
           "screen at 100 %, 125 %, 150 % and 175 %",
           all(seen[(s, True)][0] == seen[(s, False)][0] and not seen[(s, True)][1] and seen[(s, True)][3]
               for s in SCALED_ROOMS), {k: v[:2] + v[3:4] for k, v in seen.items()})
-    # (2026-11-12: the instruction was in the paragraph that tells what the app does not do: one subject in each
+    # (the instruction was in the paragraph that tells what the app does not do: one subject in each
     # paragraph, so it is a paragraph of its own)
-    # (2026-11-25, the owner: Help has the words of the window's two steps, in a paragraph of their own)
+    # (the user decided: Help has the words of the window's two steps, in a paragraph of their own)
     check("website flow: Help of Paste the image tells it too, with the words of the window's two steps, in a "
           "paragraph of its own",
           para == FRONT_WINDOW + " Press Win+Shift+S and drag over the graph, or click Screenshot on the site to "
           "save it to Downloads." and len(sentences) == 2
           and not any("in front of the graph" in p or "list of the website" in p for p in body), (len(sentences), para))
-    # (2026-11-12: a curve that goes out of the grid near an end of the frequency axis is traced only to a frequency
+    # (a curve that goes out of the grid near an end of the frequency axis is traced only to a frequency
     # before that end, trace_auto.out_parts: Help did not tell it. "Starts or stops at that frequency" was not exact
     # (a curve out at 18.6 kHz gave points to 17.45 kHz): the part is not included, and 3 Save's text gives the values)
     result = next((p for p in body if isinstance(p, str) and p.startswith("The tracer finds the axes")), "")
@@ -1671,8 +1665,8 @@ def test_window_in_front_of_the_graph(eq_screen, flow, monkeypatch, check):
 def test_long_site_name(eq_screen, flow, monkeypatch, tmp_path, check):
     """A site name of 600 words or of 500 characters with no space (a damaged list): the wait window's intro, 3 Save's
     note and the tray message have NAME_MAX characters of it at most and "…" (the whole name in the intro's tooltip),
-    and the window is never higher than the room of its screen (a site of 600 words made it higher than the screen,
-    2026-11-11). Pictures in light and dark."""
+    and the window is never higher than the room of its screen (a site of 600 words made it higher than the
+    screen). Pictures in light and dark."""
     from PySide6.QtCore import QRect, Qt
     from PySide6.QtGui import QScreen
     from PySide6.QtWidgets import QApplication
@@ -1686,7 +1680,7 @@ def test_long_site_name(eq_screen, flow, monkeypatch, tmp_path, check):
         qt.pump(200)
         words = wait.intro.text()
         shown = words[len("Opened on “"):words.find("”. Capture")]
-        # (the cut site in quotation marks: no "…" and then the period of the sentence, "Site….", 2026-11-12)
+        # (the cut site in quotation marks: no "…" and then the period of the sentence, "Site….")
         seen[key] = (len(shown) <= NAME_MAX + 1 and shown.endswith("…"), wait.intro.toolTip() == site,
                      wait.height() + 32 <= wait.screen().availableGeometry().height(), _cut(wait),
                      words == f"Opened on “{shown}”. Capture its graph:"
@@ -1922,8 +1916,8 @@ def test_users_work_stops_use(eq_screen, flow, monkeypatch, check):
 
 def test_moved_line_and_users_picture(eq_screen, flow, monkeypatch, check):
     """After a read that was OK, a moved line with a curve there is the user's work (the curve stops a new Use). A
-    picture of the user (no entry) with a typed axis value and no curve is a changed picture too (2026-11-11: it was
-    replaced with no message; this test held that before)."""
+    picture of the user (no entry) with a typed axis value and no curve is a changed picture too (it was
+    replaced with no message)."""
     came, tw = _traced(flow, monkeypatch, stand_in())
     before = tw.unadded_curves()
     tw.t.move_line("y1", tw.t.cal["y1"] + 3)  # (the user drags the top red line)
@@ -1957,7 +1951,7 @@ def _change(tw, what):
         tw.name.textEdited.emit("My name")
     elif what == "shows":
         # (the user selects a different row, the last one ("A target line as the difference from a target") or the
-        # first one ("A measurement"): the same row again is no change, 2026-11-12)
+        # first one ("A measurement"): the same row again is no change)
         i = tw.shows.count() - 1 if tw.shows.currentIndex() != tw.shows.count() - 1 else 0
         tw.shows.setCurrentIndex(i)
         tw.shows.activated.emit(i)
@@ -1981,7 +1975,7 @@ def test_changes_of_3_save_stop_use(eq_screen, flow, monkeypatch, check):
     """A changed Name box, "The graph shows", "Points per octave" or range to save is the user's work: a new Use
     stops for it, with a curve (the words for the curve) and with no curve (the words for a changed picture), for a
     picture from a website and for a picture of the user. The values that the automatic read and the automatic
-    settings set are not the user's work, and a picture with no change is replaced. (2026-11-11: these changes did
+    settings set are not the user's work, and a picture with no change is replaced. (These changes did
     not count, and a new Use replaced them with no message.)"""
     pk = flow["pk"]
     kinds = ("name", "shows", "ppo", "range")
@@ -2058,8 +2052,8 @@ def _again(tw, what):
 
 def test_same_value_again_is_no_change(eq_screen, flow, monkeypatch, check):
     """The same row of "The graph shows" or "Points per octave" selected again, and a Name box or a range typed
-    and then typed back to its first value, are no change of the user: a new Use replaces the picture (2026-11-12:
-    each one counted as a change, and the bubble told of changes that were not there). With an entry after its read
+    and then typed back to its first value, are no change of the user: a new Use replaces the picture (each one
+    counted as a change, and the bubble told of changes that were not there). With an entry after its read
     (with its curve), and for a picture of the user (no curve)."""
     seen = {}
     for what in ("name", "shows", "ppo", "range"):
@@ -2225,7 +2219,7 @@ def test_real_read_from_the_clipboard(eq_screen, fresh_studio, flow, monkeypatch
           and err[0] <= 0.1 and err[1] <= 0.5, (loaded, used, first, rec, err))
 
 
-# ---------------------------------------------------------------- the final review's tests (2026-11-11)
+# ---------------------------------------------------------------- more of the flow
 def _ctrl_v(tw, repeat=False):
     """Ctrl+V on the tracer as Windows sends it (repeat: the key held down)."""
     from PySide6.QtCore import QEvent, Qt
@@ -2396,8 +2390,8 @@ def test_find_a_target_says_add_as_target(eq_screen, fresh_studio, flow, monkeyp
 
 
 def test_time_values_of_the_wait(check):
-    # (2026-11-25, the test audit: only the time limit, which Find…'s message names ("Timed out after 10 minutes",
-    # eq_page_files.py). POLL_MS and SETTLE_MS are no longer pinned: no text names them, no decision of the owner set
+    # (only the time limit, which Find…'s message names ("Timed out after 10 minutes",
+    # eq_page_files.py). POLL_MS and SETTLE_MS are not pinned: no text names them, no decision of the user set
     # them, and the flow fixture sets both to 30 ms, so no other test depends on their values)
     from ui import picture_wait
     check("website flow: the time limit of the wait is 10 minutes (the messages say so)",
@@ -2468,7 +2462,7 @@ def test_jpeg_without_its_end_mark_is_not_taken(eq_screen, flow, check):
 
 def test_guide_save_step_keeps_off_the_target_line(eq_screen, flow, monkeypatch, tmp_path, check):
     """The Guide's step Save of the tracer, with a picture from a website that has a target line: the Guide's card is
-    not on "Add the target line as target…" and 3 Save's note, which its words name (2026-11-11: it covered them).
+    not on "Add the target line as target…" and 3 Save's note, which its words name (it covered them).
     Pictures in light and dark."""
     from PySide6.QtCore import QRect
     from ui import guide
@@ -2501,7 +2495,7 @@ def test_guide_save_step_keeps_off_the_target_line(eq_screen, flow, monkeypatch,
 
 def test_note_has_its_height_when_it_shows(eq_screen, flow, monkeypatch, check):
     """Immediately after the automatic read (in the same turn of the event loop, before the window paints), 3 Save's
-    note has all the height that its words need (2026-11-11: 30 px of 76 px for 2 or 3 turns, about 10 ms)."""
+    note has all the height that its words need (it had 30 px of 76 px for 2 or 3 turns, about 10 ms)."""
     from ui import trace_window
     seen = []
     real = trace_window.TraceWindow.take_read
@@ -2542,7 +2536,7 @@ def test_paste_the_picture_takes_a_small_picture(eq_screen, flow, check):
     qt.pump(300)  # (longer than SETTLE_MS, which the flow fixture sets to 30 ms: the clipboard was read)
     # (_closed: a wait that the small picture ended is deleted, and its isVisible would raise in place of a FAIL line)
     stays = not _closed(wait) and wait.got is None
-    # (was test_small_picture_does_not_end_wait, 2026-11-25: the same picture, a check of its own)
+    # (the same picture, a check of its own)
     check("website flow: a picture smaller than 300 x 200 does not end the wait", stays)
     if stays:
         wait.paste()
@@ -2611,8 +2605,8 @@ def test_find_in_its_modal_loop(eq_screen, monkeypatch, check):
 def test_same_row_after_an_entry_with_an_other_row_before(eq_screen, flow, monkeypatch, check):
     """A picture of the user with an other row of "The graph shows", then a picture from a website: the entry sets
     row 0. The user selects row 0 again: no change of the user (the value before is row 0, not the row of the picture
-    before). (2026-11-12, the verifier's test: no test had a different row before an entry, so comp_value after the
-    entry's row 0 was not held. Since 2026-11-16 the other row is "A measurement as the difference from a target" with
+    before). (The only test with a different row before an entry, which holds comp_value after the
+    entry's row 0. The other row is "A measurement as the difference from a target" with
     its target in "Target of the graph", and the value before is shows_value.)"""
     page = flow["page"]
     page.open_trace()
@@ -2638,7 +2632,7 @@ def test_same_row_after_an_entry_with_an_other_row_before(eq_screen, flow, monke
 
 
 def test_short_site_has_no_tooltip(eq_screen, flow, check):
-    # (2026-11-12: only a cut site was tested; the intro of a site that shows whole, or of no site, has no tooltip)
+    # (the intro of a site that shows whole, or of no site, has no tooltip)
     from ui.picture_wait import PictureWait
     seen = {}
     for key, site in (("a short site", SITE), ("no site", "")):
@@ -2655,7 +2649,7 @@ def test_short_site_has_no_tooltip(eq_screen, flow, check):
 
 
 def test_note_of_an_entry_with_no_site(eq_screen, flow, check):
-    # (2026-11-12: only entries with a site were tested; with no site, the note said: … of “name” from “”.)
+    # (with no site, the note said: … of “name” from “”.)
     page = flow["page"]
     entry = page.svc.call("/api/db/entry", {"id": flow["row"]["id"]})["entry"]
     entry = {k: v for k, v in entry.items() if k != "site"}
@@ -2671,7 +2665,7 @@ def test_note_of_an_entry_with_no_site(eq_screen, flow, check):
 
 
 def test_the_focus_on_the_picture_after_the_read(eq_screen, flow, monkeypatch, check):
-    # (2026-11-15, measured with the fault of Calculate: the read turns the side and the picture off, and a control in
+    # (measured with the fault: the read turns the side and the picture off, and a control in
     # them lost the focus: no control had it after the read. Through Find…, Open image… kept the focus, and Space
     # opened the file window. Now the picture has the focus after each read: the tracer's keys act on it, Space moves
     # it. Not the main button of 3 Save: with the focus, it took Space and added the curve)
@@ -2713,7 +2707,7 @@ def test_the_focus_on_the_picture_after_the_read(eq_screen, flow, monkeypatch, c
 
 
 def test_a_focus_moved_during_the_read_stays_there(eq_screen, flow, monkeypatch, check):
-    # (2026-11-15, the verifier of round 2: Open image… and Remove image stay on while the read runs, and Tab puts the
+    # (Open image… and Remove image stay on while the read runs, and Tab puts the
     # focus there. A control that the user selected during the read keeps the focus, as after Calculate's run)
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication
@@ -2740,7 +2734,7 @@ def test_a_focus_moved_during_the_read_stays_there(eq_screen, flow, monkeypatch,
 
 
 def test_the_tracer_opens_with_the_focus_on_its_picture(eq_screen, flow, monkeypatch, tmp_path, dialogs, check):
-    # (2026-11-15, round 3 of the fault of Calculate: in each way that the tracer opens with a picture, Open image…,
+    # (in each way that the tracer opens with a picture, Open image…,
     # the first control for Qt, had the focus, and Space opened the file window. Now the picture has the focus when
     # there is one, as after the automatic read: Space moves it. With no picture the tracer gives no focus: Qt puts it
     # where it was (a new tracer: Open image…). A control that the user selects while a large picture loads keeps the
@@ -2817,7 +2811,7 @@ def test_the_tracer_opens_with_the_focus_on_its_picture(eq_screen, flow, monkeyp
 
 def test_a_new_picture_from_a_control_selected_meanwhile_gets_the_focus(eq_screen, flow, monkeypatch, tmp_path,
                                                                         dialogs, check):
-    # (2026-11-15, the verifier of round 3: a control that the user selects while a read runs or a picture loads keeps
+    # (a control that the user selects while a read runs or a picture loads keeps
     # the focus. But when the user then opens a new picture with it (Space on Open image…, Ctrl+V), the new picture did
     # not get the focus: Open image… kept it, and Space opened the file window again)
     from PySide6.QtCore import Qt
@@ -2871,9 +2865,9 @@ def test_a_new_picture_from_a_control_selected_meanwhile_gets_the_focus(eq_scree
 
 
 def test_the_same_picture_again_keeps_the_control_selected_during_the_read(eq_screen, flow, monkeypatch, check):
-    # (2026-11-15, round 4: Ctrl+V with the picture that the tracer has changes nothing ("The tracer has this
+    # (Ctrl+V with the picture that the tracer has changes nothing ("The tracer has this
     # picture."). The control that the user selected during the read keeps the focus after the read. With the record
-    # cleared for each picture that comes, the focus went to the picture. Round 7: during the read, the words of the
+    # cleared for each picture that comes, the focus went to the picture. During the read, the words of the
     # read follow, test_the_same_picture_during_its_read_says_that_the_read_continues)
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
@@ -2902,9 +2896,9 @@ def test_the_same_picture_again_keeps_the_control_selected_during_the_read(eq_sc
 
 
 def test_a_mouse_press_during_the_read_keeps_the_focus(eq_screen, flow, monkeypatch, dialogs, check):
-    # (2026-11-15, round 4, the mutation R2 of the verifier of round 3: a press of the mouse on Open image… or Remove
+    # (a press of the mouse on Open image… or Remove
     # image during the read is a selection of the user, as Tab is. Not recorded, the focus went to the picture after
-    # the read. No test found that)
+    # the read)
     from PySide6.QtCore import QPoint, Qt
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
@@ -2937,9 +2931,9 @@ def test_a_mouse_press_during_the_read_keeps_the_focus(eq_screen, flow, monkeypa
 
 
 def test_trace_a_graph_image_during_the_read_keeps_the_selection(eq_screen, flow, monkeypatch, check):
-    # (2026-11-15, round 4, the mutation R5 of the verifier of round 3: the tracer closed during the read and opened
+    # (the tracer closed during the read and opened
     # again with Trace a graph image… The opening must not use the record of a control that the user selected during
-    # the read: the read's end needs it. Used, the focus went from Remove image to the picture. No test found that)
+    # the read: the read's end needs it. Used, the focus went from Remove image to the picture)
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication
     came, tw = _traced(flow, monkeypatch, stand_in())
@@ -2967,7 +2961,7 @@ def test_trace_a_graph_image_during_the_read_keeps_the_selection(eq_screen, flow
 
 
 def test_the_tracer_in_front_again_keeps_the_focus_of_the_user(eq_screen, check):
-    # (2026-11-15, the verifier of round 3: Trace a graph image… with the tracer open behind Make an EQ gave the focus
+    # (Trace a graph image… with the tracer open behind Make an EQ gave the focus
     # to the picture, also when the user had selected a box of 1 Axes. A tracer that opens gives the focus to its
     # picture; a tracer that comes to the front again keeps the focus where the user put it)
     from PySide6.QtCore import Qt
@@ -3004,9 +2998,9 @@ def test_the_tracer_in_front_again_keeps_the_focus_of_the_user(eq_screen, check)
 
 
 def test_a_load_with_the_focus_on_guide_gives_the_focus_to_the_picture(eq_screen, monkeypatch, check):
-    # (2026-11-15, the verifier of round 3: a load turns Guide off, and Qt then gives its focus to Open image… with the
+    # (a load turns Guide off, and Qt then gives its focus to Open image… with the
     # reason of Tab. busy is set after that, so it is not a selection of the user. Set before, Open image… kept the
-    # focus after the load, and Space opened the file window. No test found that)
+    # focus after the load, and Space opened the file window)
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QImage
     from PySide6.QtTest import QTest
@@ -3024,7 +3018,7 @@ def test_a_load_with_the_focus_on_guide_gives_the_focus_to_the_picture(eq_screen
         tw.guide_btn.setFocus(Qt.TabFocusReason)
         QTest.keyClick(tw.guide_btn, Qt.Key_V, Qt.ControlModifier)
         qt.wait_for(lambda: tw.loading, 10)
-        # (where Qt moved it: Open image… of the top row until 2026-11-27, now hidden with no picture, so another
+        # (where Qt moved it: Open image… of the top row is hidden with no picture, so another
         # control or none; what counts is that no control keeps it)
         f = QApplication.focusWidget()
         during = f is not tw.stage and f is not tw.guide_btn  # (None now: Qt finds no control to give it)
@@ -3040,7 +3034,7 @@ def test_a_load_with_the_focus_on_guide_gives_the_focus_to_the_picture(eq_screen
 
 
 def test_after_remove_image_open_image_has_the_focus(eq_screen, dialogs, check):
-    # (2026-11-15, round 4: Remove image hides when the picture goes. A click on it, or Tab and Space, gave the focus
+    # (Remove image hides when the picture goes. A click on it, or Tab and Space, gave the focus
     # to Guide, and Space then started the Guide. With no move of the focus, the empty picture kept it, and Space did
     # nothing. With no picture, Open image… has the focus, as in a new tracer. A box of the user keeps it)
     from PySide6.QtCore import Qt
@@ -3065,7 +3059,7 @@ def test_after_remove_image_open_image_has_the_focus(eq_screen, dialogs, check):
 
     def focus():
         """The control with the focus. "Open image…" only for the button of the top row: the empty picture has a
-        button with the same words (the verifier of round 4: a focus on it passed this test)."""
+        button with the same words (a focus on it would pass this test)."""
         f = QApplication.focusWidget()
         if f is tw.stage:
             return "the picture"
@@ -3120,9 +3114,8 @@ def test_after_remove_image_open_image_has_the_focus(eq_screen, dialogs, check):
         qt.pump(30)
         page.trace_act["measurement"].trigger()
         qt.pump(100)
-        # (2026-11-15, the verifier of round 3: with no picture, the tracer that opens gives no focus, and Open image…
-        # keeps it; without focus_picture's check of a picture, the empty picture took it, and Space did nothing.
-        # This case also stands for the former test_with_no_picture_the_tracer_leaves_the_focus_on_open_image)
+        # (with no picture, the tracer that opens gives no focus, and Open image…
+        # keeps it; without focus_picture's check of a picture, the empty picture took it, and Space did nothing)
         seen["Trace a graph image… after a removal and a close"] = focus()
     finally:
         tw.remove_image()
@@ -3139,7 +3132,7 @@ def test_after_remove_image_open_image_has_the_focus(eq_screen, dialogs, check):
 
 
 def test_a_selection_while_a_better_picture_loads_stays_after_its_read(eq_screen, flow, monkeypatch, check):
-    # (2026-11-15, the verifier of round 4: a better picture of a website's graph keeps its entry, and its automatic
+    # (a better picture of a website's graph keeps its entry, and its automatic
     # read starts when its load ends. Remove image, selected with Tab while the large picture loaded, lost the focus
     # to the picture at the end of the read: the start of the read cleared the selection)
     from PySide6.QtCore import Qt
@@ -3173,7 +3166,7 @@ def test_a_selection_while_a_better_picture_loads_stays_after_its_read(eq_screen
 
 def test_the_focus_with_no_picture_after_remove_image_with_no_focus_during_the_read(eq_screen, flow, monkeypatch,
                                                                                     check):
-    # (2026-11-15, the verifier of round 4: during the read no control has the focus; Remove image pushed with no move
+    # (during the read no control has the focus; Remove image pushed with no move
     # of the focus (a screen reader pushes it so) left no focus, and Space did nothing)
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication
@@ -3194,7 +3187,7 @@ def test_the_focus_with_no_picture_after_remove_image_with_no_focus_during_the_r
 
 
 def test_the_same_large_picture_again_gives_the_focus_to_the_picture(eq_screen, flow, monkeypatch, check):
-    # (2026-11-15, round 5, the verifier of round 4: the load of a large picture turns the picture off. With the same
+    # (the load of a large picture turns the picture off. With the same
     # picture of a website again ("The tracer has this picture."), no control had the focus after the load. Now the
     # picture has it, and a control selected during the load keeps it. A small picture does not load in a thread: the
     # focus stays where the user put it)
@@ -3247,7 +3240,7 @@ def test_the_same_large_picture_again_gives_the_focus_to_the_picture(eq_screen, 
 
 
 def test_remove_image_no_during_a_large_load_leaves_a_focus(eq_screen, flow, monkeypatch, dialogs, check):
-    # (2026-11-15, round 6, the verifier of round 5: a picture with curves, a large picture loads, and Remove image is
+    # (a picture with curves, a large picture loads, and Remove image is
     # pushed with no move of the focus (a screen reader pushes it so); the answer No. The load turned the picture off,
     # and no control had the focus after it. A push with the mouse leaves the focus on Remove image)
     from PySide6.QtCore import Qt
@@ -3287,12 +3280,12 @@ def test_remove_image_no_during_a_large_load_leaves_a_focus(eq_screen, flow, mon
 
 def test_remove_image_no_keeps_the_focus_on_remove_image_and_the_words_of_the_tool(eq_screen, flow, monkeypatch,
                                                                                   dialogs, check):
-    # (2026-11-15, round 7, the verifier of round 6: a picture with curves; Remove image has the focus before a large
-    # picture loads, Space on it during the load, then No. Remove image kept the focus on 6499fcb; round 6 moved it to
-    # the picture. With no load, Space and No leave the focus on Remove image. Guide with the focus before the load: Qt
+    # (a picture with curves; Remove image has the focus before a large
+    # picture loads, Space on it during the load, then No: Remove image keeps the focus, not the
+    # picture. With no load, Space and No leave the focus on Remove image. Guide with the focus before the load: Qt
     # gives the focus to Open image… when the load turns Guide off, and after No the picture has it. After No, the
-    # status line said "The app opens the picture…" when the line of remove_image that writes the status line went: no
-    # test. Here the words of before the load are the words of the tool)
+    # status line said "The app opens the picture…" without the line of remove_image that writes the status line.
+    # Here the words of before the load are the words of the tool)
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QImage
     from PySide6.QtTest import QTest
@@ -3343,11 +3336,11 @@ def test_remove_image_no_keeps_the_focus_on_remove_image_and_the_words_of_the_to
 
 
 def test_remove_image_no_keeps_no_record_of_the_dropped_load(eq_screen, flow, monkeypatch, dialogs, check):
-    # (2026-11-15, round 7, the verifier of round 6: a large picture of a website with curves; a large picture loads,
+    # (a large picture of a website with curves; a large picture loads,
     # Tab to Remove image during the load (a selection of the user), Space, then No: Remove image keeps the focus. The
     # record of that selection stayed: after a close, Trace a graph image… left the focus on Remove image, not on the
-    # picture. With the record and the mutation N9 of round 5 (no clear of the record when a busy time starts), the
-    # same large picture again left the focus there too. Round 9: Remove image had the focus when that load started,
+    # picture. With the record and no clear of the record when a busy time starts, the
+    # same large picture again left the focus there too. Remove image had the focus when that load started,
     # thus it keeps it (nothing changed). The record then shows only when a screen reader moves the focus to Remove
     # image during the load (not a selection of the user): the picture must get the focus)
     from PySide6.QtCore import Qt
@@ -3421,7 +3414,7 @@ def test_remove_image_no_keeps_no_record_of_the_dropped_load(eq_screen, flow, mo
 
 
 def test_the_same_picture_during_its_read_says_that_the_read_continues(eq_screen, flow, monkeypatch, check):
-    # (2026-11-15, round 7, the verifier of round 6: the same picture again while its automatic read operated wrote
+    # (the same picture again while its automatic read operated wrote
     # "The tracer has this picture.", and the status line did not tell that the read continues, until its end. With
     # no read, the words are as before)
     from PySide6.QtCore import Qt
@@ -3469,7 +3462,7 @@ def test_the_same_picture_during_its_read_says_that_the_read_continues(eq_screen
 
 def test_remove_image_no_during_a_large_load_writes_the_words_of_before_it_again(eq_screen, flow, monkeypatch,
                                                                                    dialogs, check):
-    # (2026-11-15, round 7, the verifier of round 6: Remove image and No during the load of a large picture wrote the
+    # (Remove image and No during the load of a large picture wrote the
     # words of the tool ("Click a curve to follow it."). The words of before the load, for example the instruction of
     # a read that was not OK, did not come back)
     from PySide6.QtCore import Qt
@@ -3514,7 +3507,7 @@ def test_remove_image_no_during_a_large_load_writes_the_words_of_before_it_again
 
 def test_remove_image_no_during_a_large_load_does_not_write_a_message_about_a_step_again(eq_screen, flow,
                                                                                          monkeypatch, dialogs, check):
-    # (2026-11-15, round 8, the verifier of round 7: a message about a step before the load (here Add a curve) came
+    # (a message about a step before the load (here Add a curve) came
     # back after Remove image and No during the load of a large picture. Now the words of the tool show, also the
     # words of a different tool)
     from PySide6.QtCore import Qt
@@ -3564,7 +3557,7 @@ def test_remove_image_no_during_a_large_load_does_not_write_a_message_about_a_st
 
 
 def test_a_message_during_a_load_or_a_read_says_that_it_continues(eq_screen, flow, monkeypatch, check):
-    # (2026-11-15, round 8, the verifier of round 7: Ctrl+V with an empty clipboard during the load of a large picture
+    # (Ctrl+V with an empty clipboard during the load of a large picture
     # or during the automatic read wrote only "There is no picture on the clipboard. First, copy a picture of a
     # graph.", and the status line did not tell that the load or the read continues, until its end. During a load
     # that starts during a read, the words of the load)
@@ -3613,7 +3606,7 @@ def test_a_message_during_a_load_or_a_read_says_that_it_continues(eq_screen, flo
 
 def test_the_same_small_picture_during_a_large_load_gives_the_focus_to_the_picture(eq_screen, flow, monkeypatch,
                                                                                    check):
-    # (2026-11-16, the verifier of round 8: the load of a large picture turns the picture off, and no control has the
+    # (the load of a large picture turns the picture off, and no control has the
     # focus. Ctrl+V with the same small picture of the website during that load ("The tracer has this picture.")
     # turned the picture on again, but no control had the focus after it. Now the picture has it, as after the same
     # large picture)
@@ -3649,9 +3642,9 @@ def test_the_same_small_picture_during_a_large_load_gives_the_focus_to_the_pictu
 
 def test_a_load_that_does_not_change_the_picture_keeps_the_focus_of_open_image_or_remove_image(eq_screen, flow,
                                                                                                 monkeypatch, check):
-    # (2026-11-16, the verifier of round 8: Open image… or Remove image had the focus when a large load started, and
+    # (Open image… or Remove image had the focus when a large load started, and
     # kept it during the load. After the same picture again, the picture took the focus: nothing changed, and Space
-    # did not push that control. 87b3f09 kept the focus there)
+    # did not push that control. The control keeps the focus)
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QImage
     from PySide6.QtTest import QTest
@@ -3697,9 +3690,9 @@ def test_a_load_that_does_not_change_the_picture_keeps_the_focus_of_open_image_o
 
 def test_ctrl_v_on_make_an_eq_keeps_the_focus_of_open_image_or_remove_image_in_the_tracer(eq_screen, flow,
                                                                                           monkeypatch, check):
-    # (2026-11-16, the verifier of round 9: a load records the control with the focus in the tracer, not the control
+    # (a load records the control with the focus in the tracer, not the control
     # with the focus in the app. Recorded from the app, Ctrl+V on Make an EQ recorded a control of Make an EQ, and the
-    # picture took the focus from Open image… or Remove image after the same picture. No test found that)
+    # picture took the focus from Open image… or Remove image after the same picture)
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QImage
     from PySide6.QtWidgets import QApplication
@@ -3756,7 +3749,7 @@ def _boxes(tw, monkeypatch):
 
 def test_a_message_box_shows_the_words_of_the_tool_in_place_of_a_message(eq_screen, flow, monkeypatch, dialogs,
                                                                           tmp_path, check):
-    # (2026-11-16, the verifier of round 8: a message about a step that ended stayed in the status line behind each
+    # (a message about a step that ended stayed in the status line behind each
     # message box of the tracer, for example "There is no picture on the clipboard. …" behind "The app cannot read
     # this file as a picture (…)."; "The tracer has this picture." there lets a person think that "this picture" is
     # the file. Now the words of the tool show. Words that are not such a message stay)
@@ -3829,7 +3822,7 @@ def test_a_message_box_shows_the_words_of_the_tool_in_place_of_a_message(eq_scre
         qt.pump(50)
         seen[case] = (names.get(before, before), [names.get(t, t) for t in behind],
                       names.get(tw.status.text(), tw.status.text()))
-    # (the control audit of 2026-11-27: what to do first, an error of the curves and the gaps are a bubble at the
+    # (what to do first, an error of the curves and the gaps are a bubble at the
     # button, not a box; the status line keeps its message)
     bubbles = ("Add as measurement, an error of the curves", "Add as measurement, gaps",
                "Add the target line as target…, an error", "Save .txt…, an error of the curves", "Save .txt…, gaps")
@@ -3848,7 +3841,7 @@ def test_a_message_box_shows_the_words_of_the_tool_in_place_of_a_message(eq_scre
 
 def test_a_message_box_during_a_load_or_a_read_shows_the_words_of_the_wait(eq_screen, flow, monkeypatch, dialogs,
                                                                            tmp_path, check):
-    # (2026-11-16, the verifier of round 8: Ctrl+V with an empty clipboard during the load of a large picture or
+    # (Ctrl+V with an empty clipboard during the load of a large picture or
     # during the automatic read, then a file that is not a picture (a drop, Open image… with "All files"): its message
     # box showed next to "There is no picture on the clipboard. …". Now the words of the load or of the read show,
     # as say() writes them after a message)
@@ -3901,7 +3894,7 @@ def test_a_message_box_during_a_load_or_a_read_shows_the_words_of_the_wait(eq_sc
 def test_remove_image_yes_gives_the_focus_to_open_image_after_a_box_that_was_the_active_window(eq_screen, flow,
                                                                                               monkeypatch, dialogs,
                                                                                               check):
-    # (2026-11-16, round 10, measured with the real message box of Qt, offscreen: the box is the active window while
+    # (measured with the real message box of Qt, offscreen: the box is the active window while
     # it shows. After Yes, Remove image hid while the tracer was not the active window, so Qt did not move the focus
     # from it, and the tracer kept the hidden Remove image as its control with the focus. When the tracer was the
     # active window again, Qt gave the focus to Guide (Space then starts the Guide). The stand-in of the tests left
@@ -3970,8 +3963,8 @@ def test_remove_image_yes_gives_the_focus_to_open_image_after_a_box_that_was_the
 
 def test_each_message_box_of_the_tracer_has_the_tracer_as_its_parent(eq_screen, dialogs, monkeypatch, tmp_path,
                                                                      check):
-    # (2026-11-16, the verifier of round 11: box() replaced the calls of QMessageBox, which gave the tracer as the
-    # parent. No test found a box with no parent: a box of Qt with no parent shows at the middle of the screen, not
+    # (box() replaced the calls of QMessageBox, which gave the tracer as the
+    # parent: a box of Qt with no parent shows at the middle of the screen, not
     # over the tracer)
     from PySide6.QtWidgets import QMessageBox
     page = eq_screen.page

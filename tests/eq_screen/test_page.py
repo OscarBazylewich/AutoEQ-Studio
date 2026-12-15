@@ -1,12 +1,11 @@
 """Make an EQ's page as a whole (ui\\eq_page.py): the online database lists loaded as it opens, the dark theme and
-back (the graph follows), and its keys: "/" opens Find…, a picture pasted opens the tracer with it. Moved from
-eq_checks.py's review_checks and review_low_checks, on a page opened as the old checks opened it (the eq_screen
-fixture), offline: the lists are the saved ones (tests\\fixtures\\db).
+back (the graph follows), and its keys: "/" opens Find…, a picture pasted opens the tracer with it. On a page opened
+by the eq_screen fixture, offline: the lists are the saved ones (tests\\fixtures\\db).
 
-And its Windows 11 look (the restyle's stage 2, 2026-10-23): the page as wide as the window and no wider (at the
+And its Windows 11 look: the page as wide as the window and no wider (at the
 window's own size and its narrowest: a long title, long names, two runs this session, the values under the pointer),
-Windows 11's symbols beside the main actions' words, what was just done in the window's message line with Undo (the
-notice card that moved the page went, 2026-10-27), "yours" and the graph's legend in colours that read 4.5:1, a long
+Windows 11's symbols beside the main actions' words, what was just done in the window's message line with Undo (no
+notice card that moves the page), "yours" and the graph's legend in colours that read 4.5:1, a long
 name ending in "…" and an empty note taking no room, the graph card's title in line with the cards' titles under it,
 and a theme change while the page is still opening."""
 import json
@@ -17,9 +16,9 @@ from helpers import qt
 # a name too long for any drop-down's room (squig.link's are often long)
 LONG = ("Moondrop Blessing 3 (Dusk edition) (Sample 2) (Final E tips, shallow fit, left and right averaged) "
         "(IEC 711 coupler, GRAS RA0045)")
-# (px: the main window's smallest width with Make an EQ shown, measured 2026-11-17 at 100 % scale in the window
-# itself, where the page is as wide as the window; 965, the window's smallest width when this test was written,
-# 2026-10-23: its top bar's width then; and the window's own size)
+# (px: the main window's smallest width with Make an EQ shown, measured at 100 % scale in the window
+# itself, where the page is as wide as the window; 965, the window's smallest width when this test was written:
+# its top bar's width then; and the window's own size)
 WIDTHS = (841, 965, 1040)
 
 
@@ -74,7 +73,7 @@ def test_slash_and_pasted_picture(eq_screen, check):
 def test_as_wide_as_the_window(eq_screen, check):
     # (at Windows 11's sizes the page was wider than the window at its own size, 1040, so every card was cut on the
     # right and the window scrolled sideways: the graph's title on one line and Runs this session as wide as its
-    # longest run made it so, 2026-10-23. Here both made as long as they get, with the values under the pointer)
+    # longest run made it so. Here both made as long as they get, with the values under the pointer)
     page = eq_screen.page
     area = _scroll_area(page)
     size, kept = page.size(), (list(page.session_runs), page.run_result, page.sel)
@@ -122,7 +121,7 @@ def test_symbols_beside_the_main_actions(eq_screen, check):
             "Save filters": named(page.result_box, "Save filters"),
             "Use on device": page.use_btn, "Copy": named(page.result_box, "Copy"),
             "Keep to compare": named(page.result_box, "Keep to compare"), "Add filter": named(page.result_box, "Add filter"),
-            # (2026-10-23, the restyle's checkers: the only button opening a folder without Windows' folder symbol)
+            # (once the only button opening a folder without Windows' folder symbol)
             "Open the Saved EQs folder": named(page.result_box, "Open the Saved EQs folder")}
     missing = sorted(k for k, b in want.items() if b is None or b.icon().isNull())
     old = sorted(b.text() for b in page.findChildren(QPushButton) if b.text().startswith(("✎", "📌", "+ Add filter")))
@@ -132,8 +131,8 @@ def test_symbols_beside_the_main_actions(eq_screen, check):
 
 
 def test_done_with_undo_in_the_message_line(eq_screen, check):
-    # (2026-10-27, UI-RULES 24: the notice card between Measurement and EQ method moved the page as it came and went;
-    # what was done goes to the window's message line now, with Undo beside it)
+    # (UI-RULES 24: a notice card between Measurement and EQ method moved the page as it came and went;
+    # what was done goes to the window's message line, with Undo beside it)
     page = eq_screen.page
     put_back = []
     page.notify("Moved it.", lambda: put_back.append(True))
@@ -181,7 +180,7 @@ def test_yours_and_the_legend_read_well(eq_screen, check):
 
 
 def test_default_says_how_it_was_set(eq_screen, check):
-    # (the user, 2026-12-06: the list About these settings went. How a default value was set is the tooltip of its
+    # (the user decided: no list About these settings. How a default value was set is the tooltip of its
     # “default”; a value of yours keeps “Click to revert to default”, and a value with no note the general line)
     page = eq_screen.page
     st = page.settings
@@ -236,8 +235,8 @@ def test_long_names_and_empty_notes(eq_screen, check):
 
 
 def test_empty_target_and_measurement_say_it_in_their_boxes(eq_screen, check):
-    # (the owner, 2026-11-29: the empty Target and Measurement boxes show a gray placeholder, and the gray lines under
-    # them went. Qt widens a drop-down for its placeholder: at the smallest width the page then scrolled sideways)
+    # (the user decided: the empty Target and Measurement boxes show a gray placeholder, and no gray lines under
+    # them. Qt widens a drop-down for its placeholder: at the smallest width the page then scrolled sideways)
     page = eq_screen.page
     kept, size = page.inputs, page.size()
     area = _scroll_area(page)
@@ -277,7 +276,7 @@ def test_empty_target_and_measurement_say_it_in_their_boxes(eq_screen, check):
 
 
 def test_long_choice_of_any_drop_down_ends_in_dots(eq_screen, check):
-    # (2026-11-10, the user's picture: Your EQ app showed "HiBy Music (and HiBy devices)  ·  Android, iOS, D", cut
+    # (Your EQ app showed "HiBy Music (and HiBy devices)  ·  Android, iOS, D", cut
     # off: only the lists of names ended in "…")
     combo = eq_screen.page.app_combo
     was = combo.currentIndex()
@@ -298,9 +297,9 @@ def test_long_choice_of_any_drop_down_ends_in_dots(eq_screen, check):
 
 
 def test_your_eq_app_placeholder(eq_screen, check):
-    # (the control audit, 2026-11-27, 2-3: "Select your EQ app" was the list's first row, a choice that did what "Not
+    # ("Select your EQ app" was the list's first row, a choice that did what "Not
     # in the list, or not sure" does; now the box's gray placeholder while no app is chosen. That row is "Other
-    # parametric EQ, or not sure" since 2026-12-05, the first of the entries for an EQ that isn't listed)
+    # parametric EQ, or not sure", the first of the entries for an EQ that isn't listed)
     page = eq_screen.page
     combo, was = page.app_combo, page.S.get("eq_app") or ""
     rows = [combo.itemText(k) for k in range(combo.count())]
@@ -335,7 +334,7 @@ def test_your_eq_app_placeholder(eq_screen, check):
 
 
 def test_a_changed_from_box_says_custom(eq_screen, check):
-    # (the user, 2026-12-06: Fit range's "from" changed to 60 Hz and the range still said "default": only its "to"
+    # (Fit range's "from" changed to 60 Hz and the range still said "default": only its "to"
     # is an automatic setting. The same for Filters from and Q from under Limits)
     page = eq_screen.page
     st = page.settings
@@ -376,7 +375,7 @@ def test_a_changed_from_box_says_custom(eq_screen, check):
 
 
 def test_a_value_set_back_to_its_default_is_default_again(eq_screen, check):
-    # (the user, 2026-12-06: Best result changed to Lowest error and back to Fewest filters for the same sound still
+    # (Best result changed to Lowest error and back to Fewest filters for the same sound still
     # said "custom ↺"; the same for the other values that the automatic settings fill in)
     page = eq_screen.page
     st = page.settings
@@ -416,7 +415,7 @@ def test_no_automatic_settings_tick_box(eq_screen, check):
 
 
 def test_graph_card_title_lined_up_with_the_cards(eq_screen, check):
-    # (2026-10-23, the restyle's recheck: the graph card, a card frame, kept Qt's own 9 px layout margin on top of its
+    # (the graph card, a card frame, kept Qt's own 9 px layout margin on top of its
     # padding, so its title started 5 px further in than the cards' titles under it: x 36 on the page against 32)
     from PySide6.QtCore import QPoint, QRect
     from ui import theme_sheet
@@ -438,7 +437,7 @@ def test_graph_card_title_lined_up_with_the_cards(eq_screen, check):
 def test_theme_changed_while_opening(eq_screen, check):
     # (Windows switched light or dark while the EQ part was still loading: the page's colours, drawn again, reached
     # for the graph before it was there, "no attribute 'plot'", and the theme stopped there: the other screens' own
-    # colours, the symbols, weren't drawn again. Found and fixed with the restyle, 2026-10-23)
+    # colours, the symbols, weren't drawn again)
     from ui.eq_page import EqPage
     qapp = eq_screen.qapp
     opening = EqPage(eq_screen.sw, lambda *a, **k: None)  # (made, not started: still "Opening Make an EQ…")
@@ -456,7 +455,7 @@ def test_theme_changed_while_opening(eq_screen, check):
 
 
 def test_target_and_measurement_end_at_one_x(eq_screen, check):
-    # (a code review, 2026-11-10: the Target's drop-down ended 105 px before the Measurement's, as the Target's row
+    # (the Target's drop-down ended 105 px before the Measurement's, as the Target's row
     # has Adjust… after Add…; now the Measurement's row keeps that room, and their buttons line up too)
     from PySide6.QtCore import QPoint
     page = eq_screen.page
@@ -476,7 +475,7 @@ def test_target_and_measurement_end_at_one_x(eq_screen, check):
 
 
 def test_settings_to_try_with_no_curves(eq_screen, check):
-    # (a code review, 2026-11-10: with no measurement (no curves) Settings to try had no value: the line was filled
+    # (with no measurement (no curves) Settings to try had no value: the line was filled
     # only after the curves' analysis. Now it says what a run with the settings as they are tries)
     page = eq_screen.page
     kept = (page.estimate.text(), page.estimate.toolTip())
@@ -527,7 +526,7 @@ def test_empty_graph_has_its_axes_and_one_gray_line(eq_screen, check):
 
 
 def test_history_line_says_once_or_n_times(eq_screen, check):
-    # (the text survey, 2026-11-23: the line below Measurement counts the EQs as "once" or "n times")
+    # (the line below Measurement counts the EQs as "once" or "n times")
     import time
 
     from ui.history_window import day_of
@@ -552,7 +551,7 @@ def test_history_line_says_once_or_n_times(eq_screen, check):
 
 
 def test_calculate_with_no_curves_says_the_cause(eq_screen, dialogs, check):
-    # (the text survey, 2026-11-23: with files in the app whose curves failed, Calculate told to add a target and a
+    # (with files in the app whose curves failed, Calculate told to add a target and a
     # measurement. Now it names the line below the EQ graph, which has the cause)
     import paths
     page = eq_screen.page
@@ -586,7 +585,7 @@ def test_calculate_with_no_curves_says_the_cause(eq_screen, dialogs, check):
 
 
 def test_a_failed_calculation_names_the_log(eq_screen, dialogs, monkeypatch, check):
-    # (the text survey, 2026-11-23: a calculation that failed with no message of its own names the app's log)
+    # (a calculation that failed with no message of its own names the app's log)
     import paths
     page = eq_screen.page
     real = page.svc.call
@@ -604,7 +603,7 @@ def test_a_failed_calculation_names_the_log(eq_screen, dialogs, monkeypatch, che
 
 
 def test_start_from_with_no_profile(eq_screen, dialogs, check):
-    # (the text survey, 2026-11-23: each note of Start from is whole, no sentence is added to it; with no profile,
+    # (each note of Start from is whole, no sentence is added to it; with no profile,
     # the bubble at Start has the first 2 sentences of the note)
     page = eq_screen.page
     box = page.hand_source
@@ -621,7 +620,7 @@ def test_start_from_with_no_profile(eq_screen, dialogs, check):
         n = len(dialogs.asked)
         page.start_from_source()
         found["start"] = dialogs.asked[n:]
-        # (2026-11-24: the words for a profile said "then use Use on device": the same word 2 times)
+        # (the words for a profile said "then use Use on device": the same word 2 times)
         box.addItem("Made up for the test", "profile:made up for the test")
         box.setCurrentIndex(box.findData("profile:made up for the test"))
         found["a profile"] = page.hand_src_note.text()
@@ -642,7 +641,7 @@ def test_start_from_with_no_profile(eq_screen, dialogs, check):
 
 
 def test_your_eq_app_shows_one_line_of_limits(eq_screen, check):
-    # (the text survey, 2026-11-23: the ⓘ of Your EQ app shows the app's one line of limits, with no steps to load
+    # (the ⓘ of Your EQ app shows the app's one line of limits, with no steps to load
     # the EQ. For an app with "approx" the sentence about band shapes that are not published follows the line. The
     # line and the sentence have no period of their own: each gets one only when more words follow it)
     import html
@@ -655,7 +654,7 @@ def test_your_eq_app_shows_one_line_of_limits(eq_screen, check):
         page = SimpleNamespace(eq_app=lambda key: dict(app, layout="its own"),
                                S={"eq_app": "k", "best_fit": {"layout": layout}})
         return html.unescape(words(page, "k"))
-    # (no words about a layout of your own since 2026-12-05: Your EQ app is the one control of the layout, and a
+    # (no words about a layout of your own: Your EQ app is the one control of the layout, and a
     # stale layout loads as the app's own, eq.settings.app_sets_layout)
     found = {"alone": note({"note": "10 fixed bands"}, "its own"),
              "shapes": note({"note": "10 fixed bands", "approx": True}, "its own"),
@@ -686,7 +685,7 @@ def test_your_eq_app_shows_one_line_of_limits(eq_screen, check):
           and set(with_shapes) | {page.S.get("eq_app")} >= {"apple_music", "boom3d", "foobar2000", "fxsound",
                                                              "soundcore", "spotify"}
           and len(with_shapes) <= 6
-          # (2026-11-24: FxSound has only these five band counts, and the app now tries them: eq_apps.py)
+          # (FxSound has only these five band counts, and the app tries them: eq_apps.py)
           and line == {"fxsound": "5, 10, 15, 20, or 31 fixed bands · ±12 dB (1 dB steps) · shared Q. " + shapes,
                        "poweramp": "5–32 bands · ±15 dB · Q 0.1–12", "apo": "No limits",
                        "rockbox": "Up to 8 peaking + low/high shelf · 20 Hz–22.04 kHz · ±24 dB · Q 0.1–6.4"},
@@ -694,7 +693,7 @@ def test_your_eq_app_shows_one_line_of_limits(eq_screen, check):
 
 
 def test_other_measurements_has_no_tooltip(eq_screen, check):
-    # (the text survey, 2026-11-23: the tooltip of this button went; the name of the button tells its function)
+    # (this button has no tooltip; the name of the button tells its function)
     from PySide6.QtWidgets import QPushButton
     page = eq_screen.page
     tips = [b.toolTip() for b in page.findChildren(QPushButton) if b.text() == "Other measurements of this model…"]
@@ -702,7 +701,7 @@ def test_other_measurements_has_no_tooltip(eq_screen, check):
 
 
 def test_add_names_a_file_with_too_few_points_once(eq_screen, dialogs, tmp_path, check):
-    # (2026-11-24: "Couldn't add My curve.txt: My curve.txt: only 3 …": the name of the file was there twice)
+    # ("Couldn't add My curve.txt: My curve.txt: only 3 …": the name of the file was there twice)
     from eq import inputs
     page = eq_screen.page
     short = "\n".join(f"{hz} 0.0" for hz in (100, 1000, 10000))

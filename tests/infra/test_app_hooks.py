@@ -1,6 +1,6 @@
 """The four small app changes the tests rely on: the tests' cap on worker processes, a window's
 Online/Offline listener let go once the window is gone, the checkbox tick picture written whole, and no crash box
-for the tests' copies of the app. Each is invisible to users (the old checks and the snapshot prove that)."""
+for the tests' copies of the app. Each is invisible to users."""
 import os
 import time
 
@@ -58,8 +58,8 @@ def test_dead_windows_listener_let_go(qapp, monkeypatch, check):
 
 
 def test_tick_written_whole(check):
-    # (since 2026-10-23 the stylesheet's pictures are six, each named by its colour: the tick, three chevrons (down,
-    # up, and right: a closed fold's and a submenu's, since the checkers' findings), the accent's two bars)
+    # (the stylesheet's pictures are six, each named by its colour: the tick, three chevrons (down,
+    # up, and right: a closed fold's and a submenu's), the accent's two bars)
     code = ("import glob, json, os, sys, tempfile; sys.path.insert(0, sys.argv[1])\n"
             "from PySide6.QtWidgets import QApplication\n"
             "from PySide6.QtGui import QImage\n"

@@ -1,7 +1,7 @@
 """The launcher the installer starts the app with (app\\tools\\brand_exe.py, through
 make_installer.launcher): named AutoEQ Studio with the app's version (Task Manager's Startup apps said "Python"),
 Python's signature taken off rather than left broken, and it still runs Python (beside Python's DLLs, its library
-found through PYTHONHOME). Made in the test folder. Moved from selftest.py's launcher_checks."""
+found through PYTHONHOME). Made in the test folder."""
 import os
 import shutil
 import struct
@@ -48,7 +48,7 @@ def test_launcher_named_unsigned_and_runs_python(qapp, tmp_path, check):
     said = os.path.join(folder, "ran.txt")
     # (without PYTHONFAULTHANDLER, which run_tests.py and GitHub's run set to report a crash: the launcher is a
     # pythonw, a program without a console, so it has nowhere to write one, and Python then refuses to start at all,
-    # silently, with exit code 1. The app's own start never has it set, nor had the old self-test's run of it)
+    # silently, with exit code 1. The app's own start never has it set)
     run = subprocess.run([exe, "-c", f"open(r'{said}', 'w').write('ran')"],
                          env=session.child_env(PYTHONHOME=sys.base_prefix, PYTHONFAULTHANDLER=None),
                          timeout=qt.time_limit(60))

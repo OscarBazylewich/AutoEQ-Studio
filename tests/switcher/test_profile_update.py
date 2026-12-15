@@ -1,7 +1,7 @@
-"""A profile's EQ updated in place (switcher\\core.py's update_profile, 2026-10-26: Make an EQ's EQ by hand, begun from
+"""A profile's EQ updated in place (switcher\\core.py's update_profile: Make an EQ's EQ by hand, begun from
 a profile, put back into it with Use on device › Update): its file holds the new EQ, while its name, its file's name,
 the devices that have it and the one it's switched on for stay, so they hear the change at once; a file that isn't an
-EQ, or a profile that's gone, changes nothing. Since 2026-11-10 any result of Make an EQ can update a profile you have
+EQ, or a profile that's gone, changes nothing. Any result of Make an EQ can update a profile you have
 (Use on device › Update a profile): the update gives back what its Undo needs, and restore_profile puts the profile's
 file back byte for byte with its old record (or says the profile was deleted, or that its file changed since, and
 changes nothing); a profile whose file is gone gets it again (and Undo removes it); a source sets the profile's From.
@@ -268,7 +268,7 @@ def _counted_names(monkeypatch):
 
 
 def test_a_long_name_two_times_gives_two_files(sw, check, monkeypatch):
-    # (2026-11-11: with a name of 77 characters or more and its file there, safe_name("<name> 2", 80) cut the number
+    # (with a name of 77 characters or more and its file there, safe_name("<name> 2", 80) cut the number
     # off, so each try gave the same file name and import_profile never ended: a second Use on device stopped
     # the window)
     calls, seen = _counted_names(monkeypatch), {}
@@ -288,12 +288,12 @@ def test_a_long_name_two_times_gives_two_files(sw, check, monkeypatch):
           all(len(set(f)) == 2 and all(x.endswith(".txt") and len(x) <= 84 and os.path.isfile(os.path.join(
               sw.apo.profiles, x)) for x in f) for f in seen.values())
           and all(re.search(r" \(2\)( \d)?\.txt$", f[1]) for f in seen.values()), seen)
-    # (since 2026-11-11 the " (2)" of the second name stays after the cut, and a number follows it when the cut
-    # names are the same: before, the cut took "(2)" away, so the 80 got " 2" or " 3")
+    # (the " (2)" of the second name stays after the cut, and a number follows it when the cut
+    # names are the same: the cut once took "(2)" away, so the 80 got " 2" or " 3")
 
 
 def test_long_names_with_a_period_give_short_files_that_keep_their_start(sw, check):
-    # (2026-11-11: textfile.safe_name kept the text after the last period as an extension, so these files had
+    # (textfile.safe_name kept the text after the last period as an extension, so these files had
     # 179 to 208 characters or lost the middle of the name)
     names = ["Sennheiser HD 600 Harman in-ear v2.1 - best fit 10 filters and more words for the length",
              "abcdefghij.klmnopqrst " * 5, "W" * 77 + "A (2)", LONG[:77]]
@@ -311,7 +311,7 @@ def test_long_names_with_a_period_give_short_files_that_keep_their_start(sw, che
 
 
 def test_a_profile_file_is_cut_as_one_name_and_keeps_a_number_of_two_digits(sw, check):
-    # (2026-11-12: no check had a period near the end of a long name, or a number of two digits after the cut)
+    # (a period near the end of a long name, and a number of two digits after the cut)
     name = "y" * 100 + " HD 600 Mk.II"
     pid = sw.import_profile(_write(os.path.join(sw.top, "In.txt"), NEW), name)
     first = sw.profiles()[pid]["file"]

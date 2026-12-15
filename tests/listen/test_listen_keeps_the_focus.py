@@ -1,37 +1,37 @@
-"""Listen's card keeps the focus on the parts that it makes again (ui\\listen.py's render_versions and render_pins;
-found by the verifier of the Tab sequence, 2026-11-16). A key or a click on a version's button, on Graph or ✕ of an
+"""Listen's card keeps the focus on the parts that it makes again (ui\\listen.py's render_versions and
+render_pins). A key or a click on a version's button, on Graph or ✕ of an
 EQ to compare, or a new name in its name box made those controls again. The control with the focus was taken out
 with it, and Qt gave the focus to the next control of the page: Ears, where the next Space opened its list, or The
 selected EQ, where the next Space added an EQ; Tab after a new name went past Graph and ✕ of each row.
 Now the focus goes to the control that takes its place: the button of the same version (of the version selected,
 when a key selects one), the same control of the row now in that place (else of the last row), and The selected EQ
 when the list is empty (UI-RULES 30).
-Two more parts of the card (2026-11-17):
+More parts of the card:
 - Show the names goes out of view when it is used. With the focus, it gave the focus to the next control of the
-  page, where the next Space opened a list. Since 2026-12-04 the buttons of the blind test: each one that goes out
+  page, where the next Space opened a list. The same for the buttons of the blind test: each one that goes out
   of view gives the focus to the one that comes in its place, in the same row.
 - A mouse click after a new name in a name box did nothing: the click took the focus from the box, the new name
   made the rows and the versions' buttons again, and the click went to a removed control. Now the app only records
   the name while a mouse button is down, and shows it on the card when the button is up.
 - A click or a drag in the name box of a different row after a new name put the caret at the end of that name with
   nothing selected: the rows were made again after the click. Now the rows stay, and only their names change.
-Enter after a new name in a name box (2026-11-22) made the rows again, as a calculation that ended did. The new name
+Enter after a new name in a name box made the rows again, as a calculation that ended did. The new name
 box of that row had its caret at the end of the name with nothing selected, and the next letter went there. A new
 box now gets the caret and the selection of the box that it replaces, when it has the same text. When the app records
 the name differently (no space at its two ends, one space for each group of spaces, 80 characters at most), the caret
 stays at the end of the name: a position counted again went between the two halves of an emoji (2 positions in a
 name box), and the next letter took the emoji out of the name.
-A name box shows the recorded name (2026-11-22). After Enter, or when the focus went to a different control, the
+A name box shows the recorded name. After Enter, or when the focus went to a different control, the
 box kept text that the name did not have: a space at one end, the letters after 80 characters, or no text when
 the person removed the name. Now the box shows the recorded name then. While the person uses a different
 program, the box with the focus keeps its text: the person can get a name from that program. Back from that
 program, Tab or a click with no new letter shows the recorded name too (Qt told the end of the edit only when the
 program changed). The recorded name goes into the box as an edit: Ctrl+Z gives the typed text again.
-A new name keeps its name box (2026-11-22). Enter after a new name, Tab, and a change to a different program made
-the rows again, as a mouse click did before 2026-11-17. After Enter, the name box was a new control: Ctrl+Z did
+A new name keeps its name box. Enter after a new name, Tab, and a change to a different program made
+the rows again, as a mouse click once did. After Enter, the name box was a new control: Ctrl+Z did
 not take the typed letters out again, and a name wider than its box moved under the caret. A space typed before
 a change to a different program went out of the box. Now the rows stay, and only the names on the card change.
-A calculation that ends keeps the rows (2026-11-22): the list is the same. The rows were made again, and a person
+A calculation that ends keeps the rows: the list is the same. The rows were made again, and a person
 who typed in a name box then got a new box: the half-typed name was recorded, a space at its end went out of the
 box, a box with no text got the recorded name again, and Ctrl+Z did nothing. Now the rows are made again only when
 the list has different EQs (one added or removed, Graph, another IEM).
@@ -144,10 +144,10 @@ def test_the_versions_keep_the_focus(eq_screen, listen, check):
           "that version's button, and selects no other version (the focus went to Ears)",
           last[:3] == (True, False, "sel") and f is _at(_versions(lis), 3) and not f.isChecked()
           and lis.active == "sel", (last, _name(f), lis.active))
-    # (2026-11-22: the control after the versions in sight before the keys below (Same level since 2026-12-04, Ears
-    # before). Tab to a control out of sight moves the page to it, as a scroll area does. With the font Segoe UI and
-    # no Segoe UI Variable, as on GitHub's machine, the click left the versions' buttons at the bottom edge of the
-    # view and Ears 38 px below it: the page moved 88 px at Tab)
+    # (the control after the versions, Same level, in sight before the keys below. Tab to a control out of sight moves
+    # the page to it, as a scroll area does. With the font Segoe UI and no Segoe UI Variable, as on GitHub's machine,
+    # the click left the versions' buttons at the bottom edge of the view and Ears 38 px below it: the page moved 88 px
+    # at Tab)
     page.page_area.ensureWidgetVisible(lis.lm, 0, 120)
     qt.pump(40)
     _click(page, _versions(lis)[0])
@@ -264,7 +264,7 @@ def test_the_eqs_to_compare_keep_the_focus(eq_screen, listen, check):
 
 @pytest.mark.timeout(900)  # (the Best fit run for the result, when this test runs alone)
 def test_the_blind_test_keeps_the_focus_in_its_row(eq_screen, listen, check):
-    # (2026-12-04: Hide the names and Show the names became the buttons of the blind test. Each button that goes out
+    # (the buttons of the blind test: each button that goes out
     # of view with the focus gives it to the button that comes in its place, in the same row)
     page, lis = eq_screen.page, listen()
     bar = page.page_area.verticalScrollBar()
@@ -459,8 +459,7 @@ EMOJI = "\U0001F3A7"  # (headphones: one letter for Python, 2 positions in a nam
 
 def _symbol(text):
     """A symbol to the control with the focus, as one real key event that has the whole symbol as its text (no
-    test opens the emoji panel of Windows; a probe with QTest.keyClicks and an emoji stopped its process,
-    2026-11-22)."""
+    test opens the emoji panel of Windows; a probe with QTest.keyClicks and an emoji stopped its process)."""
     for action in (QTest.KeyAction.Press, QTest.KeyAction.Release):
         QTest.sendKeyEvent(action, QApplication.focusWidget(), Qt.Key_unknown, text, Qt.NoModifier)
     qt.pump(40)

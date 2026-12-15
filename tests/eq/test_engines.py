@@ -3,8 +3,7 @@ a filter's own response against known values (a peak, a low and a high shelf) an
 several widths, Best
 fit on fixed bands and on a device's layout, the number of fits its progress says, the fits
 counted and grown, split filters merged, the starting points, a failed fit stopping the others, the queue's errors, one V8 kept per thread, absurd curves, a shelf's Q,
-and the pick and the ear error. Moved from eq_checks.py's module_checks (and grow_checks and
-review2_maths_checks, which it ran); the known values added after the tests' verification.
+and the pick and the ear error.
 
 The curves are the sample target and device (the sample_curves fixture: those files by name). Best fit's runs on a
 device start a pool of worker processes, as the app's runs do (AUTOEQSTUDIO_MAX_WORKERS caps
@@ -20,15 +19,14 @@ from helpers import qt
 from helpers.checks import raises
 
 def fit_settings():
-    """Best fit's settings the fits are counted on: 2 filter counts x 2 boosts x 2 Q limits (eq_checks.py lines
-    309-310)."""
+    """Best fit's settings the fits are counted on: 2 filter counts x 2 boosts x 2 Q limits."""
     # (one penalty, as the automatic settings set it for such a run: no setting takes it since 1.7.16)
     return dict(settings.with_auto({"best_fit": {"filter_counts": [4, 6], "gain_max": [6, 9], "q_max": [2, 3]}})
                 ["best_fit"], build="scratch", fight_penalty=[0.01])
 
 
 # ---------------------------------------------------------------- a filter's own response, against known values
-# (added 2026-10-22 after the tests' verification, V2: every other check compares filters with filters, so a mistake
+# (every other check compares filters with filters, so a mistake
 # in the formula itself, engines.biquad, would show only by luck: every filter at half its gain failed one check of
 # 311, about something else. Known values instead: a peaking filter gives exactly its gain at its own frequency, and a
 # shelf its whole gain far on its side, half of it at its own frequency and nothing far on the other side.)
@@ -78,7 +76,7 @@ def cookbook_db(ftype, freqs, f0, gain, q):
 
 
 def test_filter_widths_match_the_textbook(eq_cfg, check):
-    # (added 2026-10-22 after the fix-ups' recheck: the known values above can't see a filter's width, its Q: at a
+    # (the known values above can't see a filter's width, its Q: at a
     # peak's own frequency and at a shelf's middle and far ends every Q gives the same answer, so a filter made twice as
     # wide passed the whole suite. Off the centre the width shows: a filter of the wrong width is off by 1.5 dB or more
     # there, while the app's digital filter stays within 0.02 dB of the textbook's analog curve up to 2 kHz at 48 kHz.)
@@ -106,7 +104,7 @@ def test_fixed_bands(lay, sample_curves, check):
                                                   and abs(f["gain"] * 2 - round(f["gain"] * 2)) < 1e-9 for f in fl), fl)
 
 
-# (FxSound: every band count is fitted in a run, with no setting for the counts; the user, 2026-11-24)
+# (FxSound: every band count is fitted in a run, with no setting for the counts; the user decided this)
 FX = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "best_fit": {"layout": "app:fxsound"}})
 
 
@@ -235,7 +233,7 @@ def test_starting_points_spread(sample_curves, monkeypatch, check):
 def test_failed_fit_stops_the_others(monkeypatch, check):
     # a task that fails stops the rest (they ran to the end before the error showed). Each of the others sleeps
     # time_limit(1), 1 s at the usual pace, and the limit is time_limit(2.5): on a busy PC both get longer together,
-    # so all four left running to the end (4 naps) still go past the limit, as in the old check.
+    # so all four left running to the end (4 naps) still go past the limit.
     monkeypatch.setitem(engines._stopping, "on", False)  # (the stop below sets it: put back as it was after the test)
     nap = qt.time_limit(1)
 
@@ -261,7 +259,7 @@ def test_queue_errors_hidden_only_while_stopping(monkeypatch, check):
     engines._quiet_feeder_error(OSError("pipe"), None)
     monkeypatch.setitem(engines._stopping, "on", True)
     engines._quiet_feeder_error(OSError("pipe"), None)
-    monkeypatch.undo()  # (the real one and "not stopping" back, as the old check's finally did)
+    monkeypatch.undo()  # (the real one and "not stopping" back)
     check("runs: a queue's error goes to the log unless workers are being stopped", len(seen_err) == 1, seen_err)
 
 
@@ -310,7 +308,7 @@ def test_previews_one_v8_per_thread(sample_curves, eq_cfg, monkeypatch, check):
     check("previews: one V8 per thread for the same settings", len(made) == 1 and prev[0] == prev[2], len(made))
 
 
-# ---------------------------------------------------------------- review 2's fixes in Best fit's maths
+# ---------------------------------------------------------------- faults fixed in Best fit's maths
 def test_shelf_q_within_the_apps(check):
     check("best fit: a shelf's Q stays within the EQ app's (0.5-6 took shelves at 0.44), AutoEq's 0.4-0.7 otherwise",
           engines.shelf_q({"q_min": 0.5, "q_max": 6}) == (0.5, 0.7) and engines.shelf_q({"q_min": 0.18, "q_max": 6})

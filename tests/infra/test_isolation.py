@@ -234,8 +234,7 @@ def _iscc_places():
 
 
 def test_iscc_looked_for_in_the_real_places(check):
-    # (the first place is the install for the user only, under the real LOCALAPPDATA, as on this PC: a test of that
-    # place alone gave the same check, and went in the test audit of 2026-11-25)
+    # (the first place is the install for the user only, under the real LOCALAPPDATA, as on this PC)
     expected = next((p for p in _iscc_places() if os.path.isfile(p)), None)
     found = capabilities.iscc_path()
     check("isolation: capabilities.iscc_path() looks for Inno Setup in the real LOCALAPPDATA and Program Files, not "

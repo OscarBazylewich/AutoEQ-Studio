@@ -2,8 +2,7 @@
 files hold none of the user's files and every module of the app, and the program loads from that copy (its data
 beside it, your files in Documents\\AutoEQ Studio, a stand-in here); its own Python holds what the app needs (Python,
 its launcher named AutoEQ Studio, Qt's widgets, numpy, SciPy, the sound card's library) and not pip, Qt's QML or the
-tools for working on the app (pytest, Ruff). Moved from selftest.py's zip_checks; until 2026-11-30 these lists also
-made zips of the program (make_share_zip.py)."""
+tools for working on the app (pytest, Ruff)."""
 import os
 import shutil
 
@@ -82,7 +81,7 @@ def test_the_installers_own_python(qapp, check):
                                    "/PySide6/QtWidgets.pyd", "/numpy/__init__.py", "/scipy/__init__.py",
                                    "libportaudio64bit.dll"))
           and not any("/site-packages/pip/" in a or "/PySide6/qml/" in a for a in rt), len(rt))
-    # (the consolidation, 2026-10-22: pytest is installed in .venv for the tests now; the runtime leaves it out,
+    # (pytest is installed in .venv for the tests; the runtime leaves it out,
     # with everything else only working on the app needs: make_installer.development_files)
     dev = sorted({top for top in (a.split("/site-packages/", 1)[1].split("/", 1)[0] for a in rt
                                   if "/site-packages/" in a) if _development(top)})

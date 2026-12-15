@@ -1,7 +1,7 @@
 """Does the EQ apply? (switcher\\check.py): Equalizer APO's Benchmark output read (the files it loads, the sections
 that match the device) and said in plain words for each case, and, without APO's Benchmark tool, said so. APO's real
 Benchmark.exe is never run: the stand-in APO folder here has no program folder, so check.run stops before starting
-anything (and a stand-in for its subprocess makes sure). Moved from selftest.py's benchmark_checks."""
+anything (and a stand-in for its subprocess makes sure)."""
 import os
 import types
 
@@ -13,7 +13,7 @@ from switcher.apo import Apo
 
 @pytest.fixture(scope="module")
 def bench(tmp_path_factory):
-    """benchmark_checks' start (selftest.py lines 636-648): a stand-in APO config folder (no program folder), the
+    """The start: a stand-in APO config folder (no program folder), the
     places of AutoEQ Studio's switcher.txt, a profile "My IEM.txt" (never written: the "missing" case needs it
     missing) and Loudness.txt, six lines as Benchmark -v writes them, and what parse() read in them."""
     top = str(tmp_path_factory.mktemp("bench-top"))
@@ -58,8 +58,8 @@ def test_said_plainly(bench, check):
 
 
 def test_sentences_without_a_full_stop_joined(bench, check):
-    # (the owner's words of the text survey, 2026-11-24, end some sentences without a full stop: between two
-    # sentences one is put, so that the next does not run on; the last keeps the owner's end)
+    # (the user's words end some sentences without a full stop: between two
+    # sentences one is put, so that the next does not run on; the last keeps the user's end)
     apo, eq, found = bench.apo, bench.eq, bench.found
     no_section = c.explain(apo, {"loaded": [apo.config_txt, bench.ours, bench.other], "matched": []}, "My IEM", eq,
                            apo_on_device=False)[1]
@@ -77,7 +77,7 @@ def test_sentences_without_a_full_stop_joined(bench, check):
 
 
 def test_the_card_says_apo_is_not_installed(bench, check):
-    # (the owner, 2026-11-25: Devices' card of a device without APO says so in its own warning bar, so its line
+    # (the user decided: Devices' card of a device without APO says so in its own warning bar, so its line
     # leaves that sentence out (said_on_card) and keeps every other finding; ok is then the configuration's own.
     # Without said_on_card the answer is all of it, as Check again's message box shows it)
     apo, eq, found = bench.apo, bench.eq, bench.found

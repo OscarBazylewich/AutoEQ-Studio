@@ -1,4 +1,4 @@
-"""Make an EQ's code loaded ahead, off the window's thread (ui\\preload.py, 2026-10-24), and PySide6's check of every
+"""Make an EQ's code loaded ahead, off the window's thread (ui\\preload.py), and PySide6's check of every
 module's source skipped (ui\\__init__.py). Each runs in a Python of its own: this test process stays free of the EQ
 part (the window's tests count on it), and what a Python has loaded is what's checked.
 

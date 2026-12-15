@@ -1,4 +1,4 @@
-"""The focus frame (ui\\focus_frame.py; the user's decision, 2026-11-16: no button showed clearly that it has the
+"""The focus frame (ui\\focus_frame.py; the user's decision: no button showed clearly that it has the
 focus): a frame round the control with the focus, only while the keyboard is in use. Real keys and clicks (QTest, on
 the window's native part, as Windows sends them) on a window made as the app's (a button on the window, a scroll area
 with a card of controls, a list with a button in each row), light and dark, and what shows is read from the pixels
@@ -700,7 +700,7 @@ def test_no_control_changes(seen, check):
 
 
 def test_a_tab_with_no_padding_at_its_sides(seen, check):
-    # (2026-11-17: the tabs of a card, as Automatic and Manual, have no padding at their sides, so that their
+    # (the tabs of a card, as Automatic and Manual, have no padding at their sides, so that their
     # words start at the left edge of the labels under them. With the frame 3 px out, its lines touched the words)
     tabs, err = _both(seen, "tabs with no padding at their sides")
     far = {"out": [8, 3, 8, 3], "lines": True, "pixels between the lines and the tab": 10,

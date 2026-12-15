@@ -1,5 +1,5 @@
 """EQ files (switcher\\eqfile.py): what a profile's EQ file holds (the filters switched on, the pre-amp, a GraphicEQ),
-which files are refused, and a profile's name from its file's name. Moved from selftest.py's eqfile_checks."""
+which files are refused, and a profile's name from its file's name."""
 from helpers.apo import EARPODS
 from switcher import eqfile
 
@@ -23,7 +23,7 @@ def test_refused(check):
             refused.append(str(e)[:12])
     check("eq files: a Device or Include line, a convolution by a short path, and no EQ at all are refused",
           len(refused) == 5, refused)
-    # was selftest.py:57 (no check() of its own there either: summary() raises NotAnEqFile, failing the test, if a
+    # (no check() of its own: summary() raises NotAnEqFile, failing the test, if a
     # convolution with a full path were refused)
     eqfile.summary("Convolution: C:\\IRs\\room.wav\n")  # (a full path works anywhere: kept)
 

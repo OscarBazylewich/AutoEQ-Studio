@@ -1,7 +1,7 @@
 """Reading and writing the app's files (textfile.py): text in the encodings Windows programs write, decimal commas and
 semicolons in curves, file names Windows accepts (its reserved device names too), a write that fails leaving no
 temporary file behind, a damaged file set aside a second time kept beside the first, and "inside a folder" never
-meaning a folder beside it. Moved from eq_checks.py's module_checks; each works in its own temporary folder."""
+meaning a folder beside it. Each works in its own temporary folder."""
 import os
 
 import textfile
@@ -22,7 +22,7 @@ def test_windows_safe_names(check):
 
 def test_failed_write_leaves_no_temporary_file(tmp_path, check):
     # (a folder where the file should go: the write's last step, the rename, is refused; textfile tries it again for
-    # about a second before giving up. The old check did this in the test copy's data folder)
+    # about a second before giving up)
     data = os.path.join(tmp_path, "data")
     folder_as_file = os.path.join(data, "a folder")
     os.makedirs(folder_as_file, exist_ok=True)
@@ -48,7 +48,7 @@ def _with_period(at, length):
 
 
 def test_long_names_with_a_period_obey_the_limit(check):
-    # (2026-11-11: the text after the last period was kept as the "extension", so a long name with a period gave a
+    # (a fault: the text after the last period was kept as the "extension", so a long name with a period gave a
     # file name of 179 to 208 characters, or lost its middle)
     names = [_with_period(10, 100), _with_period(40, 120), "CON." + (_PAD * 10)[:90],
              "Sennheiser HD 600 Harman in-ear v2.1 - best fit 10 filters and more words for the length"]
@@ -74,7 +74,7 @@ def test_a_cut_name_keeps_its_extension_and_ends_correctly(check):
           mk == ("HD 600 Mk.II " + "y" * 100)[:80], mk)
     spaces = textfile.safe_name("CON" + " " * 200 + "x", max_len=150)
     check("files: a cut that leaves a reserved name gives a safe name", spaces == "_CON", spaces)
-    # (2026-11-12: "HD 600 Mk.II" at the start had no period near the end, so keep_ext had no effect in the check above)
+    # ("HD 600 Mk.II" at the start had no period near the end, so keep_ext had no effect in the check above)
     mk2 = textfile.safe_name("y" * 100 + " HD 600 Mk.II", "EQ", 80, keep_ext=False)
     check("files: keep_ext=False keeps no short text after a period at the end", mk2 == ("y" * 100)[:80], mk2)
     mk3 = textfile.safe_name("y" * 100 + " HD 600 Mk.II", "EQ", 80)
@@ -86,7 +86,7 @@ def test_a_cut_name_keeps_its_extension_and_ends_correctly(check):
 
 
 def test_a_name_of_only_brackets_or_dashes_gets_the_fallback(check):
-    # (2026-11-12: a name of only "(" or "-" characters, longer than the limit, with ".txt", gave ".txt": no name)
+    # (a fault: a name of only "(" or "-" characters, longer than the limit, with ".txt", gave ".txt": no name)
     got = [textfile.safe_name(c * 200 + ".txt", "EQ", 80) for c in "(-"]
     check("files: a cut name of only \"(\" or \"-\" characters keeps its extension after the fallback name",
           got == ["EQ.txt", "EQ.txt"], got)
@@ -126,7 +126,7 @@ def test_second_damaged_copy_kept_beside_the_first(tmp_path, check):
 
 
 def test_inside_a_folder(tmp_path, check):
-    top = str(tmp_path)  # (the old check's top: the test copy's folder; only the paths' text matters here)
+    top = str(tmp_path)  # (only the paths' text matters here)
     check("files: inside a folder, not one beside it with a longer name",
           textfile.inside(os.path.join(top, "inputs", "x"), os.path.join(top, "inputs"))
           and not textfile.inside(os.path.join(top, "inputs2", "x"), os.path.join(top, "inputs"))

@@ -1,11 +1,10 @@
 """Bringing AutoEQ Local's files in, once (eq\\bring_over.py): AutoEQ Local found beside the program, nothing brought
 while AutoEQ Studio's EQ part has settings of its own, its files copied in (the settings last) but not its logs or
 the rig builds' download cache, a file already here kept, and only once; its record of where each file came from
-added to the app's (the app's own kept); and never on a test's data folder alone. Moved from eq_checks.py's
-studio_checks and review_low_checks.
+added to the app's (the app's own kept); and never on a test's data folder alone.
 
-The bring-over looks beside the program's folder for AutoEQ Local, so its three steps run as the old studio part ran
-them: in a copy of the app of their own (in tmp_path, never the session's copy, which must never find an AutoEQ Local
+The bring-over looks beside the program's folder for AutoEQ Local, so its three steps run in a copy of the app of
+their own (in tmp_path, never the session's copy, which must never find an AutoEQ Local
 beside it, and never your Downloads), with a stand-in AutoEQ Local beside that copy, in a Python of their own whose
 AUTOEQSTUDIO_ROOT and AUTOEQSTUDIO_DATA point at the copy. That Python prints what each step did; the checks are made
 here."""
@@ -20,8 +19,8 @@ from helpers import session, subproc
 
 COVERS = ("eq.bring_over", "eq.paths", "paths")  # (the chain reaches them only through text: python -c, in its copy)
 
-# The chain eqa-178 -> 179 -> 180 (eq_checks.py lines 1250-1290), run in the copy: sys.argv[1] is the copy's main
-# folder (the old checks' `top`). Its last line: what each step did, as JSON.
+# The chain eqa-178 -> 179 -> 180, run in the copy: sys.argv[1] is the copy's main folder. Its last line: what each
+# step did, as JSON.
 CHAIN = r'''
 import json
 import os

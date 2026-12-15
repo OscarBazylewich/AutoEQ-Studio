@@ -1,7 +1,7 @@
 """Set up (ui\\window.py's SetUpDialog; ui\\setup_dialog.py once the window is split): config.txt's EQ files added as
 profiles, the one on now becoming the playing device's EQ, and EQ Switcher's Start with Windows turned off and EQ
 Switcher asked to quit (both stand-ins here: tests\\ui\\conftest.py's set_up_window, which runs the dialog once for
-this file). Moved from selftest.py's qt_checks. Then its look in Windows 11's (the restyle, 2026-10-23), in a Python of
+this file). Then its look in Windows 11's, in a Python of
 its own, themed: its words wrap, nothing is cut or squeezed, Set up is the main action on a band of buttons, and its
 lists have names a screen reader reads."""
 from helpers import session, subproc
@@ -66,7 +66,7 @@ def test_the_set_up_dialog_as_windows_11(themed_window, check, fake_apo, tmp_pat
     check("set up: Set up is its main action (in the accent, Enter's), on Windows 11's band of buttons below the words",
           d.get("go") == ["Add to APO", "true", True] and d.get("band") is True, d and (d.get("go"), d.get("band"))
           or out.stderr[-300:])
-    # (2026-10-23: a screen reader said only "list" for both)
+    # (a screen reader said only "list" for both)
     check("set up: its two lists have names a screen reader reads (the lines on in config.txt, the EQ files to add)",
           d.get("names") == ["Enabled lines in config.txt", "EQ files to add as profiles"], d and d.get("names")
           or out.stderr[-300:])

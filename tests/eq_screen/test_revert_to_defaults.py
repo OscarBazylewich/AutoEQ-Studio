@@ -1,7 +1,7 @@
 """Make an EQ's "Revert to defaults" (ui\\eq_settings.py's button in the Settings row, revert_all): every setting of
 the row back to its default, with or without a "default" tag, with Undo. Your EQ app, the target's adjustments and
-your files stay. It is the row's one button since 2026-12-06 (the user): "Reset all settings…", below More settings'
-tabs, went with that row; it asked first and also emptied Your EQ app and the adjustments."""
+your files stay. It is the row's one button (the user decided: no "Reset all settings…", which asked first and also
+emptied Your EQ app and the adjustments)."""
 import json
 
 
@@ -64,7 +64,7 @@ def test_revert_to_defaults(eq_screen, monkeypatch, check):
 
 
 def test_revert_without_automatic_values_and_on_manual(eq_screen, check):
-    # (the review of 2026-12-06: with no automatic values (no files selected, or the automatic settings off) a
+    # (with no automatic values (no files selected, or the automatic settings off) a
     # custom value stayed and only lost its tag; on Manual a changed Sample rate, whose row does not show there,
     # made the button usable and was set back unseen)
     page = eq_screen.page

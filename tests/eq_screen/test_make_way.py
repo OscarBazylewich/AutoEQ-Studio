@@ -1,9 +1,9 @@
-"""EQ method's two ways (ui\\eq_page_cards.py's _eq_card, eq_page_result.py's set_way; the user's ask, 2026-10-27:
+"""EQ method's two ways (ui\\eq_page_cards.py's _eq_card, eq_page_result.py's set_way; the user's ask:
 choosing an automatic EQ or one made by hand should be the first thing in the card, not a small By hand menu at the
 end of the Run row): the tabs come first; Your EQ app under them in both; only the chosen way's steps shown (Method,
 Search, Run; or Start from, Start); the three parts' labels in one column; the tab you click kept for the next start
 (not a switch the app makes: a run shows Automatic, an EQ by hand begun elsewhere By hand); the main button's
-words for each Start from item ("Import an EQ file…" for an EQ file, else "Start"; 2026-11-25), Add filter only with An
+words for each Start from item ("Import an EQ file…" for an EQ file, else "Start"), Add filter only with An
 empty EQ, the Name and Filters boxes only on Manual with Pasted filters, and the card's height that only they change;
 what's needed first said in a bubble. One page for the file (the eq_screen fixture)."""
 from PySide6.QtCore import QPoint
@@ -42,7 +42,7 @@ def test_the_way_first_and_only_its_steps(eq_screen, check):
         column.add(_x(page, page.hand_source))
     finally:
         page.set_way(was, remember=False)
-    # (the UI audit, 2026-11-08: Your EQ app above the tabs, as it is for the two; the tabs' words start at the labels'
+    # (Your EQ app above the tabs, as it is for the two; the tabs' words start at the labels'
     # left edge; the card as high with either tab, so Settings and the cards under it do not move)
     check("make the EQ: Your EQ app first, then the two ways as tabs (their words lined up with the labels), then only "
           "the chosen way's steps (Settings to try and Calculate, or Start from and Start), their boxes in one column; Settings "
@@ -166,7 +166,7 @@ def test_card_height_with_each_item(eq_screen, check):
 
 
 def test_manual_has_no_time_of_the_last_calculation(eq_screen, check):
-    # (the user, 2026-12-03: "Done in 33.8 s" is about Calculate, which Manual does not show; the line of a
+    # (the user decided: "Done in 33.8 s" is about Calculate, which Manual does not show; the line of a
     # calculation in progress stays, as its Cancel does)
     page = eq_screen.page
     was = (page.way, page.progress_text.text())

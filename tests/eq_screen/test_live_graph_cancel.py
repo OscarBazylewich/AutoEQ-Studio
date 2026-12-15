@@ -1,10 +1,10 @@
 """Make an EQ's floating graph while a job runs (ui\\eq_page_live.py's place_live_graph, ui\\eq_page_result.py's run
-and _poll_job; the verifier's find, 2026-11-16). The graph floats at the top of the page's view, at its right, 560 px
+and _poll_job). The graph floats at the top of the page's view, at its right, 560 px
 wide. In the window's smallest width (841 px: a view of 829 px) that place was over Cancel, which a job shows after
 Calculate: over all 90 px of it (measured), so no click could stop a job begun while the graph showed (an
 edit of the filters, then Calculate). Now the graph makes way for Cancel: it goes
 while a job runs and its place is over Cancel, and it is back in its place when the job ends. Where its place is
-beside Cancel, it stays. Since 2026-12-03 (no Queue… before Cancel) Cancel ends 6 px before that place in the smallest
+beside Cancel, it stays. With no Queue… before Cancel, Cancel ends 6 px before that place in the smallest
 width too: the first test makes Cancel wide (WIDE_CANCEL), as a larger text would. One page for the file (the
 eq_screen fixture)."""
 import numpy as np
@@ -156,8 +156,7 @@ def test_the_floating_graph_stays_beside_cancel_in_a_wide_window(eq_screen, chec
         seen = _while_it_runs(page, lg)
     finally:
         _tidy(page)
-    # (its place there keeps its size and its place from the left when the job's progress line comes; from 2026-11-30
-    # to 2026-12-04 that place was beside the filters' table)
+    # (its place there keeps its size and its place from the left when the job's progress line comes)
     during = seen["graph"]
     check("live graph: in a window 1200 px wide, where its place is clear of Cancel, the floating graph stays shown "
           "while a job runs, the same size and as far from the left, and a click at Cancel's middle would go to Cancel",

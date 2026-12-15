@@ -1,4 +1,4 @@
-"""The window opening Make an EQ (ui\\window.py over ui\\preload.py, 2026-10-24): never importing its code on the
+"""The window opening Make an EQ (ui\\window.py over ui\\preload.py): never importing its code on the
 window's thread, and made ahead while the window is open for someone who has used it (ui\\app.py's allow_preload).
 
 The ones that open Make an EQ run in a Python of their own (this test process stays free of the EQ part: the other
@@ -16,7 +16,7 @@ thread while it's watched:
 - the gate: never with AUTOEQSTUDIO_PRELOAD=0 (the tests' copies), before a first opening, or while files wait to
   be moved; the window's memory given back to Windows 30 s after it closes to the tray, only in the app's own window;
 - the end of Make an EQ's Guide in the window: the focus on a control of the page in sight, not in the top bar;
-- that Guide with Windows' animation effects off (2026-11-22): a demo's numbered markers on their controls, the page
+- that Guide with Windows' animation effects off: a demo's numbered markers on their controls, the page
   where the step put it or moved once for a marker, no marker on the card, and the scroll keys once nothing lit is in
   sight;
 - AUTOEQSTUDIO_ANIMATIONS, with which the tests decide Windows' animation effects for a Guide's demo.
@@ -563,7 +563,7 @@ def test_memory_given_back_in_the_tray(qapp, stub_app, tmp_path, monkeypatch, ch
 
 @pytest.mark.slow
 def test_symbols_font_looked_up_at_a_quiet_moment(check, tmp_path):
-    # (2026-10-24: the first symbol the app's font lacks (✕ ↺ ⇄ ▶ …) took 150-250 ms on the window's thread, Windows
+    # (the first symbol the app's font lacks (✕ ↺ ⇄ ▶ …) took 150-250 ms on the window's thread, Windows
     # finding it in another font; when no screen had drawn one yet, Make an EQ's first drawing paid it at the click.
     # Made ahead, the window looks them up first, and makes Make an EQ ahead only at a quiet moment: the work holds
     # the window now and then, and a click while it ran was answered ~0.4 s late)
@@ -575,10 +575,9 @@ def test_symbols_font_looked_up_at_a_quiet_moment(check, tmp_path):
           and d.get("page") == "devices" and d.get("later") == 1, d or err)
 
 
-# The Guide of Make an EQ in the window (2026-11-15, round 4 of the fault of Calculate, the mutation R10 of the
-# verifier of round 3): Calculate with the focus in the middle of the view, the Guide started, Esc on its first step
-# (the page at its top: Calculate out of the view). Where the focus goes. In parts: GUIDE_START to the first step,
-# what a test does on that step, GUIDE_ESC, and the line that prints what was seen.
+# The Guide of Make an EQ in the window: Calculate with the focus in the middle of the view, the Guide started, Esc on
+# its first step (the page at its top: Calculate out of the view). Where the focus goes. In parts: GUIDE_START to the
+# first step, what a test does on that step, GUIDE_ESC, and the line that prints what was seen.
 GUIDE_START = COMMON + r'''
 from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtTest import QTest
@@ -768,7 +767,7 @@ part("last", started_again, "Help, and the end of the Guide", (1400, 900))
 
 @pytest.mark.slow
 def test_the_guide_ended_on_its_first_step_gives_the_focus_to_the_page(check, tmp_path):
-    # (2026-11-15, round 4: the end of the Guide looks for a control in sight first in the page, then in the window.
+    # (the end of the Guide looks for a control in sight first in the page, then in the window.
     # In the window first, Esc on the first step gave the focus to Make an EQ in the top bar. The tests of the page
     # alone could not find that: there the page is the window)
     d, err = _run(GUIDE_END, str(tmp_path), _studio(str(tmp_path)))
@@ -800,11 +799,11 @@ def _lit_kept(seen, part):
 
 @pytest.mark.slow
 def test_the_guide_markers_with_what_the_step_lights(markers, check):
-    # (2026-11-22, found when the check of the Guide's end failed on GitHub's machine, as it did on this PC with
+    # (found when the check of the Guide's end failed on GitHub's machine, as it did on this PC with
     # Windows' animation effects taken as off: each marker of a demo was a point measured after the page scrolled to
     # its control. In a window of 1000x768 the page of the first step ended at the graph, the step's two cards out of
     # sight, 4 of the 5 markers where their controls had been, and Esc then gave the focus to the graph. A page that
-    # never moved, tried first the same day, lost the only marker of "Custom values" in a window 670 px high or less,
+    # never moved, tried first, lost the only marker of "Custom values" in a window 670 px high or less,
     # and the smallest window cut the 3 markers of "Your EQs to compare". Now the page moves once at most, to where
     # the most markers show with what is lit, and a marker is drawn on its control while its disc is whole in sight)
     d, err = markers
@@ -844,7 +843,7 @@ def test_the_guide_markers_with_what_the_step_lights(markers, check):
 
 @pytest.mark.slow
 def test_the_guide_markers_keep_off_the_card(markers, check):
-    # (2026-11-22: the markers are drawn on a layer above the Guide's card, and the card kept off the lit part only.
+    # (the markers are drawn on a layer above the Guide's card, and the card kept off the lit part only.
     # At 1400x900 the marker of the last step's second line was on the card's Open Help button, its control under the
     # card. Now the card goes where it covers no marker when it can, and a marker under the card or under the open
     # step list isn't drawn)
@@ -865,7 +864,7 @@ def test_the_guide_markers_keep_off_the_card(markers, check):
 
 @pytest.mark.slow
 def test_the_guide_scroll_keys_with_nothing_lit_in_sight(markers, check):
-    # (2026-11-22: the Guide's Page Up, Page Down, Up and Down scrolled the scrolling part under the first lit
+    # (the Guide's Page Up, Page Down, Up and Down scrolled the scrolling part under the first lit
     # rectangle, and nothing once no lit part was in sight: after one Page Down on the first step, only the wheel or
     # another step brought what was lit back. Now the keys then scroll the part that holds the step's control)
     d, err = markers
@@ -879,7 +878,7 @@ def test_the_guide_scroll_keys_with_nothing_lit_in_sight(markers, check):
 
 
 def test_the_tests_decide_the_animation_effects(monkeypatch, check):
-    # (2026-11-22: 2 tests that play a demo failed on GitHub's machine, and on this PC with Windows' animation
+    # (2 tests that play a demo failed on GitHub's machine, and on this PC with Windows' animation
     # effects taken as off: a tour then shows markers and plays nothing. helpers.session sets
     # AUTOEQSTUDIO_ANIMATIONS=1 for every test process and what it starts. Windows is stood in here: its setting is
     # never changed)
@@ -915,7 +914,7 @@ def test_the_tests_decide_the_animation_effects(monkeypatch, check):
 
 
 def test_made_ahead_at_a_quiet_moment_or_when_about_to_be_clicked(qapp, stub_app, tmp_path, monkeypatch, check):
-    # (2026-10-24, the checkers: made ahead ~20 ms after the window showed, not a second after: Qt gives the Make an
+    # (made ahead ~20 ms after the window showed, not a second after: Qt gives the Make an
     # EQ tab the focus as the window becomes active, and any focus was taken as "reached with Tab". Its work holds the
     # window now and then: a click while it ran was answered ~0.4 s late. Here what it's asked to do is recorded:
     # nothing is loaded)
@@ -961,7 +960,7 @@ def test_made_ahead_at_a_quiet_moment_or_when_about_to_be_clicked(qapp, stub_app
 
 
 def test_another_screen_asked_for_while_hidden(qapp, stub_app, tmp_path, monkeypatch, check):
-    # (2026-10-24, the checkers: the tray's Add a profile… (shown when the playing device has none) opened Make an EQ
+    # (the tray's Add a profile… (shown when the playing device has none) opened Make an EQ
     # when Make an EQ had been asked for while the window was hidden: it stayed waiting to be made when it shows)
     from ui import preload
     win = window_app.window(stub_app, tmp_path)
@@ -981,7 +980,7 @@ def test_another_screen_asked_for_while_hidden(qapp, stub_app, tmp_path, monkeyp
 
 
 def test_code_that_cant_load_is_said(qapp, stub_app, tmp_path, monkeypatch, check):
-    # (2026-10-24, the checkers: with Make an EQ's code broken (a damaged copy), the click showed "Opening the EQ
+    # (with Make an EQ's code broken (a damaged copy), the click showed "Opening the EQ
     # part…" for ever, the error only in the log; the Guide's button raised)
     import sys
 
@@ -1021,7 +1020,7 @@ def test_code_that_cant_load_is_said(qapp, stub_app, tmp_path, monkeypatch, chec
 
 
 def test_the_guide_left_when_you_go_on(qapp, stub_app, tmp_path, monkeypatch, check):
-    # (2026-10-24, the checkers: the Guide asked for while Make an EQ opened, then another screen chosen: the tour
+    # (the Guide asked for while Make an EQ opened, then another screen chosen: the tour
     # started over that screen once the page was ready)
     from types import SimpleNamespace
 

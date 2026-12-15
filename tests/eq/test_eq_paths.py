@@ -1,10 +1,9 @@
 """Where the EQ part keeps its files (eq\\paths.py): in AutoEQ Studio's folders (its own in data\\eq\\; your Targets,
 Measurements and Saved EQs), and the program's data (rigdata.json, squiglink's code) next to its modules.
-Moved from eq_checks.py's studio_checks.
 
 Checked on this session's own folders, in this process: tests\\conftest.py set AUTOEQSTUDIO_ROOT to the session's
-studio and AUTOEQSTUDIO_DATA to its data folder before anything of the app was imported (as the old check's use_copy
-did for its copy), and the folders are fixed when eq.paths is first imported."""
+studio and AUTOEQSTUDIO_DATA to its data folder before anything of the app was imported, and the folders are fixed
+when eq.paths is first imported."""
 import os
 
 from eq import paths
@@ -19,7 +18,7 @@ def same(a, b):
 
 
 def test_eq_files_in_the_studio_folders(check):
-    top = session.SESSION.studio  # (the old check's copy: here the session's studio)
+    top = session.SESSION.studio
     check("studio: the EQ part's files are in AutoEQ Studio's folders (data\\eq\\; your Targets, Measurements, Saved "
           "EQs), its data next to it",
           same(paths.DATA, os.path.join(top, "data", "eq")) and same(paths.TARGET_DIR, os.path.join(top, "Targets"))

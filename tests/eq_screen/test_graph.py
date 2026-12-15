@@ -1,14 +1,13 @@
 """Make an EQ's graph (ui\\eq_page.py): curves shown from Find… taken off it with Hide previews; the views (Relative to
-target, the Y range) and the values under the pointer, kept in the settings. Moved from eq_checks.py's review_checks,
-review_low_checks and rest_checks: one page for the file (the eq_screen fixture), each check on its own (any curves
-do: no run needed)."""
+target, the Y range) and the values under the pointer, kept in the settings. One page for the file (the eq_screen
+fixture), each check on its own (any curves do: no run needed)."""
 import numpy as np
 from PySide6.QtCore import QPoint, QPointF
 
 
 def test_hide_shown_curves(eq_screen, check):
     page = eq_screen.page
-    # (lines 1698-1701: the measurement shown as a curve from Find… would be, then Hide previews)
+    # (the measurement shown as a curve from Find… would be, then Hide previews)
     page.add_preview("check", "Check", list(page.curves["meas"]),
                      {"src": "app", "kind": "target", "names": [page.S["files"]["active_target"]]})
     shown = page.clear_prev_btn.isVisibleTo(page)
@@ -45,12 +44,12 @@ def test_graph_views_and_the_values_under_the_pointer(eq_screen, check):
           and "Hz" in read and "Measurement" in read and curves > 1 and read.count(" dB") == curves
           and all(part.endswith(" dB") for part in read.split("  ·  ")[1:]) and (page.sw.s.get("graph") or {}).get("view") == keep.get("view", "abs"),
           (rel_ok, lo, hi, read))
-    # (the user, 2026-12-02: the last values stayed in the line)
+    # (the last values stayed in the line)
     check("graph: the pointer out of the graph, the line of its values is empty", left == "", left)
 
 
 def test_long_auto_message_keeps_the_page_width(eq_screen, monkeypatch, check):
-    # (2026-11-10, a code review: a message from /api/auto went whole into the Search line, a label that does not
+    # (a message from /api/auto went whole into the Search line, a label that does not
     # wrap, so a long one made the page wider)
     from PySide6.QtGui import QFontMetrics
     from helpers import qt
@@ -82,7 +81,7 @@ def test_long_auto_message_keeps_the_page_width(eq_screen, monkeypatch, check):
 
 
 def test_settings_to_try_tooltip_keeps_the_name_of_an_app(eq_screen, monkeypatch, check):
-    # (the text survey, 2026-11-23: the text of a graphic EQ starts with the name of its layout. The tooltip made
+    # (the text of a graphic EQ starts with the name of its layout. The tooltip made
     # the first letter a capital, so "foobar2000" showed as "Foobar2000" and "eqMac" as "EqMac")
     import copy
     from eq import autoset, settings
@@ -114,7 +113,7 @@ def test_settings_to_try_tooltip_keeps_the_name_of_an_app(eq_screen, monkeypatch
 
 
 def test_empty_eq_graph_words_clear_of_the_0_db_line(eq_screen, check):
-    # (a code review, 2026-11-10: the words of the empty EQ graph were drawn on its 0 dB line, so the line went
+    # (the words of the empty EQ graph were drawn on its 0 dB line, so the line went
     # through them; now they are only as wide as they are, on the graph's colour, and the line stops at their edges)
     from helpers import qt
     from ui import theme
@@ -150,7 +149,7 @@ def test_empty_eq_graph_words_clear_of_the_0_db_line(eq_screen, check):
 
 
 def test_curve_name_line_as_wide_as_its_curve(eq_screen, check):
-    # (2026-11-10: the short line before a curve's name was at least 2 px wide, so a 1.2 px curve's looked thicker)
+    # (the short line before a curve's name was at least 2 px wide, so a 1.2 px curve's looked thicker)
     import pyqtgraph as pg
     from PySide6.QtGui import QImage, QPainter
     from ui.eq_page_parts import CurveNames
@@ -174,7 +173,7 @@ def test_curve_name_line_as_wide_as_its_curve(eq_screen, check):
 
 
 def test_long_curve_name_ends_in_dots(eq_screen, check):
-    # (a code review, 2026-11-10: a name longer than the line of names went past the graph's edge and was cut off;
+    # (a name longer than the line of names went past the graph's edge and was cut off;
     # now it ends in "…", its whole name in its tooltip; set_items is as before for its callers)
     import pyqtgraph as pg
     from PySide6.QtWidgets import QWidget
@@ -204,7 +203,7 @@ def test_long_curve_name_ends_in_dots(eq_screen, check):
 
 
 def test_a_previews_x_removes_only_that_preview(eq_screen, check):
-    # (the user, 2026-12-06: one preview off the graph from its name; Hide previews takes them all)
+    # (the user decided: one preview off the graph from its name; Hide previews takes them all)
     from PySide6.QtCore import QPoint, Qt
     from PySide6.QtTest import QTest
     from helpers import qt

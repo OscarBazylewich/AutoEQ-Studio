@@ -1,8 +1,7 @@
 """3 Save of the tracer (ui\\trace_window.py's _save_box): the "Save from (Hz)" boxes show their whole values at the
-usual and the smallest size of the window (the "to" box cut the first pixels of "20000" at 964 x 393, 2026-11-11).
+usual and the smallest size of the window (the "to" box cut the first pixels of "20000" at 964 x 393).
 The one add button of the row, in the accent, with the name of the picture's type: test_trace_graph_type.py
-(test_the_app_selects_the_type) and test_trace_target_save.py (its pictures); the test of it here went there (the
-test audit, 2026-11-25)."""
+(test_the_app_selects_the_type) and test_trace_target_save.py (its pictures)."""
 from PySide6.QtWidgets import QStyle, QStyleOptionFrame
 
 from helpers import qt
@@ -82,7 +81,7 @@ def test_save_range_boxes_show_their_values(eq_screen, tmp_path, check):
 
 
 def test_save_range_has_one_tag_while_both_values_are_default(eq_screen, check):
-    # (the user, 2026-12-03: "20 to 20000 default", as a range of Make an EQ, not "20 default to 20000 default";
+    # (the user decided: "20 to 20000 default", as a range of Make an EQ, not "20 default to 20000 default";
     # with a custom value each box has its tag, so you see which one is yours)
     page = eq_screen.page
     page.open_trace()

@@ -1,12 +1,12 @@
 """What the window's tests (tests\\ui) share: a stand-in for the app the window talks to, the window itself on
 Devices (with a stand-in Equalizer APO folder and two stand-in devices), and the same window after Set up.
 
-devices_window  the window as the old self-test made it (selftest.py lines 336-363): a stand-in APO folder
+devices_window  the window: a stand-in APO folder
                 (helpers.apo.fake_apo: config.txt including EarPods.txt, Samson.txt's line off), two devices (the
                 headset "{5}" playing, without APO on it, and earbuds "{1}" away, with APO), a Switcher on them, and
                 the window shown on Devices. One per test file (module scope): a file's tests go through it in the
-                order they're written, as the old checks went through one window; no file ever sees another's.
-set_up_window   the same window after Set up (selftest.py lines 377-393): the Set up dialog made and its OK pressed,
+                order they're written; no file ever sees another's.
+set_up_window   the same window after Set up: the Set up dialog made and its OK pressed,
                 with EQ Switcher's side stood in (its Start with Windows entry and its running copy: never this PC's
                 Run key or a running EQ Switcher) and any warning answered. Then the window's own questions to APO
                 are let finish, so every test starts from a quiet window. After it: profiles EarPods and Samson,
@@ -20,11 +20,11 @@ stub_app        a stand-in for the app the window talks to, for a test that make
                 (helpers.stand_in_app.StubApp).
 
 Each window is closed and deleted when its file is done (helpers.qt.close), once the questions it asked APO (in the
-background) have their answers. No theme is applied here: the old self-test drew these screens unthemed, and the
-accessibility test counts on that (tests that need the theme apply it in a Python of their own: themed_window).
-A theme that tests of another part left on the application (tests\\eq_screen applies the app's, and it stays for the
-whole process) is taken off before each file here (no_theme_before_file): with it every control is wider, and the
-window could not be made as narrow as test_window.py asks.
+background) have their answers. No theme is applied here: the accessibility test counts on that (tests that need the
+theme apply it in a Python of their own: themed_window). A theme that tests of another part left on the application
+(tests\\eq_screen applies the app's, and it stays for the whole process) is taken off before each file here
+(no_theme_before_file): with it every control is wider, and the window could not be made as narrow as test_window.py
+asks.
 """
 import contextlib
 import dataclasses

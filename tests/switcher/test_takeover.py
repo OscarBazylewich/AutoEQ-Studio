@@ -1,10 +1,10 @@
 """Taking over from EQ Switcher (switcher\\core.py and apo.py), on stand-ins in the test's own folder: EQ Switcher's
 folder, its switcher.txt and its settings are made up there, never the real EQ Switcher. Its per-device file isn't
 offered as an EQ, its profiles (their files copied) and choices come over once, an EQ file with a profile's contents
-counts as that profile, and setting up turns its line in config.txt off. Moved from selftest.py's takeover_checks.
+counts as that profile, and setting up turns its line in config.txt off.
 
-takeover_checks worked on one Switcher: here it's the module-wide fixture `takeover`, and `brought` is the bring-over
-the two checks after it build on (a second bring-over, a file like a profile), the tests in the old order."""
+One Switcher: the module-wide fixture `takeover`, and `brought` is the bring-over
+the two checks after it build on (a second bring-over, a file like a profile), the tests in order."""
 import json
 import os
 import types
@@ -20,7 +20,7 @@ from switcher.apo import Apo
 
 @pytest.fixture(scope="module")
 def takeover(tmp_path_factory):
-    """takeover_checks' start (selftest.py lines 249-265): a stand-in APO folder with EQ Switcher's profiles folder
+    """The start: a stand-in APO folder with EQ Switcher's profiles folder
     (EarPods.txt) and its switcher.txt; config.txt with EQ Switcher's line on and two lines off; EQ Switcher's
     settings (old.json: the profile "EarPods" and one whose file is gone, the headset's choices, its hotkey, notices
     off); one stand-in endpoint, the headset {5}, playing; and AutoEQ Studio's Switcher on new.json."""
@@ -54,7 +54,7 @@ def test_switchers_file_not_offered(takeover, check):
 
 @pytest.fixture(scope="module")
 def brought(takeover):
-    """EQ Switcher's profiles and choices brought over (selftest.py line 269): how many profiles came."""
+    """EQ Switcher's profiles and choices brought over: how many profiles came."""
     return takeover.sw.bring_over(takeover.old, takeover.old_dir)
 
 

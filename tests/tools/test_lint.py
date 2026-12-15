@@ -1,6 +1,6 @@
 """Ruff, the linter (ruff.toml in the main folder): no unused or undefined names, no likely bugs, in the program
 (app\\) and its tests (tests\\). Only where it's installed (the development environment: it isn't part of the app):
-skipped, and said, without it. Moved from selftest.py's lint_checks.
+skipped, and said, without it.
 
 Two rules of the project's own, read from the source (app\\ui\\__init__.py says why: no Python object for a layout
 item). The tests' check of each call (tests\\helpers\\qt.py) sees only the code that the tests run: these read all
@@ -16,9 +16,9 @@ Each use of the name counts, not only a call: `add = v.addLayout` too.
 
 A third rule, with the same reader: no new walk of Qt's focus chain from Python (nextInFocusChain,
 previousInFocusChain) in app\\ or tests\\. PySide6 6.11.2 records the control that such a call returns as a child of the
-control asked (measured, 2026-11-16; such records were a cause of an access violation in the tests, 2026-11-15). A
+control asked (measured; such records were a cause of an access violation in the tests). A
 test measures a Tab sequence with real keys (tests\\tracer\\test_trace_tab_keys.py's _tab_stops). The files of
-FOCUS_CHAIN_FILES had such a walk when this rule came (2026-11-22)."""
+FOCUS_CHAIN_FILES had such a walk when this rule came."""
 import ast
 import os
 import subprocess
@@ -45,7 +45,7 @@ FOCUS_CHAIN = ("code: no new Python call of nextInFocusChain or previousInFocusC
 FOCUS_CHAIN_READER = ("code: the focus chain rule's reader finds a new call, a method kept and a known file with a "
                       "different count, and no call in a comment")
 FOCUS_CHAIN_NAMES = {"nextInFocusChain", "previousInFocusChain"}
-# (the files with a walk of the focus chain on 2026-11-22, each with the count of its uses, not changed yet. A file
+# (the files with a walk of the focus chain when the rule came, each with the count of its uses, not changed yet. A file
 # changed to real keys gets its new count or goes from this list: the check fails until then. No file comes into it)
 FOCUS_CHAIN_FILES = {
     "app/ui/tour.py": 2,

@@ -1,7 +1,7 @@
 """The AI notes stay short: each session starts by reading NOTES.md (main folder) and .claude\\notes\\WORKLOG.md,
 so they keep to 1,500 words each and the worklog to its last five entries (older ones go to WORKLOG-archive.md: the
-user, 2026-10-14). They're on the developer's PC only (git leaves them out): in a worktree or on GitHub there are
-none, and the check says it's skipped and why. Moved from selftest.py's file_checks."""
+user decided this). They're on the developer's PC only (git leaves them out): in a worktree or on GitHub there are
+none, and the check says it's skipped and why."""
 import os
 
 from helpers import capabilities

@@ -1,8 +1,7 @@
 """Your targets and measurements (eq\\inputs.py): the device's name read from its files' names, targets told apart from
 measurements by name, files added under names Windows accepts (a different file of the same name never replaced:
 the new set is numbered as one device), files that aren't curves refused, removing and moving only by a file's name
-(never the folder) and never onto a different file, and a file in use for a moment still removed. Moved from
-eq_checks.py's module_checks, review2_maths_checks and in_use_checks.
+(never the folder) and never onto a different file, and a file in use for a moment still removed.
 
 The tests that add or remove files use the session's own Targets and Measurements, put back as new before and after
 (fresh_studio, or the chain's own fixture): every file in Measurements is taken as the device's, so a file left
@@ -16,7 +15,7 @@ import pytest
 from eq import inputs
 from helpers.checks import raises
 
-# a made-up curve, 80 points from 20 Hz (eq_checks.py line 151)
+# a made-up curve, 80 points from 20 Hz
 CURVE = "".join(f"{20 * 1.1 ** i:.2f}\t{80 + i % 5}\n" for i in range(80))
 
 
@@ -37,7 +36,7 @@ def test_odd_names_stored_safely(fresh_studio, check):
     curve = CURVE
     check("files: odd names stored safely", [inputs.add_file("measurement", n, curve) for n in (" .txt", "CON", "x.exe")]
           == ["file.txt", "_CON.txt", "x.exe.txt"])
-    for n in ("file.txt", "_CON.txt", "x.exe.txt"):  # (as the old checks did after, lines 159-160)
+    for n in ("file.txt", "_CON.txt", "x.exe.txt"):
         inputs.remove_file("measurement", n)
 
 
@@ -50,7 +49,7 @@ def test_one_line_repeated_refused(fresh_studio, check):
 
 
 def test_remove_or_move_needs_a_name(fresh_studio, check):
-    # (fresh_studio: Targets holds the sample target, as the old checks' copy did)
+    # (fresh_studio: Targets holds the sample target)
     blank = [raises(f, "target", n) for f in (inputs.remove_file, inputs.move_file) for n in ("", ".", "..")]
     check("files: removing or moving needs a file name (never the folder itself)",
           all(blank) and os.path.isdir(inputs.TARGET_DIR) and os.listdir(inputs.TARGET_DIR), blank)
@@ -86,10 +85,10 @@ def test_file_in_use_removed_once_free(fresh_studio, check):
 # ---------------------------------------------------------------- a chain: files of the same name (lines 777-794)
 @pytest.fixture(scope="module")
 def dups():
-    """eq_checks.py lines 778-781, on the studio as new: a set of two "Dup" files added, one of them again (the same
+    """On the studio as new: a set of two "Dup" files added, one of them again (the same
     file: kept as it is), then a set holding a different file of that name (numbered as one device). The two tests
-    below check what was stored, then move one of the files onto Targets. Afterwards every Dup file is removed (as
-    the old checks did, lines 792-794) and the studio put back as new."""
+    below check what was stored, then move one of the files onto Targets. Afterwards every Dup file is removed and
+    the studio put back as new."""
     from helpers import studio
     studio.reset()
     curve = CURVE

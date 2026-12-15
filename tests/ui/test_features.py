@@ -33,7 +33,7 @@ def test_the_settings_selection(check):
     check("features: Custom's keys that aren't features are left out",
           features.read({"features": {"mode": "custom", "on": ["history", "nothing"]}})
           == ("custom", frozenset({"history"})), "")
-    # (Sliders was a feature until 2026-12-04, when the sliders became the filters' one view)
+    # (the sliders are the filters' one view, not a feature)
     check("features: a selection kept with Sliders still loads, without it",
           features.read({"features": {"mode": "custom", "on": ["sliders", "trace"]}})
           == ("custom", frozenset({"trace"})) and "sliders" not in features.KEYS, "")
@@ -174,7 +174,7 @@ def test_the_settings_row_and_the_window(devices_window, qapp, check):
         combo.setCurrentIndex(combo.findData("simple"))
         combo.activated.emit(combo.currentIndex())
         qapp.processEvents()
-        # (the two Match loudness settings were a feature until 2026-12-06: "Off" in Devices follows the first one)
+        # (the two Match loudness settings are not a feature: "Off" in Devices follows the first one)
         check("settings: Simple leaves the on/off hotkey and the two Match loudness settings in sight",
               not win.onoff_edit.isHidden() and not win.chk_matched.parentWidget().isHidden()
               and not win.chk_profiles.parentWidget().isHidden() and features.mode() == "simple"

@@ -1,4 +1,4 @@
-"""Make an EQ's page while a run goes on (ui\\eq_page_result.py's run and _poll_job; the user's find, 2026-11-13: a
+"""Make an EQ's page while a run goes on (ui\\eq_page_result.py's run and _poll_job; a fault this caught: a
 click on Calculate took the page to its top). A click on Calculate gives it the focus, as Space does. The run turns
 Calculate off, and Qt gave the focus of a button that it turns off to the next control in the page's order: the
 Target row's Adjust…, at the page's top. The page's scroll area then scrolled to that control (597 px to 0,
@@ -64,7 +64,7 @@ def _done(eq_screen):
 def test_a_click_on_calculate_keeps_the_page(eq_screen, check):
     page = eq_screen.page
     _quick(page)
-    # (a window 1100 px high, where all of the card fits: with the sliders only, since 2026-12-04, a card of 5
+    # (a window 1100 px high, where all of the card fits: with the sliders only, a card of 5
     # filters is 922 px high, more than the view of a window 900 px high)
     page.resize(1000, 1100)
     qt.pump(200)
@@ -98,7 +98,7 @@ def test_a_click_on_calculate_keeps_the_page(eq_screen, check):
           "Adjust…)", focus is page.cancel_btn and cancel_seen, (_name(focus), cancel_seen))
     # (all of the card in sight, not only its top: the page is at Calculate, 200 px above the view's bottom, and the
     # card's top is under Calculate, so it was in sight with no scroll at all, and the check passed with the scroll to
-    # the result taken out; the test audit, 2026-11-25. All of the card fits in the view of 1100 px:
+    # the result taken out. All of the card fits in the view of 1100 px:
     # test_run_focus_in_sight.py)
     check("eq page: a run done, its result card is scrolled into sight, and the focus is on Calculate again",
           card_seen and last_focus is page.run_btn, (*card, _name(last_focus)))
@@ -166,7 +166,7 @@ def test_cancel_gives_the_focus_back_to_calculate(eq_screen, check):
 
 
 def test_a_manual_eq_begun_during_a_run_keeps_both(eq_screen, check):
-    # (the user, 2026-12-02: a calculation started, then Profiles' Edit in Make an EQ: the progress and Cancel went
+    # (a calculation started, then Profiles' Edit in Make an EQ: the progress and Cancel went
     # out of sight with Automatic, and the result took the manual EQ's place on the card)
     page = eq_screen.page
     _quick(page, counts=(4, 6, 8, 10))
@@ -210,7 +210,7 @@ def test_a_manual_eq_begun_during_a_run_keeps_both(eq_screen, check):
 
 
 def test_a_focus_moved_during_the_run_stays_there(eq_screen, check):
-    # (2026-11-15, the verifier: the focus goes back to the button of the run only when Cancel still has it. A keyboard
+    # (the focus goes back to the button of the run only when Cancel still has it. A keyboard
     # user who goes on to a different control while the app calculates keeps the focus there at the end)
     page = eq_screen.page
     _quick(page, counts=(4, 6, 8, 10))

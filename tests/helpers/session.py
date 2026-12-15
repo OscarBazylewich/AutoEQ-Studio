@@ -258,7 +258,7 @@ def prepare():
                # (a Guide's demo plays in every test process and in what it starts, whatever Windows' "Animation
                # effects" are on the machine: ui\tour.py's _animations_on reads this first. With the effects off a
                # demo is numbered markers: 2 tests that play a demo failed on GitHub's machine, and on this PC with
-               # the effects taken as off, 2026-11-22. A test of the markers sets t.glide = False, or gives a Python
+               # the effects taken as off. A test of the markers sets t.glide = False, or gives a Python
                # of its own AUTOEQSTUDIO_ANIMATIONS="0")
                AUTOEQSTUDIO_ANIMATIONS="1")
     for k, v in (("AUTOEQSTUDIO_MAX_WORKERS", "2"), ("AUTOEQSTUDIO_TIME_FACTOR", "1"),
@@ -281,7 +281,7 @@ def inside(path, folder=None):
     return p == f or p.startswith(f.rstrip(os.sep) + os.sep)
 
 
-# What a copy of the app a test starts must have inside the session folder (the foundation's review, 2026-10-22): its
+# What a copy of the app a test starts must have inside the session folder: its
 # data folder (then it has a one-copy channel of its own and no mutex: start.py), the stand-in Equalizer APO folder
 # (without one it uses the real one, and "start.py --uninstall" would take AutoEQ Studio's line out of your
 # config.txt) and EQ Switcher's settings (a stand-in). Any of the other folders it's given must be there too.

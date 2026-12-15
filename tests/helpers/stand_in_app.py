@@ -1,6 +1,6 @@
 """The app that a window (ui.window.Window) talks to, stood in, for tests\\ui.
 
-StubApp   what the window asks of the app (selftest.py's Stub, lines 340-357): no hotkey problem, never this PC's
+StubApp   what the window asks of the app: no hotkey problem, never this PC's
           Run key, Online / Offline through net. Each one keeps its own list of the titles it said in the tray (said).
 STUB_APP  StubApp's source text, for a test's Python of its own (helpers.subproc.run_python): a script puts it after
           its imports, then makes StubApp().

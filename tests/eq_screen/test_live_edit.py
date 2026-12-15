@@ -73,7 +73,7 @@ def test_a_profile_that_a_device_has_on_follows_the_edits(eq_screen, tmp_path, c
 
 
 def test_a_gain_typed_in_its_box_follows(eq_screen, tmp_path, check):
-    # (2026-12-04: the gain box of each slider, the table's gain box before)
+    # (the gain box of each slider)
     page = eq_screen.page
     pid = _profile(eq_screen, tmp_path, "Typed")
     was = _raw(eq_screen, pid)
@@ -239,7 +239,7 @@ def test_a_new_eq_after_the_applied_one_was_removed(eq_screen, check):
 
 
 def test_the_guides_demo_stopped_while_it_types_leaves_the_live_edit_on(eq_screen, check):
-    # (the separate check, 2026-12-05: the demo set no_trial before its first wait and gave its undo after it; the
+    # (the demo set no_trial before its first wait and gave its undo after it; the
     # Guide stopped in between ran no undo, and no later edit reached a device)
     from ui import guide_eq
     page = eq_screen.page

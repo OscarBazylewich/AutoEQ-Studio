@@ -1,12 +1,10 @@
 """Make an EQ's result (ui\\eq_page.py): the Run button's result (its numbers, its filters, the best for each filter
 count), the result's automatic file name, Runs this session, Max Q and the Sliders view, a website method's line
-with Use in single run, and the line on how a result sounds. Moved from eq_checks.py's ui_checks, review_checks,
-review_low_checks and pick_note_checks.
+with Use in single run, and the line on how a result sounds.
 
-One page for the file (the eq_screen fixture) and one chain of results, in the old order: the Run button's result,
-then a second run (two runs this session), then the first one chosen again. The old checks also had a History EQ and
-Run several's runs in Runs this session by then; the checks here need only what they name (two runs or more, a
-result on the card)."""
+One page for the file (the eq_screen fixture) and one chain of results, in order: the Run button's result,
+then a second run (two runs this session), then the first one chosen again. The checks here need only what they
+name (two runs or more, a result on the card)."""
 import pytest
 from PySide6.QtWidgets import QLineEdit
 
@@ -16,9 +14,8 @@ from ui.eq_page import file_base_name
 
 @pytest.fixture(scope="module")
 def chain(eq_screen):
-    """What each check leaves for the next one in this file (as eq_checks.py ran them one after another): the run
-    shown and its result."""
-    # (your EQ app Equalizer APO, as the old checks had chosen it before their run, eq_checks.py line 1491)
+    """What each check leaves for the next one in this file: the run shown and its result."""
+    # (your EQ app Equalizer APO)
     eq_screen.page.choose_app("apo")
     return {}
 
@@ -160,7 +157,7 @@ def test_pick_note(eq_screen, check):
 
 
 def test_number_of_filters_keeps_one_width(eq_screen, chain, check):
-    # (a code review, 2026-11-10: Number of filters was as wide as its lines, so its width changed from one result to
+    # (Number of filters was as wide as its lines, so its width changed from one result to
     # the next and moved All results…; its line for 1 filter said "1 filters")
     from PySide6.QtWidgets import QComboBox
     from ui.eq_page_cards import COUNT_LONGEST
@@ -189,7 +186,7 @@ def test_number_of_filters_keeps_one_width(eq_screen, chain, check):
 
 
 def test_one_word_for_the_apps_pick(eq_screen, chain, check, dialogs):
-    # (the owner, 2026-11-24: the result card's title said "recommended" for the app's pick, and Number of filters,
+    # (the result card's title said "recommended" for the app's pick, and Number of filters,
     # and All results… said "selected for you": one word for it everywhere)
     from PySide6.QtCore import Qt
     from ui.all_results import AllResults
@@ -211,7 +208,7 @@ def test_one_word_for_the_apps_pick(eq_screen, chain, check, dialogs):
 
 
 def test_file_name_shows_its_start(eq_screen, chain, check):
-    # (a code review, 2026-11-10: a long file name showed its end, and its start was out of sight)
+    # (a long file name showed its end, and its start was out of sight)
     page = eq_screen.page
     page.name_edit.setProperty("auto", True)
     page.show_result(page.sel)

@@ -1,5 +1,5 @@
 """A stand-in Equalizer APO config folder for the tests (the real one is never touched): the self-test's two EQ files
-and config.txt, byte for byte (selftest.py lines 28-31), and fake_apo(top), which makes <top>\\apo\\config with them.
+and config.txt, byte for byte, and fake_apo(top), which makes <top>\\apo\\config with them.
 
 EARPODS  an EQ file: a pre-amp and three filters, one of them off (CRLF, as Notepad saves)
 SAMSON   an EQ file saved as Notepad's "Unicode" (UTF-16) with a decimal comma
@@ -14,7 +14,7 @@ CONFIG = "# Include: Samson.txt\r\nInclude: EarPods.txt\r\n".encode("utf-8-sig")
 
 
 def fake_apo(top) -> str:
-    """<top>\\apo\\config with config.txt, EarPods.txt and Samson.txt (selftest.py's fake_apo, line 34): the folder."""
+    """<top>\\apo\\config with config.txt, EarPods.txt and Samson.txt: the folder."""
     conf = os.path.join(top, "apo", "config")
     os.makedirs(conf)
     for name, raw in (("config.txt", CONFIG), ("EarPods.txt", EARPODS), ("Samson.txt", SAMSON)):

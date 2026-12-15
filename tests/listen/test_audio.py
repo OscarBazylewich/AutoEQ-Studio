@@ -1,9 +1,8 @@
 """Listen's sound (ui\\audio.py), made without a sound card (Engine.render: no Qt, no page): each version through its
 own filters, level matching, a switch faded (no click), a different version in each ear, a filter the sound card
-can't play left out, the music loop; and the review's fixes: a changed EQ crossfaded, the volume glided. Moved from
-eq_checks.py's listen_checks, review_checks and review_low_checks.
+can't play left out, the music loop; a changed EQ crossfaded, the volume glided.
 
-The first four tests are a chain on one engine, as the old checks were (listen_checks, lines 2894-2920): the engine
+The first four tests are a chain on one engine: the engine
 is the module's `engine` fixture, and the tests run in the order written."""
 import numpy as np
 import pytest
@@ -16,13 +15,13 @@ BOOST = [{"type": "PK", "freq": 1000, "gain": 6, "q": 1}]
 
 
 def rms(x):
-    """A sound's level in dB (eq_checks.py line 2892)."""
+    """A sound's level in dB."""
     return 20 * np.log10(np.sqrt(np.mean(np.asarray(x, float) ** 2)) + 1e-12)
 
 
 @pytest.fixture(scope="module")
 def engine():
-    """One engine for the chain below (eq_checks.py lines 2894-2899): at full volume, EQ off and +6 dB at 1 kHz, no
+    """One engine for the chain below: at full volume, EQ off and +6 dB at 1 kHz, no
     level matching, a 1 kHz tone."""
     eng = audio.Engine(48000)
     eng.volume_db = 0
@@ -69,7 +68,7 @@ def test_filter_above_card_and_music_loop(check):
 
 
 def test_changed_eq_crossfades(check):
-    # (its own engine, eq_checks.py lines 1728-1738: the EQ heard, then its filter changed while it plays)
+    # (its own engine: the EQ heard, then its filter changed while it plays)
     eng = audio.Engine(48000)
     eng.volume_db = 0
     eng.set_versions([("off", "EQ off", []), ("sel", "EQ", [{"type": "PK", "freq": 1000, "gain": 6, "q": 1}])])
@@ -87,7 +86,7 @@ def test_changed_eq_crossfades(check):
 
 
 def test_volume_glides(check):
-    # (its own engine, eq_checks.py lines 1935-1943: a tone at -40 dB, then the volume turned up to 0 dB)
+    # (its own engine: a tone at -40 dB, then the volume turned up to 0 dB)
     eng = audio.Engine(48000)
     eng.set_versions([("off", "EQ off", [])])
     eng.set_source("tone")

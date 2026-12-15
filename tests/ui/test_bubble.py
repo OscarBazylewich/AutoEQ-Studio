@@ -33,7 +33,7 @@ def _watching():
 
 
 def test_a_link_in_a_bubble_opens(win, check):
-    # (the review of 2026-11-10: the app-wide watch saw the press first on the window's native part, not on the
+    # (the app-wide watch saw the press first on the window's native part, not on the
     # bubble's words, so it closed the bubble and the link never opened)
     from PySide6.QtTest import QTest
     from ui import bubble
@@ -146,8 +146,7 @@ def test_a_control_scrolled_out_of_view(win, check):
     # (a bubble whose control was scrolled out of view stayed, at the window's top over the bar)
     from ui import bubble
     win.show_page("settings", remember=False)
-    # (an ⓘ of the test's own in the first row of the Hotkeys card: the ⓘ after the hotkeys' labels, used here before,
-    # went with the text survey, 2026-11-24, and Settings has no ⓘ of its own now)
+    # (an ⓘ of the test's own in the first row of the Hotkeys card: Settings has no ⓘ of its own)
     mark = bubble.InfoMark("A note for the test.", "Test")
     win.hotkey_edit.parentWidget().layout().addWidget(mark, 0, 3)
     win.resize(900, 420)  # (one column of cards, so the screen scrolls: at 1040 px they are in two)
@@ -188,7 +187,7 @@ def test_a_control_scrolled_out_of_view(win, check):
 
 
 def test_a_bubble_is_an_announcement_not_an_alert(win, check, monkeypatch):
-    # (the user, 2026-12-03: for an alert, Qt plays Windows' sound "Asterisk" at each bubble, which was too loud)
+    # (the user decided: for an alert, Qt plays Windows' sound "Asterisk" at each bubble, which was too loud)
     from PySide6.QtGui import QAccessible, QAccessibleAnnouncementEvent
     from ui import bubble
     sent = []

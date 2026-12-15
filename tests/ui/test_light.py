@@ -1,6 +1,5 @@
 """The tray stays light: the switching part and the window load neither the EQ part nor its maths (numpy, scipy, the
-website's maths in V8). In a Python of its own, since this process may have loaded them already. Moved from
-selftest.py's light_checks."""
+website's maths in V8). In a Python of its own, since this process may have loaded them already."""
 from helpers import session, subproc
 
 COVERS = ("switcher.core", "switcher.apo", "switcher.devices", "ui.window", "ui.icons", "ui.winsys")

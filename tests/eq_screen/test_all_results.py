@@ -1,8 +1,8 @@
 """All results on Make an EQ (ui\\all_results.py): every result of a run listed, the grid's cells by filter count and
-max Q (the best per cell), a click shows one (and marks it), the table sorts by value. Moved from eq_checks.py's
-rest_checks: one page for the file (the eq_screen fixture) with the EQ the old check had on the card (a quick run
-saved as "UI check" and brought back with History's Show); the run of 18 results is made up from it, as there.
-Then its look (Windows 11's, 2026-10-23) on a made-up run of four: the shading in the theme's colour for "good",
+max Q (the best per cell), a click shows one (and marks it), the table sorts by value. One page for the file (the
+eq_screen fixture) with an EQ on the card (a quick run saved as "UI check" and brought back with History's Show);
+the run of 18 results is made up from it.
+Then its look (Windows 11's) on a made-up run of four: the shading in the theme's colour for "good",
 light and dark (read from what's drawn), the grid's corner and words, and the window at its smallest; Windows 11's
 table look for the grid and the table (no grid lines, each heading over its words at the left, the grid's rows
 told apart by a line in the theme's colour); the grid's rows saying how many filters the run tried there, different
@@ -17,10 +17,9 @@ from ui.all_results import AllResults
 
 @pytest.fixture(scope="module")
 def history_eq(eq_screen):
-    """The History EQ on the result card (eq_checks.py lines 1528-1532, 1573-1574 and 1583: a quick run, saved as
-    "UI check", brought back with History's Show)."""
+    """The History EQ on the result card (a quick run, saved as "UI check", brought back with History's Show)."""
     page = eq_screen.page
-    page.choose_app("apo")  # (your EQ app as the old checks had chosen it before their run, line 1491)
+    page.choose_app("apo")
     eqpage.quick_run(eq_screen)  # (raises when the run makes no result)
     entry = eqpage.save_result(eq_screen, "UI check")
     eqpage.show_from_history(eq_screen, entry)
@@ -59,7 +58,7 @@ def test_all_results(eq_screen, history_eq, check):
 
 
 def test_all_results_sort_stays_after_a_click(eq_screen, history_eq, check):
-    # (2026-11-10, a code review: each click on a result filled the table again and sorted it by the error, so a sort
+    # (each click on a result filled the table again and sorted it by the error, so a sort
     # chosen by a click on a heading was lost at the next click on a row)
     page = eq_screen.page
     real = page.run_result
@@ -101,7 +100,7 @@ def test_all_results_sort_stays_after_a_click(eq_screen, history_eq, check):
           and found["errors"] == sorted(found["errors"]), found)
 
 
-# ---------------------------------------------------------------- the look (the restyle's stage 2, 2026-10-23)
+# ---------------------------------------------------------------- the look
 def _near(a, b, by=8):
     """Two colours the same but for a little rounding (each of red, green and blue within `by`)."""
     a, b = QColor(a), QColor(b)
@@ -193,7 +192,7 @@ def _heading_ink(t):
 
 
 def test_all_results_headings_whole(four, check):
-    # (2026-11-24: with every column the same width, "Maximum gain" was cut to "Maximum ga" in a window of 780 px
+    # (with every column the same width, "Maximum gain" was cut to "Maximum ga" in a window of 780 px
     # and at the window's smallest size. Each heading's words are measured as drawn, and again in a very wide window)
     ar = four
     t = ar.table
@@ -227,8 +226,7 @@ def test_all_results_words_whole(four, check):
     bold.setBold(True)
     widest = max(QFontMetrics(bold).horizontalAdvance(g.item(i, j).text())
                  for i in range(g.rowCount()) for j in range(g.columnCount()))
-    # (the note under the grid, and its check that it was whole at the window's smallest, went with the text survey,
-    # area 20, 2026-11-24: the owner removed the note)
+    # (no note under the grid: the user decided this)
     check("all results: the grid's rows say “1 filter”, “2 filters”; its columns never narrower than their numbers "
           "(in bold, as the one shown)",
           labels == ["1 filter", "2 filters"] and g.horizontalHeader().minimumSectionSize() >= widest,
@@ -236,7 +234,7 @@ def test_all_results_words_whole(four, check):
 
 
 def test_all_results_texts_of_the_text_survey(four, check):
-    # (the text survey, area 20, 2026-11-24: the line at the top in the owner's words, and no note under the grid)
+    # (the line at the top in the user's words, and no note under the grid)
     from PySide6.QtWidgets import QLabel
     ar = four
     muted = [lab.text() for lab in ar.findChildren(QLabel)  # (the footer's message line aside)
@@ -277,7 +275,7 @@ def test_all_results_wide_grid_in_a_narrow_window(eq_screen, history_eq, check):
 
 
 def test_all_results_in_windows_11s_table_look(four, eq_screen, check):
-    # (2026-10-23, the restyle's checkers: All results kept full grid lines and centred headings, while Profiles, Run
+    # (All results kept full grid lines and centred headings, while Profiles, Run
     # several and the filter editor have Windows 11's table look)
     from ui import theme
     ar, qapp = four, eq_screen.qapp
@@ -310,7 +308,7 @@ def test_all_results_in_windows_11s_table_look(four, eq_screen, check):
 
 
 def test_all_results_rows_say_their_results_count(eq_screen, history_eq, check):
-    # (2026-10-23, the restyle's checkers: Best fit's results are grouped by the filters the run added, shelves and
+    # (Best fit's results are grouped by the filters the run added, shelves and
     # your own aside, and the grid said that number: "9 filters" for results of 10 with their shelf, and a Retry's only
     # row "0 filters" though each of its results had 10, as their result card said)
     page = eq_screen.page
@@ -339,7 +337,7 @@ def test_all_results_rows_say_their_results_count(eq_screen, history_eq, check):
     finally:
         page.run_result = real
         page.show_result(real["pick"])
-    # (since the recheck, 2026-10-23: a row where a result kept fewer says what the run tried, “up to 10 filters”, and
+    # (a row where a result kept fewer says what the run tried, “up to 10 filters”, and
     # that cell its own count; test_all_results_rows_told_apart)
     check("all results: the grid's rows say how many filters their results have, as the result card does (grouped "
           "by the filters the run added, shelves and yours aside, they said “9 filters” for results of 10 and a "
@@ -349,7 +347,7 @@ def test_all_results_rows_say_their_results_count(eq_screen, history_eq, check):
 
 
 def test_all_results_rows_told_apart(eq_screen, history_eq, check):
-    # (2026-10-23, the restyle's recheck: a run's rows all starting at 6, as results kept 6 filters where a seventh and
+    # (a run's rows all starting at 6, as results kept 6 filters where a seventh and
     # more were too small to matter, read “6–7 filters”, “6–8 filters”, “6–9 filters”, “6–10 filters”: alike)
     page = eq_screen.page
     real = page.run_result
@@ -374,7 +372,7 @@ def test_all_results_rows_told_apart(eq_screen, history_eq, check):
     check("all results: Best fit's rows say how many filters the run tried, different for every row (“6 filters”, then "
           "“up to 7 filters” … “up to 10 filters” where a result kept fewer; they read “6–7 filters” … “6–10 filters”, "
           "alike), never fewer than a result there has; a cell whose result kept fewer says its own count (“· 6f”), "
-          "as the website sweep's cells do",  # (the note under the grid that said why went: text survey, 2026-11-24)
+          "as the website sweep's cells do",  # (no note under the grid says why)
           found["rows"] == ["6 filters", "up to 7 filters", "up to 8 filters", "up to 9 filters", "up to 10 filters"]
           and len(set(found["rows"])) == len(found["rows"])
           and own == [[False, False]] + [[True, False]] * 4,
@@ -382,7 +380,7 @@ def test_all_results_rows_told_apart(eq_screen, history_eq, check):
 
 
 def test_all_results_rows_column_for_the_website_only(eq_screen, history_eq, check):
-    # (2026-10-23, the restyle's recheck: the table's Rows column showed Best fit's own count of the filters it added,
+    # (the table's Rows column showed Best fit's own count of the filters it added,
     # “1” for a result of 2 filters, and nothing for a Retry's; for the website's methods it's the filter rows typed in)
     page = eq_screen.page
     real = page.run_result
@@ -412,7 +410,7 @@ def test_all_results_rows_column_for_the_website_only(eq_screen, history_eq, che
 
 
 def test_all_results_opens_wide_enough(eq_screen, history_eq, check, monkeypatch):
-    # (2026-10-23: with Windows 11's room at the left of the cells and rows named by their results' count, e.g.
+    # (with Windows 11's room at the left of the cells and rows named by their results' count, e.g.
     # “6–10 filters”, a run's grid of nine filter counts by six Q limits was wider than the window as it opened)
     from ui import all_results
     page = eq_screen.page
@@ -436,7 +434,7 @@ def test_all_results_opens_wide_enough(eq_screen, history_eq, check, monkeypatch
         qt.close(ar)
         page.run_result = real
         page.show_result(real["pick"])
-    # (the last row's words since the recheck, 2026-10-23: what the run tried, “up to 10 filters”; its Q 1 cell says
+    # (the last row's words: what the run tried, “up to 10 filters”; its Q 1 cell says
     # “· 6f”, so the grid is wider)
     check("all results: opened, its whole grid is in sight when the screen has room (nine filter counts by six Q "
           "limits scrolled sideways)",
@@ -444,7 +442,7 @@ def test_all_results_opens_wide_enough(eq_screen, history_eq, check, monkeypatch
 
 
 def test_all_results_fits_a_small_screen(eq_screen, history_eq, check, monkeypatch):
-    # (2026-10-24, left from the restyle: it opened 720 high, under the taskbar of a 1920 x 1080 laptop at 150 % (672
+    # (it opened 720 high, under the taskbar of a 1920 x 1080 laptop at 150 % (672
     # px above it) and 175 %, as Find… and Sources did before theirs)
     page = eq_screen.page
     page.show_result(page.run_result["pick"])
@@ -457,7 +455,7 @@ def test_all_results_fits_a_small_screen(eq_screen, history_eq, check, monkeypat
 
 
 def test_a_run_of_more_results_than_the_table_lists(eq_screen, history_eq, check, monkeypatch):
-    # (the wording audit, 2026-11-30: the title said "All N results" over a table cut at 500, with no word of it)
+    # (the title said "All N results" over a table cut at 500, with no word of it)
     from ui import all_results
     page = eq_screen.page
     real = page.run_result

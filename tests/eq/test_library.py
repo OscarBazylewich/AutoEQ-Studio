@@ -1,7 +1,7 @@
 """This PC's search (eq\\library.py): a found device keeps its id when others are found before it, OneDrive's
 online-only files left out, the app's downloads folders (this copy's and another copy's: the online databases'
 entries) not searched while your own folders are, and Find… not searching the same folders or loading the database
-lists again right after it did. Moved from eq_checks.py's module_checks."""
+lists again right after it did."""
 import contextlib
 import os
 import shutil
@@ -15,7 +15,7 @@ from helpers import qt, session
 
 
 def _top():
-    """The studio (the session's copy of the app with its files): the old checks' copy, "top"."""
+    """The studio (the session's copy of the app with its files)."""
     return session.SESSION.studio
 
 
@@ -55,7 +55,7 @@ class _Entry:
 
 
 def test_cloud_only_files_left_out(tmp_path, monkeypatch, check):
-    # (2026-11-25, the test audit: the check before read only the constant CLOUD_ONLY, and passed with the skip in
+    # (a check of only the constant CLOUD_ONLY would pass with the skip in
     # _walk turned off. Now _walk reads a folder whose files have the attributes of an online-only file: "recall on
     # data access" (0x400000), "recall on open" (0x40000), "offline" (0x1000), and one a usual file has, "archive"
     # (0x20))
@@ -79,7 +79,7 @@ def test_cloud_only_files_left_out(tmp_path, monkeypatch, check):
 
 @pytest.fixture(scope="module")
 def scanned():
-    """eq_checks.py lines 932-942: a curve in the app's own downloads folder, one in a folder of yours ("mine"), and
+    """A curve in the app's own downloads folder, one in a folder of yours ("mine"), and
     another copy of the app inside it with a curve in its downloads folder; then the whole studio searched, in this
     thread. Gives the names found. The files are taken away after the module (Find…'s test below searches "mine")."""
     top = _top()
@@ -130,7 +130,7 @@ def test_find_doesnt_search_or_load_again(scanned, db_guard, monkeypatch, check)
 
 
 def test_folders_looked_at_in_the_search_thread(monkeypatch, check):
-    # (2026-10-24, the checkers: start_scan looked at each folder (os.path.isdir) on the thread that asked, before
+    # (start_scan looked at each folder (os.path.isdir) on the thread that asked, before
     # starting its own: on a network folder that doesn't answer (or a disk asleep) that took seconds, and Make an EQ,
     # Find… and Sources ask from the window's thread. A folder of this test's own stands in)
     import threading
@@ -157,7 +157,7 @@ def test_folders_looked_at_in_the_search_thread(monkeypatch, check):
 
 
 def test_least_number_of_points_is_one_number(monkeypatch, check):
-    # (2026-11-24: This PC's search had a 32 of its own beside inputs.MIN_POINTS, the number that Add files gives in
+    # (This PC's search had a 32 of its own beside inputs.MIN_POINTS, the number that Add files gives in
     # its message: a change of one would have left the search finding files that Add files refuses, or the opposite)
     from eq import inputs
     text = "\n".join(f"{20 * 1.2 ** i:.2f} {i % 5}" for i in range(36))  # (36 points, 20 Hz to 11.8 kHz)

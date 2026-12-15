@@ -1,8 +1,7 @@
 """Moving your files (userfiles.py): an older copy's targets, measurements and saved EQs moved into your
 files' folders (a different file of the same name kept as "(2)", the same one not twice, the old records of where
 they came from merged), a folder moved onto itself (also by another path: a junction) losing nothing, and Change…
-moving them all to a new folder, which can't be the program's own or one of your files' folders. Moved from
-selftest.py's userfiles_checks.
+moving them all to a new folder, which can't be the program's own or one of your files' folders.
 
 The three run as a chain, in this order, on one set of folders in the test folder: the app's folders are pointed
 there for this file only (AUTOEQSTUDIO_ROOT and AUTOEQSTUDIO_DATA, then paths.locate()), and put back afterwards,
@@ -21,8 +20,7 @@ from helpers import session
 
 @pytest.fixture(scope="module")
 def place(tmp_path_factory):
-    """The app's folders in this file's own test folder (selftest.py lines 783-785), put back as the session's when
-    the file is done (lines 840-846)."""
+    """The app's folders in this file's own test folder, put back as the session's when the file is done."""
     top = str(tmp_path_factory.mktemp("userfiles"))
     mp = pytest.MonkeyPatch()
     try:
@@ -79,7 +77,7 @@ def test_older_copy_moved_in(place, check):
 
 
 def test_moving_onto_itself_removes_nothing(place, check):
-    # ((review 2) one folder reached by two paths, e.g. a mapped drive; first the same path: nothing removed)
+    # (one folder reached by two paths, e.g. a mapped drive; first the same path: nothing removed)
     _after_the_move(place)
     same = userfiles.move_tree(paths.TARGETS, paths.TARGETS)
     link = os.path.join(place.top, "targets-link")
