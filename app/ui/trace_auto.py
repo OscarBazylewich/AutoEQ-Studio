@@ -2024,7 +2024,7 @@ def auto_read(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None):
     k10 = 10.0 ** shift if hz_ok else 1.0
     f1, f2 = 20 * k10, 20000 * k10
     if not hz_ok:
-        # (no words: the text survey removed them. The check fails only with axes_hz_labels, which fails before it and
+        # (no words: the check fails only with axes_hz_labels, which fails before it and
         # gives the cause; 1 Axes shows the values of the blue lines)
         add("axes_hz_range", False, "")
     elif shift == 0:
@@ -2063,7 +2063,7 @@ def auto_read(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None):
         checks.append(db_range_check(lo, hi, want == "target"))
     else:
         d_at = None
-        # (no words: the text survey removed them. The check fails only with axes_db_labels, which fails before it
+        # (no words: the check fails only with axes_db_labels, which fails before it
         # and gives the cause: read_db gives no labels for fewer than 3 dB grid lines)
         add("axes_db_range", False, "")
 
@@ -2219,7 +2219,7 @@ def auto_read(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None):
             if e90 <= MAX_BAND_DB
             else f"Left/right difference is {e90:.1f} dB. The image may contain multiple measurements.")
     else:
-        # (no words: the text survey removed them. With no dB axis, axes_db_labels failed before this check and gives
+        # (no words: with no dB axis, axes_db_labels failed before this check and gives
         # the cause)
         add("trace_band", False, "")
     steps = height_steps(b)

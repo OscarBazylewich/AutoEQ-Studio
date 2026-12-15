@@ -1,4 +1,4 @@
-"""Make an EQ's helpers (helpers.eqpage, helpers.eq.file_reset; PLAN.md 3.4): each does what it says, in the old
+"""Make an EQ's helpers (helpers.eqpage, helpers.eq.file_reset): each does what it says, in the old
 EQ screen checks' order (open, run, save, show from History, use on device, trace the sample, close; the screen tests
 check what save, show and use did), close_screen leaves nothing running, and file_reset() puts everything back as
 new. Slow: it opens Make an EQ (twice)."""

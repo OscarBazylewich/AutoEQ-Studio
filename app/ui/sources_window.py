@@ -27,16 +27,9 @@ import net
 from ui import bubble, help_window, icons, placed, tasks, theme
 from ui.search_combo import SearchCombo
 from ui.theme_sheet import CARD
-from ui.window_parts import EmptyText, Footer, enter_presses, fit_to_screen
+from ui.window_parts import EmptyText, Footer, enter_presses, fit_to_screen, muted as _muted
 
 url_key = lambda u: u.strip().rstrip("/").lower()
-
-
-def _muted(text=""):
-    lab = QLabel(text)
-    lab.setWordWrap(True)
-    theme.mark(lab, role="muted")
-    return lab
 
 
 class Sources(QDialog):
@@ -366,7 +359,7 @@ class Sources(QDialog):
                                                           else ""))
                 if d["on"] and not s and self.st.get("loading"):
                     count = "loading…"
-                # (one you added has its website too, its ✕ after it: Gemini's UI review, finding 17)
+                # (one you added has its website too, its ✕ after it)
                 it = QTreeWidgetItem([d["name"], count, "", ""])
                 it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
                 it.setCheckState(0, Qt.Checked if d["on"] else Qt.Unchecked)
@@ -375,7 +368,7 @@ class Sources(QDialog):
                     it.setToolTip(1, s["error"])
                 top.addChild(it)
                 # (the row's website as a quiet button, as every row's command: it was plain text that a click in its
-                # column opened, the debate's T46, 2026-11-28. Not in the Tab sequence: about 150 of them came after
+                # column opened. Not in the Tab sequence: about 150 of them came after
                 # the list. Enter on the row opens it from the keyboard; its name for a screen reader names the row)
                 site = QPushButton("↗ website")
                 theme.mark(site, quiet=True)

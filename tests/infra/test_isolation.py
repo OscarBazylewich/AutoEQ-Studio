@@ -1,4 +1,4 @@
-"""The tests' isolation (helpers.session, helpers.paths, helpers.capabilities; PLAN.md 3.4, 3.9): every folder the
+"""The tests' isolation (helpers.session, helpers.paths, helpers.capabilities): every folder the
 app uses is in the session's temporary folder, the app comes from its copy there, a child process never writes the
 run's check log, stale session folders are cleaned away, the guard lets writes in the session's folders through
 however TEMP is spelled, a tool imported in a test leaves the app's modules in the copy, and the helpers every test

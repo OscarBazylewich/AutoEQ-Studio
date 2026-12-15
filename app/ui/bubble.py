@@ -417,9 +417,6 @@ class InfoMark(QToolButton):
         elif self.isHidden() and self.parentWidget() is not None:  # (never shown before it has a parent: it would
             self.show()                                               # flash as a window of its own)
 
-    def text_now(self):
-        return self._text
-
     def text(self):  # (its words, not a button's: the Guide stages a note's words as it did a label's)
         return self._text
 

@@ -155,7 +155,7 @@ def test_chart_in_the_graphs_colours(eq_screen, monkeypatch, check):
 
 
 def test_empty_model_box_has_no_gray_line(eq_screen, monkeypatch, check):
-    # (2026-11-28, the debate with Gemini: the message line's "Enter a model name, e.g., “HD 600”" removed; the box
+    # (the message line's "Enter a model name, e.g., “HD 600”" removed; the box
     # has the focus)
     from ui.compare_window import CompareWindow
     page = eq_screen.page

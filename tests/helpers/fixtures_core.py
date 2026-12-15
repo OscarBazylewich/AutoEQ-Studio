@@ -14,7 +14,6 @@ own, so what happened while they were made counts for the first test that uses t
 offline      the app offline for the whole session (autouse): nothing it does can reach the internet
 online       the app online for one test (the guard still blocks real connections: stand in for what would download)
 fake_apo     a stand-in Equalizer APO config folder in tmp_path (helpers.apo.fake_apo)
-child_env    helpers.session.child_env: the environment for a subprocess
 module_monkeypatch  monkeypatch for a whole test file (pytest's own lasts one test): what a file-wide fixture (a
              chain's shared window, Switcher or requests) stands in for, put back after the file's last test
 
@@ -131,12 +130,6 @@ def online():
 @pytest.fixture
 def fake_apo(tmp_path):
     return apo.fake_apo(str(tmp_path))
-
-
-@pytest.fixture
-def child_env():
-    from helpers import session
-    return session.child_env
 
 
 @pytest.fixture(scope="module")

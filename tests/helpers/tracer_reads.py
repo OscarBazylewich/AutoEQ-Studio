@@ -1,6 +1,6 @@
 """Stand-ins for the tracer's automatic read (trace_core.auto_read), and 3 Save's row of buttons, for the tests of
 the tracer's window (tests\\tracer). A stand-in is fast and needs no text reader: monkeypatch it onto
-trace_core.auto_read. (One place for the copies that were in several files, the test audit of 2026-11-25.)"""
+trace_core.auto_read."""
 
 
 def ok_read(target_line=False, only=False):

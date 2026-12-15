@@ -233,5 +233,5 @@ def test_the_tray_menu_item(on_device, qapp, check):
     check("onoff: the tray menu has “EQ off for now, to compare” with the key beside it; chosen, the device's EQ is off "
           "for now and the item ticked",
           before == ("EQ off, to compare\tCtrl+Alt+Space", True, False) and after, (before, after))
-    # (Gemini's UI review, 2026-11-27, finding 12: it followed the device's EQs with no line, as one of them)
+    # (it followed the device's EQs with no line, as one of them)
     check("onoff: a line in the tray menu sets “EQ off, to compare” apart from the device's EQs", apart, acts)

@@ -25,7 +25,6 @@ import net
 import paths as studio_paths
 import textfile
 
-HERE = paths.APP
 DOWNLOAD_DIR = paths.DOWNLOAD_DIR
 CACHE_PATH = os.path.join(paths.CACHE, "databases.json")
 MAX_AGE = 3 * 24 * 3600
@@ -531,11 +530,6 @@ def _fetch_page(url, get=None, timeout=20, redirects=3):
             break
         html, final = get(urllib.parse.urljoin(final, to.group(1)), timeout=timeout)
     return html, final
-
-
-def get_function():
-    """The download function in use now (the one place the EQ part downloads; a test may stand in for it)."""
-    return _get
 
 
 def _modern_config(cfg_text, final):

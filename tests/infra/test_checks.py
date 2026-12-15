@@ -1,4 +1,4 @@
-"""The check fixture and the check log (helpers.checks, tests\\conftest.py; PLAN.md 3.6): names logged, a failed
+"""The check fixture and the check log (helpers.checks, tests\\conftest.py): names logged, a failed
 check fails its test listing every failed name, check.skipped logs its names as skipped, an xfail test's report
 says xfailed, an error inside a Qt call-back is logged and fails its test, a Qt object left for Python's garbage
 collector is deleted after its test and fails it (tests\\conftest.py), and the log's lines. All on an

@@ -1,8 +1,8 @@
-"""The tests a change needs (app\\tools\\relevant_tests.py, PLAN.md 5): the import graph (load-time and lazy
+"""The tests a change needs (app\\tools\\relevant_tests.py): the import graph (load-time and lazy
 imports, one lazy hop), what a test file reaches (its imports anywhere, code strings, import_tool, COVERS and
 COVERS_FILES, the helpers and fixtures it uses; never what the root conftest or an autouse fixture loads), the rules
 from changed files to tests, git's list of changes (--since too), and the command line (--list, --run). On a made-up
-project in tmp_path, and on this project's own tests (PLAN.md 5's expected choices)."""
+project in tmp_path, and on this project's own tests."""
 import os
 import shutil
 import stat
@@ -484,7 +484,7 @@ def test_this_project(check):
 
 
 def test_this_project_expected_choices(check):
-    # PLAN.md section 5's rows the consolidation checked once (C): kept here, so a later change that makes a helper
+    # The rows the consolidation checked once: kept here, so a later change that makes a helper
     # every test loads reach the EQ part (or the switcher) shows at once, instead of every change quietly choosing
     # nearly every test
     project = relevant_tests.Project(paths.PROJECT)

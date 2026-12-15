@@ -1,4 +1,4 @@
-"""Message boxes and dialogs answered by themselves (helpers.dialogs, PLAN.md 3.8): every replaced one answers at once
+"""Message boxes and dialogs answered by themselves (helpers.dialogs): every replaced one answers at once
 and is recorded, a test can give its own answer, and exec() never waits for a click."""
 import time
 

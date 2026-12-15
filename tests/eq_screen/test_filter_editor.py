@@ -170,7 +170,7 @@ def test_editor_as_tall_as_its_view(own_editor, check):
 
 
 def test_no_filters_said(eq_screen, check):
-    # (Gemini's UI review, 2026-11-27: with no filters the Sliders view was blank right of the pre-amp, while the
+    # (with no filters the Sliders view was blank right of the pre-amp, while the
     # table said what to do. UI-RULES 21: an empty list shows one gray line that tells the next step)
     from PySide6.QtWidgets import QDialog, QLabel, QVBoxLayout
     from ui.filter_editor import FilterEditor
@@ -240,7 +240,7 @@ def test_editor_colours_are_the_themes(own_editor, eq_screen, check):
 
 
 def test_pre_amp_set_apart_from_the_sliders(own_editor, check):
-    # (Gemini's finding 19, 2026-11-27: the pre-amp's bar sat in the strip of sliders on their scale, and could look
+    # (the pre-amp's bar sat in the strip of sliders on their scale, and could look
     # like one to drag. A line down and room on its sides set it apart)
     from PySide6.QtCore import QPoint
     from ui import theme

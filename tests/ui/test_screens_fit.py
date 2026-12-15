@@ -210,7 +210,7 @@ def test_settings_keeps_the_smallest_width(devices_window, qapp, check):
           "one line, they wrap, and a click on them ticks the box; its name has all its words",
           settings_w <= 788 and settings_w <= max(w for w, _m in widths["devices"]) and lines and ticked
           and found["card"] == "Hotkeys"
-          # (no "need < one_line" since the debate's T38-2, 2026-11-28: "Match loudness when EQ is off" is shorter than
+          # (no "need < one_line": "Match loudness when EQ is off" is shorter than
           # the card's labels and boxes, so the card no longer needs less than the words on one line; the widths above
           # are what that guarded)
           and found["name"] == "Match loudness when EQ is off", found)

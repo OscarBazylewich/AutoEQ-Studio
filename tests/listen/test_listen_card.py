@@ -74,7 +74,7 @@ def test_layout_of_the_card(card, check):
 
 
 def test_gray_line_with_no_measurement(card, monkeypatch, check):
-    # (2026-11-28, the debate with Gemini: "Listen with your IEM or headphone." removed. With no measurement the line
+    # ("Listen with your IEM or headphone." removed. With no measurement the line
     # has only the sentence about a second version, or is hidden)
     lis = card.lis
     monkeypatch.setattr(card.page, "curves", None)

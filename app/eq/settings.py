@@ -226,7 +226,7 @@ def _conform(cfg, defaults):
         cfg[k] = copy.deepcopy(d)
 
 
-def _clamped_limit(path, lim, v, default):
+def _clamped_limit(lim, v, default):
     """A LIMITS setting's value within its floor and ceiling (a list: every value; not a number: the default)."""
     if not lim.get("list"):
         return _clamp_value(v, lim) if _is_number(v) else copy.deepcopy(default)
@@ -279,9 +279,7 @@ def clamp(cfg):
     for path, lim in LIMITS.items():
         try:
             v = get_path(cfg, path)
-            if v is None and lim.get("empty"):
-                continue
-            new = _clamped_limit(path, lim, v, get_path(DEFAULTS, path))
+            new = _clamped_limit(lim, v, get_path(DEFAULTS, path))
             if new != v:
                 set_path(cfg, path, new)
         except (KeyError, IndexError, TypeError, ValueError):

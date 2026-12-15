@@ -82,7 +82,7 @@ def test_eq_app_says_the_file_types_it_unticks(eq_screen, check):
     finally:
         page.S["export"].update(kept)
         page.choose_app("apo")
-    # (Gemini's finding 13, 2026-11-27: the file types that you had ticked were unticked with no word)
+    # (the file types that you had ticked were unticked with no word)
     check("ui: your EQ app names the file types of yours that it unticks (not the one the EQ app before set), with "
           "their place",
           seen == {"from an app's own file": [],

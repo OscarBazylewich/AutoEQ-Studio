@@ -14,11 +14,6 @@ from eq import engines, pipeline, settings
 from helpers import studio
 from helpers.checks import raises
 
-# a small run (eq_checks.py lines 455-458)
-SMALL = {"filter_counts": [2, 4], "gain_max": [6], "q_max": [3], "random_starts": 2, "seed_with_site": False,
-         "fight_penalty": [0.01],
-         "low_shelf": False, "high_shelf": False}
-
 
 def test_curves_loaded_averaged_finite(sample_curves, check):
     # (the sample target and the sample device's 10 seatings, loaded as a run loads them)

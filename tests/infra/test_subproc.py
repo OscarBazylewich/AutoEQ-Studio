@@ -1,4 +1,4 @@
-"""Other processes (helpers.subproc, PLAN.md 3.4 and 3.10): a bit of Python and what it printed, a copy of the
+"""Other processes (helpers.subproc): a bit of Python and what it printed, a copy of the
 program, a running copy refused without its own test data folder, ending a process tree, and children ending with
 the test process that started them, however it ends: those started through helpers.subproc, and (the verification,
 V4) those a test process starts itself, a process pool's worker too, when the test process is killed half way."""

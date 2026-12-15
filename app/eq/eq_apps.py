@@ -242,10 +242,6 @@ GENERIC = {
 }
 
 
-def app(key):
-    return APPS.get(key)
-
-
 def for_layout(layout):
     """The entry of Your EQ app that sets this layout: a generic entry first (GENERIC), then a listed app; None for a
     layout that none sets."""

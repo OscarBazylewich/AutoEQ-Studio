@@ -146,7 +146,7 @@ def test_traced_colour_has_its_words(eq_screen, check):
 
 
 def test_open_image_once(eq_screen, check):
-    # (Gemini's finding 15, 2026-11-27: with no picture, Open image… showed twice, in the top row and in the drop
+    # (with no picture, Open image… showed twice, in the top row and in the drop
     # zone; the top row's now shows only with a picture, beside Remove image)
     tw = _new(eq_screen)
     seen = {}

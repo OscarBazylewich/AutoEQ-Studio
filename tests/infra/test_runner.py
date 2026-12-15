@@ -1,4 +1,4 @@
-"""The test runner (app\\tools\\run_tests.py, PLAN.md 6.1): the parts found from the paths given, each part's
+"""The test runner (app\\tools\\run_tests.py): the parts found from the paths given, each part's
 environment, the summary built from a made-up check log (ok, FAIL, skip, xfail and note lines; a process that ended
 early; nothing to run), whole runs on a made-up project (each part in its own pytest process: a failing check, a
 process ended at once, a part with only slow tests, a part over --timeout ended with the child it started, a failed

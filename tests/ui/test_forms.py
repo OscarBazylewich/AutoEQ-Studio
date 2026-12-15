@@ -301,7 +301,7 @@ def test_a_pair_both_automatic_shows_one_tag(qapp, check):
             form.refresh(tags)
             qt.pump(20)
             seen[name] = [t.text() for t in (lo.tag, hi.tag) if t.isVisible()]
-        # (Gemini's finding 7, 2026-11-27: Gain from (dB) showed "automatic automatic")
+        # (Gain from (dB) showed "automatic automatic")
         check("settings boxes: a pair with both values automatic shows one “automatic”; with one value custom, each "
               "box keeps its own tag, so “custom ↺” resets only its box",
               seen == {"both auto": ["default"], "from custom": ["custom ↺", "default"],
@@ -472,7 +472,7 @@ def _wheel(box, delta):
 
 
 def test_number_boxes_step_with_the_keys_and_the_wheel(qapp, check):
-    # (the debate's T44, 2026-11-28: ↑ ↓, and the wheel while the box has the focus, step every settings number box,
+    # (↑ ↓, and the wheel while the box has the focus, step every settings number box,
     # with no − and + beside it)
     b = _Boxes(key_steps={Q: 0.1})
     try:

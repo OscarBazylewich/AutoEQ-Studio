@@ -393,7 +393,6 @@ def rockbox_cfg(filters, preamp, notes=None):
 
 
 # ---------------------------------------------------------------- convolution (an impulse response)
-WAV_RATES = (44100, 48000, 96000)
 
 
 def impulse_response(filters, preamp, fs, notes=None):

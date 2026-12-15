@@ -1,4 +1,4 @@
-"""No module uses another module's _private names (.claude\\CLAUDE.md's rule): an import of a _name from one of the
+"""No module uses another module's _private names (NOTES.md's rule): an import of a _name from one of the
 program's modules, or module._name on one of them, in the program (app\\). A name a second module needs is public,
 with a docstring. The tests can test a module's private helpers (they do, in many files), and private names on
 objects (self._x, page._x) are not looked at: only the module-level names that an import makes plain."""

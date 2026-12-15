@@ -130,7 +130,6 @@ class DevicesWindow:
         """Equalizer APO installed on the playing device (the headset "{5}") while the block runs, then not again:
         for the tests of the line about Equalizer APO on a device with APO. The window's own question to APO is let
         finish at both ends."""
-        from helpers import qt
         ep = next(e for e in self.eps if e.guid == "{5}")
         was = ep.apo
 

@@ -130,13 +130,13 @@ def test_history_keeps_in_the_history_window(places, check):
         st.changed("history.keep", "saved")
         qt.close(w)
     # (it was in More settings › History, and History's gray line said "Change in More settings › History.")
-    # (2026-11-27: its tooltip removed, both AIs' text audits; its Help entry stays)
+    # (2026-11-27: its tooltip removed; its Help entry stays)
     check("history: History keeps is a list in the History window (its label above it, its Help, no tooltip), and a "
           "choice there is the setting, saved",
           before == ("saved", "History keeps", "history.keep", False) and after == ("all", "all")
           and "History keeps" in words and not [t for t in words if "More settings" in t], (before, after, words))
     own = sorted(p for form in (st.form, st.adv_form) for p in form.fields if p.startswith("history."))
-    # (Gemini's finding 7, 2026-11-27: More settings › History was a tab for this one tick box)
+    # (More settings › History was a tab for this one tick box)
     check("history: Settings has none of History's settings", own == [], own)
 
 
@@ -266,7 +266,7 @@ def test_saved_files_file_types_as_a_group(places, check):
 
 
 def test_every_number_box_steps_with_the_keys(places, check):
-    # (the debate's T44, 2026-11-28: every number box of Settings steps with ↑ ↓ and the wheel, with
+    # (every number box of Settings steps with ↑ ↓ and the wheel, with
     # no − and +; the steps are eq_settings.KEY_STEPS. 11 boxes since four went in 1.7.16, eq.settings.FIXED)
     st = places.page.settings
     boxes = {p: f for form in (st.form, st.adv_form) for p, f in form.fields.items() if f.kind == "num"}

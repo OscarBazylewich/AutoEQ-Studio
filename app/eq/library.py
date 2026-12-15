@@ -14,7 +14,7 @@ import time
 from . import inputs
 from . import paths
 import textfile
-from .inputs import CHANNEL_RE, EXTS, TARGET_RE  # noqa: F401 - (all three are used here)
+from .inputs import CHANNEL_RE, EXTS, TARGET_RE
 
 CACHE_PATH = os.path.join(paths.CACHE, "library.json")
 MAX_BYTES = 3_000_000
@@ -53,14 +53,10 @@ def default_folders():
 
 
 def _asked_for(cfg):
-    """The folders to search, yours or the usual ones, not yet looked at (folders_for keeps those that exist)."""
+    """The folders to search, yours or the usual ones, not yet looked at."""
     user = [os.path.expandvars(os.path.expanduser(f.strip())) for f in (cfg.get("library", {}).get("folders") or [])
             if f.strip()]
     return user or _usual_folders()
-
-
-def folders_for(cfg):
-    return [f for f in _asked_for(cfg) if os.path.isdir(f)]
 
 
 def sniff(path):

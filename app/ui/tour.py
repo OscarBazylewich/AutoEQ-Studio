@@ -52,7 +52,7 @@ import weakref
 
 from PySide6.QtCore import QEvent, QMargins, QObject, QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen, QPolygonF
-from PySide6.QtWidgets import (QAbstractScrollArea, QCheckBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget,
+from PySide6.QtWidgets import (QAbstractScrollArea, QCheckBox, QFrame, QHBoxLayout, QLabel, QListWidget,
                                QListWidgetItem, QPushButton, QScrollArea, QSlider, QToolButton, QVBoxLayout, QWidget)
 
 from ui import icons, placed, theme
@@ -588,14 +588,6 @@ class Api:
     def stage_text(self, w, text):
         self.stage(w.text, w.setText, text)
 
-    def stage_visible(self, w, on):
-        old = not w.isHidden()
-        w.setVisible(on)
-        self.undo(lambda: w.setVisible(old))
-
-    def stage_enabled(self, w, on):
-        self.stage(w.isEnabled, w.setEnabled, on)
-
     def stage_blocked(self, get, put, value, w):
         """The same, the control's signals blocked: what it would show, nothing done."""
         from PySide6.QtCore import QSignalBlocker
@@ -610,9 +602,6 @@ class Api:
 
     def stage_checked(self, box, on):
         self.stage_blocked(box.isChecked, box.setChecked, on, box)
-
-    def stage_value(self, w, v):
-        self.stage_blocked(w.value, w.setValue, v, w)
 
     # what the demo opens inside the tour
     def mock(self, near, items, current=-1, width=None, below=True, kind="list", search=None, typed=False):
@@ -646,30 +635,6 @@ class Api:
         Tour.draw_close(x)
         v.addWidget(bar)
         return frame, v
-
-    def prompt(self, title, label, near=None, value="", verb="OK"):
-        """A question as the app would ask it (a name to type: a small window with its title, its buttons as
-        window_parts.ask_text's: `verb` first, in the accent, then Cancel, sharing the width), inside the tour: .edit,
-        .ok; closed after."""
-        f, outer = self._frame(title)
-        f.setProperty("prompt", True)
-        v = placed(outer, QVBoxLayout())
-        v.setContentsMargins(14, 4, 14, 8)
-        v.setSpacing(8)
-        v.addWidget(QLabel(label))
-        f.edit = QLineEdit(value)
-        v.addWidget(f.edit)
-        row = placed(v, QHBoxLayout())
-        f.ok = QPushButton(verb)
-        theme.mark(f.ok, primary=True)
-        row.addWidget(f.ok, 1)
-        row.addWidget(QPushButton("Cancel"), 1)
-        for c in [f] + f.findChildren(QWidget):
-            c.setFocusPolicy(Qt.NoFocus)
-        f.setFixedWidth(360)
-        f.adjustSize()
-        self.t.show_inside(f, near, True)
-        return f
 
     def close(self, w):
         self.t.drop(getattr(w, "frame", None) or w)
@@ -731,10 +696,6 @@ class Api:
         frame.setGeometry(frame.x(), max(8, min(frame.y(), t.height() - 8 - height)), frame.width(), height)
         t.follow(force=True)
         t.place_card()
-
-    def scroll_to(self, w, ymargin=60):
-        scroll_into_view(w, ymargin)
-        self.t.follow(force=True)
 
     # the graph: kept in sight, curves drawn on it
     def pin_graph(self, page, keep=None):

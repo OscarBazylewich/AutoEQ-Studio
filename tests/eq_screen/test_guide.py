@@ -1005,7 +1005,7 @@ def test_step_list_inside_the_window(s, check):
     check("guide: the list of steps stays inside the window (above its button when the card is low), Play all steps "
           "and the speed in sight at its foot; ticking Play all steps closes the list",
           all(all(v.values()) for v in seen.values()), seen)
-    # (the debate's consensus, T13-1, 2026-11-28: the name says what it does)
+    # (the name says what it does)
     check("guide: Play all steps has no tooltip", tip == "", tip)
 
 

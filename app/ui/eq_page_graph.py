@@ -21,7 +21,7 @@ from ui.eq_page_parts import set_note
 ESTIMATE_CHARS = 60
 # The graph with no curves because nothing is selected (eq\inputs.py's selected() raises these two): the usual axes and
 # one gray line in their middle (UI-RULES 21); the line under the graph keeps its cause (Calculate's bubble names that
-# line). With no curves, the graph was pyqtgraph's bare 0 to 1 axis (Gemini's finding 10, 2026-11-27).
+# line). With no curves, the graph was pyqtgraph's bare 0 to 1 axis.
 NOT_SELECTED = ("No target selected", "No measurement selected")
 EMPTY_GRAPH = "No curves yet. Select a target and a measurement."
 EMPTY_DB = (-15, 15)  # (the dB scale of the empty graph: as a levelled IEM's curves span it)
