@@ -9,7 +9,7 @@ In the backup:
                                    your targets and measurements (and where each came from), saved EQs. (The
                                    names a backup has always had: one made before the Targets, Measurements and
                                    Saved EQs folders restores into them, and one made now into an older copy. An
-                                   older backup's presets/ is left out: presets went in 1.7.16.)
+                                   older backup's presets/ is left out.)
     apo-profiles/                  the profiles' EQ files (Equalizer APO's "AutoEQ Studio\\profiles" folder)
     backup.json                    what it is: when it was made, how many files
 Not in it: downloads\\ (curves from the online databases: downloaded again when used), the database lists and the
@@ -25,9 +25,9 @@ import time
 import zipfile
 
 import paths
+from switcher.apo import OLD_TRIAL_FILE
 
 FORMAT = 1
-OLD_TRIAL_FILE = "_trying.txt"  # (switcher.core's: a file of versions before 1.7.16, never backed up)
 DATA_FILES = ["settings.json", "eq/settings.json", "eq/history.json", "eq/listen.json"]
 FOLDERS = ["inputs", "output"]
 PROFILES = "apo-profiles"

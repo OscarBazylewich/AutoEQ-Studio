@@ -79,7 +79,7 @@ def _clean(entry):
         "adjust": _plain(entry.get("adjust")),
         "result": _plain(entry.get("result")),
         "rms": _number(entry.get("rms")), "preamp": _number(entry.get("preamp"), 0.0),
-        "n_filters": int(_number(entry.get("n_filters"), 0)), "tolerance": _number(entry.get("tolerance"), 0.05),
+        "n_filters": int(_number(entry.get("n_filters"), 0)),
         # (what shaped the curves it was scored on: History's Show brings them back with the files)
         "site": _plain(entry.get("site")), "rig_convert": entry.get("rig_convert") is not False,
         "band": [float(x) for x in band] if isinstance(band := entry.get("band"), list) and len(band) == 2

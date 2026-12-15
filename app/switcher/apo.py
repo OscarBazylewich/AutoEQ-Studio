@@ -27,6 +27,9 @@ PROFILES = "profiles"
 INCLUDE_LINE = "Include: AutoEQ Studio\\switcher.txt"
 OFF_MARK = "# (AutoEQ Studio) "
 BACKUP = "config.txt.autoeq-studio-backup"
+# (a profile file of older versions, an EQ tried on a device for a few minutes: a start removes it, a backup leaves it
+# out)
+OLD_TRIAL_FILE = "_trying.txt"
 _OURS = re.compile(r"^\s*Include\s*:\s*AutoEQ Studio[\\/]switcher\.txt\s*$", re.I)
 # an Include, on or off: "# Include: x.txt", and "# (EQ Switcher) Include: x.txt" (a line another app turned off)
 _INCLUDE = re.compile(r"^\s*#*\s*(?:\([^)]*\)\s*)?Include\s*:\s*(.+?)\s*$", re.I)

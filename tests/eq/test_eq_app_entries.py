@@ -89,11 +89,11 @@ def test_old_layouts_load_as_their_entry(check):
 def test_old_layout_gives_the_same_eq(sample_curves, check):
     # (a run: your own bands chosen in Layout with "other", and the same with the entry “Other graphic EQ · your own
     # bands”: the same filters)
-    curves, mt, tt = sample_curves
+    curves = sample_curves[0]
     bands = {"freqs": [100, 1000, 5000], "q": 1, "step": 0.5, "gain_min": -6, "gain_max": 6}
     runs = [pipeline.run_mode("best_fit", settings.with_auto({"mode": "best_fit", "eq_app": app,
                                                                "best_fit": {"layout": lay, "bands": bands}}),
-                              curves, mt, tt)["pick"]["filters"]
+                              curves)["pick"]["filters"]
             for app, lay in (("other", "bands"), ("other_bands", "any"))]
     check("EQ app entries: a run with your own bands of Layout and “other” makes the same filters as with “Other "
           "graphic EQ · your own bands”",

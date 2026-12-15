@@ -115,9 +115,10 @@ def check_run(mode, cfg, curves):
         raise ValueError(f"Too many Best fit EQs to calculate: {engines.fit_count(bf):,} (max "
                          f"{engines.MAX_FITS:,}). Reduce the number of values in Settings › Limits.")
 
-def run_mode(mode, cfg, curves, meas_texts, target_text, progress=None, cancel=None, seeds=()):
+
+def run_mode(mode, cfg, curves, progress=None, cancel=None):
     """Run one EQ method. progress(done, total, message) reports as it goes; cancel (an Event) stops it (raises
-    engines.Cancelled). seeds: EQs for Best fit to start from ([{"filters", "rms"}]; the app gives none).
+    engines.Cancelled).
     Returns {"results": [...], "pick": the one picked, "best": the lowest error}."""
     say = progress or (lambda *a: None)
     check_run(mode, cfg, curves)
@@ -130,7 +131,7 @@ def run_mode(mode, cfg, curves, meas_texts, target_text, progress=None, cancel=N
         cfg = copy.deepcopy(cfg)  # (a device layout: Best fit's settings within the device's)
         bf = cfg["best_fit"]
         cfg["best_fit"] = layouts.device_settings(bf)
-        results = _best_fit(cfg, curves, say, cancel, seeds)
+        results = _best_fit(cfg, curves, say, cancel)
     else:
         raise ValueError(f"Unknown EQ method: {mode}")
     # parallel runs finish in any order: sort by settings so ids and ties are repeatable (the fighting-filter penalty
@@ -144,9 +145,8 @@ def run_mode(mode, cfg, curves, meas_texts, target_text, progress=None, cancel=N
     return {"results": results, "pick": chosen, "best": best, "pick_case": case}
 
 
-def _best_fit(cfg, curves, say, cancel, seeds):
-    """Best fit's fits in a pool of worker processes (seeds: EQs to start from, when a caller gives them; the "Seed
-    with site results" setting went in 1.0.9: it changed nothing measurable)."""
+def _best_fit(cfg, curves, say, cancel):
+    """Best fit's fits in a pool of worker processes."""
     bf = cfg["best_fit"]
     # (each task sets its own fighting-filter penalty: the workers start with the first)
     penalties = {"gain_penalty": bf["gain_penalty"], "fight_penalty": engines.fight_penalties(bf)[0],
@@ -155,7 +155,7 @@ def _best_fit(cfg, curves, say, cancel, seeds):
     bf_args = (curves, cfg["scoring"]["band_hz"], cfg["site"]["sample_rate"], penalties, shared)
     with ProcessPoolExecutor(workers(cfg), initializer=engines.bestfit_worker_init, initargs=bf_args) as pool:
         msg = "Best fit (adding filters)" if shared else "Calculated EQs"
-        return engines.bestfit(pool, cfg, curves, seeds, lambda d, t: say(d, t, f"{msg}: {d}/{t}"), cancel, shared)
+        return engines.bestfit(pool, cfg, curves, lambda d, t: say(d, t, f"{msg}: {d}/{t}"), cancel, shared)
 
 
 def result_summary(r):

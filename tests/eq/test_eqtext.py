@@ -4,14 +4,12 @@ transcribed below from its source: how it reads each form, then its coefficients
 frequency moved to their centre, slopes and widths in octaves as the Q that draws the same curve, decimal commas,
 "8.000" read as 8000 Hz. Then whole texts: a Room EQ Wizard export (its header passed over, REW's own type names, the
 types an EQ here can't have named), a Peace preset (its shelves by their type codes, its other speakers named), and
-Equalizer APO's own lines (switched-off filters kept off, per-channel parts, a graphic EQ, Include and limits named),
-and the strict reader for pasted filters (exports.parse_filters) reading the same way."""
+Equalizer APO's own lines (switched-off filters kept off, per-channel parts, a graphic EQ, Include and limits named)."""
 import math
 
 import numpy as np
 
-from eq import engines, eqtext, exports
-from helpers.checks import raises
+from eq import engines, eqtext
 
 FS = 48000
 F = np.geomspace(20, 20000, 240)
@@ -221,21 +219,10 @@ def test_nothing_readable(check):
           r["filters"] == [] and r["left_out"] == [], r)
 
 
-def test_pasted_filters_read_the_same_way(check):
-    got = exports.parse_filters("Filter 1: ON  Modal    Fc   92.00 Hz  Gain  -3.00 dB  Q  6.100  T60 target   250 ms\n"
-                                "Filter 2: ON LS 6dB Fc 200 Hz Gain 4 dB\nFilter 3: OFF LP Fc 18000 Hz")
-    kind, apo = eqtext.filter_line("ON LS 6dB Fc 200 Hz Gain 4 dB")
-    check("eqtext: pasted filters (Best fit's own, Listen's) are read the same way: REW's Modal as a peak, a shelf at "
-          "its corner moved to its centre; a switched-off filter of another type skipped",
-          [(f["type"], round(f["freq"], 2)) for f in got] == [("PK", 92), ("LSQ", round(apo["freq"], 2))]
-          and apo["freq"] > 200, got)
-    check("eqtext: the strict reader still refuses a filter type an EQ here can't have, by its name",
-          "“HP” filters aren't supported" in (raises(exports.parse_filters, "Filter 1: ON HP Fc 30 Hz") or ""))
-    # From test_exports.py::test_apo_width_and_slopes_read (the test audit, 2026-11-25). The only check that reads a
-    # width in octaves through exports.parse_filters: it fails when parse_filters hands filter_line another sample
-    # rate than 48 kHz. Equalizer APO reads the width at 48 kHz: Q 1.377 at 3 kHz, where the analog formula gives
-    # 1.414. The slope wins over the Q written after it (S 1 = Q 0.707).
-    read_apo = exports.parse_filters("Filter 1: ON PK Fc 3000 Hz Gain -2 dB BW Oct 1\n"
-                                     "Filter 2: ON LSC 12 dB Fc 100 Hz Gain 4 dB Q 0.7\nFilter 3: OFF LP Fc 18000 Hz")
+def test_apo_width_and_slopes_read(check):
+    # (from test_exports.py::test_apo_width_and_slopes_read) Equalizer APO reads the width at 48 kHz: Q 1.377 at
+    # 3 kHz, where the analog formula gives 1.414. The slope wins over the Q written after it (S 1 = Q 0.707).
+    read_apo = eqtext.read("Filter 1: ON PK Fc 3000 Hz Gain -2 dB BW Oct 1\n"
+                           "Filter 2: ON LSC 12 dB Fc 100 Hz Gain 4 dB Q 0.7\nFilter 3: OFF LP Fc 18000 Hz")["filters"]
     check("formats: APO's \"BW Oct\" and shelf slopes are read (an OFF line of another type is skipped)",
           [(f["type"], f["freq"], round(f["q"], 3)) for f in read_apo] == [("PK", 3000, 1.377), ("LSQ", 100, 0.707)], read_apo)

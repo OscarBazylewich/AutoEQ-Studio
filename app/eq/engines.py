@@ -1,11 +1,10 @@
 """EQ engines.
 
 load_curves              - the curves made as squiglink's graph tool makes them (vendor/squiglink, in an embedded
-                           V8): the files read, levelled, smoothed and averaged. The website's own AutoEQ, the
-                           two Website methods, went in 1.7.16.
+                           V8): the files read, levelled, smoothed and averaged.
 bestfit                  - filters fitted directly to the scoring band with scipy least squares: grown one filter
-                           at a time (_grow_run), or each count from random starts and AutoEq's optimizer when your
-                           own filters are adjusted (_bf_worker_run).
+                           at a time (_grow_run), or each count from random starts and AutoEq's optimizer
+                           (_bf_worker_run: build "scratch", the benchmarks' way to compare).
 graphic_run              - Best fit for fixed bands (a graphic EQ): only the gains, in the sliders' steps. One
                            result; for an EQ app with several band counts (FxSound), one for each count.
 """
@@ -394,7 +393,7 @@ def _autoeq_seed(n, lo, hi, gmin, gmax, qmin, qmax):
 
 
 def shelf_q(t):
-    """A shelf's Q range: AutoEq's (SHELF_Q) within the device's (an EQ app's Q 0.5-6 took shelves at 0.44: review 2)."""
+    """A shelf's Q range: AutoEq's (SHELF_Q) within the device's (else an EQ app's Q 0.5-6 takes shelves at 0.44)."""
     lo, hi = max(SHELF_Q[0], t["q_min"]), min(SHELF_Q[1], t["q_max"])
     if lo >= hi:  # (no overlap: the device's nearest Q)
         lo = min(max(SHELF_Q[0], t["q_min"]), t["q_max"])
@@ -419,17 +418,12 @@ def _bounds(types, t):
 
 
 def _starting_points(t):
-    """The peaking filters [(fc, gain, q)] each fit starts from: up to 3 site results with the closest filter count
-    (not more than n, padded to n), AutoEq's optimizer, then random starts (seeded, so a fit is repeatable)."""
+    """The peaking filters [(fc, gain, q)] each fit starts from: AutoEq's optimizer, then random starts (seeded, so
+    a fit is repeatable)."""
     n, qmin, qmax = t["n"], t["q_min"], t["q_max"]
     lo = t["freq_low"]
     top = min(t["freq_high"], 12000) if lo < 12000 else t["freq_high"]
     starts = []
-    close = sorted((s for s in t["seeds"] if len(s["filters"]) <= n), key=lambda s: (n - len(s["filters"]), s["rms"]))[:3]
-    for s in close:
-        s = list(s["filters"])  # (padded to n with 0 dB filters spread over that range, not piled at its top)
-        s += [(float(f), 0.0, 1.0) for f in np.geomspace(lo, top, n - len(s) + 2)[1:-1]]
-        starts.append(s)
     try:
         starts.append(_autoeq_seed(n, t["freq_low"], t["freq_high"], t["gain_min"], t["gain_max"], qmin, qmax))
     except Exception:  # noqa: BLE001 - one starting point less
@@ -469,13 +463,12 @@ def _params_to_filters(types, x, lb=None, ub=None):
 
 def _bf_worker_run(task):
     """One Best fit task (a filter count within one set of limits): the best of all its starting points.
-    Returns (the task without its seeds, filters)."""
+    Returns (the task, filters)."""
     from scipy.optimize import least_squares  # loaded here so the app starts faster
     b = _bf
     b["mu"] = task.get("fight", b["mu"])  # (this task's fighting-filter penalty)
     shelves = task["shelves"]
     types = tuple((["LSQ"] if shelves["low"] else []) + ["PK"] * task["n"] + (["HSQ"] if shelves["high"] else []))
-    done = {k: v for k, v in task.items() if k != "seeds"}
     lb, ub, scale = _bounds(types, task)
 
     def with_shelves(peaking):  # a start's peaking filters, with the shelves' own starting values in place
@@ -496,7 +489,7 @@ def _bf_worker_run(task):
                 best = sol
     finally:
         b["last"] = None
-    return done, (_params_to_filters(types, best.x, lb, ub) if best is not None else [])
+    return task, (_params_to_filters(types, best.x, lb, ub) if best is not None else [])
 
 
 RANDOM_STARTS = 13  # starting points when each count is fitted on its own (build "scratch"): Standard's,
@@ -512,7 +505,7 @@ PLATEAU_COUNTS, PLATEAU_DB, PLATEAU_FROM = 6, 0.02, 8
 
 def grows(bf):
     """Does a Best fit run with these settings grow its EQs? Always in the app. bf["build"] "scratch": every count
-    fitted from scratch (not a setting since 1.0.9: the benchmarks' way to compare)."""
+    fitted from scratch (not a setting: the benchmarks' way to compare)."""
     return bf.get("build", "grow") == "grow"
 
 
@@ -633,19 +626,7 @@ def _grow_run(task):
     return task, out
 
 
-def _seeds_within(site_results, gain_min, gain_max, q_max):
-    """Site results whose filters fit inside these limits, best first, each set of filters once."""
-    seeds, seen = [], set()
-    for r in sorted(site_results, key=lambda r: r["rms"]):
-        key = tuple((f["freq"], f["gain"], f["q"]) for f in r["filters"])
-        if (key and key not in seen and r["max_q"] <= q_max and r["max_boost"] <= gain_max
-                and min(f["gain"] for f in r["filters"]) >= gain_min):
-            seen.add(key)
-            seeds.append({"filters": list(key), "rms": r["rms"]})
-    return seeds
-
-
-def bestfit(pool, cfg, curves, site_results=(), progress=None, cancel=None, shared=None):
+def bestfit(pool, cfg, curves, progress=None, cancel=None, shared=None):
     """Best fit: one fit per filter count × boost limit × Q limit, in the pool's worker processes; or, growing
     (grows()), one task per boost limit × Q limit that makes every count (_grow_run; shared: the pool's
     grow_shared() values)."""
@@ -658,12 +639,11 @@ def bestfit(pool, cfg, curves, site_results=(), progress=None, cancel=None, shar
     tasks = []
     for gmax in bf["gain_max"]:
         for qmax in bf["q_max"]:
-            seeds = _seeds_within(site_results, bf["gain_min"], gmax, qmax)
             for fp in fight_penalties(bf):
                 for n in bf["filter_counts"]:
                     tasks.append({"n": n, "freq_low": lo, "freq_high": hi, "gain_min": bf["gain_min"],
                                   "gain_max": gmax, "q_min": bf["q_min"], "q_max": qmax, "shelves": shelves,
-                                  "starts": RANDOM_STARTS, "seeds": seeds, "fight": fp})
+                                  "starts": RANDOM_STARTS, "fight": fp})
     tasks.sort(key=lambda t: -t["n"])  # biggest fits first so the cores stay busy
     if progress:
         progress(0, len(tasks))
@@ -797,10 +777,10 @@ PRIORITY_KEYS = {"n_filters": "fewest filters", "max_q": "lowest max Q", "max_bo
 
 def pick(results, scoring, curves=None, band=None):
     """'lowest': lowest error. 'audible' (the user's ask, 2026-10-12: as close to the target as possible without an
-    audible difference; the only other choice since 1.0.9, when "simplest within 0.1 dB average error" went): the
-    simplest whose sound is within the audible limit (scoring.ear_db) of the target (ear_error); when none can get
-    that close, the simplest within the limit of the sound of the result that sounds closest (the lowest ear error),
-    as close as the limits allow. Returns (chosen, lowest error, the audible pick's case: "target", "best" or None)."""
+    audible difference): the simplest whose sound is within the audible limit (scoring.ear_db) of the target
+    (ear_error); when none can get that close, the simplest within the limit of the sound of the result that sounds
+    closest (the lowest ear error), as close as the limits allow. Returns (chosen, lowest error, the audible pick's
+    case: "target", "best" or None)."""
     best = min(results, key=lambda r: r["rms"])
     if scoring.get("pick", "audible") == "lowest" or curves is None or band is None or \
             not all("eq" in r for r in results):

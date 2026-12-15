@@ -96,10 +96,10 @@ def test_filter_widths_match_the_textbook(eq_cfg, check):
 @pytest.mark.parametrize("lay", ["graphic_10", "spotify", "bands"])
 def test_fixed_bands(lay, sample_curves, check):
     # Best fit's layouts (layouts.py): fixed bands (gains only, in the sliders' steps and range)
-    curves, mt, tt = sample_curves
+    curves = sample_curves[0]
     cg = settings.with_auto({"mode": "best_fit", "best_fit": {"layout": lay, "bands": {
         "freqs": [100, 1000, 5000], "q": 1, "step": 0.5, "gain_min": -6, "gain_max": 6}}})
-    fl = pipeline.run_mode("best_fit", cg, curves, mt, tt)["pick"]["filters"]
+    fl = pipeline.run_mode("best_fit", cg, curves)["pick"]["filters"]
     want, q = layouts.bands(cg["best_fit"])
     # was eq_checks.py:239
     check(f"methods: Best fit, fixed bands ({lay}): its bands, only the gains, in 0.5 dB steps within ±6 dB",
@@ -165,11 +165,11 @@ def test_layout_without_counts_is_one_result(sample_curves, check):
 
 def test_device_layout_kept(sample_curves, check):
     # (a pool of worker processes)
-    curves, mt, tt = sample_curves
+    curves = sample_curves[0]
     cd = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "scoring": {"pick": "lowest"}, "best_fit": {
         "layout": "app:moondrop_free_dsp", "filter_counts": [4, 12], "gain_max": [6, 9], "q_max": [8], "random_starts": 1,
         "seed_with_site": False, "low_shelf": True, "high_shelf": False}})
-    rs = pipeline.run_mode("best_fit", cd, curves, mt, tt)["results"]
+    rs = pipeline.run_mode("best_fit", cd, curves)["results"]
     # was eq_checks.py:246
     check("methods: Best fit, a device layout keeps to it (Moondrop Free DSP: 9 peaking filters, -12..+3 dB, Q 8 of its 10, 40 Hz up)",
           all(len(r["filters"]) <= 9 and all(f["type"] == "PK" and -12 <= f["gain"] <= 3 and f["q"] <= 8 and f["freq"] >= 40
@@ -179,12 +179,12 @@ def test_device_layout_kept(sample_curves, check):
 
 def test_progress_counts_the_fits(sample_curves, check):
     # the fits' count shown is the real one (each count fitted on its own: "scratch"); a pool of worker processes
-    curves, mt, tt = sample_curves
+    curves = sample_curves[0]
     said = []
     cm = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "best_fit": {
         "filter_counts": [2, 3, 4], "gain_max": [6], "q_max": [2]}})
     cm["best_fit"].update(build="scratch", fight_penalty=[0.01])  # (as the automatic settings set it)
-    rs = pipeline.run_mode("best_fit", cm, curves, mt, tt, progress=lambda d, t, m="": said.append((t, m)))["results"]
+    rs = pipeline.run_mode("best_fit", cm, curves, progress=lambda d, t, m="": said.append((t, m)))["results"]
     totals = {t for t, m in said if m.startswith("Calculated EQs") or m.endswith("EQs to calculate")}
     # was eq_checks.py:262
     check("progress: the number of fits said is the number made", totals == {len(rs)} and len(rs) == 3, (totals, len(rs)))
@@ -221,21 +221,16 @@ def test_split_filters_merged_within_the_gain_limit(check):
 
 
 def test_starting_points_spread(sample_curves, monkeypatch, check):
-    # starting points: a short website seed is padded across the range (was 32, 64, 128 kHz: piled at the top), and
     # random starts spread even when the filter range starts above 12 kHz (were all at its bottom)
     curves = sample_curves[0]
-    task = {"n": 8, "q_min": 0.5, "q_max": 2, "gain_max": 6, "gain_min": -12, "freq_low": 20, "freq_high": 16000,
-            "starts": 2, "shelves": {"low": False, "high": False},
-            "seeds": [{"filters": [(100.0, 2.0, 1.0), (1000.0, -3.0, 2.0)], "rms": 1.0}]}
+    task = {"n": 8, "q_min": 0.5, "q_max": 2, "gain_max": 6, "gain_min": -12, "freq_low": 13000, "freq_high": 20000,
+            "starts": 2, "shelves": {"low": False, "high": False}}
     # (a worker's fitting data, for AutoEq's start: put back as it was after the test)
     monkeypatch.setattr(engines, "_bf", {"fb": curves["f"], "fs": 48000, "tb": curves["target"], "mb": curves["meas"]})
-    pad = [f for f, g, q in engines._starting_points(task)[0][2:]]
-    hi_starts = engines._starting_points(dict(task, freq_low=13000, freq_high=20000, seeds=[]))[-2:]
-    # was eq_checks.py:390
-    check("fits: padded seeds spread within 20 Hz-12 kHz; random starts spread above 12 kHz too",
-          len(pad) == 6 and len(set(pad)) == 6 and all(20 < f < 12000 for f in pad)
-          and all(len({round(f) for f, g, q in s}) > 4 and all(13000 <= f <= 20000 for f, g, q in s) for s in hi_starts),
-          (pad, [[round(f) for f, g, q in s] for s in hi_starts]))
+    hi_starts = engines._starting_points(task)[-2:]
+    check("fits: random starts spread above 12 kHz too",
+          all(len({round(f) for f, g, q in s}) > 4 and all(13000 <= f <= 20000 for f, g, q in s) for s in hi_starts),
+          [[round(f) for f, g, q in s] for s in hi_starts])
 
 
 def test_failed_fit_stops_the_others(monkeypatch, check):
@@ -291,12 +286,12 @@ def test_points_and_graphic_eq_one_v8_per_thread(sample_curves, eq_cfg, monkeypa
 def test_falloff_at_20k_followed(sample_curves, eq_cfg, check):
     # scored to 20 kHz, a measurement falling off at the top: the grid's point past 20 kHz (no data) isn't guarded, so
     # the EQ isn't pulled back to 0 dB there (a filter was spent cutting at 20 kHz: 0.35 dB left, now 0.05); a pool
-    curves, mt, tt = sample_curves
+    curves = sample_curves[0]
     fall = dict(curves, meas=curves["target"] - np.clip((curves["f"] - 16000) / 400, 0, 10))
     ce = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "scoring": {"band_hz": [20, 20000]},
                              "best_fit": {"filter_counts": [4], "gain_max": [12], "q_max": [4], "random_starts": 2,
                                           "seed_with_site": False, "freq_range": [20, 20000]}})
-    r = pipeline.run_mode("best_fit", ce, fall, mt, tt)["best"]
+    r = pipeline.run_mode("best_fit", ce, fall)["best"]
     # was eq_checks.py:452
     check("methods: Best fit scored to 20 kHz follows a fall-off there (the grid's point past 20 kHz isn't guarded)",
           r["rms"] < 0.15 and not any(f["freq"] > 19500 and f["gain"] < 0 for f in r["filters"]), (r["rms"], r["filters"]))

@@ -415,12 +415,6 @@ def db_refresh(body):
     return databases.status()
 
 
-@route("/api/db/download")
-def db_download(body):
-    files, name, _ = _source_files(dict(body, src="db"))
-    return {"name": name, "paths": files, "folder": os.path.dirname(files[0])}
-
-
 @route("/api/db/entry")
 def db_entry(body):
     """One database entry by its id, from the lists in memory (no internet): its name, tag, website and link (the
@@ -506,7 +500,7 @@ def _run_job(job_id, mode, cfg, analysis=None):
             an = analysis if isinstance(analysis, dict) and analysis.get("key") == key else autoset.analyse(cfg, curves, meas_texts)
             autoset.apply(cfg, autoset.plan(cfg, an, mode)["values"])
         t0 = time.time()
-        out = pipeline.run_mode(mode, cfg, curves, meas_texts, target_text, progress, CANCEL)
+        out = pipeline.run_mode(mode, cfg, curves, progress, CANCEL)
         autoset.learn(cfg, mode, time.time() - t0)  # so the next estimate fits this PC
         payload = {"mode": mode, "results": [pipeline.result_summary(r) for r in out["results"]],
                    # (the IEM and target it was made for: the page may have another one on the graph by now)
@@ -592,11 +586,6 @@ def export(body):
     return {"written": written, "preamp": preamp, "notes": notes}
 
 
-@route("/api/filters/parse")
-def filters_parse(body):  # (an EQ file's filters)
-    return {"filters": exports.parse_filters(text_of(body, "text"))}
-
-
 @route("/api/filters/read")
 def filters_read(body):
     """A whole EQ file's or pasted text's EQ for Make an EQ's "By hand" (eqtext.read: Equalizer APO's lines, Room EQ
@@ -645,8 +634,7 @@ def listen_save(body):
 
 
 # ---------------------------------------------------------------- the window
-OPENABLE = {"target": paths.TARGET_DIR, "measurement": paths.MEAS_DIR, "output": paths.OUTPUT_DIR,
-            "downloads": paths.DOWNLOAD_DIR, "samples": paths.SAMPLES_DIR}
+OPENABLE = {"output": paths.OUTPUT_DIR, "downloads": paths.DOWNLOAD_DIR}
 
 
 @route("/api/open")

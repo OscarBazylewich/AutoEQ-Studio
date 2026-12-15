@@ -1,7 +1,6 @@
-"""Automatic settings: fitted to the measurement, the target and the EQ method. One search (1.0.8, the user's ask
-2026-10-13: Quick, Standard and Thorough all took seconds once Best fit grew its EQs, and one search trying every
-limit the three tried found the fewest filters for every IEM tested: the benchmarks in BENCHMARKS.md). Before: a speed-
-accuracy slider (to 1.0.5), then Quick, Standard or Thorough (1.0.6-1.0.7).
+"""Automatic settings: fitted to the measurement, the target and the EQ method. One search (the user's ask
+2026-10-13: it takes seconds since Best fit grows its EQs, and trying every limit found the fewest filters for every
+IEM tested: the benchmarks in BENCHMARKS.md).
 
 analyse()       looks at the curves once (after they load): how far the scored range can reasonably go, how much
                 boost and cut the correction needs, how many peaks and dips it has and how narrow they are, and
@@ -358,14 +357,14 @@ class _Plan:
             # largest needed is +8.0 dB" looks like a mistake)
             cap_g = " (app limit)" if "gain" in d and gt > d["gain"][1] else ""
             cap_q = " (app limit)" if "q" in d and qt > d["q"][1] else ""
-            dev = device_settings(apply(copy.deepcopy(self.cfg), self.values)["best_fit"])
+            dev = layouts.device_settings(apply(copy.deepcopy(self.cfg), self.values)["best_fit"])
             nmax, gt = min(nmax, max(dev["filter_counts"])), min(gt, max(dev["gain_max"]))
             qt, qhi = min(qt, max(dev["q_max"])), min(qhi, max(dev["q_max"]))
             shelf = shelf and bool(dev.get("low_shelf"))  # (the app has no shelves: no line "Low shelf on")
         self.note_filters(nmax, "best_fit.filter_counts")
         self.note_boost(gt, "best_fit.gain_max", cap_g)
         self.note_q(qt, "best_fit.q_max", qhi, cap_q)
-        # (no line for the penalties: they have no box since 1.7.16, and Settings to try says how many a run tries)
+        # (no line for the penalties: they have no box, and Settings to try says how many a run tries)
         if shelf:
             self.note("best_fit.low_shelf", f"Low shelf on: bass is {abs(an['bass_step']):.1f} dB "
                                             f"{'below' if an['bass_step'] > 0 else 'above'} target")
@@ -376,11 +375,11 @@ class _Plan:
         """The pick (the user's ask, 2026-10-12: as close to the target as possible without an audible difference):
         bands: the note in the words for a graphic EQ app with several band counts (its results differ in their
         number of bands). The simplest result that sounds the same as the target (within EAR_DB everywhere, ear-smoothed:
-        engines.ear_error); when none can, the simplest that sounds the same as the closest result. Until then the
-        simplest within 0.1 dB average error of the best (a choice until 1.0.9): on 15 IEMs and
-        headphones it took 12 filters but differed from the closest result by up to 0.87 dB in some band, more than
-        0.25 dB in 14 of 15 (an average hides a broad difference). 0.25 dB: about the smallest broad change listeners
-        noticed in pink noise (Toole and Olive 1988). BENCHMARKS.md has the tests."""
+        engines.ear_error); when none can, the simplest that sounds the same as the closest result. Not the
+        simplest within 0.1 dB average error of the best: on 15 IEMs and headphones that took 12 filters but
+        differed from the closest result by up to 0.87 dB in some band, more than 0.25 dB in 14 of 15 (an average
+        hides a broad difference). 0.25 dB: about the smallest broad change listeners noticed in pink noise (Toole
+        and Olive 1988). BENCHMARKS.md has the tests."""
         self.values["scoring.pick"] = "audible"
         self.values["scoring.ear_db"] = EAR_DB
         # (the selection "Fewest filters for the same sound" of Best result)
@@ -415,7 +414,7 @@ def describe(cfg, mode=None):
             what = (f"{_many(len(tried), 'EQ')} ({layouts.listed(tried, 'and')} bands)" if tried else
                     _many(len(layouts.bands(bf)[0]), "band gain"))
             return f"{layouts.name(bf['layout'])}: {what}, {lo:g} to {hi:g} dB ({step:g} dB steps)"
-        bf = device_settings(bf)
+        bf = layouts.device_settings(bf)
         nfit = engines.fit_count(bf)
         fp = len(engines.fight_penalties(bf))
         times = f" × {fp} opposite-filter penalties" if fp > 1 else ""
@@ -448,7 +447,7 @@ def describe_short(cfg, mode=None):
             if tried:  # (the ends only: the tooltip, describe(), has the list)
                 return f"{_many(len(tried), 'EQ')}, {tried[0]} to {tried[-1]} bands"
             return _many(len(layouts.bands(bf)[0]), "band")
-        bf = device_settings(bf)
+        bf = layouts.device_settings(bf)
         n = engines.fit_count(bf)
         counts = bf["filter_counts"]
         if not counts:  # (settings that were not checked: no filter counts to say)
@@ -456,11 +455,6 @@ def describe_short(cfg, mode=None):
         lo, hi = (1, max(counts)) if engines.grows(bf) else (min(counts), max(counts))
         return f"{_many(n, 'EQ')}, {lo} to {hi} filters" if lo != hi else f"{_many(n, 'EQ')}, {_many(lo, 'filter')}"
     return mode
-
-
-def device_settings(bf):
-    """Best fit's settings kept within its device layout's."""
-    return layouts.device_settings(bf)
 
 
 def apply(cfg, values):
@@ -478,7 +472,8 @@ def apply(cfg, values):
 # kind of work. Many tasks at once slow each other down (shared cores and memory), so the factors are well above 1,
 # and a little more so the bigger the run (_crowd_slowdown(): fitted on 8 Best fit runs of 6 s to 3.7 min, three
 # measurements; within about 20%, as other work on the PC changes run times too). They start from runs measured
-# here and follow this PC's real run times after every run (learn()). ("fit_k" replaced "fit" when the fits got faster: an old "fit" value is ignored.)
+# here and follow this PC's real run times after every run (learn()). (An old "fit" value, from slower fits, is
+# ignored: "fit_k" is read.)
 TIMING_PATH = os.path.join(paths.CACHE, "timing.json")
 DEFAULT_K = {"fit_k": 3.4, "grow_k": 1.5}
 # Growing (engines._grow_run): one fit grown to n filters took on one core about GROW_C × n³ seconds (2026-10-13,
@@ -509,7 +504,7 @@ def _fit_key(cfg, mode):
     """Which factor turns the fitting work into seconds: growing's own (its work is counted differently)."""
     from . import engines
     bf = cfg["best_fit"]
-    grown = mode == "best_fit" and not layouts.is_fixed(bf["layout"]) and engines.grows(device_settings(bf))
+    grown = mode == "best_fit" and not layouts.is_fixed(bf["layout"]) and engines.grows(layouts.device_settings(bf))
     return "grow_k" if grown else "fit_k"
 
 
@@ -518,7 +513,7 @@ def _work_of_run(cfg, mode):
     from . import engines
     w = pipeline.workers(cfg)
     if _fit_key(cfg, mode) == "grow_k":  # (one fit per limit, all at once while there are workers for them)
-        bf = device_settings(cfg["best_fit"])
+        bf = layouts.device_settings(cfg["best_fit"])
         top = max(bf["filter_counts"]) + bool(bf.get("low_shelf")) + bool(bf.get("high_shelf"))
         stop = min(top, GROW_STOP) if cfg["scoring"].get("pick") == "audible" else top
         fp = engines.fight_penalties(bf)
@@ -530,7 +525,7 @@ def _work_of_run(cfg, mode):
         # FxSound: 0.15 to 0.31 s together, measured 2026-11-24 on the 4 sample pairs of the samples folder, 3 runs
         # each)
         return 0.6 + 0.05 * len(layouts.counts(cfg["best_fit"]["layout"])), 0.0
-    bf = device_settings(cfg["best_fit"])
+    bf = layouts.device_settings(cfg["best_fit"])
     shelves = bool(bf.get("low_shelf")) + bool(bf.get("high_shelf"))
     # measured per start: 0.15 s at 10 filters, 0.2 s at 12, 0.4 s at 14-16 (a few starts take many more steps)
     tasks = [0.0015 * n ** 2 + (engines.RANDOM_STARTS + 1) * (0.02 + 0.012 * (n + shelves) + 0.00003 * (n + shelves) ** 3)

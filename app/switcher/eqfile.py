@@ -11,9 +11,9 @@ would break AutoEQ Studio's file are refused:
 import os
 import re
 
+import apoline
 from textfile import read
 
-_CMD = re.compile(r"^\s*([A-Za-z]+)(?:\s*\d+)?\s*:\s*(.*)$")
 _PREAMP = re.compile(r"^\s*([-+]?\d+(?:[.,]\d+)?)\s*dB", re.I)
 
 
@@ -29,7 +29,7 @@ def summary(text):
         s = line.strip()
         if not s or s.startswith("#"):
             continue
-        m = _CMD.match(s)
+        m = apoline.COMMAND.match(s)
         if not m:
             continue
         cmd, rest = m.group(1).lower(), m.group(2)

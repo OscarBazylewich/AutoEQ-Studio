@@ -26,11 +26,11 @@ def test_curves_loaded_averaged_finite(sample_curves, check):
 
 @pytest.mark.parametrize("pick", ["audible", "lowest"])
 def test_fxsound_band_counts_one_run(pick, sample_curves, check):
-    curves, mt, tt = sample_curves
+    curves = sample_curves[0]
     cfg = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "scoring": {"pick": pick}, "best_fit": {
         "layout": "app:fxsound"}})
     said = []
-    out = pipeline.run_mode("best_fit", cfg, curves, mt, tt, progress=lambda d, t, m="": said.append((d, t, m)))
+    out = pipeline.run_mode("best_fit", cfg, curves, progress=lambda d, t, m="": said.append((d, t, m)))
     rs = out["results"]
     check(f"FxSound: a run with its 5 band counts gives 5 results in the order of the counts ({pick})",
           [(r["id"], r["rows"], r["mode"], r["engine"]) for r in rs]
@@ -49,12 +49,12 @@ def test_fxsound_band_counts_one_run(pick, sample_curves, check):
 # ---------------------------------------------------------------- Best fit grown one filter at a time
 def test_growing_every_count_a_result(sample_curves, check):
     # every count a result, closer with more filters; the progress counts the filters added (a pool)
-    curves, mt, tt = sample_curves
+    curves = sample_curves[0]
     said = []
     cg = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "scoring": {"pick": "lowest"}, "best_fit": {
         "filter_counts": list(range(1, 7)), "gain_max": [6], "q_max": [3], "low_shelf": False, "high_shelf": False}})
     cg["best_fit"]["fight_penalty"] = [0.01]  # (one penalty: no setting takes it since 1.7.16)
-    out = pipeline.run_mode("best_fit", cg, curves, mt, tt, progress=lambda dn, t, m="": said.append((dn, t, m)))
+    out = pipeline.run_mode("best_fit", cg, curves, progress=lambda dn, t, m="": said.append((dn, t, m)))
     rs = sorted(out["results"], key=lambda r: r["rows"])
     grew = [m for _d, _t, m in said if m.startswith("Best fit (adding filters): ")]
     # was eq_checks.py:2250
@@ -67,11 +67,11 @@ def test_growing_every_count_a_result(sample_curves, check):
 @pytest.mark.slow  # (a pool growing 4 fits to up to 32 filters: about 2.5 s with the tests' 2 workers)
 def test_audible_pick_where_growing_stops(sample_curves, check):
     # the audible pick: the fewest filters that sound the same as the target; the growing stops there (a pool)
-    curves, mt, tt = sample_curves
+    curves = sample_curves[0]
     ca = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "best_fit": {
         "filter_counts": list(range(1, 33)), "gain_max": [6, 9], "q_max": [3, 5]}})
     t0 = time.time()
-    out = pipeline.run_mode("best_fit", ca, curves, mt, tt)
+    out = pipeline.run_mode("best_fit", ca, curves)
     p, lim = out["pick"], ca["scoring"]["ear_db"]
     fewer = [r for r in out["results"] if r["ear"] <= lim and (r["n_filters"], r["rows"]) < (p["n_filters"], p["rows"])]
     # was eq_checks.py:2261

@@ -26,11 +26,11 @@ def test_ranges_outside_a_device_become_its_own(check):
 
 def test_a_run_outside_the_device_makes_filters(sample_curves, check):
     # (a pool of worker processes)
-    curves, mt, tt = sample_curves
+    curves = sample_curves[0]
     cm2 = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "best_fit": {
         "layout": "app:moondrop_free_dsp", "freq_range": [12000, 20000], "filter_counts": [3], "gain_max": [3],
         "q_max": [2], "random_starts": 1, "seed_with_site": False}})
-    rs = pipeline.run_mode("best_fit", cm2, curves, mt, tt)["results"]
+    rs = pipeline.run_mode("best_fit", cm2, curves)["results"]
     # was eq_checks.py:275
     check("devices: a run with a range outside the device's makes filters", all(r["filters"] for r in rs), rs[:1])
 

@@ -34,7 +34,10 @@ _FREQ = re.compile(r"\s+Fc\s*([-+0-9.eE\u00a0]+)\s*H\s*z", re.I)
 _GAIN = re.compile(r"\s+Gain\s*([-+0-9.eE]+)\s*dB", re.I)
 _Q = re.compile(r"\s+Q\s*([-+0-9.eE]+)", re.I)
 _BW = re.compile(r"\s+BW\s+Oct\s*([-+0-9.eE]+)", re.I)
-_SLOPE = re.compile(r"^\s*([-+0-9.eE]+)\s*dB", re.I)
+# A whole line of an EQ file read as APO's "Command: rest" ("Filter 1: ON PK …": "Filter", "ON PK …"; the number
+# after the word left out), and a value in dB at the start of a rest (a pre-amp, a shelf's slope)
+COMMAND = re.compile(r"^\s*([A-Za-z]+)(?:\s*\d+)?\s*:\s*(.*)$")
+DB = re.compile(r"^\s*([-+0-9.eE]+)\s*dB", re.I)
 
 
 def number(text):
@@ -89,7 +92,7 @@ def parse(params):
     bw = None if shelf else _BW.search(rest)
     if bw and number(bw[1]) is not None:
         value, by_width = number(bw[1]), True
-    slope = _SLOPE.match(rest) if shelf else None
+    slope = DB.match(rest) if shelf else None
     if slope and number(slope[1]) is not None:
         value, by_width = number(slope[1]), True
     corner = False

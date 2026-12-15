@@ -64,16 +64,13 @@ def device_name(names):
     return max(dict.fromkeys(bases), key=bases.count)
 
 
-def selected(cfg, target=None, measurements=None):
-    """Paths of the active target and the included measurements (or the target and measurements given)."""
-    if target is None or measurements is None:
-        st = state(cfg)
-        if target is None:
-            if not st["active_target"]:
-                raise ValueError("No target selected")
-            target = os.path.join(TARGET_DIR, st["active_target"])
-        if measurements is None:
-            measurements = [os.path.join(MEAS_DIR, m["name"]) for m in st["measurements"] if m["included"]]
+def selected(cfg):
+    """Paths of the active target and the included measurements."""
+    st = state(cfg)
+    if not st["active_target"]:
+        raise ValueError("No target selected")
+    target = os.path.join(TARGET_DIR, st["active_target"])
+    measurements = [os.path.join(MEAS_DIR, m["name"]) for m in st["measurements"] if m["included"]]
     if not measurements:
         raise ValueError("No measurement selected")
     return target, measurements
@@ -150,7 +147,7 @@ def _plain_name(name):
 
 def _in_use_retry(fn, *args):
     """fn(*args), tried again for up to a second while Windows says the file is in use: a curves load in the
-    background may be reading it at that moment (Undo's removal failed so, 2026-10-08)."""
+    background may be reading it at that moment (Undo's removal failed so)."""
     for i in range(11):
         try:
             return fn(*args)

@@ -4,22 +4,23 @@ the one switched on for each, and keeping APO's file (apo.py) in step with them.
 Settings (settings.json in the data folder: paths.SETTINGS):
 - profiles: {id: {"name", "file" (its copy in APO's "AutoEQ Studio\\profiles"), "filters", "preamp", "source"}}
 - devices: {key ("Headset|EarPods"): {"label" (Windows' name), "nickname" (yours, or none: shown(rec) is the name
-  to show), "guids" (every endpoint seen for it), "profiles" [ids], "active" id or None}}. A device is remembered once seen, so its EQ is in APO's file even while it's not plugged in: plugging
-  it in then switches by itself, with or without AutoEQ Studio running.
+  to show), "guids" (every endpoint seen for it), "profiles" [ids], "active" id or None}}. A device is remembered
+  once seen, so its EQ is in APO's file even while it's not plugged in: plugging it in then switches by itself, with
+  or without AutoEQ Studio running.
 - hidden_devices: [keys] of the devices that you removed (remove_device) while Windows still lists them, not
   connected: no record, not in self.devices, until Windows shows them connected again (then a new device) or no
   longer lists them.
 - notify (a notice when the EQ changes), hotkey ("Ctrl+Alt+E": switch the playing device's EQ), autostart,
   offline (the whole app: net.py), page (the screen the window shows).
 
-A start removes OLD_TRIAL_FILE, an EQ tried for a few minutes by a version before 1.7.16, and writes APO's file
-again without it.
+A start removes OLD_TRIAL_FILE, an EQ tried for a few minutes by an older version, and writes APO's file again
+without it.
 
-Off for now, to compare (compare_toggle: the on/off hotkey, 2026-10-26): the playing device's EQ off until it's
+Off for now, to compare (compare_toggle: the on/off hotkey): the playing device's EQ off until it's
 pressed again, never saved (a start, or any other choice for the device, ends it). Level-matched (onoff_matched, on
 to start with): instead of nothing, the device plays COMPARE_FILE, a pre-amp alone that turns it down to the EQ's
 loudness (switcher\\level.py, Listen's measure), so "off" isn't louder and the louder one doesn't win for that.
-Every "off" is that one (the user, 2026-12-06: Off in Devices differed from the hotkey's off): with onoff_matched, a
+Every "off" is that one (the user decided, 2026-12-06: Off in Devices too): with onoff_matched, a
 device switched off plays a pre-amp alone at the loudness of the EQ it had on last (off_level), in its part of
 APO's file. Without it, or with no such EQ among its profiles, "off" is nothing at all.
 
@@ -42,8 +43,7 @@ from . import devices as devices_mod
 from . import eqfile
 from . import level
 from .apo import Apo
-
-OLD_TRIAL_FILE = "_trying.txt"  # (versions before 1.7.16: an EQ tried on a device for a few minutes)
+from .apo import OLD_TRIAL_FILE
 COMPARE_FILE = "_compare.txt"
 _UPDATED = ("filters", "preamp", "graphic", "changed", "source")
 
@@ -79,7 +79,7 @@ class Switcher:
         self.refresh(quiet=True)
         old = os.path.join(self.apo.profiles, OLD_TRIAL_FILE)
         mine = any(p.get("file", "").lower() == OLD_TRIAL_FILE for p in self.s["profiles"].values())
-        # (a file of versions before 1.7.16, unless a profile of yours has that name: it goes once APO's file is
+        # (a file of older versions, unless a profile of yours has that name: it goes once APO's file is
         # written without it. Not written (the settings read-only): it stays, or the device played no EQ)
         if os.path.isfile(old) and not self.hold and not mine and self.apply():
             try:
@@ -135,8 +135,8 @@ class Switcher:
         hidden = s.get("hidden_devices")  # (older settings have none; a damaged value: none hidden)
         out["hidden_devices"] = list(hidden) if isinstance(hidden, list) and all(isinstance(k, str) for k in hidden) \
             else []
-        # (Match loudness was a feature of Features until 1.7.16: its two settings, put aside while it was hidden,
-        # come back, as its tick boxes always show now)
+        # (Match loudness's two settings, which older versions put aside in Features while it was hidden, come back:
+        # its tick boxes always show)
         kept = out.get("features_kept")
         mine = kept.pop("match loudness", None) if isinstance(kept, dict) else None
         if isinstance(mine, dict):
@@ -320,8 +320,8 @@ class Switcher:
         file = _file_name(name, "")
         n = 2
         while os.path.exists(os.path.join(self.apo.profiles, file)):
-            # (the number after the cut: safe_name("<name of 77 or more> 2", 80) cut it off, so each try gave the
-            # same file name and this never ended, with the window stopped)
+            # (the number after the cut: safe_name("<name of 77 or more> 2", 80) would cut it off, so each try would
+            # give the same file name and this would never end)
             file, n = _file_name(name, f" {n}"), n + 1
         os.makedirs(self.apo.profiles, exist_ok=True)
         textfile.write_atomic(os.path.join(self.apo.profiles, file), raw)
@@ -743,8 +743,8 @@ class Switcher:
             return False
 
     def _require_writable(self):
-        """Read-only (the settings file held by another program): nothing of APO's is changed either (review 2: set-up
-        and imports still wrote while the settings couldn't be)."""
+        """Read-only (the settings file held by another program): nothing of APO's is changed either (set-up and
+        imports too)."""
         if self.read_only:
             raise OSError(self.problem or "Couldn't read settings")
 

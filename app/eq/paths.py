@@ -6,7 +6,6 @@ The program's data is next to these modules (app\\eq\\: rigdata.json, rigmap.jso
     OUTPUT_DIR               saved EQ files (Saved EQs)
     SOURCES_PATH             which database each of your files came from (for its rig)
     DOWNLOAD_DIR, CACHE      curves downloaded from the online databases; the database lists and other caches
-    SAMPLES_DIR              example curves to try (the program's)
     DATA                     the EQ part's own files: settings.json, history.json, listen.json
 
 Taken when the EQ part loads: a folder chosen later takes effect when the app starts again (ui\\your_files.py's
@@ -28,7 +27,6 @@ MEAS_DIR = _studio.MEASUREMENTS
 OUTPUT_DIR = _studio.SAVED_EQS
 SOURCES_PATH = _studio.SOURCES
 DOWNLOAD_DIR = _studio.DOWNLOADS
-SAMPLES_DIR = _studio.SAMPLES
 SETTINGS_PATH = os.path.join(DATA, "settings.json")
 
 os.makedirs(CACHE, exist_ok=True)

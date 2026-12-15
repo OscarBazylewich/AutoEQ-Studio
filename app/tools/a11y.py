@@ -61,7 +61,7 @@ def unreachable(root):
     from PySide6.QtCore import Qt
     out = []
     for w in root.findChildren(QWidget):
-        if not isinstance(w, CONTROLS) or not _shown(w) or w.property("a11y_skip") or not w.isEnabled()                 or _box_part(w):
+        if not isinstance(w, CONTROLS) or not _shown(w) or w.property("a11y_skip") or not w.isEnabled() or _box_part(w):
             continue
         if type(w).__name__ in ("QScrollBar", "QHeaderView") or w.objectName().startswith("qt_"):
             continue

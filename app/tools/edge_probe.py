@@ -69,12 +69,12 @@ def probe_modules(top):
             tp = os.path.join(probe_dir, "probe_target.txt")
             with open(tp, "w", encoding="utf-8") as fh:
                 fh.write(target_text)
-        c, mt, tt = load_meas(text, target=tp)
+        c = load_meas(text, target=tp)[0]
         notes = [f"{len(c['f'])} pts, no-EQ {engines.rms_error(c['f'], c['meas'], c['target'], cfg['scoring']['band_hz']):.2f} dB"]
         for m in modes:
             run_cfg = settings.with_auto({"best_fit": {"filter_counts": [4]}})
             pipeline.check_run(m, run_cfg, c)
-            r = pipeline.run_mode(m, run_cfg, c, mt, tt)
+            r = pipeline.run_mode(m, run_cfg, c)
             b = r["best"]
             notes.append(f"{m}: {b.get('n_filters')} filters, {b['rms']:.2f} dB, pre-amp {b.get('preamp')}")
         return "; ".join(notes)

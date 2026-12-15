@@ -205,10 +205,9 @@ def runtime_entries():
     for d, subs, names in os.walk(sp):
         rel = os.path.relpath(d, sp).replace(os.sep, "/")
         # (not the packages' own test suites, 23 MB and 1,180 files the app never loads, whose deepest compiled file
-        # went past the installer's folder-length limit; nor ruff, the linter: review 2)
+        # went past the installer's folder-length limit; Ruff and the other tools for working on the app: dev)
         subs[:] = [s for s in subs if s != "__pycache__" and not (rel == "." and (s == "pip" or s.startswith("pip-")))
-                   and not (rel == "PySide6" and s in SKIP_QT) and s != "tests"
-                   and not (rel == "." and (s == "ruff" or s.startswith("ruff-")))]
+                   and not (rel == "PySide6" and s in SKIP_QT) and s != "tests"]
         for n in names:
             if n.endswith((".pyc", ".pyo")) or rel == "PySide6" and (n.endswith(".exe") or n.startswith(SKIP_QT_FILES)):
                 continue

@@ -48,8 +48,8 @@ def clean_query(name):
 
 def files_rig(group, recorded):
     """(rig key or None, sure) of your own files of a measurement (in the app or on this PC), worked out as Make an
-    EQ's Measurement card and Find…'s rig tags work it out (rigs.file_rig; the download record alone left the app's
-    own 5128 sample "rig not known", 2026-10-23): the one rig its files have (any not known left out), or none when
+    EQ's Measurement card and Find…'s rig tags work it out (rigs.file_rig; the download record alone would leave the
+    app's own 5128 sample "rig not known"): the one rig its files have (any not known left out), or none when
     they have more than one. recorded: rigs.sources()."""
     found = [rigs.file_rig(os.path.basename(f), group["folder"], recorded) for f in group.get("files") or []]
     known = {rig for rig, _sure in found if rig}
