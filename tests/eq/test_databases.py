@@ -51,7 +51,6 @@ def test_device_type_from_folders_database_and_names(check):
     forms += [databases.item_form({"kind": "measurement", "name": "HD600", "sub": "oratory1990 · over-ear", "site_url": ae}),
               databases.item_form({"kind": "measurement", "name": "X", "sub": "B", "site_url": "https://earphonesarchive.squig.link/headphones/"}),
               databases.item_form({"kind": "target", "name": "Harman IE 2019", "sub": "target", "site_url": ae})]
-    # was eq_checks.py:509
     check("search filters: device type from AutoEq's folders, the database and names", forms == ["iem", "hp", "", "", "hp", "hp", "iem"], forms)
 
 
@@ -82,7 +81,6 @@ def test_recent_lists_read_not_written(db_guard, monkeypatch, tmp_path, check):
                                                              "items": [item]}})
     os.utime(databases.CACHE_PATH, (1, 1))
     databases.refresh_now([site])
-    # was eq_checks.py:531
     check("databases: recent lists read, not written again", os.path.getmtime(databases.CACHE_PATH) == 1
           and databases.status()["count"] == 1, databases.status())
 
@@ -172,14 +170,12 @@ def graph_configs(monkeypatch):
 
 def test_moved_page_followed(graph_configs, check):
     old = graph_configs[0]
-    # was eq_checks.py:558
     check("databases: a moved page followed, a commented-out setting ignored",
           old.get("base") == "https://b.test/hp/data/" and old.get("phone_book") == "https://b.test/hp/data/phone_book.json", old)
 
 
 def test_modern_graph_tool_config(graph_configs, check):
     new = graph_configs[1]
-    # was eq_checks.py:560
     check("databases: modernGraphTool's config (folders, targets)",
           new.get("base") == "https://m.test/data/phones/" and new.get("targets_base") == "https://m.test/data/targets/"
           and new.get("phone_book") == "https://m.test/data/phone_book.json"
@@ -191,7 +187,6 @@ def test_phone_book_entries(check):
     got = [pv("X1"), pv({"name": "Maxwell", "file": ["M (EQ A)", "M (EQ B)"], "prefix": "M", "samples": 3}),
            pv({"name": "R50x", "hptfs": [{"suffix": "", "files": ["R Center", "R Front"]}]}),
            pv({"name": "Y", "file": ["Y a"], "suffix": ["(a)"], "variants": [{"suffix": "(a)", "file": "Y a", "samples": {"count": 4}}]})]
-    # was eq_checks.py:568
     check("databases: phone-book entries (own samples, seating sets, variants)", got == [
         [("X1", {"file": "X1"})],
         [("Maxwell (EQ A)", {"file": "M (EQ A)", "samples": 3}), ("Maxwell (EQ B)", {"file": "M (EQ B)", "samples": 3})],
@@ -238,20 +233,17 @@ def fake_site(tmp_path_factory):
 
 def test_entry_keeps_its_id(fake_site, check):
     ids1, ids2 = fake_site.ids1, fake_site.ids2
-    # was eq_checks.py:883
     check("databases: an entry keeps its id when a database adds entries before it",
           ids1 == ids2[1:] and ids2[0] not in ids1, (ids1, ids2))
 
 
 def test_channel_names_kept_inside(fake_site, check):
     msg_escape = fake_site.msg_escape
-    # was eq_checks.py:885
     check("databases: a site's channel names can't reach outside its download folder", msg_escape == "kept inside", msg_escape)
 
 
 def test_same_named_entries_own_files(fake_site, check):
     paths_a, paths_b = fake_site.paths_a, fake_site.paths_b
-    # was eq_checks.py:886
     check("databases: two entries of one name get their own files",
           len(paths_a) == 2 and not set(paths_a) & set(paths_b) and all("Aria 2021" in p for p in paths_a), (paths_a, paths_b))
 
@@ -269,7 +261,6 @@ def test_cut_off_copy_fetched_again(fake_site, db_guard, monkeypatch, check):
     monkeypatch.undo()  # (put back before checking, as the old check did)
     with open(paths_a[0], encoding="utf-8") as fh:
         whole = fh.read()
-    # was eq_checks.py:905
     check("databases: a cut-off copy is fetched again (a whole one is reused)", len(fetched) == 1 and whole.count("\n") == 80,
           (fetched, whole.count("\n")))
 
@@ -289,7 +280,6 @@ def test_refresh_asked_during_one_runs_after(db_guard, monkeypatch, check):
         time.sleep(0.05)
         if not databases._state["loading"] and len(runs) == 2:
             break
-    # was eq_checks.py:922
     check("databases: a refresh asked for during one runs right after it", len(runs) == 2, runs)
 
 
@@ -299,7 +289,6 @@ def test_only_web_addresses_from_squiglink_list(db_guard, monkeypatch, tmp_path,
     textfile.write_json(databases.DIRECTORY_PATH, {"time": time.time(), "items": [ITEM, dict(ITEM, url="javascript:alert(1)"),
                                                                                   dict(ITEM, url="file:///C:/x")]})
     odd = databases.directory()
-    # was eq_checks.py:1041
     check("databases: only web addresses from squig.link's list", odd == [ITEM], odd)
 
 
@@ -326,7 +315,6 @@ def test_squiglink_list_in_background(db_guard, monkeypatch, tmp_path, check):
     monkeypatch.setattr(databases, "_get", lambda *a, **k: (tries.append(1), (_ for _ in ()).throw(OSError("offline")))[1])
     lists = [databases.directory(), databases.directory(), databases.added_site("https://a.squig.link/")]
     monkeypatch.undo()  # (put back before checking, as the old checks did; db_guard puts back the failed try's time)
-    # was eq_checks.py:1063
     check("databases: squig.link's list is fetched in the background (the window doesn't wait); a failed try isn't "
           "repeated at once", quick < qt.time_limit(0.3) and seen and seen[0] != threading.get_ident() and len(tries) == 1
           and lists[0] == [ITEM], (quick, seen, tries))
@@ -342,7 +330,6 @@ def test_refresh_after_failed_one(api, db_guard, monkeypatch, check):
     end = time.monotonic() + qt.time_limit(5)
     while databases._state.get("loading") and time.monotonic() < end:
         time.sleep(0.05)
-    # was eq_checks.py:2214
     check("databases: a refresh after a failed one isn't refused with \"Missing 'url'\"", "url" not in str(r.get("error", "")), r)
 
 

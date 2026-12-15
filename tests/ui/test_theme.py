@@ -124,7 +124,6 @@ def test_contrast_theme_followed_and_left(check):
     out = subproc.run_python(CONTRAST, session.SESSION.app)
     d = out.data or {}
     on, back, real = tuple(d.get("on") or ()), d.get("back"), d.get("real") or {}
-    # was selftest.py:864
     check("contrast: with a Windows contrast theme on, the app takes its colours (window, text, highlight, the text "
           "on a highlighted button), and goes back after; this PC's theme colours are read",
           on == ("#000000", True, "#000000", "#000000") and back and all(v.startswith("#") and len(v) == 7
@@ -138,7 +137,6 @@ def test_checked_buttons_drawn_checked(check):
     out = subproc.run_python(CHECKED, session.SESSION.app)
     d = out.data or {}
     drawn = bool(d) and all(v["checked"] == v["accent"] and v["plain"] != v["accent"] for v in d.values())
-    # was eq_checks.py:1815
     check("review: checked buttons are drawn as checked (the tracer's tools, Listen's versions)",
           drawn, d or out.stderr[-300:])
 

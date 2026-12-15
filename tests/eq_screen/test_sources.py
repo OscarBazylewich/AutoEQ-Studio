@@ -91,7 +91,6 @@ def test_sources(eq_screen, monkeypatch, dialogs, check):
         src.reject()
     finally:
         net.set_offline(was_off)
-    # was eq_checks.py:2073
     check("sources: a database switched off and on, one added by its address (a wrong or repeated address said), "
           "switched off and on (kept in the list), the folders added from Windows' folder dialog; offline, squig.link's "
           "list isn't fetched",

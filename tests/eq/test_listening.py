@@ -15,7 +15,7 @@ import pytest
 
 import textfile
 from eq import listening
-from helpers.checks import raises  # (eq_checks.py's raises, line 50: the message of a ValueError, or None)
+from helpers.checks import raises
 
 
 def one_filter():
@@ -54,7 +54,6 @@ def iem_a():
 
 def test_kept_per_iem_cleaned(iem_a, check):
     kept = iem_a.kept
-    # was eq_checks.py:636
     check("EQs to compare: kept per IEM, cleaned (names, filters, graph on/off, colour)",
           listening.get("IEM A") == kept and kept[0]["name"] == "My EQ" and kept[0]["shown"] is False and kept[0]["color"] == 3
           and len(kept[1]["name"]) == 80 and kept[1]["shown"] is True and listening.get("IEM B") == [], kept)
@@ -62,7 +61,6 @@ def test_kept_per_iem_cleaned(iem_a, check):
 
 def test_too_many_or_unnamed_refused(iem_a, check):
     fl, kept = iem_a.fl, iem_a.kept
-    # was eq_checks.py:639
     check("EQs to compare: at most 12 per IEM; an EQ without filters or an IEM without a name is refused (and named)",
           "Limit of 12 EQs" in (raises(listening.put, "IEM A", [{"filters": fl}] * 13) or "")
           and "has no filters" in (raises(listening.put, "IEM A", [{"name": "E", "filters": []}]) or "")
@@ -72,7 +70,6 @@ def test_too_many_or_unnamed_refused(iem_a, check):
 def test_emptied_list_goes(iem_a, check):
     # (the list the fixture kept, emptied)
     listening.put("IEM A", [])
-    # was eq_checks.py:644
     check("EQs to compare: an emptied list goes", "IEM A" not in textfile.read_json(listening.PATH, default={}))
 
 
@@ -96,7 +93,6 @@ def clean_iem():
 def test_stored_entries_checked_on_the_way_out(clean_iem, check):
     got = clean_iem
     # EQs to compare read back cleaned (a hand-edited entry broke the page)
-    # was eq_checks.py:706
     check("EQs to compare: stored entries are checked on the way out (bad ones left out, keys unique, colours numbers)",
           [e["name"] for e in got] == ["Fine", "Same key"] and len({e["key"] for e in got}) == 2
           and all(isinstance(e["color"], int) for e in got), got)
@@ -104,7 +100,6 @@ def test_stored_entries_checked_on_the_way_out(clean_iem, check):
 
 def test_looking_counts_as_using(clean_iem, check):
     # looking at a list (the fixture's get) counts as using it
-    # was eq_checks.py:709
     check("EQs to compare: looking at a list counts as using it (the 300-list limit drops the unused)",
           textfile.read_json(listening.PATH, {})["Clean IEM"]["used"] > time.time() - 60)
 
@@ -116,7 +111,6 @@ def test_damaged_file_kept_aside(check):
     with open(listening.PATH, "w", encoding="utf-8") as fh:
         fh.write('{"IEM A": ')
     listening.put("IEM C", [{"name": "c", "filters": fl}])
-    # was eq_checks.py:736
     check("EQs to compare: a damaged file is kept as listen.json.bad, not written over",
           os.path.exists(listening.PATH + ".bad") and list(textfile.read_json(listening.PATH, {})) == ["IEM C"])
     if os.path.exists(listening.PATH + ".bad"):  # (as the old checks did after, lines 738-739)

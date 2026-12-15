@@ -25,7 +25,6 @@ def test_words_name_the_apps_controls(check):
     # it only so, never as the ⓘ of AutoEQ Local's page)
     if words.count("ⓘ") != len(re.findall(r"[Tt]he ⓘ after the label ", words)):
         gone.append("ⓘ")
-    # was selftest.py:880
     check("help: its words name AutoEQ Studio's controls (an ⓘ only as the ⓘ after a label; no top bar, presets or "
           "browser of AutoEQ Local's page)", not gone, gone)
 
@@ -41,7 +40,6 @@ def test_links_and_f1_keys(check):
             with open(os.path.join(ui, name), encoding="utf-8") as fh:
                 keys |= set(re.findall(r'help_window\.tag\([^,]+, "([^"]+)"\)', fh.read()))
     unknown = sorted(k for k in keys if not hw.help_key(k))
-    # was selftest.py:890
     check("help: every “See also” opens an entry, and every control tagged for F1 has a help text",
           not missing and not unknown and len(keys) >= 10, (missing, unknown, len(keys)))
 
@@ -57,7 +55,6 @@ def test_search_and_going_to_an_entry(qapp, check):
         w.q.setText("rig")
         w.show_entry("set-best-fit-filter-counts")
         cur = _current(w)
-        # was selftest.py:899
         check("help: the search keeps the entries with every word; going to an entry clears a search that hid it and "
               "lights it", 0 < found < 15 and none and w.q.text() == "" and w.page_now == "set-best-fit-filter-counts"
               and cur == "set-best-fit-filter-counts", (found, none, w.page_now, cur))
@@ -193,7 +190,6 @@ def test_f1_on_a_control(qapp, check):
     from ui import help_window as hw
     box = QCheckBox("x")
     hw.tag(box, "scoring.band_hz.1")
-    # was selftest.py:903
     # (2026-11-23, the text survey: the tooltip is the setting's line only, without "F1 opens Help." at its end.
     # 2026-11-24: the setting of this check was Filter counts to try, whose line the survey then removed)
     check("help: F1 on a control opens its setting's entry (a “to” box: its “from” box's); its tooltip is the line of "

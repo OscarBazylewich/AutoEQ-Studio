@@ -25,7 +25,6 @@ def test_offline_nothing_fetched(check):
         said = str(e)
     with contextlib.redirect_stderr(io.StringIO()):  # (an unknown entry: its error's details go to the log)
         r = service.call("/api/db/download", {"id": "x", "settings": {}})
-    # was eq_checks.py:1305
     check("studio: offline, nothing is fetched from the internet (said plainly, before any connection)",
           was_offline and said == "Offline. Untick Offline in Settings to download." and isinstance(r, dict)
           and _check_says(None) == "Offline. Untick Offline in Settings to download."

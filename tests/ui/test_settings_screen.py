@@ -100,7 +100,6 @@ def test_after_a_restore_nothing_is_saved_before_the_restart(devices_window, che
         sw.read_only = False
         stub.timer.stop()
         del stub.timer, stub.restart  # (the stand-in app as it was)
-    # was selftest.py:625
     check("window: after a restore nothing is saved over it before the restart (settings read-only, the poll stopped)",
           seen == [(True, False)], seen)
 

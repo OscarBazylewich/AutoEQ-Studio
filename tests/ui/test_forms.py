@@ -20,7 +20,6 @@ def test_lists_read_and_shown_back(check):
     got = (forms.parse_list("4-7", True), forms.parse_list("6, 4 4", True), forms.parse_list("1-99", True),
            forms.parse_list("2.5, x", False), forms.fmt_list([4, 5, 6, 7]), forms.fmt_list([2, 3.5]),
            forms.number_text(5e-05))
-    # was selftest.py:304
     check("settings boxes: lists read as AutoEQ Local reads them (\"4-10\", \"4, 6, 8\"), and shown back",
           forms.parse_list("4-7", True) == [4, 5, 6, 7] and forms.parse_list("6, 4 4", True) == [4, 6]
           and forms.parse_list("1-99", True) is None and forms.parse_list("2.5, x", False) is None
@@ -35,7 +34,6 @@ def test_limits(check):
     get = {"a.0": 100, "a.1": 1000}.get
     got = (L.check("a.0", 10, get), L.check("n", [1.5], get), L.check("a.0", 1000, get), L.check("a.1", 100, get),
            L.check("a.0", 500, get), L.clamp("n", [0, 40, 5]), L.clamp("a.0", 5))
-    # was selftest.py:312
     check("settings boxes: limits as AutoEQ Local's limits.js (range, whole numbers, a pair's order, clamping)",
           L.check("a.0", 10, get)[0] == "range" and L.check("n", [1.5], get)[0] == "range"
           and L.check("a.0", 1000, get)[0] == "pair" and L.check("a.1", 100, get)[0] == "pair" and L.check("a.0", 500, get) is None

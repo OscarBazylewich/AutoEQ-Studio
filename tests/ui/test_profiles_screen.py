@@ -9,7 +9,6 @@ def test_the_profiles_list(set_up_window, check):
     win = set_up_window.win
     win.render_all()
     names = [win.prof_table.item(r, 0).text() for r in range(win.prof_table.rowCount())]
-    # was selftest.py:593
     check("window: the profiles list", win.prof_table.rowCount() == 2, names)
     # (2026-11-27: the gray line "Double-click a name to rename" above the table removed, both AIs' text audits)
     from PySide6.QtWidgets import QLabel

@@ -142,7 +142,6 @@ def _read(path):
 
 def test_banner_asks_to_set_apo_up(devices_window, check):
     win = devices_window.win
-    # was selftest.py:373
     check("window: the banner asks to set APO up", win.banner.isVisible()
           and win.banner_text.text() == "Equalizer APO isn't loading AutoEQ Studio. Check config.txt.",
           (win.banner.isVisible(), win.banner_text.text()))
@@ -151,7 +150,6 @@ def test_banner_asks_to_set_apo_up(devices_window, check):
 def test_playing_device_chosen_and_apo_missing_said(devices_window, check):
     win = devices_window.win
     labels = [w.text() for w in win.dev_panel.findChildren(type(win.banner_text))]
-    # was selftest.py:374
     check("window: the device playing is chosen, and APO missing on it is said",
           win.selected == "Headset|EarPods" and any("isn't installed on this device" in t for t in labels),
           (win.selected, labels))
@@ -354,7 +352,6 @@ def test_line_asked_once_per_change(apo_on, check, monkeypatch, qapp):
     win.render_device_panel()
     qt.wait_for(lambda: asked and not win._checking, 10)
     monkeypatch.undo()
-    # was selftest.py:477
     check("window: the device's line isn't asked again while nothing changed; asked by itself after a change "
           "(a warning bar: APO doesn't read AutoEQ Studio's file)", again == [] and asked == ["{5}"]
           and win.check_warn.isVisibleTo(win) and "isn't loading" in win.check_warn_text.text(), (again, asked,
@@ -415,7 +412,6 @@ def test_eq_switched_while_apo_is_asked(apo_on, check, monkeypatch, qapp):
         monkeypatch.undo()
     told = win.check_label.toolTip() if win.check_label is not None else ""  # (all of the answer)
     try:
-        # was selftest.py:523
         check("window: the EQ switched while APO is asked: it's asked again, and the answer is about the EQ on now",
               asked == [sw.profile_name(first), sw.profile_name(other)] and sw.profile_name(other) in told
               and sw.profile_name(first) not in told, (asked, told))
@@ -439,7 +435,6 @@ def test_device_nickname(set_up_window, check):
                  kept.record("Headset|EarPods").get("nickname"), sw.record("Headset|EarPods")["label"])
     finally:
         sw.set_nickname("Headset|EarPods", "")
-    # was selftest.py:538
     check("window: a device's own name (Rename…) shown in the list, kept, Windows' name under it; empty: Windows' "
           "name again", named == (True, "Dongle – KZ", "Dongle – KZ", "Headset (EarPods)")
           and shown(sw.record("Headset|EarPods")) == "Headset (EarPods)", named)
@@ -450,7 +445,6 @@ def test_device_choices(set_up_window, check, qapp):
     win = set_up_window.win
     qapp.processEvents()
     radios = [r for r in win.dev_panel.findChildren(QRadioButton) if r.isVisible()]
-    # was selftest.py:571
     check("window: the device's choices are Off and its profile, the profile on",
           [r.text() for r in radios] == ["Off", "EarPods"] and radios[1].isChecked(), [r.text() for r in radios])
 
@@ -463,10 +457,8 @@ def test_off_switches_the_eq_off_and_one_panel_at_a_time(set_up_window, check, q
     if radios:
         radios[0].setChecked(True)  # ("Off": the first choice)
     qapp.processEvents()
-    # was selftest.py:575
     check("window: choosing Off switches the EQ off", sw.record("Headset|EarPods")["active"] is None,
           [r.text() for r in radios])
-    # was selftest.py:576
     check("window: one device panel at a time (the old one's parts are gone at once)",
           len([r for r in win.dev_panel.findChildren(QRadioButton) if r.parent() is not None and r.isVisible()]) == 2,
           [r.text() for r in win.dev_panel.findChildren(QRadioButton)])

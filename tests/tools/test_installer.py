@@ -39,5 +39,4 @@ def test_installer_script_compiles(qapp, tmp_path, check):
                            timeout=qt.time_limit(300))
         if r.returncode:
             bad.append(((extra or ["real"])[0], (r.stdout + r.stderr)[-400:]))
-    # was selftest.py:1256
     check(NAME, not bad, bad)

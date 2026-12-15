@@ -11,7 +11,7 @@ import threading
 import pytest
 
 from eq import history
-from helpers.checks import raises  # (eq_checks.py's raises, line 50: the message of a ValueError, or None)
+from helpers.checks import raises
 
 
 def entry():
@@ -50,13 +50,11 @@ def test_same_eq_again_updates_it(emptied, check):
     e = entry()
     history.add(e)
     items = history.add({**e, "saved": False, "rms": 0.25})
-    # was eq_checks.py:653
     check("history: the same EQ again updates it, and it stays saved", len(items) == 1 and items[0]["saved"] and items[0]["rms"] == 0.25, items)
 
 
 def test_no_name_or_bad_filters_refused(emptied, check):
     e = entry()
-    # was eq_checks.py:654
     check("history: an EQ without a name or with bad filters is refused",
           raises(history.add, {**e, "key": ""}) is not None and raises(history.add, {**e, "key": "b", "filters": [{"q": 0}]}) is not None)
 
@@ -69,13 +67,11 @@ def test_oldest_unsaved_go_first(emptied, monkeypatch, check):
         history.add({**e, "key": f"u{i}", "saved": False})
     keys = [x["key"] for x in history.entries()]
     monkeypatch.undo()  # (MAX back, as the old check put it back before checking)
-    # was eq_checks.py:661
     check("history: past its size, the oldest unsaved EQs go first", keys == ["a-1", "u3", "u4"], keys)
 
 
 def test_one_removed_then_all(emptied, check):
     # (after the test before: History holds "a-1", "u3" and "u4")
-    # was eq_checks.py:662
     check("history: one removed, then all", [x["key"] for x in history.remove(["u3"])] == ["a-1", "u4"] and history.remove(None) == [])
 
 
@@ -126,7 +122,6 @@ def test_damaged_file_kept_aside(emptied, check):
     items = history.add({**e, "key": "after"})
     with open(history.PATH + ".bad", encoding="utf-8") as fh:
         bad = fh.read()
-    # was eq_checks.py:728
     check("history: a damaged file is kept as history.json.bad, and a new one started", [x["key"] for x in items] == ["after"]
           and bad == whole[:-5], items)
     os.remove(history.PATH + ".bad")  # (as the old checks did after, lines 730-731)
@@ -144,6 +139,5 @@ def test_twelve_saves_at_once(emptied, check):
     for t in ths:
         t.join()
     left = [n for n in os.listdir(os.path.dirname(history.PATH)) if n.endswith(".tmp")]
-    # was eq_checks.py:745
     check("history: 12 saves at the same moment are all kept", len(history.entries()) == 12 and not left, (len(history.entries()), left))
     history.remove(None)

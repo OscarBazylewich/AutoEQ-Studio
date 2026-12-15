@@ -40,7 +40,6 @@ def test_history_keeps_a_saved_eq(eq_screen, chain, check):
     kept = [e for e in page.history if e.get("saved")]  # (line 1578)
     page.copy_filters(page.enabled_filters(), page.stats()["preamp_raw"])  # (the off-screen clipboard: Windows' isn't touched)
     chain["kept"] = kept
-    # was eq_checks.py:1580
     check("ui: History keeps a saved EQ (copying the same one again doesn't add another)",
           len(kept) == 1 and len([e for e in page.history if e.get("saved")]) == 1
           and kept[0]["device"] == run["device"] and kept[0]["filters"], [e.get("label") for e in page.history])
@@ -52,7 +51,6 @@ def test_show_brings_it_back(eq_screen, chain, check):
     page, kept = eq_screen.page, chain["kept"]
     eqpage.show_from_history(eq_screen, kept[0])  # (History's Show, line 1583)
     shown = page.current()
-    # was eq_checks.py:1585
     check("ui: History's Show brings the EQ back as a result of its own (its filters, “History (date)”)",
           shown[0].get("history") == kept[0]["base"] and len(page.EDIT) == len(kept[0]["filters"])
           and page.res_sub.text().startswith("History ("), page.res_sub.text())
@@ -71,7 +69,6 @@ def test_history_window_lists_and_removes(eq_screen, chain, check):
     line.undo_btn.click()
     back = next((e for e in page.history if e["key"] == kept[0]["key"]), None)
     hw.remove([kept[0]["key"]])  # (taken out again: the checks after this one find it gone, as before)
-    # was eq_checks.py:1592
     check("ui: the History window lists the EQs (this IEM only) and ✕ removes one, with Undo in its own line that "
           "puts it back as it was", rows >= 1 and gone and offered == (True, True) and back is not None
           and back["when"] == was["when"], (rows, gone, offered, back and back["when"], was["when"]))
@@ -164,7 +161,6 @@ def test_long_history_in_batches(eq_screen, check):
         hw.close()
     finally:
         page.history = real_history
-    # was eq_checks.py:1614
     check("ui: a long History draws its first rows at once and the rest after; a typed search waits a moment",
           first <= hwm.FIRST_ROWS < every == 300 and at_once == 300 and after == 0, (first, every, at_once, after))
 
@@ -184,7 +180,6 @@ def test_show_loads_the_measurement(eq_screen, chain, check, dialogs):
                            f" (Listen's EQs to compare for {page.listen.pins_for})")
     page.show_history_entry(entry)  # (lines 1692-1693)
     eq_screen.wait_for(lambda: page.curves is not None, 30)
-    # was eq_checks.py:1694
     check("review: History's Show loads the measurement as a choice does (Listen's EQs to compare, Error without EQ)",
           page.curves and page.listen.pins_for == page.curves["name"] and page.chip_noeq.isVisibleTo(page),
           (page.listen.pins_for, page.curves and page.curves["name"]))
@@ -489,7 +484,6 @@ def test_unreadable_history_is_said(eq_screen, check, dialogs, fresh_studio):
         page.svc.call("/api/history")
         eq_screen.wait_for(lambda: dialogs.asked, 5)
         boxes = [text for _kind, text in dialogs.asked]
-        # was eq_checks.py:1889
         check("review: a data file that can't be read (History's) is said, kept as .bad", any("Couldn't read" in b for b in boxes)
               and os.path.exists(hist + ".bad"), boxes[-1:])
     finally:

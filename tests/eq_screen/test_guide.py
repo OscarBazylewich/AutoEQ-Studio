@@ -58,7 +58,6 @@ def test_every_step_points_at_a_control(s, check):
     from ui import guide, tour
     page = s.page
     probs = tour.problems(page, guide.eq_steps(page))
-    # was eq_checks.py:2641
     check("guide: every step of Make an EQ's Guide points at a control that's there and in sight", not probs, probs)
 
 
@@ -73,7 +72,6 @@ def test_arrow_steps_through_to_done(s, check):
     for _ in range(len(t.steps)):
         seen.append(t.title.text())
         t.keyPressEvent(QKeyEvent(QEvent.KeyPress, Qt.Key_Right, Qt.NoModifier))
-    # was eq_checks.py:2648
     check("guide: → steps through every step to Done; the Settings fold is as it was", len(set(seen)) == len(t.steps)
           and not t.isVisible() and page.settings.fold.btn.isChecked() == fold, (len(set(seen)), t.isVisible()))
 
@@ -157,7 +155,6 @@ def test_demos(s, check):
     after_S = json.dumps(page.S, sort_keys=True, default=str)
     now = (page.view_combo.currentIndex(), page.yrange_combo.currentIndex(), page.channels_chk.isChecked(),
            page.sa_what.text(), page.name_edit.text(), page.settings.fold.btn.isChecked())
-    # was eq_checks.py:2725
     # (made firm 2026-10-22: a demo that fails ends as if it had finished, its error only in the log, so "played to
     # its end" counted it too; the tour's demo_errors names each one)
     check("guide: every step's demo plays to its end, a view it shows is put back when the tour ends mid-demo, and "
@@ -165,10 +162,8 @@ def test_demos(s, check):
           played >= 20 and not stuck and not t.demo_errors and mid == "rel" and before == after
           and before_S == after_S and now == kept and not changing,
           (played, stuck, t.demo_errors, mid, before == after, before_S == after_S, now, kept, changing))
-    # was eq_checks.py:2729
     check("guide: with Windows' animation effects off, a step's demo is numbered markers on its controls and a list "
           "in the card (nothing moves)", marked == (5, True, False), marked)
-    # was eq_checks.py:2731
     # (2026-10-23, the Windows 11 look: "Resume" with Windows 11's play symbol beside it, where it was "▶ Resume")
     check("guide: the card's Pause / Resume; the wheel scrolls the page and pauses the demo, Resume scrolls back; the "
           "step list (3 of 28 ▾) goes straight to a step",
@@ -247,7 +242,6 @@ def test_tracers_guide(s, check):
             t.replay()
             demos += wait_for(lambda: not t.demo_running, 20)
     t.end()
-    # was eq_checks.py:2757
     check("guide: the tracer's Guide opens the sample graph, every step's control is there, its demo traces the "
           "sample, and the tracer is empty again after", opened and not probs and traced >= 2 and not tw.t.has_image
           and not tw.sample_open and demos >= 7, (opened, probs, traced, demos))
@@ -302,10 +296,8 @@ def test_resized_window_and_tab(s, check):
     win.resize(was_size)
     qapp.processEvents()
     t.end()
-    # was eq_checks.py:1778
     check("review: a resized window keeps the Guide's graph picture inside it, laid out again", pin_inside,
           (t.rect(), t.pin.geometry() if t.pin is not None else None))
-    # was eq_checks.py:1780
     check("review: Tab stays in the Guide (the controls under it can't be reached)", kept_focus, (started, under))
 
 
@@ -329,7 +321,6 @@ def test_ring_cut_to_the_scroll_area(s, check):
     finally:
         bar.setValue(at)
         s.qapp.processEvents()
-    # was eq_checks.py:1948
     check("review: the Guide's ring is cut to what its scroll area shows",
           page.listen.isVisible() and not shown.contains(whole) and 0 < r.height() < whole.height()
           and r == whole.intersected(shown), (r.getRect(), whole.getRect(), shown.getRect()))

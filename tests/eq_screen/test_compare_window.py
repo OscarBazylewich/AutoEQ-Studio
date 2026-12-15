@@ -64,7 +64,6 @@ def which(eq_screen):
 def test_ranks_the_measurements(eq_screen, which, check):
     cw, compared = which["cw"], which["compared"]
     items = (which["data"] or {}).get("items") or []
-    # was eq_checks.py:1481
     check("ui: Which measurement to use ranks the model's measurements for the target (each with its score and reasons)",
           compared and items and all("score" in c and c.get("reasons") is not None for c in items)
           and items == sorted(items, key=lambda c: -c["score"]), (compared, cw.status.text()))
@@ -115,7 +114,6 @@ def test_use_puts_the_top_one_in_use(eq_screen, which, check):
     if uses:
         uses[0].click()
         eq_screen.wait_for(lambda: not cw.isVisible(), 60)
-    # was eq_checks.py:1488
     check("ui: Which measurement's Use puts the top one in use", uses and not cw.isVisible() and page.curves is not None,
           len(uses))
 

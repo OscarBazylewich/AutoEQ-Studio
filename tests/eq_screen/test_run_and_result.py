@@ -32,7 +32,6 @@ def test_run_button_makes_a_result(eq_screen, chain, check):
     done = page.run_result is not None
     run, r = page.current()
     chain.update(run=run, r=r)
-    # was eq_checks.py:1533
     check("ui: the Run button makes a result: its numbers, its filters, the best for each count",
           done and r and len(page.editor.knobs()) == 2 * len(r["filters"]) and page.count_combo.count() >= 1
           and page.result_box.isVisible() and "dB" in page.chips["error"].text(), page.progress_text.text())
@@ -41,7 +40,6 @@ def test_run_button_makes_a_result(eq_screen, chain, check):
 def test_file_name_is_autoeq_locals(eq_screen, chain, check):
     page = eq_screen.page
     run, r = chain["run"], chain["r"]  # (the Run button's result)
-    # was eq_checks.py:1569
     check("ui: the result's own name is <IEM> to <target> - <n> filters; a graphic EQ's says bands (no method, no "
           "“5f”)",
           page.name_edit.text() == f"{run['device']} to {run['target_name']} - {r['n_filters']} filters"
@@ -86,7 +84,6 @@ def test_runs_this_session_chosen_again(eq_screen, chain, check):
     other = runs[0] if runs and runs[0] is not page.run_result else None
     if other:
         page.choose_run(id(other))
-    # was eq_checks.py:1688
     check("review: the runs of this session are kept and one can be chosen again (Runs this session)",
           len(runs) >= 2 and page.runs_row.isVisibleTo(page) and other is not None and page.run_result is other,
           (len(runs), page.runs_combo.count()))
@@ -117,7 +114,6 @@ def test_max_q_and_the_sliders_view(eq_screen, chain, check):
     page = eq_screen.page
     page.show_result(page.run_result["pick"])  # (line 1827: the run's picked result shown again)
     boxes = page.editor.sliders_scroll.widget().findChildren(QLineEdit)
-    # was eq_checks.py:1831
     check("review: the result shows Max Q; the Sliders view edits each filter's frequency and Q",
           page.chips["maxq"].text().startswith("Maximum Q") and len(boxes) >= 2 * len(page.EDIT), (page.chips["maxq"].text(), len(boxes)))
     check("review: the sliders have a box for each filter's gain, frequency and Q",
@@ -150,7 +146,6 @@ def test_pick_note(eq_screen, check):
     other = page.pick_note({"pick": 1, "pick_case": "target", "ear_db": 0.25, "results": [r, best]}, best)
     none = page.pick_note({"pick": 1, "results": [r]}, r)
     alone = page.pick_note({"pick": 1, "pick_case": "best", "ear_db": 0.25, "results": [far]}, far)
-    # was eq_checks.py:2296
     check("result: says it sounds the same as the target, or how far off the closest is and where (none for an old run); "
           "the closest one itself isn't said to have fewer filters (review 2)",
           same == "Audibly matches target: within 0.18 dB (limit: 0.25 dB), using the fewest filters needed"

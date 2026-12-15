@@ -35,7 +35,6 @@ def test_opens_with_the_apps_files(eq_screen, check):
     # 2026-11-25. What can: the graph's two curves drawn, and the automatic settings' line (page.estimate: what a run
     # tries and its time, refresh_auto) filled)
     drawn = [item.name() for item in page.plot.listDataItems() if item.name()]
-    # was eq_checks.py:1372
     check("ui: the EQ screen opens with the app's files and draws them (the curves, the automatic settings)",
           "Measurement" in drawn and any(n.startswith("Target") for n in drawn) and page.estimate.text() != ""
           and page.target_combo.count() >= 1 and page.measurement_combo.count() >= 1
@@ -55,7 +54,6 @@ def test_eq_app_sets_method_and_files(eq_screen, check):
     page = eq_screen.page
     page.choose_app("poweramp")
     try:
-        # was eq_checks.py:1376
         check("ui: your EQ app sets the method and Save writes exactly its file",
               page.S["eq_app"] == "poweramp" and page.S["mode"] == "best_fit"
               and [k for k in ("apo", "poweramp", "graphic") if page.S["export"][k]] == ["poweramp"]
@@ -97,7 +95,6 @@ def test_no_control_shown_as_a_window_of_its_own(eq_screen, check):
     # (only that the watch is there: a control shown as a window of its own in a test of this file has failed that
     # test already, through the stray_check fixture, which then empties the watch's `found`, so a check of `found` or
     # `seen_any` here could not fail; the test audit, 2026-11-25)
-    # was eq_checks.py:1642
     check("ui: no control is ever shown as a window of its own (each flashed on the screen: Find…'s rows showed one "
           "Show button each while the lists loaded, 779 in a session, and each cost the window's time)",
           qt.stray_watch() is not None, "the stray watch isn't installed")

@@ -38,7 +38,6 @@ def test_first_start_brings_eq_switcher_over_and_offline_is_kept(check, fake_apo
         "AUTOEQSTUDIO_APO_CONFIG": conf, "AUTOEQSTUDIO_OLD_SETTINGS": old,
         "AUTOEQSTUDIO_DATA": os.path.join(top, "data"), "AUTOEQSTUDIO_ROOT": os.path.join(top, "root")})
     lines = [line for line in out.stdout.strip().splitlines() if line.startswith(("brought ", "offline "))]
-    # was selftest.py:977
     check("app: the first start brings EQ Switcher's profiles over; Offline is kept for the next start",
           lines == ["brought 1 ['EarPods']", "offline True True 0"], lines or out.stderr[-400:])
 

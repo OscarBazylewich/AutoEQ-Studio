@@ -25,5 +25,4 @@ def test_claudes_notes_short(check):
     entries = notes.get("WORKLOG.md", "").count("\n## 20")
     if entries > 5:
         long.append(f"WORKLOG.md: {entries} entries (move the oldest to WORKLOG-archive.md)")
-    # was selftest.py:937
     check(NAME, not long, long)

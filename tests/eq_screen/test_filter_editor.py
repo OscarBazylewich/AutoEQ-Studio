@@ -33,7 +33,6 @@ def test_editing_a_filter(eq_screen, chain, check):
     box.textEdited.emit(box.text())
     after = (page.chips["error"].text(), page.res_title.text(), page.name_edit.text(), page.pick_lab.text())
     chain.update(before=before, box=box)
-    # was eq_checks.py:1542
     check("ui: editing a filter: the error, the title (edited), the file name (…, edited) and the line on how it sounds "
           "follow at once",
           after[0] != before[0] and after[1].endswith("edited") and after[2] == before[1] + ", edited"
@@ -44,7 +43,6 @@ def test_value_past_the_edit_limits(eq_screen, chain, check):
     page, box = eq_screen.page, chain["box"]
     box.setText("99999")  # (lines 1546-1547: the same box)
     box.textEdited.emit(box.text())
-    # was eq_checks.py:1548
     check("ui: editing: a value past the edit limits is red and not used", box.property("bad") is True
           and page.EDIT[0]["gain"] != 99999)
 
@@ -53,7 +51,6 @@ def test_revert_and_sort(eq_screen, chain, check):
     page, before = eq_screen.page, chain["before"]
     page.undo_all()  # (lines 1550-1551)
     page.sort_filters()
-    # was eq_checks.py:1552
     check("ui: Revert gives the run's filters back; Sort alone isn't an edit",
           page.chips["error"].text() == before[0] and not page.edited() and page.name_edit.text() == before[1],
           page.chips["error"].text())
@@ -66,7 +63,6 @@ def test_sliders_edit_the_same_filters(eq_screen, chain, check):
     n = len(page.enabled_filters())
     sl = page.editor.sliders_scroll.widget().findChildren(QSlider)
     sl[-1].setValue(25)
-    # was eq_checks.py:1560
     check("ui: the sliders edit the same filters (a new one at 1 kHz, its gain dragged to +2.5 dB)",
           n == len(r["filters"]) + 1 and page.EDIT[-1]["freq"] == 1000 and page.EDIT[-1]["gain"] == 2.5, page.EDIT[-1])
     page.undo_all()  # (lines 1562-1563: the run's own filters)

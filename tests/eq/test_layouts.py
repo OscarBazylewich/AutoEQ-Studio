@@ -18,7 +18,6 @@ def test_ranges_outside_a_device_become_its_own(check):
     # EQ with no filters)
     md, qx, mi = (dv("app:moondrop_free_dsp", freq_range=[12000, 20000]), dv("app:qudelix_5k", q_min=8, q_max=[10, 12]),
                   dv("app:minidsp_2x4hd", q_min=0.1, q_max=[0.3]))
-    # was eq_checks.py:268
     check("devices: ranges outside a device's become the device's (never empty)", md["freq_range"] == [40, 10000]
           and (qx["q_min"], qx["q_max"]) == (0.1, [7]) and (mi["q_min"], mi["q_max"]) == (0.5, [6]),
           (md["freq_range"], qx["q_min"], qx["q_max"], mi["q_min"], mi["q_max"]))
@@ -31,7 +30,6 @@ def test_a_run_outside_the_device_makes_filters(sample_curves, check):
         "layout": "app:moondrop_free_dsp", "freq_range": [12000, 20000], "filter_counts": [3], "gain_max": [3],
         "q_max": [2], "random_starts": 1, "seed_with_site": False}})
     rs = pipeline.run_mode("best_fit", cm2, curves, mt, tt)["results"]
-    # was eq_checks.py:275
     check("devices: a run with a range outside the device's makes filters", all(r["filters"] for r in rs), rs[:1])
 
 
@@ -50,14 +48,12 @@ def test_shelves_in_use_take_bands(check):
 def test_graphic_eq_apps_keep_their_sliders(check):
     # a graphic EQ app's sliders: its stated range and steps, whatever best_fit.bands was left at
     fx = settings.with_auto({"best_fit": {"layout": "app:fxsound", "bands": {"gain_min": -16, "gain_max": 16, "step": 0.1}}})
-    # was eq_checks.py:292
     check("graphic EQ apps: their sliders' range and steps are kept (FxSound ±12 dB in 1 dB)",
           layouts.sliders(fx["best_fit"]) == (-12, 12, 1.0) and "1 dB steps" in autoset.describe(dict(fx, mode="best_fit")),
           (layouts.sliders(fx["best_fit"]), autoset.describe(dict(fx, mode="best_fit"))))
 
 
 def test_shared_layout_band_count(check):
-    # was eq_checks.py:327
     check("EQ apps: a shared layout's band count from the layout itself; no empty 'Devices' group",
           eq_apps.summary("boom3d").startswith("31 graphic EQ bands") and eq_apps.summary("spotify").startswith("6 graphic EQ bands")
           and {x["group"] for x in layouts.listing()} == {"Any", "Graphic EQ", "EQ apps (Your EQ app)"},
@@ -73,7 +69,6 @@ def test_each_eq_app_described(check):
                         and a.get("source", "").startswith("http") and a["platforms"]
                         and set(a["platforms"]) <= set(eq_apps.PLATFORMS) and a["kind"] in ("parametric", "graphic", "curve", "site")
                         and eq_apps.layout_key(k) in layouts.KEYS and (a.get("file") is None or a["file"] in exports.FORMATS))]
-    # was eq_checks.py:516
     check("EQ apps: each has platforms, a source, its one line of limits, a known layout and file", not bad_apps, bad_apps)
 
 
@@ -82,7 +77,6 @@ def test_eq_app_choice_kept(check):
     # own layout, eq.settings.app_sets_layout)
     c_app = settings.with_auto({"eq_app": "", "best_fit": {"layout": "moondrop_free_dsp"}})
     bf_vm = dict(settings.DEFAULTS["best_fit"], layout="app:voicemeeter", filter_counts=[3, 6, 20], low_shelf=True, high_shelf=True)
-    # was eq_checks.py:519
     check("EQ apps: a choice is kept, an old device key becomes the app's; an app's shelves take its bands (Voicemeeter 6)",
           c_app["eq_app"] == "moondrop_free_dsp" and c_app["best_fit"]["layout"] == "app:moondrop_free_dsp"
           and settings.with_auto({"eq_app": "poweramp"})["eq_app"] == "poweramp"

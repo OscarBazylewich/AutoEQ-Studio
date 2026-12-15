@@ -56,7 +56,6 @@ def test_one_zip_of_whats_yours(place, check):
     place.zip = z
     with zipfile.ZipFile(z) as zf:
         names = sorted(zf.namelist())
-    # was selftest.py:699
     check("backup: one .zip of what's yours (settings, History, targets, saved EQs, the profiles' files; by the "
           "names backups have always had), not the log, downloads or an old trial file", names == ["apo-profiles/P.txt", "apo-profiles/_Aux.txt", "backup.json", "data/eq/history.json",
                                                          "data/settings.json", "inputs/target/T.csv",
@@ -82,7 +81,6 @@ def test_restoring_puts_files_back(place, check):
             os.path.isfile(os.path.join(top, "Targets", "New.csv")), os.path.isfile(os.path.join(prof, "P.txt")))
     with zipfile.ZipFile(got["kept"]) as zf:
         kept = zf.namelist()
-    # was selftest.py:715
     check("backup: restoring puts the files back (settings, a deleted target, a profile), keeps the others, and "
           "keeps how things were first; your files' folder stays this PC's (review 2)", back == ({"profiles": {"a": 1}}, True, True, True)
           and got["files"] == 6 and "inputs/target/New.csv" in kept, (back, got))
@@ -110,7 +108,6 @@ def test_odd_backups(place, check):
             backup.read(bad)
         except ValueError as e:
             said.append(str(e))
-    # was selftest.py:737
     check("backup: a backup's odd names are never written outside its parts; a file that isn't a backup, or one "
           "from a newer AutoEQ Studio, is said", r["files"] == 1 and not os.path.exists(os.path.join(top, "..", "evil.txt"))
           and not os.path.exists(os.path.join(os.path.dirname(top), "evil2.txt"))

@@ -30,7 +30,6 @@ def test_value_of_your_own_and_a_wrong_one(eq_screen, fold, check):
     f.box.setText("4-x")
     f._typed()
     wrong = (f.box.property("bad"), page.S["best_fit"]["filter_counts"])
-    # was eq_checks.py:1503
     check("ui: settings: a value of your own is used and marked yours; a wrong one is red and not used",
           yours == ([4, 5, 6, 7, 8], True, "custom ↺") and wrong == (True, [4, 5, 6, 7, 8]), (yours, wrong))
 
@@ -44,7 +43,6 @@ def test_past_a_limit_and_to_below_from(eq_screen, fold, check):
     hi = fold["hi"] = st.form.fields["scoring.band_hz.1"]
     hi.box.setText("10")
     hi._typed()
-    # was eq_checks.py:1512
     check("ui: settings: past a limit it moves to the limit on leaving (said); a “to” below its “from” is red",
           page.S["scoring"]["band_hz"][0] == 20 and any("Adjusted to 20" in s for s in said) and hi.box.property("bad"),
           (page.S["scoring"]["band_hz"], said[-1:]))
@@ -54,7 +52,6 @@ def test_handing_a_value_back(eq_screen, fold, check):
     page, st, f, hi = eq_screen.page, fold["st"], fold["f"], fold["hi"]
     hi.show_value(page.S["scoring"]["band_hz"][1])
     st.make_auto("best_fit.filter_counts")
-    # was eq_checks.py:1517
     check("ui: settings: handing a value back gives it to the automatic settings again (auto tag)",
           "best_fit.filter_counts" not in page.S["auto"]["manual"] and f.tag.text() == "default", page.S["auto"]["manual"])
 
@@ -62,7 +59,6 @@ def test_handing_a_value_back(eq_screen, fold, check):
 def test_automatic_settings_off(eq_screen, fold, check):
     st, f = fold["st"], fold["f"]
     st.auto_switched(False)
-    # was eq_checks.py:1526
     check("ui: settings: with automatic settings off, no tags", not f.tag.isVisible(), f.tag.text())
 
 
@@ -104,7 +100,6 @@ def test_one_search(eq_screen, check):
     old = settings.with_auto({"auto": {"level": 100}, "best_fit": {"fight_penalty": 0.004}})
     page.S["auto"] = kept
     page.refresh_auto()
-    # was eq_checks.py:2316
     # (the UI audit, 2026-11-08: one short line, "36 EQs, 1 to 32 filters · ~20 s"; the whole text in its
     # tooltip)
     check("search: one search, every limit with both fighting-filter penalties, said in one short line with its time "

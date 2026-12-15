@@ -69,7 +69,6 @@ def test_older_copy_moved_in(place, check):
     have = sorted(os.path.relpath(os.path.join(d, f), paths.ROOT) for d, _s, fs in os.walk(paths.ROOT) for f in fs)
     with open(paths.SOURCES, encoding="utf-8") as fh:
         recs = json.load(fh)
-    # was selftest.py:808
     check("your files: an older copy's targets, measurements and saved EQs moved into their folders; a "
           "different file of the same name kept as (2), the same one not twice; the old records merged, ours first; "
           "the old folders gone", (n, moved, renamed, highest) == (3, 2, 1, 2) and have == [
@@ -91,7 +90,6 @@ def test_moving_onto_itself_removes_nothing(place, check):
     finally:
         if os.path.lexists(link):  # (the junction only, if the move's tidy-up left it: its folder stays)
             os.rmdir(link)
-    # was selftest.py:826
     check("your files: moving a folder onto itself, or onto itself by another path (a junction), removes nothing",
           same == (0, 0, 0) and by_link == (0, 0, 0) and linked and os.path.isfile(os.path.join(paths.TARGETS, "T.csv")),
           (same, by_link, linked))
@@ -108,7 +106,6 @@ def test_change_moves_them_all(place, check):
     there = sorted(os.path.relpath(os.path.join(d, f), new) for d, _s, fs in os.walk(new) for f in fs)
     why = [userfiles.problem_with(p) for p in (os.path.join(paths.PROGRAM, "mine"), os.path.join(paths.TARGETS, "x"),
                                                 os.path.join(top, "fine"))]
-    # was selftest.py:836
     check("your files: Change… moves them all into the new folder's same folders; not into the program's folder "
           "or one of your files' own", (moved, renamed) == (4, 0) and len(there) == 4
           and "Targets" in {os.path.dirname(t) for t in there} and why[0] and "installation directory" in why[0]

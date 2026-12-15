@@ -22,7 +22,6 @@ def test_save_writes_the_file(eq_screen, chain, check):
     top = os.environ["AUTOEQSTUDIO_ROOT"]  # (the app's "your files" folder: the old checks' copy, here the session's)
     page.name_edit.setText("UI check")  # (lines 1573-1574)
     page.save_filters()
-    # was eq_checks.py:1575
     check("ui: Save filters writes the file under the File name", os.path.isfile(os.path.join(top, "Saved EQs", "UI check - filters.txt"))
           and any("Saved" in s for s in said), said[-1:])
 
@@ -38,7 +37,6 @@ def test_save_with_no_file_ticked(eq_screen, chain, check, dialogs):
         nothing = (any("No file type selected." in text for _kind, text in dialogs.asked), len(page.history) == n_hist)
     finally:
         page.S["export"].update(exp)
-    # was eq_checks.py:1681
     check("review: Save with no file ticked says so (no “Saved”, nothing in History)", nothing == (True, True), nothing)
 
 

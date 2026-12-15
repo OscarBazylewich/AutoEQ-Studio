@@ -13,7 +13,6 @@ def test_hide_shown_curves(eq_screen, check):
                      {"src": "app", "kind": "target", "names": [page.S["files"]["active_target"]]})
     shown = page.clear_prev_btn.isVisibleTo(page)
     page.clear_previews()
-    # was eq_checks.py:1702
     check("review: a curve shown from Find… can be hidden from the graph (Hide previews)",
           shown and not page.previews and not page.clear_prev_btn.isVisibleTo(page))
 
@@ -40,7 +39,6 @@ def test_graph_views_and_the_values_under_the_pointer(eq_screen, check):
     curves = len(page._drawn["series"])
     page.set_graph_option(**keep)
     page._graph_timer.stop()
-    # was eq_checks.py:2018
     check("graph views: Relative to target (the target at 0 dB, the axis Δ dB), a 30 dB Y range, the values under "
           "the pointer (Hz and each curve's dB, each value with its unit); kept in the settings",
           rel_ok and abs((hi - lo) - 30) < 0.01

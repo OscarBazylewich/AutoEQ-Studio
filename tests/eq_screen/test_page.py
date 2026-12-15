@@ -41,7 +41,6 @@ def test_database_lists_loaded_on_opening(eq_screen, check):
     # (a refresh an earlier step started, e.g. by opening Find…, may still be going: it was the flaky part)
     eq_screen.wait_for(lambda: not databases.status()["loading"], 60)
     st = databases.status()
-    # was eq_checks.py:1661
     check("review: the online database lists are loaded when Make an EQ opens (offline: the saved ones)",
           not st["loading"] and (st["count"] > 0 or not lists), (st["loading"], st["count"], lists))
 
@@ -59,7 +58,6 @@ def test_dark_theme_and_back(eq_screen, check):
     finally:
         qt.light(qapp)  # (the light theme back, whatever happened: every later test runs light)
         qapp.processEvents()
-    # was eq_checks.py:1811
     check("review: the EQ screen switches to the dark theme and back (the graph follows)",
           dark[0] == dark[1] and light[0] == light[1] and dark[0] != light[0], (dark, light))
 
@@ -76,7 +74,6 @@ def test_slash_and_pasted_picture(eq_screen, check):
     page.paste_picture()
     pasted = page.tracer.isVisible() and page.tracer.t.has_image
     page.tracer.close()
-    # was eq_checks.py:1899
     check("review: “/” opens Find…; a picture pasted on Make an EQ opens the tracer with it", "/" in keys and pasted,
           (keys, pasted))
 

@@ -29,7 +29,6 @@ def test_axis_labels_read_or_said(eq_screen, check):
     ready, said = capabilities.ocr_ready()
     print("(this PC has Windows' text reader: the labels are read)" if ready else
           f"(this PC has no text reader, so the tracer says it couldn't read the labels: {said})")
-    # was eq_checks.py:2785
     check("trace: the axis labels read (+90 to +40 dB; the Hz labels match the gridlines), or said when Windows has no "
           "text reader", read and ((t.v["d1"], t.v["d2"]) == ("90", "40") and "frequency labels match the grid" in t.axis_note
                                    if has_reader else "Couldn't read axis labels" in t.axis_note), t.axis_note)

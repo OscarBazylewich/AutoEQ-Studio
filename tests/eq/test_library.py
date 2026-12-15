@@ -35,7 +35,6 @@ def test_group_keeps_its_id(check):
     top = _top()  # (made-up files: they needn't exist)
     g1 = library._group([(os.path.join(top, "b", "Bee L.txt"), {"points": 99})])
     g2 = library._group([(os.path.join(top, "a", "Ant L.txt"), {"points": 99}), (os.path.join(top, "b", "Bee L.txt"), {"points": 99})])
-    # was eq_checks.py:927
     check("This PC: a group keeps its id when others are found before it", g1[0]["id"] == g2[1]["id"], (g1[0]["id"], g2[1]["id"]))
 
 
@@ -74,7 +73,6 @@ def test_cloud_only_files_left_out(tmp_path, monkeypatch, check):
     found = [os.path.basename(p) for p, _mtime, _size in
              library._walk(str(tmp_path), lambda: seen.append(1), lambda: cloud.append(1))]
     monkeypatch.undo()
-    # was eq_checks.py:928
     check("This PC: OneDrive's online-only files are left out (reading one downloads it)",
           found == ["On this PC.txt"] and len(cloud) == 3 and len(seen) == 1, (found, len(cloud), len(seen)))
 
@@ -101,7 +99,6 @@ def scanned():
 
 def test_downloads_folders_not_searched(scanned, check):
     found = scanned
-    # was eq_checks.py:943
     check("This PC: the downloads folders of this app (and another copy) aren't searched (they're the online entries), "
           "your folders are", "My Own" in found and not {"Downloaded One", "Other Copy"} & found, sorted(found)[:20])
 
@@ -127,7 +124,6 @@ def test_find_doesnt_search_or_load_again(scanned, db_guard, monkeypatch, check)
     skipped = databases.start_refresh(settings.DEFAULTS) is False and not databases._state["loading"]
     rows1 = databases.status(with_items=True)["items"]
     rows2 = databases.status(with_items=True)["items"]
-    # was eq_checks.py:965
     check("Find…: the same folders aren't searched again within a minute (unless asked), nor the lists loaded again "
           "within half an hour; their rows are made once per list", again is False and forced is True and skipped
           and rows1 is rows2, (again, forced, skipped, rows1 is rows2))

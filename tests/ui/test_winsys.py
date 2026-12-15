@@ -18,13 +18,11 @@ NO_DESKTOP = (1459, 5)  # (ERROR_REQUIRES_INTERACTIVE_WINDOWSTATION, access deni
 
 def test_ctrl_alt_e(qapp, check):
     k = winsys.to_windows("Ctrl+Alt+E")
-    # was selftest.py:290
     check("hotkey: Ctrl+Alt+E as Windows takes it", k == (winsys.MOD_NOREPEAT | winsys.MOD_CONTROL | winsys.MOD_ALT, 0x45), k)
 
 
 def test_f13_shift_win_9_none(qapp, check):
     got = (winsys.to_windows("F13"), winsys.to_windows("Shift+Meta+9"), winsys.to_windows(""))
-    # was selftest.py:291
     check("hotkey: F13, Shift+Win+9, none", winsys.to_windows("F13") == (winsys.MOD_NOREPEAT, 0x7C)
           and winsys.to_windows("Shift+Meta+9") == (winsys.MOD_NOREPEAT | winsys.MOD_SHIFT | winsys.MOD_WIN, 0x39)
           and winsys.to_windows("") is None, got)
@@ -44,7 +42,6 @@ def test_punctuation_keys(qapp, check):
 
 def test_typing_keys_need_ctrl_alt_or_win(qapp, check):
     alone = [winsys.to_windows(t) for t in ("E", "Shift+E", "Space", "Down")]
-    # was selftest.py:294
     check("hotkey: a typing key without Ctrl, Alt or Win refused (it would be taken from every program); F-keys and "
           "media keys alone are fine", alone == [None] * 4
           and winsys.to_windows("Ctrl+Space") and winsys.to_windows("Media Play"),
@@ -65,7 +62,6 @@ def test_windows_takes_the_key(qapp, check):
         k = winsys.to_windows(text)
         if user32.RegisterHotKey(None, 0xBEE, *k):
             freed = bool(user32.UnregisterHotKey(None, 0xBEE))
-            # was selftest.py:302
             check(name, freed, f"{text} was registered, but Windows didn't let it go")
             return
         err = ctypes.get_last_error()
@@ -84,7 +80,6 @@ def test_windows_takes_the_key(qapp, check):
 
 def test_start_command(check):
     cmd = winsys.start_command()
-    # was selftest.py:316
     check("start with Windows: the command runs the app's own Python without a console, in the tray",
           cmd.endswith('start.py" --tray') and any(n in cmd for n in ("pythonw.exe", winsys.LAUNCHER)), cmd)
 
@@ -98,7 +93,6 @@ def test_launcher_named_and_which_entries_count(check, tmp_path):
     shutil.copy(pyw, lt)
     made = winsys.make_launcher(lt)
     cmd = f'"{made}" "{winsys.START}" --tray'
-    # was selftest.py:327
     check("start with Windows: listed as AutoEQ Studio (\"AutoEQ Studio.exe\", the same file as pythonw.exe); an "
           "older entry (by pythonw.exe) still counts as on, another program's or copy's doesn't",
           made == os.path.join(lt, "AutoEQ Studio.exe") and filecmp.cmp(pyw, made, shallow=False)
@@ -121,7 +115,6 @@ def test_configurator_starts_without_our_qt(check, monkeypatch, tmp_path):
     winsys.start_program(exe, opener=lambda path, cwd: calls.append((path, cwd, os.environ["PATH"])))
     after = os.environ["PATH"]
     passed = calls[0][2].split(os.pathsep) if calls else []
-    # was selftest.py:456
     check("APO's Configurator starts in its own folder without this app's Qt on PATH (its own Qt is found); the app's "
           "PATH is as before after",
           calls and calls[0][:2] == (exe, os.path.dirname(exe)) and other in passed

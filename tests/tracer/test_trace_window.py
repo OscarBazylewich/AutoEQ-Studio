@@ -55,7 +55,6 @@ def test_two_fingers_zoom_and_drag(eq_screen, monkeypatch, check):
     panned = (st.view["ox"] - v_before["ox"], st.view["oy"] - v_before["oy"])
     monkeypatch.undo()  # (the stand-in gone before the window closes, as the old check did)
     tw.close()
-    # was eq_checks.py:2109
     check("tracer: two fingers zoom about their centre and drag the picture; a finger that moves drags it (a tap "
           "would trace)", abs(v1["s"] / v0["s"] - 1.5) < 0.01 and v1["ox"] != v0["ox"]
           and panned == (40, 20), (v0, v1, panned))
@@ -78,7 +77,6 @@ def test_name_box_selected_without_rebuilding(eq_screen, check):
     same = tw.curve_rows == rows and tw.t.cur == 0 and not box.isHidden()
     tw.t.v["dashed"] = not tw.dashed.isChecked()
     tw.changed()
-    # was eq_checks.py:1800
     check("review: the tracer: a curve's name box is selected without rebuilding the rows; values it sets show",
           same and tw.dashed.isChecked() == tw.t.v["dashed"], (same, tw.dashed.isChecked(), tw.t.v["dashed"]))
     tw.close()
@@ -106,7 +104,6 @@ def test_saving_without_db_value(eq_screen, check):
         missing = ""
     except ValueError as e:
         missing = str(e)
-    # was eq_checks.py:2839
     check("trace: saving without a dB value says to type it", "Enter all 4 axis line values first" in missing
           and "enter the red dB line values" in tw.save_note.text(), (missing, tw.save_note.text()))
     tw.close()
@@ -128,7 +125,6 @@ def test_add_as_measurement(eq_screen, fresh_studio, monkeypatch, check):
     t.auto_trace()
     tw.save("measurement")  # (the gaps of the sample's curves: a bubble at the add button, no box to answer)
     loaded = eq_screen.wait_for(lambda: page.curves is not None and page.curves.get("name") == "Sample IEM", 60)
-    # was eq_checks.py:2877
     check("trace: Add as measurement puts the curves in the app as one device, in use (on the graph)",
           loaded and "Added 2-curve measurement" in tw.save_note.text()
           and [m["name"] for m in page.inputs["measurements"] if m["included"]] == ["Sample IEM L.txt", "Sample IEM R.txt"],

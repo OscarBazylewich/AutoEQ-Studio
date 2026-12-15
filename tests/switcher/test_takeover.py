@@ -48,7 +48,6 @@ def takeover(tmp_path_factory):
 
 def test_switchers_file_not_offered(takeover, check):
     refs = [os.path.basename(p) for p in takeover.sw.apo.referenced_files()]
-    # was selftest.py:267
     check("takeover: EQ Switcher's per-device file isn't offered as an EQ; a line another app turned off still is",
           refs == ["Samson.txt", "EarPods.txt"], refs)
 
@@ -62,20 +61,17 @@ def brought(takeover):
 def test_profiles_and_choices_come_over(takeover, brought, check):
     sw, n = takeover.sw, brought
     rec = sw.record("Headset|EarPods")
-    # was selftest.py:271
     check("takeover: EQ Switcher's profiles (their files copied) and choices come over; one whose file is gone doesn't",
           n == 1 and rec["profiles"] == ["p1"] and rec["active"] == "p1" and sw.s["hotkey"] == "Ctrl+Alt+Q"
           and not sw.s["notify"] and os.path.isfile(os.path.join(sw.apo.profiles, "EarPods.txt")), (n, rec))
 
 
 def test_brought_over_once(takeover, brought, check):
-    # was selftest.py:274
     check("takeover: brought over once (a second time does nothing)", takeover.sw.bring_over(takeover.old, takeover.old_dir) == 0)
 
 
 def test_file_like_a_profile(takeover, brought, check):
     sw, conf = takeover.sw, takeover.conf
-    # was selftest.py:275
     check("takeover: an EQ file with a profile's contents counts as that profile (not offered again)",
           sw.has_profile_like(os.path.join(conf, "EarPods.txt")) and not sw.has_profile_like(os.path.join(conf, "Samson.txt")))
 
@@ -83,6 +79,5 @@ def test_file_like_a_profile(takeover, brought, check):
 def test_setting_up_turns_its_line_off(takeover, check):
     sw = takeover.sw
     off = sw.add_to_apo()
-    # was selftest.py:278
     check("takeover: setting up turns EQ Switcher's line off, so the two never both apply an EQ",
           off == ["Include: EQ Switcher\\switcher.txt"] and sw.apo.includes_studio(), off)

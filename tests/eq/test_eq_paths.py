@@ -20,7 +20,6 @@ def same(a, b):
 
 def test_eq_files_in_the_studio_folders(check):
     top = session.SESSION.studio  # (the old check's copy: here the session's studio)
-    # was eq_checks.py:1252
     check("studio: the EQ part's files are in AutoEQ Studio's folders (data\\eq\\; your Targets, Measurements, Saved "
           "EQs), its data next to it",
           same(paths.DATA, os.path.join(top, "data", "eq")) and same(paths.TARGET_DIR, os.path.join(top, "Targets"))

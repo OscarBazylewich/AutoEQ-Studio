@@ -23,7 +23,6 @@ def test_rig_ranking(check):
                     ("no data", dict(base, rig="711", conv={"how": "nodata"}))):
         compare.score(c, "5128")
         scores[name] = c["score"]
-    # was eq_checks.py:619
     check("rig ranking: same rig > converted > converting off > no data", scores["same"] > scores["converted"] > scores["off"] > scores["no data"], scores)
 
 
@@ -37,13 +36,11 @@ def test_own_files_stay_past_40_matches(monkeypatch, check):
     monkeypatch.setattr(library, "status", lambda with_items=False: {"items": [mine_g]})
     cands = compare.candidates("HD 600")
     monkeypatch.undo()  # (put back before checking, as the old check did)
-    # was eq_checks.py:981
     check("compare: your own files stay in the list past 40 database matches",
           len(cands) == 40 and cands[-1]["id"] == "mine", (len(cands), cands[-1]["id"]))
 
 
 def test_short_name_matches_whole_words(check):
-    # was eq_checks.py:983
     check("compare: a short name matches whole words only (\"S12\" isn't inside \"KZ ZS12\")",
           compare.matches("S12", "Letshuoer S12") and not compare.matches("S12", "KZ ZS12")
           and compare.matches("Blessing 2", "Moondrop Blessing2"))
@@ -194,7 +191,6 @@ def test_averaged_name_is_windows_safe(sample_curves, monkeypatch, check):
                                                else engines.np.zeros(len(compare.F)), "name": k, "source": "S"} for k in ("a", "b")})
     avg_name = compare.average(["a", "b"], "Bad: name?\t.")[0]
     monkeypatch.undo()
-    # was eq_checks.py:995
     check("compare: an averaged file's name is Windows-safe as add_file keeps it",
           avg_name == textfile.safe_name(avg_name) and avg_name.startswith("Bad_ name__"), avg_name)
 

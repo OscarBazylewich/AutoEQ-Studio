@@ -20,20 +20,17 @@ from switcher.apo import INCLUDE_LINE, OFF_MARK, Apo
 
 def test_found_and_writable(fake_apo, check):
     a = Apo(fake_apo)
-    # was selftest.py:96
     check("apo: the config folder is found and writable", a.found and a.writable())
 
 
 def test_files_offered(fake_apo, check):
     a = Apo(fake_apo)
     refs = [os.path.basename(p) for p in a.referenced_files()]
-    # was selftest.py:98
     check("apo: the EQ files config.txt uses, on or off, are offered", refs == ["Samson.txt", "EarPods.txt"], refs)
 
 
 def test_lines_on_found(fake_apo, check):
     a = Apo(fake_apo)
-    # was selftest.py:99
     check("apo: the lines on now are found", a.others_on(a.read_config()) == ["Include: EarPods.txt"])
 
 
@@ -55,12 +52,10 @@ def set_up(tmp_path_factory):
 
 def test_setting_up(set_up, check):
     off, raw, backup = set_up.off, set_up.raw, set_up.backup
-    # was selftest.py:106
     check("apo: setting up turns the other lines off, adds its line once, keeps the BOM, CRLF and the first copy",
           off == ["Include: EarPods.txt"] and raw.startswith(b"\xef\xbb\xbf") and raw.count(INCLUDE_LINE.encode()) == 1
           and (OFF_MARK + "Include: EarPods.txt\r\n").encode() in raw and backup == stand_in.CONFIG, raw)
     # (a test of its own before the test audit of 2026-11-25, on the same fixture)
-    # was selftest.py:109
     check("apo: set up", set_up.a.includes_studio())
 
 
@@ -69,7 +64,6 @@ def test_taken_out(set_up, check):
     a.remove_line()
     with open(a.config_txt, "rb") as fh:
         back = fh.read()
-    # was selftest.py:113
     check("apo: taking AutoEQ Studio out puts config.txt back as it was", back == stand_in.CONFIG and not a.includes_studio(), back)
 
 
@@ -78,7 +72,6 @@ def test_one_section_per_device(check):
     text = Apo.switcher_text([("Headset (EarPods)", ["{5}"], "EarPods.txt"), ("Buds", ["{1}", "{2}"], None),
                               ("Never seen", [], "x.txt")])
     lines = [x for x in text.split("\r\n") if x and not x.startswith("#")]
-    # was selftest.py:117
     check("apo: one Device section per device (its endpoints, its profile), none without endpoints, then all devices",
           lines == ["Device: {5}", "Include: profiles\\EarPods.txt", "Device: {1}; {2}", "Device: all"], lines)
 
@@ -86,7 +79,6 @@ def test_one_section_per_device(check):
 def test_ids_with_braces(check):
     lines = [x for x in Apo.switcher_text([("A", ["{d3bfcd09-14ce-41c7-b4f5-e83278716021}"], None)]).split("\r\n")
              if x.startswith("Device: {")]
-    # was selftest.py:121
     check("apo: each id written as Windows names it, with its { } (APO compares whole words: a bare id never matched)",
           lines == ["Device: {d3bfcd09-14ce-41c7-b4f5-e83278716021}"], lines)
 
@@ -102,12 +94,10 @@ def written(tmp_path_factory):
 
 
 def test_written_only_when_changed(written, check):
-    # was selftest.py:125
     check("apo: the file is written only when it changes (APO reloads on every write)", written.first and not written.second)
 
 
 def test_no_temporary_files(written, check):
-    # was selftest.py:126
     check("apo: no temporary files left", not [f for f in os.listdir(written.a.own) if f.endswith(".tmp")])
 
 
@@ -115,7 +105,6 @@ def test_empty_config(fake_apo, check):
     a = Apo(fake_apo)
     textfile.write_atomic(a.config_txt, b"")
     a.install_line()
-    # was selftest.py:129
     check("apo: an empty config.txt gets just the line", textfile.read(a.config_txt).strip() == INCLUDE_LINE)
 
 
@@ -129,6 +118,5 @@ def test_configurator_names(fake_apo, tmp_path, check):
         for n in names:
             open(os.path.join(inst, n), "w").close()
         found.append(os.path.basename(Apo(fake_apo, inst).configurator or ""))
-    # was selftest.py:438
     check("APO's Configurator is found by its current name (DeviceSelector.exe) and its old one",
           found == ["DeviceSelector.exe", "Configurator.exe", "DeviceSelector.exe", ""], found)

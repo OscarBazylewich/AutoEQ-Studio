@@ -51,7 +51,6 @@ def test_your_files_documents_or_chosen_folder(tmp_path, check):
         json.dump({"profiles": {}, paths.FILES_KEY: os.path.join(top, "mine")}, fh)
     chosen = where()
     docs = os.path.join(top, "docs", "AutoEQ Studio")
-    # was selftest.py:778
     check("your files: Documents\\AutoEQ Studio by default (Targets, Saved EQs …; the app's data stays its own), the "
           "folder chosen in Settings when there is one",
           _same(first, [docs, os.path.join(docs, "Targets"), os.path.join(docs, "Saved EQs"), os.path.join(prog, "data")])
@@ -93,7 +92,6 @@ def test_installed_copy_places(installed, check):
             "eqdata": os.path.join(roam, "AutoEQ Studio", "eq"), "bring": None, "old": os.path.join(top, "EQ Switcher"),
             "docs": os.path.join(top, "docs"), "seeded": [os.path.join("Targets", "T.txt")], "lists": True}
     wrong = {k: (p.get(k), v) for k, v in want.items() if not _same(p.get(k), v)}
-    # was selftest.py:1148
     check("installed: your files in Documents, settings and log in AppData\\Roaming, downloads and caches in "
           "AppData\\Local, samples in the program; nothing brought over from the retired apps; the first start puts the sample curves and "
           "the database lists in place", not wrong, wrong)
@@ -114,7 +112,6 @@ def test_test_build_own_folders_channel_and_mutex(installed, check):
         os.remove(marker)
     t = out.data if isinstance(out.data, list) else [out.stderr[-400:]]
     roam = os.path.join(top, "roam")
-    # was selftest.py:1161
     check("installed: a test build has its own folders, running channel and mutex, and no Equalizer APO unless a test "
           "folder is given", len(t) == 5 and _same(t[0], os.path.join(roam, "AutoEQ Studio (test)"))
           and _same(t[1], os.path.join(top, "docs", "AutoEQ Studio (test)")) and t[2] == [None, None]

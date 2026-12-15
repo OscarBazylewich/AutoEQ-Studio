@@ -85,7 +85,6 @@ def chain(tmp_path_factory):
 def test_found_beside_nothing_brought_with_own_settings(chain, check):
     src, found = chain.src, chain.default_source
     # (paths compared the long way on both sides, never as text)
-    # was eq_checks.py:1275
     check("studio: AutoEQ Local is found beside it; nothing brought while it has its own settings",
           found is not None and os.path.realpath(found) == os.path.realpath(src) and not chain.needed
           and chain.brought == [], (found, src, chain.needed, chain.brought))
@@ -93,7 +92,6 @@ def test_found_beside_nothing_brought_with_own_settings(chain, check):
 
 def test_files_copied_in_settings_last(chain, check):
     done, kept, src = chain.done, chain.kept, chain.src
-    # was eq_checks.py:1284
     check("studio: AutoEQ Local's files are copied in (settings last), its logs and the rig builds' cache aren't, and "
           "a file already here is kept", sorted(done) == sorted([
               r"data\eq\cache\timing.json", r"Targets\T.csv", r"Saved EQs\My EQ - filters.txt",
@@ -103,7 +101,6 @@ def test_files_copied_in_settings_last(chain, check):
 
 
 def test_brought_once(chain, check):
-    # was eq_checks.py:1290
     check("studio: brought once", chain.again == [] and not chain.needed_again, (chain.again, chain.needed_again))
 
 
@@ -122,6 +119,5 @@ def test_records_merged_never_on_a_test_data_folder_alone(tmp_path, monkeypatch,
     monkeypatch.delenv("AUTOEQSTUDIO_ROOT")  # (AUTOEQSTUDIO_DATA stays: a test's data folder alone)
     blocked = not bring_over.needed()
     monkeypatch.undo()
-    # was eq_checks.py:1965
     check("review: bring-over adds AutoEQ Local's file records to the app's (keeps its own); never on a test's data "
           "folder alone", merged == {"y.txt": {"site": "mine"}, "x.txt": {"site": "A"}} and blocked, merged)

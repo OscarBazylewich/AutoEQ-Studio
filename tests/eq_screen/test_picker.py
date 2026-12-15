@@ -60,7 +60,6 @@ def find(eq_screen):
 def test_searches_three_sources(eq_screen, find, check):
     pk, loaded, rows = find["pk"], find["loaded"], find["rows"]
     srcs = {r["src"] for r in rows}
-    # was eq_checks.py:1393
     check("ui: Find… searches the app's files, this PC and the online lists (offline: the saved ones)",
           loaded and "app" in srcs and "pc" in srcs and ("db" in srcs or not pk.db.get("items")),
           (loaded, srcs, pk.status.text()))
@@ -89,7 +88,6 @@ def test_long_list_in_batches_keeps_its_place(eq_screen, find, monkeypatch, chec
     was = bar.value()
     pk.render()
     QApplication.processEvents()
-    # was eq_checks.py:1413
     check("ui: Find… drawn again with the same search keeps its place in the list and the selected row",
           was > 0 and abs(bar.value() - was) <= 2 and pk.list.currentRow() == 120,
           (was, bar.value(), pk.list.currentRow()))
@@ -101,7 +99,6 @@ def test_long_list_in_batches_keeps_its_place(eq_screen, find, monkeypatch, chec
     pk.q.setText("gate")
     pk.render()
     pk.finish_list()
-    # was eq_checks.py:1423
     check("ui: Find…'s long list makes its first rows at once and the rest after (typing doesn't wait for 120 rows)",
           first <= 30 and every == 200 and sorted(narrowed) == sorted(f"Fakeone {i}" for i in range(200) if "19" in str(i)),
           (first, every, narrowed[:12]))
@@ -124,7 +121,6 @@ def test_asks_only_for_the_counts(eq_screen, find, monkeypatch, check):
     pk._load()
     eq_screen.wait_for(lambda: not pk._fetching, 10)
     monkeypatch.undo()  # (both put back before the check, as the old check did)
-    # was eq_checks.py:1440
     check("ui: Find… asks only for the lists' counts while they haven't changed, and doesn't draw its list again",
           asked and not any(items for _r, items in asked) and not drawn, (asked, len(drawn)))
 
@@ -134,7 +130,6 @@ def test_rig_filter(eq_screen, find, check):
     pk.set_filter("rig", "5128")
     kept, box = _rows(pk), pk.f_rig.currentText()
     pk.clear_filters()  # (the next test of the chain, in any sequence, starts with no selection)
-    # was eq_checks.py:1444
     check("ui: Find…'s rig filter leaves only that rig, and its list counts them",
           kept and all(pk.rig_of(r) == "5128" for r in kept) and "5128" in box,
           [r["rig"] for r in kept][:5])
@@ -150,7 +145,6 @@ def test_show_draws_without_using(eq_screen, find, check):
         eq_screen.wait_for(lambda: page.previews, 30)
         eq_screen.wait_for(lambda: pk.footer.line.text.text(), 5)
         said = pk.footer.line.text.text()
-    # was eq_checks.py:1450
     check("ui: Find…'s Show draws the curve on the graph without using it",
           app_row is not None and [p[0] for p in page.previews] == [app_row["key"]],
           page.previews if app_row is not None else "no row of the app's own for “gate”")
@@ -174,7 +168,6 @@ def test_online_entry_offline(eq_screen, find, monkeypatch, check):
     pk.use_row(db_row)
     eq_screen.wait_for(lambda: said or pk.busy is None and not pk.isVisible(), 60)
     eq_screen.wait_for(lambda: said, 30)
-    # was eq_checks.py:1466
     check(OFFLINE_ENTRY, said and "offline" in said[0] and "Untick Offline in Settings" in said[0], said)
 
 
@@ -192,7 +185,6 @@ def test_use_from_this_pc(eq_screen, find, check):
         pk.use_row(pc_row)
         used = eq_screen.wait_for(lambda: not pk.isVisible() and page.curves is not None, 60)
     qt.close(pk)
-    # was eq_checks.py:1471
     check("ui: Find…'s Use puts a file from this PC into the app and in use", used and any(
           f["included"] for f in page.groups.get(page.measurement_combo.currentData(), [])),
           page.measurement_combo.currentText() if pc_row is not None else "no This PC row for “gate”")
@@ -234,7 +226,6 @@ def test_enter_presses_no_button(eq_screen, as_old, check):
     qapp.processEvents()
     hw_ok = hw.isVisible() and page.run_result is run_before
     hw.close()
-    # was eq_checks.py:1762
     check("review: Enter in Find…'s and History's search boxes presses no button (no source reset, no EQ brought back)",
           pk_ok and hw_ok, (pk_ok, hw_ok))
 
@@ -315,7 +306,6 @@ def test_lists_a_to_z(eq_screen, as_old, check):
             unsorted.append((texts[:4], type(c.parent()).__name__))
     pk.clear_filters()
     pk.reject()
-    # was eq_checks.py:2370
     check("order: the Target and Measurement lists and Find…'s rows A to Z, numbers as numbers; Find…'s filter lists "
           "open with a search box that narrows them, Enter chooses; every drop-down searches when over SEARCH_FROM "
           "choices (Advanced's Layout), a short one doesn't; every drop-down A to Z",
@@ -347,7 +337,6 @@ def test_use_offers_undo(eq_screen, dialogs, check):
     eq_screen.wait_for(lambda: not any(n in {m["name"] for m in page.inputs["measurements"]}
                                        for n in res.get("created") or []), 30)
     names_now = {m["name"] for m in page.inputs["measurements"]}
-    # was eq_checks.py:1875
     check(USE_UNDO,
           offered and sorted(page.S["files"]["excluded"]) == sorted(before)
           and not any(n in names_now for n in res.get("created") or []),

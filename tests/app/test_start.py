@@ -57,7 +57,6 @@ def test_one_copy_at_a_time(copies, check):
     copies.running = c.start("--tray")
     c.wait_started(1)  # (until its log says it started: a minute at most, as before, more on a busy PC)
     second = c.run("--tray")
-    # was selftest.py:1181
     check("one copy: starting it again shows the running one and ends; the first keeps running (review 2)",
           second.returncode == 0 and copies.running.poll() is None and c.started() == 1,
           (second.returncode, copies.running.poll(), second.stderr[-300:]))
@@ -76,7 +75,6 @@ def test_uninstall_quits_and_takes_apos_line_out(copies, check):
         ended = False
     lines = [line for line in c.log().splitlines() if line.strip()]
     dated = bool(lines) and all(re.match(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d  ", line) for line in lines)
-    # was selftest.py:1193
     check("installer: --uninstall makes the running copy quit and takes AutoEQ Studio out of APO's config.txt; the "
           "log's every line has its date and time",
           un.returncode == 0 and ended and not Apo(copies.conf).includes_studio() and dated,
@@ -85,7 +83,6 @@ def test_uninstall_quits_and_takes_apos_line_out(copies, check):
 
 def test_quit_with_nothing_running(copies, check):
     none = copies.program.run("--quit")
-    # was selftest.py:1197
     check("installer: --quit with nothing running ends at once, without an error", none.returncode == 0,
           (none.returncode, none.stderr[-300:]))
 
@@ -113,7 +110,6 @@ def test_restart_waits_for_the_old_copy(copies, check):
             p.wait(qt.time_limit(20))
         except subprocess.TimeoutExpired:
             subproc.kill_tree(p.pid)
-    # was selftest.py:1221
     check("restart: the copy started by a restore waits for the old one to quit, then starts (one copy at a time)",
           first and waited and then and old_gone, (first, waited, then, old_gone))
     check("restart: --quit asked while a restart waits ends as soon as the old copy has quit, saying it did (exit code "
@@ -134,5 +130,4 @@ def test_uninstall_turns_start_with_windows_off(monkeypatch, check):
     monkeypatch.setattr(start.paths, "apo_folders", lambda: (None, None))
     monkeypatch.setattr(winsys, "autostart_on", lambda value=None: True)
     start.uninstall()
-    # was selftest.py:1235
     check("installer: --uninstall turns this copy's Start with Windows off", turned == [False], turned)

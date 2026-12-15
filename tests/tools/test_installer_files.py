@@ -61,7 +61,6 @@ def test_program_files(qapp, tmp_path, check):
     run = subproc.run_python("import sys; sys.path.insert(0, sys.argv[1]); import ui.app, eq.service, "
                              "eq.paths as p; print(p.ROOT); print(p.STUDIO_DATA)", app, env=env, timeout=120)
     where = [_norm(line) for line in run.stdout.strip().splitlines()[-2:]]
-    # was selftest.py:1008
     check("installer's program files: app, first-start and samples only, none of the user's files, every module of "
           "the app; it loads from a copy of them, its data beside it and your files in Documents\\AutoEQ Studio",
           parts == ["app", "first-start", "samples"] and not user and not missing and run.returncode == 0
@@ -76,7 +75,6 @@ def test_the_installers_own_python(qapp, check):
     mi = project.import_tool("make_installer")
     rt = [a for a, _ in mi.runtime_entries()]
     has = lambda end: any(a.endswith(end) for a in rt)
-    # was selftest.py:1017
     check("installer's Python: all of it under runtime (python, pythonw, the named launcher, Qt's widgets, numpy, "
           "SciPy, the sound card's library) without pip or Qt's QML",
           all(a.startswith("runtime/") for a in rt)

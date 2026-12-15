@@ -41,7 +41,6 @@ def test_no_control_characters_and_bat_files_crlf(check):
                 bad.append(rel + ": a control character (a \\b or \\f written as one?)")
             if n.endswith(".bat") and raw.count(b"\n") != raw.count(b"\r\n"):
                 bad.append(rel + ": not CRLF")
-    # was selftest.py:924
     check("files: no control characters; the .bat files have CRLF line endings", not bad, bad)
 
 
@@ -75,6 +74,5 @@ def test_deepest_package_file_fits(check):
     venv = capabilities.require(capabilities.project_venv, check, DEEPEST)
     top = os.path.dirname(os.path.normpath(venv))
     deepest = max((len(os.path.relpath(os.path.join(d, n), top)) for d, _s, ns in os.walk(venv) for n in ns), default=0)
-    # was selftest.py:944
     check(f"setup: the deepest package file ({deepest} characters below the main folder) fits below an 80-character "
           "main folder", 81 + deepest <= 259, deepest)

@@ -40,7 +40,6 @@ def test_each_version_its_own_filters(engine, check):
         eng.active = k
         eng.render(4800)
         lv[k] = rms(eng.render(4800)[:, 0])
-    # was eq_checks.py:2905
     check("listen: each version plays through its own filters (+6 dB at 1 kHz, turned down by its boost: the same level)",
           abs(lv["off"] - lv["sel"]) < 0.1 and abs(lv["off"] + 16.99) < 0.1, lv)
 
@@ -50,7 +49,6 @@ def test_level_matched(engine, check):
     eng.set_level_match(True)
     g = {s["key"]: s["gain_db"] for s in eng.slots}
     peak, loud = audio.levels(BOOST, 48000)
-    # was eq_checks.py:2910
     check("listen: level-matched, every version at the same A-weighted loudness, none above full scale",
           abs((g["off"] - g["sel"]) - loud) < 0.01 and max(g["sel"] + peak, g["off"]) <= 1e-9, (g, peak, loud))
 
@@ -59,14 +57,12 @@ def test_switch_fades_then_silent(engine, check):
     eng = engine
     eng.active = "nothing"
     y = eng.render(4800)[:, 0]
-    # was eq_checks.py:2914
     check("listen: a switch fades over a block (no click), then it's silent",
           rms(y[:1200]) > rms(y[-1200:]) + 6 and abs(y[-1]) < 0.01 and rms(eng.render(4800)) < -200,
           (rms(y[:1200]), rms(y[-1200:])))
 
 
 def test_filter_above_card_and_music_loop(check):
-    # was eq_checks.py:2921
     check("listen: a filter above what the sound card can play is left out; the music loop at 44.1 and 48 kHz",
           len(audio.sos_of([{"freq": 30000, "gain": 3, "q": 1}], 48000)) == 0
           and all(audio.music_loop(sr).shape == (int(np.ceil(sr * 9.6)), 2) for sr in (44100, 48000)))
@@ -86,7 +82,6 @@ def test_changed_eq_crossfades(check):
     eng.set_versions([("off", "EQ off", []), ("sel", "EQ", [{"type": "PK", "freq": 1000, "gain": 5, "q": 1}])])
     y = eng.render(480)[:, 0]
     peaks = np.abs(y).reshape(-1, 48).max(1)
-    # was eq_checks.py:1740
     check("review: changing the EQ being heard crossfades to the new one (no dip), and the old one goes after",
           peaks.min() > 0.9 * peaks.max() and not any(s.get("fading") for s in eng.slots), np.round(peaks, 3))
 
@@ -102,6 +97,5 @@ def test_volume_glides(check):
         eng.render(4800)
     eng.volume_db = 0
     y = np.abs(eng.render(4800)[:, 0])
-    # was eq_checks.py:1944
     check("review: Listen's volume glides to a new value over a block (no step, no click)",
           y[:200].max() < 0.2 * y[-200:].max(), (y[:200].max(), y[-200:].max()))

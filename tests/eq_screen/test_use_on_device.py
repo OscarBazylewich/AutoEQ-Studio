@@ -30,7 +30,6 @@ def test_use_on_device(eq_screen, history_eq, check):
     sw, said = eq_screen.sw, eq_screen.said
     rec = eqpage.use_on_device(eq_screen, "UI check")  # (lines 1616-1619: the File name yours, Use on the device)
     sw_text = _read(os.path.join(eq_screen.apo_config, "AutoEQ Studio", "switcher.txt"))
-    # was eq_checks.py:1622
     check("ui: Use on device makes the result the device's profile, switched on, in APO's file",
           rec["active"] and sw.profile_name(rec["active"]) == "UI check" and "Include: profiles\\UI check.txt" in sw_text
           and "is now active on Headset (EarPods)" in said[-1], (rec, said[-1:]))

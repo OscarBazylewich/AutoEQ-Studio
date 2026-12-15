@@ -22,26 +22,22 @@ def top():
 
 # ---------------------------------------------------------------- tags and names
 def test_rig_tags(check):
-    # was eq_checks.py:573
     check("rigs: tags", [rigs.rig_tag(r) for r in (("5128", True), ("711", False), (None, False))] == ["5128", "711?", ""])
 
 
 def test_sample_iem_on_a_5128(check):
     meas = studio.measurement_paths()
-    # was eq_checks.py:574
     check("rigs: the sample IEM is on a 5128", rigs.file_rig(os.path.basename(meas[0]))[0] == "5128", meas[0])
 
 
 def test_target_rig_from_its_name(check):
     named = [rigs.target_rig(n, {})[0] for n in ("Harman IE 2019.txt", "Harman OE 2018 Linear.txt", "Crinacle OE.txt",
                                                   "IEF Neutral 2020.txt")]
-    # was eq_checks.py:577
     check("rigs: target rig from its name (over-ear names before the IEM ones: review 2)",
           named == ["711", "43AG", "43AG", "711"], named)
 
 
 def test_converting_by_zero(check):
-    # was eq_checks.py:579
     check("rigs: converting by zero changes nothing", "\t1.000" in rigconv.convert_text("1000 1\n", [0.0] * len(rigconv.data()["grid"])))
 
 
@@ -49,7 +45,6 @@ def test_shipped_conversions_complete(check):
     # a database's own conversion (build_unit_conversions.py): used for files from that database, whatever its rig
     n = len(rigconv.data()["grid"])
     shipped = rigconv.data().get("units", [])
-    # was eq_checks.py:584
     check("rig units: the shipped conversions are complete", shipped and all(
         u["from"] in rigs.RIGS and len(u["conversion"]) == n and len(u["uncertainty"]) == n and u["device"] in ("iem", "headphone")
         for u in shipped), len(shipped))
@@ -83,41 +78,35 @@ class TestFakeDatabase:
 
     def test_database_from_where_downloaded(self, fake_db, check):
         key = fake_db
-        # was eq_checks.py:595
         check("rig units: a file's database from where it was downloaded", rigs.file_unit("Test IEM (Fake DB) L1.txt") == key
               and rigs.file_unit("unknown.txt") is None, rigs.file_unit("Test IEM (Fake DB) L1.txt"))
 
     def test_unknown_rig_gets_its_own_conversion(self, fake_db, check):
         c = settings.with_auto({})
         st = rigconv.status(c, "IEM 5128 DF.txt", [os.path.join(top(), "Measurements", "Test IEM (Fake DB) L1.txt")])
-        # was eq_checks.py:599
         check("rig units: a database of unknown rig gets its own conversion", st.get("state") == "available" and st.get("unit") == "Fake DB"
               and st["meas_rig"] is None and st["conversion"][0] == 2.0, {k: st.get(k) for k in ("state", "unit", "meas_rig")})
 
     def test_own_conversion_before_the_rigs_average(self, fake_db, check):
         c = settings.with_auto({})
         st = rigconv.status(c, "IEM 5128 DF.txt", [os.path.join(top(), "Measurements", "Test IEM 711 (Fake DB) L1.txt")])
-        # was eq_checks.py:602
         check("rig units: its own conversion before the rigs' average", st.get("unit") == "Fake DB" and st["meas_rig"] == "711", st.get("unit"))
 
     def test_none_from_that_rig_same_rig(self, fake_db, check):
         c = settings.with_auto({})
         st = rigconv.status(c, "Harman IE 2019.txt", [os.path.join(top(), "Measurements", "Test IEM 711 (Fake DB) L1.txt")])
-        # was eq_checks.py:604
         check("rig units: none from that rig: as before (same rig)", st.get("state") == "same" and not st.get("unit"), st.get("state"))
 
     def test_ranking_kinds_of_conversion(self, fake_db, check):
         # ranking measurements ("Other measurements of this model"): the rig counts by the error left after converting
         key = fake_db
         own, avg = rigconv.expected_rig_error("iem", "5128", None, key), rigconv.expected_rig_error("iem", "5128", "711", None)
-        # was eq_checks.py:608
         check("rig ranking: own conversion, the rigs' average, same rig, unknown", own["how"] == "own" and avg["how"] == "rigs"
               and 0 <= avg["rig_part"] < avg["error"] and rigconv.expected_rig_error("iem", "5128", "5128", None)["how"] == "same"
               and rigconv.expected_rig_error("iem", "5128", None, None)["how"] == "unknown", (own.get("how"), avg))
 
     def test_search_list_marks(self, fake_db, check):
         pu = rigconv.page_units()
-        # was eq_checks.py:621
         check("rig units: the search list's marks", "Fake DB" in pu and pu["Fake DB"][0]["from"] == "5128", list(pu)[:3])
 
 
@@ -128,7 +117,6 @@ def test_headphones_folder_without_a_record(eq_cfg, check):
     # (an HMS target: its name says no kind, so the measurement's folder decides; a 711 target means an IEM anyway)
     st_hp = rigconv.status(eq_cfg, os.path.join(top(), "Targets", "Neutral HMS target.txt"),
                            [os.path.join(hp_dir, "Some Model L.txt")])
-    # was eq_checks.py:1002
     check("rigs: a file's folder says headphones when there's no record", st_hp.get("device") == "headphone",
           {k: st_hp.get(k) for k in ("state", "meas_rig", "target_rig", "device")})
 
@@ -166,7 +154,6 @@ def test_unknown_per_entry_rig_not_used(monkeypatch, check):
     odd_rig = rigmap.lookup({"site_url": "https://m.squig.link/", "name": "Odd"})
     fine_rig = rigmap.lookup({"site_url": "https://m.squig.link/", "name": "Fine"})
     monkeypatch.undo()  # (rigmap.json's own data back, as the old check's finally did)
-    # was eq_checks.py:1013
     # (2026-11-24: the answer had a third value, words on how the rig was found, that no screen showed: removed)
     check("rigs: a per-entry rig the app doesn't know isn't used (it broke the comparison)",
           odd_rig == (None, False) and fine_rig == ("5128", True), (odd_rig, fine_rig))
@@ -178,7 +165,6 @@ def test_targets_rigs_read_sources_once(monkeypatch, check):
     monkeypatch.setattr(rigs, "sources", lambda: (reads.append(1), real_sources())[1])
     rigs.library_rigs([{"kind": "target", "name": f"T{i}", "files": [f"T{i}.txt"], "folder": top()} for i in range(5)])
     monkeypatch.undo()
-    # was eq_checks.py:1022
     check("rigs: the targets' rigs read sources.json once per list", len(reads) == 1, len(reads))
 
 
@@ -193,7 +179,6 @@ def test_conversion_without_error_figures_not_used(tmp_path, monkeypatch, check)
                                             "units": [{"unit": "u", "from": "711", "name": "U", "bands": None}]})
     kept_pairs, units = [p["to"] for p in rigconv.data()["pairs"]], rigconv.page_units()
     monkeypatch.undo()  # (the shipped conversions back, as the old check's finally did)
-    # was eq_checks.py:1061
     check("rigs: a conversion without its error figures isn't used (no crash)", kept_pairs == ["711"] and units == {},
           (kept_pairs, units))
 

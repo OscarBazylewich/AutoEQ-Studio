@@ -28,7 +28,6 @@ def test_ten_gridlines_before_first_decade(check):
         crash = ""
     except Exception as e:  # noqa: BLE001 - (the crash it had, said)
         vals, crash = None, repr(e)
-    # was eq_checks.py:1669
     check("review: the tracer reads an axis with ten gridlines before its first decade line (it crashed)",
           not crash and vals is not None, crash)
 
@@ -48,7 +47,6 @@ def test_hz_far_from_two_close_blue_lines(check):
         ok = True
     except OverflowError:
         ok = False
-    # was eq_checks.py:1911
     check("review: the tracer's Hz far from two close blue lines is huge, not an error", ok, far)
 
 
@@ -66,7 +64,6 @@ def test_gridlines_found(sample, check):
     t = tw.t
     sample.tw, sample.t, sample.img, sample.truth = tw, t, img, truth
     tw.load_image(img, "Sample IEM")
-    # was eq_checks.py:2776
     check("trace: the gridlines and their frequencies found (20 Hz to 20 kHz, 28 lines), the frame, the clean colours",
           [g["v"] for g in t.grid_x][:3] == [20, 30, 40] and len(t.grid_x) == 28 and t.v["f2"] == "20000"
           and t.bg == (255, 255, 255) and t.v["tol"] == 45, (t.v, t.box))
@@ -87,14 +84,12 @@ def test_auto_trace_finds_three_curves(sample, check):
         pts, _gaps = t.points(c["ys"])
         errs.append(round(max(abs(v - truth(f)) for f, v in pts), 2))
     sample.errs = errs
-    # was eq_checks.py:2795
     check("trace: Auto trace finds the left and right channels and then the dashed target, each within 0.7 dB",
           [c["label"] for c in t.curves] == ["L", "R", "L2"] and max(errs) < 0.7 and "dashed" in msgs[0], (errs, msgs))
 
 
 def test_blended_pixel_not_taken_for_target(sample, check):
     errs = sample.errs
-    # was eq_checks.py:2797
     check("trace: a pixel where two other lines blend into the target's grey isn't taken for it (within 0.2 dB)",
           errs[2] < 0.2, errs)
 
@@ -117,7 +112,6 @@ def test_grey_target_in_a_jpeg(sample, check):
         tj.auto_trace()
     grey = [c for c in tj.curves if c["colour"] and max(c["colour"]) - min(c["colour"]) < 45]
     jerr = round(max(abs(v - s["tgt"](f)) for f, v in tj.points(grey[0]["ys"])[0]), 2) if grey else None
-    # was eq_checks.py:2816
     check("trace: the dashed grey target in a JPEG found by Auto trace and traced within 0.3 dB (it went along the "
           "coloured curves where they neared it)", jerr is not None and jerr < 0.3, (jerr, [c["colour"] for c in tj.curves]))
 
@@ -127,7 +121,6 @@ def test_erase_beside_the_picture(sample, check):
     tw.changed()
     n = sample.n = int(np.isfinite(t.ys).sum())
     beside = t.erase(-50, 0, -10, t.H)  # (review 2: a box left of the picture erased nearly the whole curve)
-    # was eq_checks.py:2821
     check("trace: Erase with a box beside the picture erases nothing", beside == 0
           and int(np.isfinite(t.ys).sum()) == n, (beside, n))
 
@@ -140,7 +133,6 @@ def test_erase_undo_smooth_redo(sample, check):
     t.smooth()
     t.undo()
     t.redo()
-    # was eq_checks.py:2829
     check("trace: Erase, Undo, Smooth and Redo", erased == 0 and int(np.isfinite(t.ys).sum()) == n and t.undo_stack,
           (n, erased))
 
@@ -163,7 +155,6 @@ def test_value_you_set_is_yours(sample, check):
     t.fit_settings()
     kept_tol = t.v["tol"]
     t.make_auto("tol")
-    # was eq_checks.py:2851
     check("trace: a value you set is yours (kept by the automatic settings) until handed back",
           kept_tol == 70 and t.v["tol"] == 45 and not t.is_your_value("tol"), (kept_tol, t.v["tol"]))
 
@@ -183,7 +174,6 @@ def test_each_curve_its_own_file(sample, check):
         same = str(e)
     t.curves[0]["label"] = "L"
     outs = t.outputs()
-    # was eq_checks.py:2866
     check("trace: each curve its own file (“Sample IEM L.txt”, “… R.txt”, 48 points per octave); two named alike refused",
           [o["file"] for o in outs] == ["Sample IEM L.txt", "Sample IEM R.txt"] and "Duplicate curve name “R”" in same
           and outs[0]["text"].startswith("* Traced from Sample IEM") and 470 < len(outs[0]["text"].splitlines()) < 480,

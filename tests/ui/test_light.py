@@ -10,6 +10,5 @@ def test_tray_and_window_stay_light(check):
     code = ("import sys; sys.path.insert(0, sys.argv[1]); from switcher import core, apo, devices; from ui import window, "
             "icons, winsys; print(sorted(m for m in ('eq', 'numpy', 'scipy', 'py_mini_racer') if m in sys.modules))")
     out = subproc.run_python(code, session.SESSION.app)
-    # was selftest.py:1035
     check("light: the tray and window load neither the EQ part nor its maths", out.stdout.strip() == "[]",
           out.stdout.strip() or out.stderr[-300:])

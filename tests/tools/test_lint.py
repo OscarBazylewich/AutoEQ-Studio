@@ -65,7 +65,6 @@ def test_ruff_finds_nothing(check):
     out = subprocess.run([ruff, "check", "--no-cache", "--quiet", "app", "tests"], capture_output=True, text=True,
                          encoding="utf-8", errors="replace", cwd=project.PROJECT, env=session.child_env(),
                          timeout=qt.time_limit(120))
-    # was selftest.py:1091
     check(NAME, out.returncode == 0, (out.stdout + out.stderr)[-600:])
 
 

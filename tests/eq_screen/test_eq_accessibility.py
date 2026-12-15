@@ -69,7 +69,6 @@ def test_every_control_named_and_reachable(eq_screen, as_old, check):
     finally:
         net.set_offline(was_off)
     bad = {k: v for k, v in found.items() if v[0] or v[1]}
-    # was eq_checks.py:2582
     check("access: every control on Make an EQ and in its windows has a name a screen reader reads, and Tab reaches "
           "it", not bad and pins == 1,
           ({k: ([f"{x[0]}:{x[1] or x[2][:16]}" for x in v[0]], [f"{x[0]}:{x[1]}" for x in v[1]])

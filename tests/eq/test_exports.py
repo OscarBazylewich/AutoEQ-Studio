@@ -9,7 +9,7 @@ import types
 import pytest
 
 from eq import engines, exports, settings
-from helpers.checks import raises  # (eq_checks.py's raises, line 50: the message of a ValueError, or None)
+from helpers.checks import raises
 
 
 def shelf_and_peak():
@@ -23,7 +23,6 @@ def test_apo_text(eq_cfg, check):
     # (the Preamp line too, line 0: the old check read only the first filter's, so a pre-amp with the wrong sign, an
     # EQ louder than it should be and clipping, would have passed)
     lines = exports.apo_text(cfg, F, -3.5).splitlines()[:2]
-    # was eq_checks.py:165
     check("formats: Equalizer APO text", lines == ["Preamp: -3.5 dB", "Filter 1: ON LSC Fc 105 Hz Gain 3.5 dB Q 0.700"],
           lines)
 
@@ -31,20 +30,17 @@ def test_apo_text(eq_cfg, check):
 def test_uapp_refuses_shelves(check):
     F = shelf_and_peak()
     notes = []
-    # was eq_checks.py:167
     check("formats: USB Audio Player PRO refuses shelves (and says why)", exports.uapp_xml(F, 0, "x", notes) is None and notes)
 
 
 def test_preamp_rounded_down(eq_cfg, check):
     cfg = eq_cfg
-    # was eq_checks.py:168
     check("formats: pre-amp rounded down", exports.preamp_value(cfg, -3.55) == -3.6)
 
 
 def test_soundsource_text(eq_cfg, check):
     cfg, F = eq_cfg, shelf_and_peak()
     lines = exports.soundsource_text(cfg, F, -3.5).splitlines()[:2]  # (the Preamp line too, as for Equalizer APO's)
-    # was eq_checks.py:169
     check("formats: SoundSource text", lines == ["Preamp: -3.50 dB", "Filter 1: ON LS Fc 105 Hz Gain 3.5 dB Q 0.700"],
           lines)
 
@@ -52,14 +48,12 @@ def test_soundsource_text(eq_cfg, check):
 def test_soundsource_refuses_more_than_32(eq_cfg, check):
     cfg, F = eq_cfg, shelf_and_peak()
     notes = []
-    # was eq_checks.py:171
     check("formats: SoundSource refuses more than 32 filters (and says why)",
           exports.soundsource_text(cfg, F * 17, 0, notes) is None and notes, notes)
 
 
 def test_frequency_decimals_kept(eq_cfg, check):
     cfg = eq_cfg
-    # was eq_checks.py:173
     check("formats: a frequency typed with decimals keeps them in the file",
           "Fc 100.25 Hz" in exports.apo_text(cfg, [{"type": "PK", "freq": 100.25, "gain": 1, "q": 1}], -1))
 
@@ -68,7 +62,6 @@ def test_every_file_holds_the_methods_values(check):
     grid = [{"type": "PK", "freq": 20 + 37 * i, "gain": round(-6 + 0.7 * i, 1), "q": round(0.5 + 0.37 * i, 2)} for i in range(16)]
     grid.insert(0, {"type": "LSQ", "freq": 105, "gain": 4.5, "q": 0.71})
     same = {a: exports.for_app(a, grid)[0] == grid for a in ("apo", "soundsource", "poweramp", "uapp", "voicemeeter")}
-    # was eq_checks.py:178
     check("formats: every file holds the EQ methods' values (whole Hz, 0.1 dB, Q 0.01) exactly, but Rockbox's Q",
           all(same.values()) and exports.for_app("rockbox", grid)[0] != grid, same)
 
@@ -76,14 +69,12 @@ def test_every_file_holds_the_methods_values(check):
 def test_rockbox_q_limit_said(check):
     notes = []
     exports.rockbox_cfg([{"type": "PK", "freq": 6000, "gain": 6, "q": 8.44}], -6, notes)
-    # was eq_checks.py:182
     check("formats: Rockbox says how much its Q limit (6.4) changes the EQ", any("Q is limited to 0.1–6.4" in n for n in notes), notes)
 
 
 def test_poweramp_gain_limit_said(check):
     notes = []
     exports.poweramp_json([{"type": "PK", "freq": 1000, "gain": 16, "q": 1}], -16, "x", notes)
-    # was eq_checks.py:185
     check("formats: Poweramp says how much its gain limit changes the EQ, and no clipping note (the cut is safe)",
           len(notes) == 1 and "-15 to 15 dB" in notes[0], notes)
 
@@ -106,7 +97,6 @@ def test_small_preamp_by_hand_not_blamed(eq_cfg, check):
     cfg = eq_cfg
     notes = []
     exports.apo_text(cfg, [{"type": "PK", "freq": 1000, "gain": 6, "q": 1}], -3, notes)
-    # was eq_checks.py:189
     check("formats: a pre-amp set too small by hand isn't blamed on the app", notes == [], notes)
 
 
@@ -123,7 +113,6 @@ def test_your_filters_read(check):
 def test_rockbox_fills_ten_bands(check):
     F = shelf_and_peak()
     rb = exports.rockbox_cfg(F, -3.5).splitlines()
-    # was eq_checks.py:196
     check("formats: Rockbox fills all 10 bands (tenths)", len(rb) == 12 and rb[1] == "eq precut: 35"
           and rb[2] == "eq low shelf filter: 105, 7, 35" and rb[3] == "eq peak filter 1: 1000, 14, -23", rb)
 
@@ -131,7 +120,6 @@ def test_rockbox_fills_ten_bands(check):
 def test_voicemeeter_refuses_more_than_6(check):
     F = shelf_and_peak()
     notes = []
-    # was eq_checks.py:199
     check("formats: Voicemeeter refuses more than 6 filters (and says why)", exports.voicemeeter_xml(F * 4, 0, notes) is None and notes)
 
 
@@ -139,7 +127,6 @@ def test_voicemeeter_cells(check):
     F = shelf_and_peak()
     notes = []  # (the old check passed the list the refusal above had filled: what's in it doesn't change the file)
     vm = exports.voicemeeter_xml(F, -3.5, notes)
-    # was eq_checks.py:201
     check("formats: Voicemeeter: 8 channels x 6 cells, unused off", vm.count("<Bus ") == 48 and vm.count('EQon="1"') == 16, vm[:200])
 
 
@@ -158,14 +145,12 @@ def test_convolution_sounds_like_the_filters(impulse, check):
     fr = engines.np.fft.rfftfreq(1 << 20, 1 / fs)
     fq = engines.np.geomspace(20, 20000, 200)
     off = engines.np.interp(fq, fr, 20 * engines.np.log10(engines.np.abs(spec))) - engines.eq_gain(fq, F, fs) + 3.5
-    # was eq_checks.py:208
     check("formats: convolution impulse response sounds like the filters (within 0.05 dB)", abs(off).max() < 0.05, abs(off).max())
 
 
 def test_convolution_wav(impulse, check):
     h, fs = impulse
     wav = exports.wav_bytes(h, fs)
-    # was eq_checks.py:210
     check("formats: convolution WAV: float, stereo, the rate", wav[:4] == b"RIFF" and wav[8:12] == b"WAVE"
           and engines.np.frombuffer(wav[20:28], "<u2").tolist()[:2] == [3, 2]
           and int.from_bytes(wav[24:28], "little") == fs)
@@ -173,19 +158,16 @@ def test_convolution_wav(impulse, check):
 
 def test_convolution_refuses_too_high(check):
     notes = []
-    # was eq_checks.py:214
     check("formats: convolution refuses a filter above the sample rate's limit (and says why)",
           exports.impulse_response([{"type": "PK", "freq": 23000, "gain": 2, "q": 1}], -2, 44100, notes) is None and notes)
 
 
 def test_filters_not_numbers_named(check):
-    # was eq_checks.py:216
     check("formats: filters that aren't numbers are named", raises(exports.clean_filters, [{"freq": 100, "gain": "x", "q": 1}])
           == "Filter 1: gain must be a number")
 
 
 def test_filters_outside_limits_named(check):
-    # was eq_checks.py:218
     check("formats: filters outside the filter table's limits are named (Q 0 would break an EQ app)",
           raises(exports.clean_filters, [{"freq": 100, "gain": 1, "q": 0}]) == "Filter 1: Q (0) must be between 0.03 and 27")
 
@@ -193,7 +175,6 @@ def test_filters_outside_limits_named(check):
 def test_long_names_keep_the_method(check):
     long_name = "D" * 60 + " to " + "T" * 60 + " - best fit 10f"
     b = exports.file_base(long_name)
-    # was eq_checks.py:222
     check("formats: long file names keep the method", len(b) <= exports.NAME_MAX and b.endswith(" - best fit 10f"), b)
 
 
@@ -201,7 +182,6 @@ def test_uapp_preamp_too_low_said(check):
     notes = []
     exports.uapp_xml([{"type": "PK", "freq": 100, "gain": 15, "q": 1}, {"type": "PK", "freq": 120, "gain": 12, "q": 1}],
                      -24.0, "x", notes)
-    # was eq_checks.py:2197
     check("files: USB Audio Player PRO's file says when its pre-amp can't go low enough (it can clip)",
           any("Clipping may occur" in n for n in notes), notes)
 
@@ -212,14 +192,12 @@ def test_tiny_q_written_as_smallest_step(check):
     c1["export"]["q_decimals"] = 1  # (no setting takes it since 1.7.16: 3 always, eq.settings.FIXED)
     notes_q = []
     q_text = exports.apo_text(c1, [{"type": "PK", "freq": 1000, "gain": 2, "q": 0.04}], -2.0, notes_q)
-    # was eq_checks.py:335
     check("formats: a Q under half a step is written as the smallest step, not 0 (and said)",
           "Q 0.1" in q_text and "Q 0.0" not in q_text and notes_q, (q_text, notes_q))
 
 
 def test_unknown_format_refused(eq_cfg, check):
     cfg = eq_cfg
-    # was eq_checks.py:346
     check("formats: an unknown file format is refused by name",
           raises(exports.file_names, cfg, "x", ["APO"]) == "Unknown file format: APO")
 
@@ -243,7 +221,6 @@ def atomic(tmp_path_factory):
 def test_every_file_written_in_one_step(atomic, check):
     wrote = atomic.wrote
     # every file written in one step (Equalizer APO reloads a file it uses as soon as it changes)
-    # was eq_checks.py:358
     check("formats: every file (the WAV too) is written in one step",
           sorted(atomic.names) == sorted(os.path.basename(p) for p in wrote.values()),
           atomic.names)
@@ -255,7 +232,6 @@ def test_not_asked_about_a_file_it_wont_write(atomic, check):
     shelf = [{"type": "LSQ", "freq": 100, "gain": 3, "q": 0.7}]
     open(os.path.join(out_tmp, "Atomic - UAPP.xml"), "a").close()
     asked = exports.files_to_replace(all_on, "Atomic", ["apo", "uapp"], out_dir=out_tmp, filters=shelf)
-    # was eq_checks.py:364
     check("formats: saving doesn't ask about an app's file it won't write", asked == ["Atomic - filters.txt"], asked)
 
 

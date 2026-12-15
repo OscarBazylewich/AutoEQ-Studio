@@ -52,7 +52,6 @@ def start(tmp_path_factory):
 
 def test_junk_dropped(start, check):
     sw = start.sw
-    # was selftest.py:144
     check("core: settings with junk in them load (what can't be used dropped)",
           sw.s["profiles"] == {} and sw.s["notify"] is True and sw.s["devices"]["k"]["profiles"] == [])
 
@@ -63,7 +62,6 @@ def test_other_parts_kept(start, check):
     sw.s["listen"] = {"vol": -40}
     sw.save()
     again = core.Switcher(c.data, Apo(c.conf), endpoints=lambda: list(c.eps), playing=lambda: c.now["playing"])
-    # was selftest.py:150
     check("core: other parts' settings (Listen's, the tracer's) are kept from one start to the next",
           again.s.get("listen") == {"vol": -40}, again.s.get("listen"))
 
@@ -84,7 +82,6 @@ def test_damaged_settings(start, check):
     finally:
         textfile.take_set_aside()  # (the Switcher took its own notice; none is left for another test)
     apo_after = _read(own, encoding="utf-8") if os.path.isfile(own) else None
-    # was selftest.py:164
     check("core: a damaged settings file is kept as .bad and said; the app starts fresh; APO's file isn't written "
           "(every EQ would go off: review 2)", os.path.exists(bad + ".bad")
           and broken.problem == (f"Couldn't read {os.path.basename(bad)}. Backed it up as {os.path.basename(bad)}.bad "
@@ -120,7 +117,6 @@ def test_locked_settings(start, locked, check):
     locked.set("notify", False)
     locked.apply()
     apo_now = _read(os.path.join(c.conf, "AutoEQ Studio", "switcher.txt"))
-    # was selftest.py:181
     check("core: a settings file another program holds makes nothing change: neither it nor APO's file is written",
           locked.read_only and "in use" in locked.problem and _read(c.data, encoding="utf-8") == before
           and apo_now == "kept", (locked.read_only, locked.problem))
@@ -133,7 +129,6 @@ def test_locked_refuses_apo(locked, check):
             act()
         except OSError:
             refused.append(act.__name__)
-    # was selftest.py:190
     check("core: read-only, setting APO up or taking it out is refused too (review 2)",
           refused == ["add_to_apo", "remove_from_apo"], refused)
 
@@ -154,7 +149,6 @@ def imported(start):
 def test_profiles_imported(start, imported, check):
     sw, ear, sam, again = start.sw, imported.ear, imported.sam, imported.again
     names = [sw.profile_name(i) for i in (ear, sam, again)]
-    # was selftest.py:198
     check("core: profiles imported (the same file twice: its own name and file)",
           names == ["EarPods", "Samson", "EarPods (2)"] and len(set(p["file"] for p in sw.profiles().values())) == 3, names)
 
@@ -162,7 +156,6 @@ def test_profiles_imported(start, imported, check):
 def test_profile_is_the_files_bytes(start, imported, check):
     sw = start.sw
     with open(os.path.join(sw.apo.profiles, sw.profiles()[imported.sam]["file"]), "rb") as fh:
-        # was selftest.py:201
         check("core: a profile is the file's bytes as they were (UTF-16 kept)", fh.read() == stand_in.SAMSON)
 
 
@@ -179,7 +172,6 @@ def on_devices(start, imported):
 def test_apo_file_has_each_profile(start, on_devices, check):
     with open(os.path.join(start.sw.apo.own, "switcher.txt")) as fh:
         text = fh.read()
-    # was selftest.py:208
     check("core: APO's file has each device's profile",
           "Device: {5}\nInclude: profiles\\EarPods.txt" in text and "Device: {1}\nInclude: profiles\\Samson.txt" in text, text)
 
@@ -187,12 +179,10 @@ def test_apo_file_has_each_profile(start, on_devices, check):
 def test_hotkey_cycles(start, on_devices, check):
     sw, ear, sam = start.sw, on_devices.ear, on_devices.sam
     order = [sw.cycle()[1] for _ in range(3)]
-    # was selftest.py:211
     check("core: the hotkey goes through the playing device's profiles, then Off", order == [sam, None, ear], order)
 
 
 def test_profile_not_on_device_refused(start, on_devices, check):
-    # was selftest.py:212
     check("core: switching to a profile the device doesn't have is refused", not start.sw.set_active(EP, on_devices.again))
 
 
@@ -210,14 +200,12 @@ def started_playing(start, on_devices):
 
 def test_device_starts_playing(start, on_devices, started_playing, check):
     sw, told, changed = start.sw, on_devices.told, started_playing
-    # was selftest.py:218
     check("core: a device starting to play is told (with playing_changed), its new endpoint remembered",
           changed and ("devices", True) in told and sw.record(BUDS)["guids"] == ["{1}", "{2}"]
           and sw.playing_key == BUDS, (told, sw.record(BUDS)))
 
 
 def test_nothing_changed(start, started_playing, check):
-    # was selftest.py:221
     check("core: nothing changed, nothing told", not start.sw.refresh())
 
 
@@ -225,7 +213,6 @@ def test_profile_removed(start, on_devices, check):
     sw, sam = start.sw, on_devices.sam
     file = os.path.join(sw.apo.profiles, sw.profiles()[sam]["file"])
     sw.remove_profile(sam)
-    # was selftest.py:224
     check("core: removing a profile takes it off every device (those it was on are off) and deletes its copy",
           sw.record(BUDS)["active"] is None and sam not in sw.record(EP)["profiles"] and not os.path.exists(file))
 
@@ -233,7 +220,6 @@ def test_profile_removed(start, on_devices, check):
 def test_rename_to_a_name_in_use(start, imported, check):
     sw, again = start.sw, imported.again
     sw.rename_profile(again, "EarPods")
-    # was selftest.py:227
     check("core: a rename to a name in use gets its own", sw.profile_name(again) == "EarPods (2)")
 
 
@@ -315,7 +301,6 @@ def test_a_rename_names_the_file_it_was_made_from(start, check, tmp_path):
 def test_settings_read_back(start, on_devices, started_playing, check):
     c = start
     sw2 = core.Switcher(c.data, Apo(c.conf), endpoints=lambda: list(c.eps), playing=lambda: "{1}")
-    # was selftest.py:229
     check("core: settings saved and read back",
           sw2.record(EP)["active"] == on_devices.ear and sw2.record(BUDS)["guids"] == ["{1}", "{2}"])
 
@@ -323,7 +308,6 @@ def test_settings_read_back(start, on_devices, started_playing, check):
 def test_setting_up_apo(start, check):
     sw = start.sw
     off = sw.add_to_apo()
-    # was selftest.py:231
     check("core: setting up APO", off == ["Include: EarPods.txt"] and sw.apo.includes_studio())
 
 
@@ -336,7 +320,6 @@ def test_without_apo(start, check):
         said = ""
     except OSError as e:
         said = str(e)
-    # was selftest.py:239
     check("core: without APO, importing says so and nothing is written", "Equalizer APO isn't installed" in said and not gone.apply(), said)
 
 

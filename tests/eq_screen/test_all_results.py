@@ -52,7 +52,6 @@ def test_all_results(eq_screen, history_eq, check):
     ar.close()
     page.run_result = real
     page.show_result(real["pick"])
-    # was eq_checks.py:2000
     check("all results: every result listed, the grid's cells by filter count and max Q (the best per cell), a click "
           "shows one (and marks it), the table sorts by value", shape == (3, 3, 18, False) and len(ids) == 9
           and picked == "t4-6" and bold == ["t4-6"] and counts == sorted(counts, reverse=True) and counts[0] == 8,

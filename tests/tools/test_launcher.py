@@ -55,7 +55,6 @@ def test_launcher_named_unsigned_and_runs_python(qapp, tmp_path, check):
     info = brand_exe.describe(exe)
     # (Python's own pythonw.exe is signed: its table, for the detail, shows there was one to take off)
     table, before = certificate_table(exe), certificate_table(os.path.join(sys.base_prefix, "pythonw.exe"))
-    # was selftest.py:1076
     check("launcher: named AutoEQ Studio with the app's version, no broken signature, and it runs Python",
           info.get("FileDescription") == "AutoEQ Studio" and info.get("ProductName") == "AutoEQ Studio"
           and info.get("FileVersion") == paths.VERSION and table == (0, 0) and run.returncode == 0

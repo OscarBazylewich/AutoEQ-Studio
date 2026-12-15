@@ -10,7 +10,7 @@ import json
 import pytest
 
 from eq import autoset, settings
-from helpers.checks import raises  # (eq_checks.py's raises, line 50: the message of a ValueError, or None)
+from helpers.checks import raises
 
 # a made-up analysis of a device's curves (eq_checks.py lines 296-298)
 AN = {"features": 12, "no_eq_rms": 3, "band_top": 10000, "band_why": "default", "n_files": 1, "unstable_from": None,
@@ -154,7 +154,6 @@ def test_each_note_a_line(check):
     busy = dict(AN, treble_step=4, bass_step=-4, unstable_from=5600, band_why="unstable", n_files=10)
     wordy = [n["text"] for n in autoset.plan(settings.with_auto({"mode": "best_fit", "auto": {"level": 100}}), busy)["notes"]
              if len(n["text"]) > 80 or "test" in n["text"]]
-    # was eq_checks.py:307
     check("automatic settings: each note is a value and its fact in a line (the reasons are on the Help page)", not wordy, wordy)
 
 
@@ -168,7 +167,6 @@ def test_every_method_and_level_valid(mode, lv, analysis, check):
     p = autoset.plan(c2, analysis)
     autoset.apply(c2, p["values"])
     ok = settings.clamp(json.loads(json.dumps(c2))) == c2
-    # was eq_checks.py:493
     check(f"auto settings: {mode} at {lv} valid, with reasons", ok and p["notes"], p["values"])
 
 
@@ -176,7 +174,6 @@ def test_counts_reach_their_ceiling(analysis, check):
     # no cap below where fits stop improving: the counts reach their ceiling, the audible pick at 0.25 dB
     v = autoset.plan(settings.with_auto({"mode": "best_fit"}), analysis)["values"]
     reach = (max(v["best_fit.filter_counts"]), v["scoring.pick"], v["scoring.ear_db"])
-    # was eq_checks.py:498
     check("auto settings: filter counts reach their ceiling, the audible pick (0.25 dB)",
           reach == (settings.LIMITS["best_fit.filter_counts"]["max"], "audible", 0.25), reach)
 
@@ -188,7 +185,6 @@ def test_analysis_key_follows_the_curves(sample_curves, eq_cfg, check):
     cfg = eq_cfg
     key = autoset.analysis_key(cfg, mts, tts)
     moved = json.loads(json.dumps(cfg)); moved["scoring"]["band_hz"][1] = 12000  # (the automatic "to" changing: same key)
-    # was eq_checks.py:687
     check("runs: the analysis key follows the curves, not the automatic scored range",
           key == autoset.analysis_key(moved, mts, tts) and key != autoset.analysis_key(cfg, mts[:1], tts))
 
@@ -198,7 +194,6 @@ def test_grows_by_default_every_count_at_every_search(check):
     d = settings.DEFAULTS["best_fit"]
     plans = [autoset.plan(settings.with_auto({"mode": "best_fit", "auto": {"level": lv}}), dict(GROW_AN))["values"]
              for lv in (0, 50, 100)]
-    # was eq_checks.py:2236
     check("Best fit: grows by default, no website seeding; the automatic settings: every filter count, the audible pick "
           "(0.25 dB), no seeding, at every search",
           "build" not in d and "seed_with_site" not in d and settings.DEFAULTS["scoring"]["pick"] == "audible"

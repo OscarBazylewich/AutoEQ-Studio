@@ -21,7 +21,7 @@ import pytest
 
 from eq import autoset, compare, databases, history, inputs, pipeline, rigs, service
 from helpers import qt, session
-from helpers.checks import raises  # (eq_checks.py's raises, line 50: the message of a ValueError, or None)
+from helpers.checks import raises
 
 COVERS_FILES = ("samples/**",)  # (every request here works on the sample target and measurements)
 
@@ -109,7 +109,6 @@ def test_undo_after_averaging_removes_the_new_file(fresh_studio, eq_cfg, monkeyp
         avg = service.compare_average({"keys": ["x", "y"], "settings": cfg})
     monkeypatch.undo()
     try:
-        # was eq_checks.py:674
         check("files: Undo after averaging removes the new file, also when it was saved as \"… (2)\"",
               avg["names"] == ["Avg test (2).txt"] and avg["created"] == ["Avg test (2).txt"], avg.get("created"))
     finally:
@@ -119,7 +118,6 @@ def test_undo_after_averaging_removes_the_new_file(fresh_studio, eq_cfg, monkeyp
 
 def test_use_refuses_an_unknown_as(check):
     # "as" says target or measurement
-    # was eq_checks.py:679
     check("use: an unknown \"as\" is refused (was taken for a measurement)",
           raises(service.use, {"src": "app", "kind": "measurement", "names": ["x"], "as": "Target"})
           == "Internal error: missing file type (target or measurement)")
@@ -138,7 +136,6 @@ def test_run_uses_only_its_own_analysis(fresh_studio, eq_cfg, monkeypatch, check
             service.JOB.update(id="t", status="running")
             service._run_job("t", "best_fit", json.loads(json.dumps(cfg)), an)
         monkeypatch.undo()
-        # was eq_checks.py:697
         check("runs: the page's analysis of other curves isn't used (analysed again); its own is",
               analysed == [1] and service.JOB.get("status") == "done",
               (analysed, service.JOB.get("status"), service.JOB.get("message")))
@@ -167,7 +164,6 @@ def test_history_save_answer(check):
     code_h = service.history_add({"entry": {"key": "h-1", "filters": FL, "site": {"smooth_level": 5}, "rig_convert": False,
                                             "band": [20, 12000]}})
     try:
-        # was eq_checks.py:715
         check("history: a Save answers with the entry and the keys only; the curves' settings are kept",
               set(code_h) == {"entry", "keys"} and code_h["keys"][-1] == "h-1" and code_h["entry"]["band"] == [20.0, 12000.0]
               and code_h["entry"]["rig_convert"] is False and code_h["entry"]["site"] == {"smooth_level": 5}, code_h)
@@ -181,7 +177,6 @@ def test_dropped_file_loses_old_database_record(fresh_studio, eq_cfg, check):
     rigs.record_source(["Forget L.txt"], {"site": "Fake DB", "rig": "711"})
     service.files_add({"kind": "measurement", "name": "Forget L.txt", "content": CURVE, "settings": cfg})
     try:
-        # was eq_checks.py:801
         check("files: a dropped file loses an old database record of its name (its rig)", "Forget L.txt" not in rigs.sources())
     finally:
         service.files_remove({"kind": "measurement", "names": ["Forget L.txt"], "settings": cfg})
@@ -209,27 +204,23 @@ def chain():
 
 def test_state(chain, check):
     code, st = chain["state"]
-    # was eq_checks.py:1100
     check("requests: starts, state", code == 200 and st["inputs"]["active_target"] and st["inputs"]["measurements"], st.get("error"))
 
 
 def test_curves(api, chain, check):
     code, c = _ask(api, "/api/curves", {"settings": chain["S"]})
     chain["curves"] = c  # (a run's result is checked against it below)
-    # was eq_checks.py:1104
     check("requests: curves with the error without EQ", code == 200 and c["no_eq_rms"] > 0, c.get("error"))
 
 
 def test_analysis(api, chain, check):
     code, an = _ask(api, "/api/analysis", {"settings": chain["S"]})
     chain["analysis"] = an
-    # was eq_checks.py:1106
     check("requests: the automatic settings' analysis", code == 200 and an.get("band_top"), an)
 
 
 def test_automatic_settings(api, chain, check):
     code, a = _ask(api, "/api/auto", {"settings": chain["S"], "analysis": chain["analysis"]})
-    # was eq_checks.py:1108
     check("requests: automatic settings with a time estimate", code == 200 and a["values"] and a["seconds"] > 0, a)
 
 
@@ -238,13 +229,11 @@ def test_run(mode, api, chain, check):
     j = _run(api, mode, _small(chain["S"]))
     res = j.get("result") or {}
     chain[mode] = res  # (the best fit run's result is checked below)
-    # was eq_checks.py:1116
     check(f"requests: {mode} run", j.get("status") == "done" and res.get("results") and res["results"][res["pick"]]["filters"], j.get("message"))
 
 
 def test_result_names_what_it_was_made_for(chain, check):
     res, c = chain["best_fit"], chain["curves"]  # (the best fit run above; the curves' answer)
-    # was eq_checks.py:1117
     check("requests: a run's result names the IEM, target and files it was made for (the page may show another by then)",
           res.get("device") == c.get("name") and res.get("target_name") == c.get("target_name") and res.get("meas_files")
           and res.get("target_file"), {k: res.get(k) for k in ("device", "target_name", "meas_files", "target_file")})
@@ -255,7 +244,6 @@ def test_second_run_refused_and_cancel(api, chain, check):
     big["best_fit"].update(filter_counts=list(range(8, 17)), q_max=[2, 3, 5], random_starts=12, seed_with_site=False)
     try:
         _ask(api, "/api/run", {"mode": "best_fit", "settings": big})
-        # was eq_checks.py:1140
         check("requests: a second run at once is refused", _ask(api, "/api/run", {"mode": "best_fit", "settings": big})[0] == 400)
         time.sleep(1)  # (the big run under way for a moment, as the old check let it go)
         _ask(api, "/api/cancel")
@@ -268,7 +256,6 @@ def test_second_run_refused_and_cancel(api, chain, check):
                 _ask(api, "/api/job", {"ack": True})
                 break
             time.sleep(0.2)
-        # was eq_checks.py:1151
         check("requests: Cancel stops a run at once", j.get("status") == "cancelled" and time.time() - t0 < qt.time_limit(10), j)
     finally:
         _no_run_left()
@@ -277,7 +264,6 @@ def test_second_run_refused_and_cancel(api, chain, check):
 def test_files_saved_in_every_format(api, chain, check):
     S = _every_format(_small(chain["S"]))
     code, r = _ask(api, "/api/export", {"settings": S, "filters": F, "preamp": -3, "name": "Selftest - best fit 2f"})
-    # was eq_checks.py:1157
     check("requests: filter files saved in every format", code == 200 and sorted(r.get("written", {})) == sorted(FORMATS)
           and all(os.path.isfile(p) for p in r["written"].values()), r)
 
@@ -290,7 +276,6 @@ def test_own_file_name_and_replacing(api, chain, check):
     code2, r2 = _ask(api, "/api/export", {"settings": S, "filters": F[:1], "preamp": -3, "name": "My: EQ?", "formats": ["apo", "poweramp"]})
     kept = _read(os.path.join(os.path.dirname(r["written"]["apo"]), "My_ EQ_ - filters.txt")) if mine else ""
     code3, r3 = _ask(api, "/api/export", {"settings": S, "filters": F[:1], "preamp": -3, "name": "My: EQ?", "formats": ["apo"], "replace": True})
-    # was eq_checks.py:1165
     check("requests: your own file name names the files (made safe); an existing file is only replaced when you say so",
           mine == ["My_ EQ_ - Poweramp.json", "My_ EQ_ - filters.txt"] and sorted(r2.get("exists", [])) == mine
           and "written" not in r2 and "3000" in kept and code3 == 200 and "written" in r3, (r, r2, r3))
@@ -300,7 +285,6 @@ def test_eqs_to_compare_kept_and_read_back(api, check):
     code, r = _ask(api, "/api/listen/save", {"device": "Selftest IEM", "eqs": [{"name": "A", "filters": F}]})
     code2, r2 = _ask(api, "/api/listen", {"device": "Selftest IEM"})
     try:
-        # was eq_checks.py:1203
         check("requests: EQs to compare kept for an IEM and read back", code == 200 and code2 == 200
               and [e["name"] for e in r2.get("eqs", [])] == ["A"] and r2.get("max") == 12, (r, r2))
     finally:
@@ -309,7 +293,6 @@ def test_eqs_to_compare_kept_and_read_back(api, check):
 
 def test_filters_as_text(api, chain, check):
     code, r = _ask(api, "/api/text", {"settings": _every_format(_small(chain["S"])), "filters": F, "preamp": -3})
-    # was eq_checks.py:1207
     check("requests: filters as text", code == 200 and r["apo"].startswith("Preamp: -3.0 dB"), r)
 
 
@@ -318,11 +301,9 @@ def test_dropped_target_added_used_and_moved(api, chain, check):
     curve = "Frequency;dB\n" + "".join(f"{20 * 1.1 ** i:.2f};{80 + i % 5},5\n".replace(".", ",", 1) for i in range(80))
     try:
         code, r = _ask(api, "/api/files/add", {"kind": "auto", "name": "Selftest target.txt", "content": curve, "settings": S})
-        # was eq_checks.py:1215
         check("requests: a dropped target (decimal commas) is added and used", code == 200 and r.get("kind") == "target"
               and r["inputs"]["active_target"] == "Selftest target.txt", r)
         code, r = _ask(api, "/api/files/move", {"kind": "target", "name": "Selftest target.txt", "settings": r.get("settings", S)})
-        # was eq_checks.py:1218
         check("requests: moved to the measurements", code == 200 and any(m["name"] == "Selftest target.txt" for m in r["inputs"]["measurements"]), r)
     finally:
         _ask(api, "/api/files/remove", {"kind": "measurement", "names": ["Selftest target.txt"], "settings": S})
@@ -337,7 +318,6 @@ def test_set_of_files_numbered_as_one(api, chain, check):
     try:
         _ask(api, "/api/files/add", {"kind": "measurement", "files": lr(7), "settings": S})
         code, r = _ask(api, "/api/files/add", {"kind": "measurement", "files": lr(6), "settings": S})
-        # was eq_checks.py:1225
         check("requests: several files added as one set get one number when a name is taken (one device)",
               code == 200 and r.get("names") == ["Selftest set (2) L.txt", "Selftest set (2) R.txt"], r.get("names") or r)
     finally:
@@ -346,7 +326,6 @@ def test_set_of_files_numbered_as_one(api, chain, check):
 
 
 def test_unknown_address(api, check):
-    # was eq_checks.py:1230
     check("requests: unknown address", _ask(api, "/api/nope")[0] == 404)
 
 
@@ -359,14 +338,12 @@ def test_missing_field_named_without_quote_marks(check):
 
 def test_body_not_a_dict(api, chain, check):
     # (straight to eq.service, as the old check sent it: not through JSON)
-    # was eq_checks.py:1232
     check("requests: a body that isn't a dict is read as empty (a missing field is named)",
           api.call("/api/files/move", ["not", "a", "dict"]).get("error") == "Internal error: missing file type (target "
           "or measurement)")
     # From test_missing_field_named (the test audit, 2026-11-25). The list above reaches the service as an empty
     # body; this is a real body with fields but no kind, through JSON. It fails when only an empty body is refused
     # and a body with fields is taken as a measurement.
-    # was eq_checks.py:1235
     check("requests: missing field named", _ask(api, "/api/files/move", {"settings": _every_format(_small(chain["S"]))})[1].get("error")
           == "Internal error: missing file type (target or measurement)")
 
@@ -374,24 +351,20 @@ def test_body_not_a_dict(api, chain, check):
 def test_wrong_kinds_of_values(api, check):
     wrong = [_ask(api, p, {"kind": "measurement", "name": 5, "names": 4, "content": 9})[1].get("error", "")
              for p in ("/api/files/add", "/api/files/remove", "/api/files/move", "/api/listen")]
-    # was eq_checks.py:1239
     check("requests: wrong kinds of values get plain messages",
           wrong == ["Missing name", "Missing names", "Missing name", "Missing device"],
           wrong)
 
 
 def test_opens_nothing_outside_its_folder(api, check):
-    # was eq_checks.py:1240
     check("requests: opens nothing outside its folder", _ask(api, "/api/open", {"path": "C:\\Windows"})[0] == 400)
     # only the app's folders by name, and only its own page (opening any file would also start programs: here, the
     # session's copy of the app). (Its own test before the test audit of 2026-11-25: the same request and fixture.)
     inside = os.path.join(session.SESSION.studio, "app", "start.py")
-    # was eq_checks.py:1243
     check("requests: opens no file by path (a program could start)", _ask(api, "/api/open", {"path": inside})[0] == 400)
 
 
 def test_opens_nothing_when_no_folder_named(api, check):
-    # was eq_checks.py:1244
     check("requests: opens nothing when no folder is named", [_ask(api, "/api/open", b)[0] for b in ({}, {"what": {"a": 1}}, {"path": ""})]
           == [400, 400, 400])
 
@@ -416,7 +389,6 @@ def test_compare_odd_queries(api, db_guard, eq_cfg, check):
         odd = [api.call("/api/compare", {"query": q, "settings": eq_cfg}) for q in (5, ["x"], None)]
         avg = api.call("/api/compare/average", {"keys": "x", "name": 3})
         said = [(r.get("query"), r.get("error"), len(r.get("items") or [])) for r in [blank] + odd]
-        # was eq_checks.py:2115
         check("compare: a query that isn't text is answered (no crash); average with odd keys says what to choose",
               all("Traceback" not in json.dumps(r) for r in odd) and avg.get("error") == "Select measurements to average"
               and blank.get("query") and all("error" not in r and isinstance(r.get("items"), list)

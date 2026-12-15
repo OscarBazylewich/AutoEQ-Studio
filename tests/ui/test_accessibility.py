@@ -52,6 +52,5 @@ def test_every_control_named_and_reachable(set_up_window, check, qapp):
                 gaps[page_key] = ([f"{x[0]}:{x[1] or x[2][:16]}" for x in u], [f"{x[0]}:{x[1]}" for x in r])
     finally:
         win.show_page("devices", remember=False)
-    # was selftest.py:588
     check("access: on Devices, Profiles and Settings every control has a name a screen reader reads, and Tab "
           "reaches it", not gaps, gaps)

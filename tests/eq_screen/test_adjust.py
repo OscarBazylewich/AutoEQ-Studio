@@ -46,7 +46,6 @@ def test_adjust_on_the_target_card(eq_screen, check):
     bass.plus.click()
     hz_usable = bass_hz.box.isVisibleTo(dlg) and bass_hz.box.isEnabled()
     bass.minus.click()
-    # was eq_checks.py:2417
     check("target: Adjust…, on the Target row, opens a window with the adjustments and no graph of its own; + and ↑ "
           "step the tilt and the target is drawn again; a gain's Hz and Q stay in place, greyed while it's 0; Clear the "
           "adjustments puts them back to 0 (Undo, in the window's own line, brings them back); the adjustments show "
@@ -108,7 +107,6 @@ def test_save_as_a_target(eq_screen, monkeypatch, check):
     wait_for(lambda: page.S["files"]["active_target"] == was_target, 30)
     back = (page.S["files"]["active_target"], page.S["target_adjust"]["bass_gain"],
             os.path.exists(os.path.join(eq_paths.TARGET_DIR, "My bassy target.csv")))
-    # was eq_checks.py:2463
     check("target: Save as a target… (shown once the target is adjusted) keeps it as a target of its own, in use, the "
           "adjustments back to 0, drawn the same (its rig kept); Undo puts it all back",
           hidden and state == ("My bassy target.csv", 0.0, 0.0) and adjusted and saved and same < 0.05 and rig_kept

@@ -12,7 +12,7 @@ import pytest
 
 from eq import engines, pipeline, settings
 from helpers import studio
-from helpers.checks import raises  # (eq_checks.py's raises, line 50: the message of a ValueError, or None)
+from helpers.checks import raises
 
 # a small run (eq_checks.py lines 455-458)
 SMALL = {"filter_counts": [2, 4], "gain_max": [6], "q_max": [3], "random_starts": 2, "seed_with_site": False,
@@ -25,7 +25,6 @@ def test_curves_loaded_averaged_finite(sample_curves, check):
     curves, _mt, _tt = sample_curves
     meas = studio.measurement_paths()
     finite = all(map(lambda a: np.isfinite(a).all(), (curves["f"], curves["meas"], curves["target"])))
-    # was eq_checks.py:228
     check("curves: loaded, averaged, finite", finite and len(curves["channels"]) == len(meas))
 
 
@@ -62,7 +61,6 @@ def test_growing_every_count_a_result(sample_curves, check):
     out = pipeline.run_mode("best_fit", cg, curves, mt, tt, progress=lambda dn, t, m="": said.append((dn, t, m)))
     rs = sorted(out["results"], key=lambda r: r["rows"])
     grew = [m for _d, _t, m in said if m.startswith("Best fit (adding filters): ")]
-    # was eq_checks.py:2250
     check("Best fit, growing: every count is a result, each closer than the first; the progress counts the filters added",
           [r["rows"] for r in rs] == [1, 2, 3, 4, 5, 6] and all(len(r["filters"]) <= r["rows"] for r in rs)
           and rs[-1]["rms"] < rs[0]["rms"] and grew and said[-1][:2] == (6, 6),
@@ -79,7 +77,6 @@ def test_audible_pick_where_growing_stops(sample_curves, check):
     out = pipeline.run_mode("best_fit", ca, curves, mt, tt)
     p, lim = out["pick"], ca["scoring"]["ear_db"]
     fewer = [r for r in out["results"] if r["ear"] <= lim and (r["n_filters"], r["rows"]) < (p["n_filters"], p["rows"])]
-    # was eq_checks.py:2261
     check("pick: the fewest filters that sound the same as the target (ear error within 0.25 dB); growing stops there",
           out["pick_case"] == "target" and p["ear"] <= lim and not fewer
           and max(r["rows"] for r in out["results"]) < 32 and p.get("ear_at"),

@@ -58,7 +58,6 @@ def test_every_tagged_control_has_help(eq_screen, check):
     tagged = [w.property("help_key") for root in (page, page.tracer) for w in root.findChildren(QWidget)
               if w.property("help_key")]
     unknown = sorted({k for k in tagged if not help_window.help_key(k)})
-    # was eq_checks.py:2638
     check("help: every control tagged for F1 (Make an EQ, the tracer) has a help text", len(tagged) > 60 and not unknown,
           (len(tagged), unknown))
     # (2026-11-24: a control gets its tooltip from the line of its key, so a tagged control with a line must show

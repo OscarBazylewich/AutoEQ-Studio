@@ -170,7 +170,6 @@ def test_online_offline(devices_window, online, check):
     follows = (net.offline(), box.isChecked())
     box.click()
     box.click()
-    # was selftest.py:371
     # (the user, 2026-12-06: the top bar's Online went; the tick box is the one control)
     check("window: Settings' tick box Offline switches the whole app; switched by the code, the box shows it; "
           "it has its entry in Help",
@@ -224,7 +223,6 @@ def test_closing_leaves_the_app_in_the_tray(devices_window, check):
         w.win.close()
     finally:
         del w.app.tray_message
-    # was selftest.py:591
     check("window: closing it leaves the app in the tray (said once, in the words of the text survey)",
           not w.win.isVisible() and w.sw.s["told_tray"]
           and told == [("Running in the system tray",
@@ -267,7 +265,6 @@ def test_online_offline_shows_no_message(check):
 def test_starting_hidden_on_make_an_eq(check, fake_apo, tmp_path):
     out = subproc.run_python(CHILD, session.SESSION.app, str(tmp_path), "eq")
     d = out.data or {}
-    # was selftest.py:598
     check("window: starting hidden on Make an EQ makes the screen only when the window is shown (the tray stays light)",
           d.get("eq_page_none") is True and d.get("eq_pending") is True and d.get("eq") is False
           and d.get("numpy") is False, d or out.stderr[-300:])

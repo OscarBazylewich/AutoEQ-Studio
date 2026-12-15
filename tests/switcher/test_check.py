@@ -35,7 +35,6 @@ def bench(tmp_path_factory):
 
 def test_benchmark_lines_read(bench, check):
     apo, ours, eq, other, found = bench.apo, bench.ours, bench.eq, bench.other, bench.found
-    # was selftest.py:649
     check("check: Benchmark's lines read (the files loaded, the sections matched but \"all\")",
           found == {"loaded": [apo.config_txt, other, ours, eq], "matched": ["{5}; {6}"]}, found)
 
@@ -48,7 +47,6 @@ def test_said_plainly(bench, check):
     no_section = c.explain(apo, {"loaded": [apo.config_txt, bench.ours], "matched": []}, "My IEM", eq)
     missing = c.explain(apo, dict(found, loaded=found["loaded"][:3]), "My IEM", eq)
     no_apo = c.explain(apo, found, "My IEM", eq, apo_on_device=False)
-    # was selftest.py:657
     check("check: said plainly: the EQ applies (and what config.txt adds on top), off, config.txt without AutoEQ "
           "Studio's line, no section for the device, the EQ's file missing, APO not on the device",
           applies[0] and "APO is using “My IEM”" in applies[1] and "Loudness.txt" in applies[1]
@@ -114,5 +112,4 @@ def test_without_benchmark_tool(bench, monkeypatch, check):
         c.run(bench.apo, "{5}")
     except OSError as e:
         raised = str(e)
-    # was selftest.py:670
     check("check: without APO's Benchmark tool, said (nothing run)", "Benchmark tool not found" in raised, raised)
