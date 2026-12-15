@@ -1,4 +1,4 @@
-"""Every window that blocks the app ends the same way (.claude\\notes\\UI-RULES.md 1, 2026-10-27, the user's ask: the
+"""Every window that blocks the app ends the same way (.claude\\notes\\UI-RULES.md 1, the user's ask: the
 same kind of thing done the same way everywhere): its last row is window_parts.Footer (its extras at the left, its
 own message line, its main action, then Close at the bottom right, plain) and it has no other Close. All results had
 none at all; Run several's sat mid-window beside Cancel, over its table; Find…'s, History's, Sources' and Which

@@ -1,7 +1,7 @@
 """Settings › Backup (backup.py): everything of yours in one .zip (by the names backups have always had; not the log,
 downloads or the trial file of versions before 1.7.16) and back again, keeping how things were first and this PC's
 folder for your files; a backup's odd names never written outside its parts, and a file that isn't a backup, or one
-from a newer AutoEQ Studio, said plainly. Moved from selftest.py's backup_checks.
+from a newer AutoEQ Studio, said plainly.
 
 The app's folders are pointed at this file's own test folder for its tests (AUTOEQSTUDIO_ROOT and AUTOEQSTUDIO_DATA,
 then paths.locate()), and put back afterwards, even when a test fails. The first two run as a chain, in this order:
@@ -21,8 +21,8 @@ from helpers import session
 
 @pytest.fixture(scope="module")
 def place(tmp_path_factory):
-    """The app's folders in this file's own test folder, with nine files of the kinds a backup takes or leaves out
-    (selftest.py lines 679-695); put back as the session's when the file is done (lines 742-748)."""
+    """The app's folders in this file's own test folder, with nine files of the kinds a backup takes or leaves out;
+    put back as the session's when the file is done."""
     top = str(tmp_path_factory.mktemp("backup"))
     mp = pytest.MonkeyPatch()
     try:
@@ -56,7 +56,6 @@ def test_one_zip_of_whats_yours(place, check):
     place.zip = z
     with zipfile.ZipFile(z) as zf:
         names = sorted(zf.namelist())
-    # was selftest.py:699
     check("backup: one .zip of what's yours (settings, History, targets, saved EQs, the profiles' files; by the "
           "names backups have always had), not the log, downloads or an old trial file", names == ["apo-profiles/P.txt", "apo-profiles/_Aux.txt", "backup.json", "data/eq/history.json",
                                                          "data/settings.json", "inputs/target/T.csv",
@@ -82,7 +81,6 @@ def test_restoring_puts_files_back(place, check):
             os.path.isfile(os.path.join(top, "Targets", "New.csv")), os.path.isfile(os.path.join(prof, "P.txt")))
     with zipfile.ZipFile(got["kept"]) as zf:
         kept = zf.namelist()
-    # was selftest.py:715
     check("backup: restoring puts the files back (settings, a deleted target, a profile), keeps the others, and "
           "keeps how things were first; your files' folder stays this PC's (review 2)", back == ({"profiles": {"a": 1}}, True, True, True)
           and got["files"] == 6 and "inputs/target/New.csv" in kept, (back, got))
@@ -110,7 +108,6 @@ def test_odd_backups(place, check):
             backup.read(bad)
         except ValueError as e:
             said.append(str(e))
-    # was selftest.py:737
     check("backup: a backup's odd names are never written outside its parts; a file that isn't a backup, or one "
           "from a newer AutoEQ Studio, is said", r["files"] == 1 and not os.path.exists(os.path.join(top, "..", "evil.txt"))
           and not os.path.exists(os.path.join(os.path.dirname(top), "evil2.txt"))

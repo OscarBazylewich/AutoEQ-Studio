@@ -1,4 +1,4 @@
-"""The on/off hotkey's level match (switcher\\level.py, 2026-10-26) is Listen's measure: how loud an EQ plays next to
+"""The on/off hotkey's level match (switcher\\level.py) is Listen's measure: how loud an EQ plays next to
 none, worked out in plain Python from its file (the tray never loads the EQ part), against Listen's own (ui\\audio.py's
 levels: A-weighted pink noise over its 241 frequencies, worked out here with NumPy and the EQ part's own filters).
 Here with Listen's tests, as it needs the EQ part (tests\\switcher stays free of it); the rest of the hotkey is in

@@ -1,12 +1,10 @@
 """Which measurement to use? (ui\\compare_window.py): the model's measurements ranked for the target, each with its
-score and reasons, and Use putting the top one in use. Moved from eq_checks.py's ui_checks (lines 1473-1489), on a
-page opened as the old checks opened it (the eq_screen fixture), offline: what's on this PC (the studio's samples)
-and in the app is ranked, as the old checks did offline. The two are one chain, as there: one window, ranked, then
-its top Use. Its Windows 11 look (the restyle, 2026-10-23): the chart in the graph's own colours, drawn again when
+score and reasons, and Use putting the top one in use. On a page opened by the eq_screen fixture, offline: what's
+on this PC (the studio's samples) and in the app is ranked. The two are one chain: one window, ranked, then
+its top Use. Its Windows 11 look: the chart in the graph's own colours, drawn again when
 the theme changes; at the window's smallest every part has its room; the accent on its one main action; its warning
 symbol read as "Warning"; and on a short screen (a laptop at 150 % or 175 %, stood in) it fits above the taskbar with
-Close in sight. The recheck's (the same day): each measurement's and average's box starts its words where a card's
-do."""
+Close in sight. Each measurement's and average's box starts its words where a card's do."""
 import pytest
 
 from helpers import qt
@@ -48,9 +46,9 @@ def _shown_with(page, monkeypatch, items=2):
 
 @pytest.fixture(scope="module")
 def which(eq_screen):
-    """Which measurement to use?, opened and shown as the old checks did (lines 1474-1476), then "gate" searched and
-    its answer waited for (up to 240 s, times the time factor, as the old check allowed). Made here, not in the first
-    test, so that each test of the chain passes alone and in any sequence (2026-11-11: Use failed when it ran first)."""
+    """Which measurement to use?, opened and shown, then "gate" searched and
+    its answer waited for (up to 240 s, times the time factor). Made here, not in the first
+    test, so that each test of the chain passes alone and in any sequence (Use failed when it ran first)."""
     from ui.compare_window import CompareWindow
     cw = CompareWindow(eq_screen.page)
     cw.show()
@@ -64,14 +62,13 @@ def which(eq_screen):
 def test_ranks_the_measurements(eq_screen, which, check):
     cw, compared = which["cw"], which["compared"]
     items = (which["data"] or {}).get("items") or []
-    # was eq_checks.py:1481
     check("ui: Which measurement to use ranks the model's measurements for the target (each with its score and reasons)",
           compared and items and all("score" in c and c.get("reasons") is not None for c in items)
           and items == sorted(items, key=lambda c: -c["score"]), (compared, cw.status.text()))
 
 
 def test_says_when_nothing_could_be_loaded(eq_screen, monkeypatch, check):
-    # (a bug the tests' reorganization found, fixed 2026-10-22: when the model's measurements were found but none could
+    # (a fault this caught: when the model's measurements were found but none could
     # be loaded, the window failed with "list index out of range"; and its line said nothing called it was found)
     from eq import compare
     from helpers import qt, studio
@@ -90,10 +87,10 @@ def test_says_when_nothing_could_be_loaded(eq_screen, monkeypatch, check):
         cw.data = compare.compare(eq_screen.page.S, "Truthear GATe", studio.target_path())
         cw.render()
         note = cw.note.text()
-        # (said in the list, where they'd be: UI-RULES 21, 2026-10-27; it was the line over the chart)
+        # (said in the list, where they'd be: UI-RULES 21; it was the line over the chart)
         listed = [w.text() for w in cw.scroll.widget().findChildren(type(cw.status))]
         status = " ".join(t for t in listed if "load measurements" in t or "No downloadable results" in t)
-        # (in the fold "Not loaded (n)", one on each line: the UI audit, 2026-11-08)
+        # (in the fold "Not loaded (n)", one on each line)
         from ui.forms import Fold
         folds = [f for f in cw.scroll.widget().findChildren(Fold) if f.btn.text().startswith("Not loaded")]
         reasons = [f.btn.text() + " " + " ".join(lab.text() for lab in f.body.findChildren(type(cw.status)))
@@ -115,12 +112,11 @@ def test_use_puts_the_top_one_in_use(eq_screen, which, check):
     if uses:
         uses[0].click()
         eq_screen.wait_for(lambda: not cw.isVisible(), 60)
-    # was eq_checks.py:1488
     check("ui: Which measurement's Use puts the top one in use", uses and not cw.isVisible() and page.curves is not None,
           len(uses))
 
 
-# ---------------------------------------------------------------- the Windows 11 look (the restyle, 2026-10-23)
+# ---------------------------------------------------------------- the Windows 11 look
 def test_chart_in_the_graphs_colours(eq_screen, monkeypatch, check):
     # (it drew the one on top in c1, the accent since stage 1 (Windows' own colour, any colour), and an average in c2,
     # the graph's pink EQ since stage 1, under a legend saying "Blue" and "Green dashes"; a theme change left it as
@@ -249,10 +245,10 @@ def test_fits_a_small_screen(eq_screen, monkeypatch, check):
           "big screen it opens and shrinks as before",
           all(s["fits"] and s["Close in sight"] and not s["over"] and s["chart"][0] >= s["chart"][1] and s["chart"][2]
               and s["list"][0] >= s["list"][1] for s in small)
-          # (690: 660 until 2026-11-27, when the names went above the chart; at 660 their second line was cut)
+          # (690: with the names above the chart, at 660 their second line was cut)
           and big["opens"] == (940, 860) and big["smallest"] == (700, 690) and big["chart"][1:] == (150, True)
           and big["list"][1] == 120 and big["Close in sight"] and not big["over"], seen)
-    # (from test_smallest_size_fits, the test audit of 2026-11-25, whose other parts this test has: Qt's own smallest
+    # (Qt's own smallest
     # size counts each wrapped line of text once, and at it the model's box was a few letters wide beside a long
     # target name. On every screen here: the window's smallest width is 700 px on each)
     check("restyle: Which measurement at its smallest gives every part its room (the chart whole with its scale, the "
@@ -263,7 +259,7 @@ def test_fits_a_small_screen(eq_screen, monkeypatch, check):
 
 
 def test_boxes_words_start_as_a_cards(eq_screen, monkeypatch, check):
-    # (the recheck, 2026-10-23: each measurement's and each average's box is a card frame, whose padding leaves 4 px for
+    # (each measurement's and each average's box is a card frame, whose padding leaves 4 px for
     # its layout's own margin; they kept Qt's 9, so their words started 22 px inside, 5 px further in than in Make an
     # EQ's cards)
     from PySide6.QtCore import QPoint
@@ -289,7 +285,7 @@ def test_boxes_words_start_as_a_cards(eq_screen, monkeypatch, check):
 
 
 def test_no_average_of_copies(eq_screen, monkeypatch, check):
-    # (the recheck, 2026-10-23: once your own files' rigs were known, the sample's measurement found twice on this PC,
+    # (once your own files' rigs were known, the sample's measurement found twice on this PC,
     # the same files in two folders, offered "Average the 2 measurements on the B&K 5128" with only "Tick at least 2":
     # the second left out as the same data. Copies of one measurement: nothing to average, so no box)
     from PySide6.QtWidgets import QFrame, QPushButton
@@ -316,7 +312,7 @@ def test_no_average_of_copies(eq_screen, monkeypatch, check):
 
 
 def test_texts_of_the_cards_and_the_average(eq_screen, monkeypatch, check):
-    # (the text survey, 2026-11-24: the score bar has no tooltip ("57 / 100" under it says it), the average's box has
+    # (the score bar has no tooltip ("57 / 100" under it says it), the average's box has
     # its title and no gray line under it, and the notes under its ticks have no end periods, each on a line of its own)
     from PySide6.QtWidgets import QFrame, QLabel, QProgressBar
     cw = _shown_with(eq_screen.page, monkeypatch)
@@ -351,7 +347,7 @@ def _with_other_rig(cw):
 
 
 def test_curve_names_only_of_lines_drawn(eq_screen, monkeypatch, check):
-    # (2026-11-10, the code's review: the line under the chart always had the four names, also before a search and
+    # (the line under the chart always had the four names, also before a search and
     # with only one measurement, after a theme change too; it was given again at each move of the pointer)
     from ui import compare_window, theme
     qapp, seen = eq_screen.qapp, {}
@@ -391,7 +387,7 @@ def test_curve_names_only_of_lines_drawn(eq_screen, monkeypatch, check):
 
 
 def test_curve_names_samples_as_their_lines(eq_screen, monkeypatch, check):
-    # (2026-11-10, the code's review: the sample of "Other rigs" had alpha 160 and its dotted lines 90, the gray one
+    # (the sample of "Other rigs" had alpha 160 and its dotted lines 90, the gray one
     # was wider than its lines: each sample must look as its lines do)
     from PySide6.QtGui import QColor
     cw = _shown_with(eq_screen.page, monkeypatch)
@@ -409,7 +405,7 @@ def test_curve_names_samples_as_their_lines(eq_screen, monkeypatch, check):
 
 
 def test_curve_names_above_the_chart(eq_screen, monkeypatch, check):
-    # (2026-11-27, faults seen in the pictures: the names were under the chart; UI-RULES 32 puts a graph's names next
+    # (the names were under the chart; UI-RULES 32 puts a graph's names next
     # to it, above Make an EQ's graph, as every graph of the app)
     cw = _shown_with(eq_screen.page, monkeypatch)
     try:
@@ -423,7 +419,7 @@ def test_curve_names_above_the_chart(eq_screen, monkeypatch, check):
           "32)", seen["same card"] and seen["names"][1] <= seen["chart"], seen)
 
 def test_labels_in_one_column(eq_screen, monkeypatch, check):
-    # (2026-11-10, the code's review: "Rig of your target" sat at the window's left edge and its list at the far
+    # ("Rig of your target" sat at the window's left edge and its list at the far
     # right, out of line with "Model" beside its box. Now the labels are in one column, each control after its label)
     cw = _shown_with(eq_screen.page, monkeypatch)
     try:
@@ -451,7 +447,7 @@ def _click_link(cw, name):
 
 
 def test_website_link_starts_the_wait(eq_screen, monkeypatch, check):
-    # (2026-11-11, the picture from a website: a link of an entry that the app cannot download opens it in the
+    # (the picture from a website: a link of an entry that the app cannot download opens it in the
     # browser (recorded, helpers.qt) and waits for a picture of its graph; the picture closes the window and goes to
     # the tracer with the entry. Online stood in for net.offline() only: net.check() stays offline)
     import net
@@ -540,8 +536,8 @@ def test_website_link_messages_in_the_window_line(eq_screen, monkeypatch, check)
 
 
 def test_website_links_with_the_same_page_open_their_own_entry(eq_screen, monkeypatch, check):
-    # (2026-11-13: the entries of a database whose link is the page of the database (modernGraphTool, a name with a
-    # comma) have the same link, and each link of the links line opened the last of them. Also the verifier's M26:
+    # (the entries of a database whose link is the page of the database (modernGraphTool, a name with a
+    # comma) have the same link, and each link of the links line opened the last of them. Also:
     # a target entry from Which measurement goes to the tracer as a target)
     import net
     from PySide6.QtWidgets import QApplication
@@ -601,7 +597,7 @@ def _link_pixels(label, colour, near=40, not_edge_of=None):
 
 
 def test_links_take_the_theme_of_the_moment(eq_screen, monkeypatch, check):
-    # (2026-11-11, the review's note N6: made in light and changed to dark, the links line kept the light theme's dark
+    # (made in light and changed to dark, the links line kept the light theme's dark
     # blue on the dark background. A label's rich text keeps the colour that its links had when it was set)
     import os
     from helpers import session
@@ -639,7 +635,7 @@ def test_links_take_the_theme_of_the_moment(eq_screen, monkeypatch, check):
         qt.light(qapp)  # (the light theme back, whatever happened: every later test runs light)
         qapp.processEvents()
     # (the theme of the moment's colour: the link's whole letters; the other theme's: none, the edges of the letters
-    # (where the colour goes over to the background's) not counted. With the words of 2026-11-13 the link is on the
+    # (where the colour goes over to the background's) not counted. With these words the link is on the
     # second line, and 26 edge pixels of the light link were near the dark link colour: 102 against 26, not 10 times.
     # The dark link colour itself is 37 from that line, so a link in it is still counted)
     ok = all(v[f"pixels in the link colour of {k.split(', then ')[1]}"] >= 20
@@ -650,7 +646,7 @@ def test_links_take_the_theme_of_the_moment(eq_screen, monkeypatch, check):
 
 
 def test_use_keeps_the_list_where_it_is(eq_screen, monkeypatch, check):
-    # (2026-11-13, measured with the fault of Calculate: a measurement's Use or the average's Use, clicked, went off
+    # (measured with the fault: a measurement's Use or the average's Use, clicked, went off
     # with the focus while its job ran; Qt gave the focus to the next measurement's Use, and the list scrolled to it,
     # 79 to 136 px. Now Close has the focus while the job runs, and a refused job gives it back)
     from PySide6.QtCore import QPoint, Qt
@@ -687,7 +683,7 @@ def test_use_keeps_the_list_where_it_is(eq_screen, monkeypatch, check):
 
 
 def test_a_refused_use_leaves_a_focus_that_you_moved(eq_screen, monkeypatch, check):
-    # (2026-11-15, the verifier: a refused job gives the focus back to its button only when Close still has it. A focus
+    # (a refused job gives the focus back to its button only when Close still has it. A focus
     # moved meanwhile, to the Model box, stays there)
     from PySide6.QtCore import QPoint, Qt
     from PySide6.QtTest import QTest

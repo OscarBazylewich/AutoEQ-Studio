@@ -1,9 +1,9 @@
 """Make an EQ with a result in the window's smallest width (ui\\eq_page_parts.py's WrapRow, used for the filters' tools
-of the result card in ui\\eq_page_cards.py; 2026-11-16). The tools (then Table, Sliders, Add filter, Sort, Undo all,
+of the result card in ui\\eq_page_cards.py). The tools (then Table, Sliders, Add filter, Sort, Undo all,
 Show the graph while you edit, and a button that is gone since) were a plain row that needed 869 px, and the card has
 779 px of room in a window 841 px wide: the page scrolled sideways by 90 px (measured). Now the row takes a second line
-when it does not fit, the tick box on it with its group. Since 2026-12-04 the tools are Add filter, Sort, Undo all and
-the tick box (Table and Sliders went with the table), so on the page the row is on one line at every width: in the
+when it does not fit, the tick box on it with its group. The tools are Add filter, Sort, Undo all and
+the tick box, so on the page the row is on one line at every width: in the
 smallest window the page has no sideways scroll and each tool is in view, in light and in dark, with a result and
 with a manual EQ; in a wider window each tool is where a plain row puts it. The second line is checked with the row given less
 room than its one line needs. One page for the file (the eq_screen fixture)."""
@@ -16,7 +16,7 @@ from helpers import eqpage, qt
 COVERS = ("ui.eq_page_parts", "ui.eq_page_cards")
 
 # (px: the main window's smallest width with Make an EQ shown, at 100 % scale, where the page's view is 829 px wide:
-# measured 2026-11-16; and a wider window)
+# measured; and a wider window)
 NARROW, WIDE = 841, 1000
 SIZE = (1000, 900)  # (the page's size in the eq_screen fixture)
 ONE_LINE = [0] * 4

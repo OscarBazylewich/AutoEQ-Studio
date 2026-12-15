@@ -9,8 +9,7 @@ with the reason, and the test is skipped.
 The check log: when AUTOEQSTUDIO_CHECK_LOG names a file, every check adds one JSON line to it ({"event": "check",
 "test", "name", "ok", "detail"}); tests\\conftest.py adds a line when each test starts and one per phase of it,
 helpers.qt one per error inside a Qt call-back, and the session one line with its process and folder. Each line is
-one write in append mode. app\\tools\\run_tests.py builds its summary from these lines, and the reorganization's
-parity check reads the names.
+one write in append mode. app\\tools\\run_tests.py builds its summary from these lines.
 """
 import json
 import os
@@ -55,7 +54,7 @@ def log(record):
 
 def raises(fn, *a, **k):
     """The error message fn(*a, **k) raises (a ValueError: how the app refuses something), or None when it raises
-    nothing (eq_checks.py's raises, line 50, which the EQ part's tests use). Any other error isn't caught: the test
+    nothing (the EQ part's tests use it). Any other error isn't caught: the test
     then fails on it."""
     try:
         fn(*a, **k)

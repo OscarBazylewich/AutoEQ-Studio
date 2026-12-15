@@ -1,4 +1,4 @@
-"""A device's profiles at the same loudness (switcher\\core.py's profile_cut, the user, 2026-12-01), on a stand-in APO
+"""A device's profiles at the same loudness (switcher\\core.py's profile_cut, the user's ask), on a stand-in APO
 folder in the test's own folder: with the setting on, the device's part of APO's file has a pre-amp before a louder
 profile, which turns it down to the device's quietest; none before the quietest, with one profile, with the setting
 off; a changed profile is measured again; "off for now" is matched to the EQ as it plays."""

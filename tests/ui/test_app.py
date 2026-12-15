@@ -1,7 +1,7 @@
 """The App (ui\\app.py: the tray, the window, the hotkey, Online / Offline) in a Python of its own, on a stand-in APO
 folder, data folder and EQ Switcher settings in the test's folder: EQ Switcher's profiles brought over on the first
-start, Offline kept for the next start. Moved from selftest.py's app_checks. Then the tray icon's menu in Windows 11's
-look (the restyle, 2026-10-23): its headings readable."""
+start, Offline kept for the next start. Then the tray icon's menu in Windows 11's
+look: its headings readable."""
 import json
 import os
 
@@ -38,7 +38,6 @@ def test_first_start_brings_eq_switcher_over_and_offline_is_kept(check, fake_apo
         "AUTOEQSTUDIO_APO_CONFIG": conf, "AUTOEQSTUDIO_OLD_SETTINGS": old,
         "AUTOEQSTUDIO_DATA": os.path.join(top, "data"), "AUTOEQSTUDIO_ROOT": os.path.join(top, "root")})
     lines = [line for line in out.stdout.strip().splitlines() if line.startswith(("brought ", "offline "))]
-    # was selftest.py:977
     check("app: the first start brings EQ Switcher's profiles over; Offline is kept for the next start",
           lines == ["brought 1 ['EarPods']", "offline True True 0"], lines or out.stderr[-400:])
 
@@ -92,7 +91,7 @@ def test_the_tray_menus_headings_readable(check, fake_apo, tmp_path):
     check("tray: the menu's headings (the device playing, the EQ being tried) in the readable secondary colour, not "
           "the grey of an item that can't be chosen", d.get("name") == "tray" and d.get("muted") is not None
           and abs(d.get("darkest", 999) - d["muted"]) <= 12, d or out.stderr[-400:])
-    # (2026-10-27, UI-RULES: Open first, as Windows' tray menus; the app's stylesheet drew it as plain as the rest)
+    # (UI-RULES: Open first, as Windows' tray menus; the app's stylesheet drew it as plain as the rest)
     check("tray: Open AutoEQ Studio first, the menu's default (the icon's own click), its words heavier than a plain "
           "item's", d.get("first") == d.get("default") == "Open AutoEQ Studio"
           and d.get("ink", 0) > 1.15 * d.get("plain_ink", 10 ** 6), d and (d.get("first"), d.get("default"),

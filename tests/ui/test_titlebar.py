@@ -152,7 +152,7 @@ def test_the_window_menu(check):
 @pytest.mark.parametrize("see_through", [True, False])
 def test_the_window_takes_its_mode(see_through, tmp_path, monkeypatch, stub_app, check):
     # (the window as it is made on Windows' own platform, not shown: a see-through window (Mica) with Qt's frameless
-    # flag is layered, the 1.5.0 fault; the review of 2026-11-09: the helpers alone did not show it)
+    # flag is layered, the 1.5.0 fault; the helpers alone did not show it)
     from PySide6.QtCore import QThreadPool
     from PySide6.QtGui import QGuiApplication
     from helpers import apo
@@ -189,7 +189,7 @@ def test_the_window_takes_its_mode(see_through, tmp_path, monkeypatch, stub_app,
 
 
 def test_the_frame_pixel_next_to_the_window(win, monkeypatch, check):
-    # (the review of 2026-11-09: at 125 % the frame's pixel next to the window, -0.8, was taken as the window's own 0:
+    # (at 125 % the frame's pixel next to the window, -0.8, was taken as the window's own 0:
     # a press there moved the window and did not resize it)
     from ui import titlebar as T
     w, made = win
@@ -207,7 +207,7 @@ def test_the_frame_pixel_next_to_the_window(win, monkeypatch, check):
 
 
 def test_maximize_look_through_the_messages(win, monkeypatch, check):
-    # (the review of 2026-11-09: the look as the messages and the timer give it, not by calling the check)
+    # (the look as the messages and the timer give it, not by calling the check)
     from ui import titlebar as T
     w, made = win
     n = _native(w, made, True)
@@ -236,7 +236,7 @@ def test_maximize_look_through_the_messages(win, monkeypatch, check):
 
 
 def test_a_bubble_over_the_bar_is_clicked_not_dragged(win, check):
-    # (the review of 2026-11-10: a bubble whose control was scrolled out of view went to the window's top, over the
+    # (a bubble whose control was scrolled out of view went to the window's top, over the
     # bar, and a click on its ✕ moved the window; the Guide's card the same)
     from PySide6.QtWidgets import QWidget
     from ui import bubble
@@ -277,7 +277,7 @@ def test_a_bubble_over_the_bar_is_clicked_not_dragged(win, check):
 
 
 def test_a_maximized_window_moved_to_another_monitor(win, monkeypatch, check):
-    # (the review of 2026-11-10: the work area came from the monitor that the window was on, so Win+Shift+Right to the
+    # (the work area came from the monitor that the window was on, so Win+Shift+Right to the
     # next monitor could pull a maximized window back)
     import ctypes
     from ui import titlebar as T
@@ -343,7 +343,7 @@ def test_the_frame_size_is_kept_per_dpi(win, monkeypatch, check):
 
 
 def test_the_names_come_back_only_with_room(win, check):
-    # (the review of 2026-11-10 thought the names could come back squeezed: measured here, they come back with room)
+    # (the names could come back squeezed: measured here, they come back with room)
     w, made = win
     bar = w.topbar
     w.resize(1400, 760)
@@ -374,7 +374,7 @@ def test_the_names_come_back_only_with_room(win, check):
 
 
 def test_a_hidden_bar_is_measured_when_it_shows(win, check):
-    # (2026-11-10: as the window was made, its top bar, hidden and 640 px wide, went compact, and came back as it
+    # (as the window was made, its top bar, hidden and 640 px wide, went compact, and came back as it
     # showed: two text changes and two new layouts for each button, for nothing)
     from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
     from ui import titlebar

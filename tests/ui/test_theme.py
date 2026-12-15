@@ -1,10 +1,9 @@
-"""The app's look (ui\\theme.py, theme_tokens.py, theme_sheet.py, icons.py: Windows 11's, 2026-10-23): Windows'
+"""The app's look (ui\\theme.py, theme_tokens.py, theme_sheet.py, icons.py: Windows 11's): Windows'
 contrast themes followed (and left again), checked buttons drawn as checked, text that keeps 4.5:1 on what it sits on
 whatever Windows' accent colour, the accent followed (also when it changes while the app runs), the graph's colours
 told apart (the dataviz skill's checks, tests\\helpers\\palette.py), Windows 11's symbols beside buttons' words, and
-the shared parts the checkers' findings of 2026-10-23 were about: a menu's notes readable, Windows 11's chevrons on
+the shared parts: a menu's notes readable, Windows 11's chevrons on
 menu buttons and submenus, a card's title in a fold title's size, and a card's title and content at one inset.
-The first two moved from selftest.py's contrast_checks and eq_checks.py's review_checks.
 
 Those that apply the theme do it in a Python of their own: applying it restyles the whole application and, once per
 process, installs the theme's screen-reader names for good, which would make the accessibility test of this folder
@@ -47,8 +46,7 @@ print(json.dumps({"on": on, "back": back, "real": real}))
 '''
 
 # (the fill of a checked and of a plain button, drawn: a point inside the button, left of its words and clear of the
-# rounded corners. Only the text of the style sheet was looked at before 2026-11-25, and that passed with the checked
-# colours broken.)
+# rounded corners. A look at only the text of the style sheet passed with the checked colours broken.)
 CHECKED = r'''
 import json, sys
 sys.path.insert(0, sys.argv[1])
@@ -110,7 +108,7 @@ print(json.dumps(out))
 
 
 def test_open_question_keeps_its_default(check):
-    # (2026-11-27: Windows changed light/dark while “Delete … and its file?” was open, and Yes became the default)
+    # (Windows changed light/dark while “Delete … and its file?” was open, and Yes became the default)
     out = subproc.run_python(QUESTION, session.SESSION.app)
     d = out.data or {}
     check("theme: a Yes/No question that is open keeps No as its default, with the focus, when the look changes "
@@ -124,7 +122,6 @@ def test_contrast_theme_followed_and_left(check):
     out = subproc.run_python(CONTRAST, session.SESSION.app)
     d = out.data or {}
     on, back, real = tuple(d.get("on") or ()), d.get("back"), d.get("real") or {}
-    # was selftest.py:864
     check("contrast: with a Windows contrast theme on, the app takes its colours (window, text, highlight, the text "
           "on a highlighted button), and goes back after; this PC's theme colours are read",
           on == ("#000000", True, "#000000", "#000000") and back and all(v.startswith("#") and len(v) == 7
@@ -133,12 +130,11 @@ def test_contrast_theme_followed_and_left(check):
 
 
 def test_checked_buttons_drawn_checked(check):
-    # (dark, then light: the light theme as the old check found it after the EQ screen went dark and back,
-    # eq_checks.py lines 1805-1808. Each theme: a checked button is filled with the accent, a plain one is not.)
+    # (dark, then light: the light theme as it is after the EQ screen went dark and back. Each theme: a checked
+    # button is filled with the accent, a plain one is not.)
     out = subproc.run_python(CHECKED, session.SESSION.app)
     d = out.data or {}
     drawn = bool(d) and all(v["checked"] == v["accent"] and v["plain"] != v["accent"] for v in d.values())
-    # was eq_checks.py:1815
     check("review: checked buttons are drawn as checked (the tracer's tools, Listen's versions)",
           drawn, d or out.stderr[-300:])
 
@@ -270,13 +266,13 @@ def _near(a, b, most=2):
 
 def test_icons_beside_the_words(check):
     # (with Windows 11's icon font and with Windows 10's, as GitHub's machine may have: there the symbol's fullest
-    # pixel read #1a1a1a for the text's #1b1b1b, its blend's rounding, and the old exact match failed: 2026-10-23)
+    # pixel read #1a1a1a for the text's #1b1b1b, its blend's rounding, and an exact match failed)
     got = {}
     for font in ("windows11", "windows10"):
         out = subproc.run_python(ICONS, session.SESSION.app, font)
         got[font] = out.data or {"error": out.stderr[-300:]}
     # (the Windows 10 run hides Segoe Fluent Icons: if that stood-in stopped working, both runs would try Windows 11's
-    # font and pass, so it's part of the check, 2026-10-23; the Windows 11 run uses whichever font this PC has)
+    # font and pass, so it's part of the check; the Windows 11 run uses whichever font this PC has)
     check("icons: Windows 11's symbol beside a button's words (the words unchanged), in the theme's text colour and "
           "drawn again when the theme changes; it never keeps its button",
           all(_near(d.get("light"), (d.get("ink") or [None])[0]) and _near(d.get("dark"), (d.get("ink") or [0, None])[1])
@@ -351,7 +347,7 @@ def test_menus_notes_and_chevrons(check, shapes):
     out = subproc.run_python(MENUS.replace("{shapes}", shapes), session.SESSION.app)
     d = out.data or {}
     seen = [d.get(m) or {} for m in ("dark", "light")]
-    # (2026-10-23: a menu's notes, Use on device's “Run first”, were in the grey of an item
+    # (a menu's notes, Use on device's “Run first”, were in the grey of an item
     # that can't be chosen: 2.5:1 on the menu in light, 3.2:1 in dark)
     check("menus: a note in a menu (an item that can't be chosen: Use on device's “Run "
           "first”, the tray's device playing) is readable, 4.5:1 on the menu, light and dark",
@@ -421,8 +417,8 @@ def test_cards_titles_and_insets(check, shapes):
     out = subproc.run_python(CARDS.replace("{shapes}", shapes), session.SESSION.app)
     d = out.data or {}
     seen = [d.get(m) or {} for m in ("dark", "light")]
-    # (2026-10-23: Qt ignores a size on QGroupBox::title, which takes the box's own font: EQ method's title was
-    # drawn at 10.5 pt beside Settings' 11 pt; the UI audit, 2026-11-08: one height for each type of title, 16 px)
+    # (Qt ignores a size on QGroupBox::title, which takes the box's own font: EQ method's title was
+    # drawn at 10.5 pt beside Settings' 11 pt; one height for each type of title, 16 px)
     check("cards: a card's title in a fold's title size (12 pt, 16 px: Qt draws it in the card's own size), what's on "
           "the card still in 10.5 pt; light and dark",
           len(seen) == 2 and all(m.get("box_pt") == 12 and m.get("words_pt") == m.get("run_pt") == 10.5
@@ -497,7 +493,7 @@ print(json.dumps({"entries": entries, "listed": listed, "emptied": emptied, "ask
 
 
 def test_icons_one_entry_per_button(check):
-    # (2026-10-23, the restyle's stage 2: each put() added an entry, so Listen's Play / Stop added one per press and
+    # (each put() added an entry, so Listen's Play / Stop added one per press and
     # the device panel 4 or 5 on each change until the theme changed; once the list had emptied, the theme was asked
     # again and drew every symbol twice on each change)
     out = subproc.run_python(ICONS_ONE_EACH, session.SESSION.app)
@@ -507,7 +503,7 @@ def test_icons_one_entry_per_button(check):
           "the theme is asked once to tell of a change",
           d.get("entries") == ["stop"] and d.get("listed") == 2 and d.get("emptied") == 0 and d.get("asked") == 1
           and d.get("shown") is True, d or out.stderr[-300:])
-    # (2026-11-10: put() scanned the whole list of symbols on each call, a cost that grew with the square of the
+    # (put() scanned the whole list of symbols on each call, a cost that grew with the square of the
     # buttons; now a dict, and a deleted button's entry goes with its destroyed signal)
     check("icons: a button that Qt deletes is let go of at once (not only at the next symbol put), and put() does not "
           "get slower as there are more buttons (200 puts among 2,200 symbols take not much longer than among a few)",
@@ -567,7 +563,7 @@ def _laid_over(under, ink, alpha):
 
 
 def test_quiet_buttons_fill_shows_on_any_row(check):
-    # (2026-10-24, left from the restyle: a quiet button's fill, pointed at, was an opaque grey, the colour a list fills
+    # (a quiet button's fill, pointed at, was an opaque grey, the colour a list fills
     # a row pointed at with and nearly a chosen row's, so on such a row it showed nothing; Find… and the tracer each
     # had a rule of their own laying the text's colour over the row's. Now the shared rule does, as Windows 11 fills
     # its quiet buttons)
@@ -617,7 +613,7 @@ print(json.dumps(out))
 
 
 def test_chosen_rows_bar_in_sight(check):
-    # (2026-10-24, left from the restyle: in a contrast theme the accent is Windows' highlight colour, which is also the
+    # (in a contrast theme the accent is Windows' highlight colour, which is also the
     # chosen row's fill, so the bar beside a chosen row (Devices' list, Find…'s, every list's) wasn't there to see)
     from ui import theme_tokens
     out = subproc.run_python(BARS, session.SESSION.app)
@@ -675,7 +671,7 @@ print(json.dumps({"in the step": in_step, "after it": after_step, "polished afte
 
 
 def test_building_takes_the_filter_off_and_back(check):
-    # (2026-10-24: Make an EQ's build sent ~27,000 events through the app-wide filter that names controls for a
+    # (Make an EQ's build sent ~27,000 events through the app-wide filter that names controls for a
     # screen reader, 43 % of the build's time; its steps now run with it off. Names must come out the same)
     out = subproc.run_python(BUILDING, session.SESSION.app)
     d = out.data or {}
@@ -707,7 +703,7 @@ print(json.dumps(out))
 
 
 def test_symbols_looked_up_once(check):
-    # (2026-10-24: the symbols the app's font lacks cost ~0.2 s the first time one is measured, once per run; the
+    # (the symbols the app's font lacks cost ~0.2 s the first time one is measured, once per run; the
     # window looks them up ahead at a quiet moment, ui\window.py)
     out = subproc.run_python(WARM_SYMBOLS, session.SESSION.app)
     d = out.data or {}
@@ -758,7 +754,7 @@ print(json.dumps(out))
 
 
 def test_scroll_corner_as_the_bars(check):
-    # (2026-11-10: the square where two scroll bars meet had Qt's own colour, not the bars' see-through track)
+    # (the square where two scroll bars meet had Qt's own colour, not the bars' see-through track)
     out = subproc.run_python(CORNER, session.SESSION.app)
     d = out.data or {}
     now = {look: d.get(f"{look}, now") or {} for look in ("light", "dark")}
@@ -826,8 +822,8 @@ print(json.dumps({"styles": styles, "sheets": sheets, "changed": light != dark, 
 
 
 def test_theme_change_restyles_once(check):
-    # (2026-11-10: a theme change with the window and Make an EQ open took ~0.9 s; Qt's style set again restyled every
-    # control a second time, and the restyle's events, ~100,000, each went through the naming filter)
+    # (a theme change with the window and Make an EQ open took ~0.9 s; Qt's style set again restyled every
+    # control a second time, and its events, ~100,000, each went through the naming filter)
     out = subproc.run_python(THEME_CHANGE, session.SESSION.app)
     d = out.data or {}
     check("theme: a theme change restyles the controls once: Fusion set at the first apply only, the stylesheet set "

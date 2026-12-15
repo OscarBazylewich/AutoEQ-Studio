@@ -1,4 +1,4 @@
-"""Listen's Blind test (ui\\listen.py, 2026-12-04: it was the tick box Hide the names). Blind test shows the
+"""Listen's Blind test (ui\\listen.py). Blind test shows the
 versions as A, B, C… in a random sequence, the first one playing, and keys 1-9 choose by letter; This one sounds best
 shows the names ("A = name") and the line "You picked X = name"; Try again hides and mixes them again, and from the
 second round the line counts how often each version was the pick; Stop gives the names and their own sequence back.
@@ -279,7 +279,7 @@ def test_the_guide_demo_leaves_the_card_as_it_was(card, monkeypatch, check):
 
 
 def test_a_picked_version_removed_is_not_named_by_its_key(card, check):
-    # (the separate check, 2026-12-05: the counts kept a removed version, and the line showed its key; the line of
+    # (the counts kept a removed version, and the line showed its key; the line of
     # the last pick stayed with the letters of the sequence before)
     lis = card.lis
     kept = list(lis.pins)

@@ -1,6 +1,6 @@
 """Profiles (the window's profiles screen, ui\\window.py; ui\\profiles_screen.py once the window is split): every
-profile listed. Moved from selftest.py's qt_checks: after Set up (tests\\ui\\conftest.py's set_up_window), the two
-EQ files config.txt used are the two profiles. Then its look in Windows 11's (the restyle, 2026-10-23): the table
+profile listed: after Set up (tests\\ui\\conftest.py's set_up_window), the two
+EQ files config.txt used are the two profiles. Then its look in Windows 11's: the table
 and the symbols beside its buttons' words."""
 from helpers import qt
 
@@ -9,9 +9,8 @@ def test_the_profiles_list(set_up_window, check):
     win = set_up_window.win
     win.render_all()
     names = [win.prof_table.item(r, 0).text() for r in range(win.prof_table.rowCount())]
-    # was selftest.py:593
     check("window: the profiles list", win.prof_table.rowCount() == 2, names)
-    # (2026-11-27: the gray line "Double-click a name to rename" above the table removed)
+    # (no gray line "Double-click a name to rename" above the table)
     from PySide6.QtWidgets import QLabel
     lines = [w.text() for w in win.pages["profiles"].findChildren(QLabel) if "Double-click" in w.text()]
     check("profiles: no gray line above the table tells how to rename", not lines, lines)
@@ -40,7 +39,7 @@ def test_the_profiles_table_as_windows_11(set_up_window, qapp, check):
 
 
 def test_edit_in_make_an_eq(set_up_window, qapp, check, monkeypatch):
-    # (2026-10-26: a profile's filters changed by hand in Make an EQ, then put back with Use on device › Update. The
+    # (a profile's filters changed by hand in Make an EQ, then put back with Use on device › Update. The
     # window here never opens Make an EQ: what it's asked to do there is recorded instead)
     from helpers import dialogs
     from ui import help_window
@@ -58,15 +57,15 @@ def test_edit_in_make_an_eq(set_up_window, qapp, check, monkeypatch):
     n = len(dialogs.DIALOGS.asked)
     win.prof_edit_btn.click()
     told = dialogs.DIALOGS.asked[n:]
-    # (2026-10-27, UI-RULES 19: the chosen profile's commands are off until one is chosen, as File Explorer's; Edit
-    # asked for one in a box, Rename and Delete did nothing without a word)
+    # (UI-RULES 19: the chosen profile's commands are off until one is chosen, as File Explorer's; Edit
+    # once asked for one in a box, Rename and Delete did nothing without a word)
     check("profiles: Edit in Make an EQ, Rename… and Delete… are off until a profile is chosen (Edit with Windows 11's "
           "edit symbol and its Help entry), and stay on when the table is drawn again; with one chosen, Edit shows "
           "Make an EQ and opens the profile there once it has opened",
           not win.prof_edit_btn.icon().isNull() and help_window.entry_of_widget(win.prof_edit_btn)
           and off_without == [] and kept == (True, True) and not told and shown == ["eq"] and len(asked) == 1,
           (off_without, kept, told, shown, asked))
-    # (the text survey, 2026-11-24: the owner's words for the tooltip, the message while Make an EQ opens, and the
+    # (the user's words for the tooltip, the message while Make an EQ opens, and the
     # line for a screen reader the same as the tooltip)
     tip = "Save changes back with Use on device › Update"
     check("profiles: Edit in Make an EQ has the tooltip of the text survey, a screen reader gets the same line, and "

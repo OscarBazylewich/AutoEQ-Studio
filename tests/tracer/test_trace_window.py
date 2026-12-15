@@ -1,10 +1,9 @@
 """The tracer's window (ui\\trace_window.py) on Make an EQ, with the app's sample graph: two fingers zooming and
 dragging the picture (made-up touch events: no touch screen needed), a curve's name box selected without its rows
-rebuilt, saving without a dB value, and Add as measurement. Moved from eq_checks.py's rest_checks, review_checks and
-trace_checks.
+rebuilt, saving without a dB value, and Add as measurement.
 
-The last two were the end of the old trace checks' chain on one picture (test_trace_core.py has the rest): each test
-here traces the sample again and takes the old chain's steps up to it (tracing it takes about half a second). Add as
+The last two end the chain on one picture that test_trace_core.py has: each test
+here traces the sample again and takes the chain's steps up to it (tracing it takes about half a second). Add as
 measurement changes the studio's Measurements: the studio is new again after it (fresh_studio)."""
 import os
 
@@ -53,9 +52,8 @@ def test_two_fingers_zoom_and_drag(eq_screen, monkeypatch, check):
     finger(QEvent.MouseMove, 340, 320)
     finger(QEvent.MouseButtonRelease, 340, 320)
     panned = (st.view["ox"] - v_before["ox"], st.view["oy"] - v_before["oy"])
-    monkeypatch.undo()  # (the stand-in gone before the window closes, as the old check did)
+    monkeypatch.undo()  # (the stand-in gone before the window closes)
     tw.close()
-    # was eq_checks.py:2109
     check("tracer: two fingers zoom about their centre and drag the picture; a finger that moves drags it (a tap "
           "would trace)", abs(v1["s"] / v0["s"] - 1.5) < 0.01 and v1["ox"] != v0["ox"]
           and panned == (40, 20), (v0, v1, panned))
@@ -78,15 +76,14 @@ def test_name_box_selected_without_rebuilding(eq_screen, check):
     same = tw.curve_rows == rows and tw.t.cur == 0 and not box.isHidden()
     tw.t.v["dashed"] = not tw.dashed.isChecked()
     tw.changed()
-    # was eq_checks.py:1800
     check("review: the tracer: a curve's name box is selected without rebuilding the rows; values it sets show",
           same and tw.dashed.isChecked() == tw.t.v["dashed"], (same, tw.dashed.isChecked(), tw.t.v["dashed"]))
     tw.close()
 
 
 def test_saving_without_db_value(eq_screen, check):
-    # (the sample traced as the old chain had it: opened, its labels read or the dB values typed, Auto trace three
-    # times, eq_checks.py lines 2771-2790; then its steps before this check, lines 2818-2828: erased beside the
+    # (the sample traced as in the chain: opened, its labels read or the dB values typed, Auto trace three
+    # times; then its steps before this check: erased beside the
     # picture, all erased, Undo, Smooth, Undo, Redo. test_trace_core.py checks those)
     tw, _truth, _msgs = eqpage.open_traced_sample(eq_screen)
     t = tw.t
@@ -106,7 +103,6 @@ def test_saving_without_db_value(eq_screen, check):
         missing = ""
     except ValueError as e:
         missing = str(e)
-    # was eq_checks.py:2839
     check("trace: saving without a dB value says to type it", "Enter all 4 axis line values first" in missing
           and "enter the red dB line values" in tw.save_note.text(), (missing, tw.save_note.text()))
     tw.close()
@@ -114,8 +110,8 @@ def test_saving_without_db_value(eq_screen, check):
 
 def test_add_as_measurement(eq_screen, fresh_studio, monkeypatch, check):
     page = eq_screen.page
-    # (the two curves the old chain's check before this one had: the sample loaded again, its labels' reading waited
-    # for, the dB values typed, Auto trace twice: L and R. eq_checks.py lines 2853-2857; test_trace_core.py checks
+    # (the two curves the chain's check before this one has: the sample loaded again, its labels' reading waited
+    # for, the dB values typed, Auto trace twice: L and R. test_trace_core.py checks
     # their files)
     img, _s = sample_image()
     page.open_trace()
@@ -128,7 +124,6 @@ def test_add_as_measurement(eq_screen, fresh_studio, monkeypatch, check):
     t.auto_trace()
     tw.save("measurement")  # (the gaps of the sample's curves: a bubble at the add button, no box to answer)
     loaded = eq_screen.wait_for(lambda: page.curves is not None and page.curves.get("name") == "Sample IEM", 60)
-    # was eq_checks.py:2877
     check("trace: Add as measurement puts the curves in the app as one device, in use (on the graph)",
           loaded and "Added 2-curve measurement" in tw.save_note.text()
           and [m["name"] for m in page.inputs["measurements"] if m["included"]] == ["Sample IEM L.txt", "Sample IEM R.txt"],
@@ -137,7 +132,7 @@ def test_add_as_measurement(eq_screen, fresh_studio, monkeypatch, check):
 
 
 def test_fits_a_small_screen(eq_screen, monkeypatch, check):
-    # (2026-10-24, left from the restyle: it opened 1320 x 860, bigger than a 1920 x 1080 laptop's screen at 150 %
+    # (it opened 1320 x 860, bigger than a 1920 x 1080 laptop's screen at 150 %
     # (1280 x 672 above the taskbar) and 175 %)
     from helpers import qt
     from ui.trace_window import TraceWindow
@@ -164,7 +159,7 @@ def _key(tw, key, mods=Qt.NoModifier):
 
 
 def test_messages_in_sight_on_every_tab(eq_screen, monkeypatch, check):
-    # (2026-11-10, the code's review: the message line was in 2 Trace's card, so a value moved to its limit on 1 Axes,
+    # (the message line was in 2 Trace's card, so a value moved to its limit on 1 Axes,
     # an empty clipboard or Remove image said nothing on the other tabs)
     tw = _sample_open(eq_screen)
     eq_screen.qapp.processEvents()
@@ -193,7 +188,7 @@ def test_messages_in_sight_on_every_tab(eq_screen, monkeypatch, check):
 
 
 def test_message_line_words_of_the_tools_and_of_a_wait(eq_screen, check):
-    # (the text survey, 2026-11-24: the message line no longer shows the words of the selected tool ("Click a curve to
+    # (the message line does not show the words of the selected tool ("Click a curve to
     # follow it." and the 3 others). A message with no end period is joined to the words of a wait with " · ", one
     # with a period with a space: no period before " · ")
     tw = _sample_open(eq_screen)
@@ -219,7 +214,7 @@ def test_message_line_words_of_the_tools_and_of_a_wait(eq_screen, check):
 
 
 def test_keys_show_their_tab(eq_screen, check):
-    # (2026-11-10, the code's review: Ctrl+Z and the arrows changed the curves or a line while another tab showed)
+    # (Ctrl+Z and the arrows changed the curves or a line while another tab showed)
     tw = _sample_open(eq_screen)
     if QApplication.focusWidget() is not None:
         QApplication.focusWidget().clearFocus()  # (a key typed in a box is the box's own)
@@ -250,7 +245,7 @@ def test_keys_show_their_tab(eq_screen, check):
 
 
 def test_long_file_name_cut(eq_screen, check):
-    # (2026-11-10, the code's review: a long file name widened the tracer past the screen)
+    # (a long file name widened the tracer past the screen)
     name = "A very long name of a picture of a graph from a review website " * 5
     tw = _sample_open(eq_screen, name.strip())
     eq_screen.qapp.processEvents()
@@ -264,7 +259,7 @@ def test_long_file_name_cut(eq_screen, check):
 
 
 def test_guide_puts_the_tab_back(eq_screen, check):
-    # (2026-11-10, the code's review: the Guide's steps show their tabs, and the tracer stayed on 3 Save after it)
+    # (the Guide's steps show their tabs, and the tracer stayed on 3 Save after it)
     from ui import guide
     tw = _sample_open(eq_screen)
     tw.show_tab(1)
@@ -292,7 +287,7 @@ def test_guide_puts_the_tab_back(eq_screen, check):
 
 
 def test_picture_with_no_entry(eq_screen, monkeypatch, check):
-    # (2026-11-11, the picture from a website: a picture of yours does what it did before, no automatic read)
+    # (the picture from a website: a picture of yours does what it did before, no automatic read)
     from ui import trace_core
     calls = []
     monkeypatch.setattr(trace_core, "auto_read", lambda *a, **k: calls.append(a))
@@ -309,12 +304,11 @@ def test_picture_with_no_entry(eq_screen, monkeypatch, check):
 
 
 # (the window's outputs with a name, and a target line left out of the measurement's files: the website flow's
-# tests\eq_screen\test_picture_wait.py test_target_line; a copy of it on the sample here went, the test audit of
-# 2026-11-25)
+# tests\eq_screen\test_picture_wait.py test_target_line)
 
 
 def test_value_box_tooltip_after_a_bad_value(eq_screen, check):
-    # (a review of the text survey, 2026-11-24: a value box that said "Enter a number" kept that tooltip after it was
+    # (a value box that said "Enter a number" kept that tooltip after it was
     # emptied; the boxes of Save from … to made their Help key in two ways. A screen reader reads the tooltip of the
     # moment: helpers.qt.description)
     from helpers import qt
@@ -344,9 +338,8 @@ def test_value_box_tooltip_after_a_bad_value(eq_screen, check):
 
 
 def test_range_custom_when_only_its_end_is_set(eq_screen, check):
-    # (a review of the text survey, 2026-11-24: with only the "to" box of Save from … to set by hand, the range
-    # read as automatic. Since 2026-12-06 the note of a default value is the tooltip of its "default": the list
-    # About these settings went)
+    # (with only the "to" box of Save from … to set by hand, the range
+    # read as automatic. The note of a default value is the tooltip of its "default")
     tw, _truth, _msgs = eqpage.open_traced_sample(eq_screen)
     t = tw.t
     try:
@@ -372,7 +365,7 @@ def test_range_custom_when_only_its_end_is_set(eq_screen, check):
 
 
 def test_a_value_set_back_to_its_default_is_default_again(eq_screen, check):
-    # (the user, 2026-12-06, as Make an EQ's settings: a value changed and set back still said "custom ↺")
+    # (as Make an EQ's settings: a value changed and set back still said "custom ↺")
     tw, _truth, _msgs = eqpage.open_traced_sample(eq_screen)
     t = tw.t
     seen = {}
@@ -406,7 +399,7 @@ def test_a_value_set_back_to_its_default_is_default_again(eq_screen, check):
 
 
 def test_find_axes_again_off_with_no_picture(eq_screen, monkeypatch, check):
-    # (the control audit of 2026-11-27: with no picture, Find axes again was on and a click did nothing, while Read
+    # (with no picture, Find axes again was on and a click did nothing, while Read
     # labels beside it and the rest of the side were off)
     page = eq_screen.page
     page.open_trace()
@@ -425,7 +418,7 @@ def test_find_axes_again_off_with_no_picture(eq_screen, monkeypatch, check):
 
 
 def test_do_this_first_and_gaps_in_a_bubble(eq_screen, monkeypatch, tmp_path, check):
-    # (the control audit of 2026-11-27: "Trace a curve first", "Enter all 4 axis line values first" and the gaps
+    # ("Trace a curve first", "Enter all 4 axis line values first" and the gaps
     # after a save came in message boxes that waited for OK; now in a bubble at the button that was clicked)
     from ui import bubble
     boxes = []

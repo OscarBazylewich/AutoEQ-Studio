@@ -137,7 +137,7 @@ def test_modules_then():
 
 
 def test_tests_without_qt_never_load_it(pytester, monkeypatch, check):
-    # (2026-11-16, a verifier: the check after each test imported shiboken6 with nothing to forget, so from the second
+    # (the check after each test imported shiboken6 with nothing to forget, so from the second
     # test on every test process had Qt loaded, and the search of Qt's objects ran after each test in the parts that
     # never use Qt too: tests\switcher 2.64 s, then 3.84 s)
     result, log = inner.run(pytester, monkeypatch, {"test_inner_no_qt.py": NO_QT}, "-q")
@@ -199,7 +199,7 @@ def test_left_then(qapp):
 
 
 def test_check_after_each_test_finds_every_item_object(pytester, monkeypatch, check):
-    # (2026-11-16, a verifier: addItem and insertItem with a layout that has items make the same objects, and nothing
+    # (addItem and insertItem with a layout that has items make the same objects, and nothing
     # was recorded; and an object that a layout still holds was never failed, stale or not)
     result, log = inner.run(pytester, monkeypatch, {"test_inner_items_left.py": LEFT_IN_A_LAYOUT}, "-q")
     name = getattr(qt, "ITEM_OBJECT_CHECK", "(no such check)")

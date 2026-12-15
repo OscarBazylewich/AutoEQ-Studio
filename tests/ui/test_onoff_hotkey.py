@@ -1,4 +1,4 @@
-"""The on/off hotkey on the window and in the tray (2026-10-26): Settings' row (the key as saved, None, Level-matched
+"""The on/off hotkey on the window and in the tray: Settings' row (the key as saved, None, Level-matched
 ticked to start with and saved when changed, its words; a key Windows refused said as a warning), Devices while a
 device's EQ is off for now (its line, the note with Switch it back on, no APO check meanwhile), and the app's side
 (ui\\app.py, with stand-ins for its tray: what the notices say, and the tray menu's "EQ off for now, to compare"
@@ -13,8 +13,8 @@ KEY = "Headset|EarPods"
 
 def test_settings_row(devices_window, check):
     # (the first test of the file, on the window's new settings file: so it also holds the defaults of a new copy,
-    # switcher.core.DEFAULTS. A test of DEFAULTS alone went in the test audit of 2026-11-25: a default changed fails
-    # this one too. A test put before it must leave the hotkey and Level-matched as it found them)
+    # switcher.core.DEFAULTS: a default changed fails
+    # this one. A test put before it must leave the hotkey and Level-matched as it found them)
     from PySide6.QtWidgets import QLineEdit
     from ui import help_window
     w = devices_window
@@ -25,7 +25,7 @@ def test_settings_row(devices_window, check):
     emitted = []
     win.onoff_hotkey_changed.connect(emitted.append)
     try:
-        # (the box's own ✕, as a click on it does: its text box emptied; the UI audit, 2026-11-08: no Clear button)
+        # (the box's own ✕, as a click on it does: its text box emptied; no Clear button)
         win.onoff_edit.findChild(QLineEdit).clear()
         win.chk_matched.setChecked(False)
         saved = w.sw.s.get("onoff_matched")
@@ -41,7 +41,7 @@ def test_settings_row(devices_window, check):
 
 
 def test_the_profiles_tick_box(devices_window, check):
-    # (the user, 2026-12-01: one tick box in Settings for a device's profiles at the same loudness)
+    # (the user decided: one tick box in Settings for a device's profiles at the same loudness)
     from ui import help_window
     w = devices_window
     win = w.win
@@ -71,8 +71,7 @@ def test_a_refused_key_said_as_a_warning(devices_window, check):
     finally:
         del w.app.onoff_problem
         w.win.render_settings()
-    # (the UI audit, 2026-11-08: under its box only a problem; the ⓘ after its label went with the text survey,
-    # 2026-11-24: tests\ui\test_settings_screen.py checks that)
+    # (under its box only a problem; no ⓘ after its label: tests\ui\test_settings_screen.py checks that)
     check("onoff: a key Windows refused is said under its box in the warning colour, and goes after",
           said[0].startswith("Windows didn't take") and said[1] == "warn" and w.win.onoff_note.isHidden(), said)
 
@@ -101,7 +100,7 @@ def test_devices_while_off_for_now(on_device, qapp, check):
     w.sw.compare_toggle(KEY)
     win.render_all()
     qapp.processEvents()  # (the panel made again: shown once Qt has laid it out)
-    # (2026-10-27, UI-RULES 23: a bar at the window's top says it; a card inside Devices' EQ card did)
+    # (UI-RULES 23: a bar at the window's top says it, not a card inside Devices' EQ card)
     words = f"{win.compare_title.text()}: {win.compare_text.text()}" if win.compare_holder.isVisibleTo(win) else ""
     back = next((b for b in win.compare_bar.findChildren(QPushButton) if b.text() == "Enable it again"), None)
     card_gone = not any(lab.text().startswith("Its EQ is off for now") for lab in
@@ -130,7 +129,7 @@ def test_devices_while_off_for_now(on_device, qapp, check):
 
 
 def test_devices_says_how_off_plays(on_device, qapp, check):
-    # (the user, 2026-12-06: each "off" is the off to compare. Off in Devices says its pre-amp, so it hides nothing)
+    # (the user decided: each "off" is the off to compare. Off in Devices says its pre-amp, so it hides nothing)
     from PySide6.QtWidgets import QLabel
     from ui.app import App
     w = on_device
@@ -194,7 +193,7 @@ def test_the_apps_notices(check):
 
 
 def test_no_number_when_the_level_match_is_skipped(check):
-    # (the owner, 2026-11-25: an EQ louder than none isn't level-matched, so the notice has no "(… dB lower)"; one
+    # (the user decided: an EQ louder than none isn't level-matched, so the notice has no "(… dB lower)"; one
     # quieter than none keeps its number, also 0.0 dB)
     from ui.app import App
     fake = types.SimpleNamespace(sw=types.SimpleNamespace(s={"onoff_hotkey": "Ctrl+Alt+Space"}))

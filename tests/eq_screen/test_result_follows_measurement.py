@@ -1,4 +1,4 @@
-"""A calculated EQ belongs to the measurement it was made for (the user, 2026-12-06): with another measurement
+"""A calculated EQ belongs to the measurement it was made for (the user decided this): with another measurement
 selected, the result card and "With the EQ" showed that EQ on the other IEM or headphone."""
 import math
 

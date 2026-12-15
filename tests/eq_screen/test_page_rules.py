@@ -1,4 +1,4 @@
-"""Make an EQ's page as the UI rules have it (.claude\\notes\\UI-RULES.md, 2026-10-27, the user's ask: the same kind of
+"""Make an EQ's page as the UI rules have it (.claude\\notes\\UI-RULES.md, the user's ask: the same kind of
 thing done the same way everywhere): while a run goes on its Cancel shows at the Run row's end, where nothing moves for
 it (beside Run it pushed Run several… and By hand along); the line under Run takes no room until it says something;
 a run done while you scrolled elsewhere leaves the page where you put it (the result scrolled into sight otherwise:
@@ -23,8 +23,7 @@ def _quick(page):
 @pytest.fixture(scope="module")
 def ran(eq_screen):
     """A run made with the Run button, the page at its Run row first: what each part did while it went on. (Where the
-    page was before and after the run went with the test that read it: test_run_focus_in_sight.py caught the same
-    faults; the test audit, 2026-11-25.)"""
+    page is before and after the run: test_run_focus_in_sight.py.)"""
     page = eq_screen.page
     page.choose_app("apo")
     _quick(page)
@@ -107,8 +106,8 @@ def test_result_card_lines_up(eq_screen, check):
 
 
 def test_settings_and_advanced_line_up_and_head_their_sections(eq_screen, check):
-    # (2026-10-27, the pictures' review: the folds' section headings ("Best fit", "Scoring" …) were drawn as plain as
-    # the labels under them: a card's plain words rule outranked the headings' semibold. The UI audit, 2026-11-08:
+    # (the folds' section headings ("Best fit", "Scoring" …) were drawn as plain as
+    # the labels under them: a card's plain words rule outranked the headings' semibold. Also:
     # each label above its box, the boxes in columns, two widths of box)
     from PySide6.QtCore import QPoint
     from PySide6.QtGui import QFont
@@ -131,7 +130,7 @@ def test_settings_and_advanced_line_up_and_head_their_sections(eq_screen, check)
                 cell = f.parentWidget().parentWidget()
                 lab = cell.findChildren(QLabel)[0]
                 above.append(lab.mapTo(page, QPoint(0, 0)).y() < f.box.mapTo(page, QPoint(0, 0)).y())
-                # (a pair: two boxes in a cell, together as wide as one long box; since 2026-11-27 also a
+                # (a pair: two boxes in a cell, together as wide as one long box; also a
                 # "from" number and its list of "to" values, forms.py)
                 widths.add("pair" if len(cell.findChildren(Field)) == 2 else f.box.width())
         heads = [lab for form in (s.form, s.adv_form) for lab in form.findChildren(QLabel)
@@ -148,7 +147,7 @@ def test_settings_and_advanced_line_up_and_head_their_sections(eq_screen, check)
 
 
 def test_eq_app_box_as_wide_as_a_forms(eq_screen, check):
-    # (2026-10-27, the rules' review: Your EQ app took the card's whole width; Method, under it, its own)
+    # (Your EQ app took the card's whole width; Method, under it, its own)
     from ui.forms import CHOICE_MOST
     page = eq_screen.page
     check("page: Your EQ app's box is as wide as its choices, capped as every form's drop-down (not the card's width)",

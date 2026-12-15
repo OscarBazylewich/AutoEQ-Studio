@@ -30,16 +30,15 @@ def _step_texts(path):
 
 
 def test_guide_words_of_the_filters_and_the_files(eq_screen, check):
-    # (2026-11-12: step 22 told that Copy opens the folder, which the button Open the Saved EQs folder does)
+    # (step 22 told that Copy opens the folder, which the button Open the Saved EQs folder does)
     from ui import guide_eq
     texts = " ".join(_step_texts(inspect.getsourcefile(guide_eq)))
-    # (by what each control does, not word for word: the owner did not decide these sentences, they are not in the
-    # text survey; the test audit, 2026-11-25)
+    # (by what each control does, not word for word: the user did not decide these sentences)
     sentences = re.split(r"(?<=[.)])\s+", texts)
     # What the Guide says of Copy: from the word Copy to the clause of Open the Saved EQs folder, or to the end of
-    # the sentence. It must name the clipboard and no folder, whatever the words (the fault of 2026-11-12 said that
-    # Copy opens the folder; a reviewer's mutation "...clipboard and opens that folder" in other words got past a
-    # check of the literal words of 2026-11-12).
+    # the sentence. It must name the clipboard and no folder, whatever the words (the fault said that
+    # Copy opens the folder; a mutation "...clipboard and opens that folder" in other words got past a
+    # check of the literal words).
     copy_parts = [re.split(r",? and Open the Saved EQs folder", s[re.search(r"\bCopy\b", s).start():])[0]
                   for s in sentences if re.search(r"\bCopy\b[^.]*\bclipboard\b", s)]
     check("guide: On, under its slider, disables a filter; Open the Saved EQs folder opens the folder, not Copy",

@@ -79,7 +79,7 @@ def test_target_line_alone(qapp, monkeypatch, check, w):
 def test_target_line_alone_checks(qapp, monkeypatch, check):
     _truth, r = read(monkeypatch, 1000, target="dashed", curves=False)
     names = [c.name for c in r.checks]
-    # (2026-11-13: trace_single, a second target line, the verifier's M2)
+    # (trace_single, a second target line)
     check("a target line alone: the checks of the axes, then trace_kind, trace_single, trace_curve and trace_gaps",
           names == ["axes_plot", "axes_grid", "axes_hz_labels", "axes_hz_range", "axes_db_labels", "axes_db_range",
                     "trace_kind", "trace_single", "trace_curve", "trace_gaps"], names)
@@ -92,7 +92,7 @@ def test_target_line_alone_checks(qapp, monkeypatch, check):
 
 
 def test_checks_say_image(qapp, monkeypatch, check):
-    # (the owner, 2026-11-25: the texts that the tracer shows say "image", not "picture")
+    # (the user decided: the texts that the tracer shows say "image", not "picture")
     seen = {}
     for kind, kw in (("a target line alone", {"target": "dashed", "curves": False}), ("a measurement", {})):
         _truth, r = read(monkeypatch, 1000, **kw)
@@ -187,7 +187,7 @@ def test_entry_of_a_target(qapp, monkeypatch, check):
 
 
 def test_words_for_an_entry_of_a_target(qapp, monkeypatch, check):
-    # (2026-11-13, the verifier's S3 and S4: each reason is true for a target)
+    # (each reason is true for a target)
     _truth, r = read(monkeypatch, 1000, look=True, target=None, want="target", db_range=(-30, 30))
     reasons = {c.name: (c.ok, c.reason) for c in r.checks}
     check("an entry of a target, a picture with no line: trace_curve fails with \"No target curve found\", and the "
@@ -216,12 +216,12 @@ def has_curve(r):
     return any(r.tracer.has_data(c) for c in r.tracer.curves)
 
 
-# (two fragments of the owner with no end period: the first gets one, as another sentence follows it)
+# (two fragments of the user's with no end period: the first gets one, as another sentence follows it)
 GREY_REASON = "No colored measurement curve found. If only a target is shown, enable the measurement on the graph"
 
 
 def test_entry_of_a_measurement(qapp, monkeypatch, check):
-    # (2026-11-13, the verifier's M3: for an entry of a measurement the read does not take a gray line alone as the
+    # (for an entry of a measurement the read does not take a gray line alone as the
     # curve. Before, the tracer had a curve "Target" and the words told that the picture had only a target line)
     _truth, r = read(monkeypatch, 1000, target="solid", curves=False, want="measurement")
     check("an entry of a measurement, a picture with only a target line: trace_curve fails with the words of a "
@@ -229,7 +229,7 @@ def test_entry_of_a_measurement(qapp, monkeypatch, check):
           not r.ok and not r.target_only and failed(r) == [("trace_curve", GREY_REASON)] and not has_curve(r),
           (failed(r), has_curve(r)))
     # (the same picture with no entry, the target line alone: test_target_line_alone[1000], solid, PNG, the same
-    # call; its copy here went, the test audit of 2026-11-25)
+    # call)
     _truth, r = read(monkeypatch, 1000, want="measurement")
     check("an entry of a measurement, a picture with a measurement: all checks pass, no trace_kind (as before)",
           r.ok and "trace_kind" not in [c.name for c in r.checks], failed(r))
@@ -238,7 +238,7 @@ def test_entry_of_a_measurement(qapp, monkeypatch, check):
 @pytest.mark.parametrize("form", ["purple, 550 px, JPEG 20, 5 dB apart", "blue, 500 px, JPEG 50, 6 dB apart",
                                   "gray (#808080), 1000 px, PNG", "black, 1396 px, JPEG 85"])
 def test_measurement_that_the_app_cannot_read(qapp, monkeypatch, check, form):
-    # (the verifier's 4 forms: the words and the state of the tracer of a99ec1f, NO_STRONG_CURVE with no curve, and
+    # (4 forms: the words and the state of the tracer, NO_STRONG_CURVE with no curve, and
     # a second sentence only when the app found a gray line)
     kw, w, jpeg = {"purple": (dict(colours=("#8e44ad", "#6c3483"), offset_db=5), 550, 20),
                    "blue": (dict(offset_db=6), 500, 50), "gray": (dict(colours=("#808080", "#6e6e6e")), 1000, None),
@@ -262,9 +262,9 @@ def test_entry_of_a_measurement_with_no_grey_line(qapp, monkeypatch, check):
 
 
 def test_entry_of_a_measurement_and_a_graph_of_a_target(qapp, monkeypatch, check):
-    # (the final verification's SF5: the website's graph of a target, -20 dB to 20 dB, for an entry of a measurement.
+    # (the website's graph of a target, -20 dB to 20 dB, for an entry of a measurement.
     # The first failed check was axes_db_range, and the status line shows only that one: the user did not see that
-    # the graph showed only a target. That check gets the sentence too; inferred, 2026-11-13)
+    # the graph showed only a target. That check gets the sentence too)
     _truth, r = read(monkeypatch, 1200, look=True, want="measurement")
     check("an entry of a measurement, the look of a website's graph of a target: axes_db_range fails first, with the "
           "sentence about the gray line after its own words; trace_curve has its words; no target result, no curve",

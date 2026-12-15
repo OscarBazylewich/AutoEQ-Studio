@@ -1,16 +1,16 @@
-"""Use on device › Update a profile on Make an EQ (ui\\eq_page_result.py over switcher\\core.py, 2026-11-10): any
+"""Use on device › Update a profile on Make an EQ (ui\\eq_page_result.py over switcher\\core.py): any
 result (here a calculated one) goes into a profile that you have, with no question first. The menu keeps its device
 rows first (the connected ones; the others in the submenu Other devices), then the submenu Update a profile: the
 profiles that are on for a device first, in the device rows' sequence (the device in the keys' column), a separator,
-then the other profiles, A to Z (since 2026-12-04; before, each profile that was on had a row Update “…” in the menu
-itself). An EQ begun from a profile keeps its own row Update “…” at the top of the menu, and is first in Update a
-profile. The profile keeps its name, its file's name, its id and its devices; the message names only the devices
-where it is on and offers Undo, which puts the old file back byte for byte (or says why it can't). Also: a graphic
-profile as the target, the profile an EQ by hand came from when it can't show all of it (off), a device that has its
-EQ off to compare (kept, and said apart, as a device not connected and one without Equalizer APO), read-only
-settings (refused, Undo too), long names (cut, so the menu stays narrow), "&" in a device's name, the file's bytes
-(CRLF, not CR CR LF). One page for the file (the eq_screen fixture: a stand-in APO folder and one stand-in device, Headset (EarPods); a second one,
-Speakers (Realtek), stood in where a test needs two)."""
+then the other profiles, A to Z (not a row Update “…” in the menu itself for each profile that is on). An EQ begun from
+a profile keeps its own row Update “…” at the top of the menu, and is first in Update a profile. The profile keeps its
+name, its file's name, its id and its devices; the message names only the devices where it is on and offers Undo, which
+puts the old file back byte for byte (or says why it can't). Also: a graphic profile as the target, the profile an EQ by
+hand came from when it can't show all of it (off), a device that has its EQ off to compare (kept, and said apart, as a
+device not connected and one without Equalizer APO), read-only settings (refused, Undo too), long names (cut, so the
+menu stays narrow), "&" in a device's name, the file's bytes (CRLF, not CR CR LF). One page for the file (the eq_screen
+fixture: a stand-in APO folder and one stand-in device, Headset (EarPods); a second one, Speakers (Realtek), stood in
+where a test needs two)."""
 import os
 
 import pytest
@@ -147,7 +147,7 @@ def test_one_row_for_a_profile_on_for_two_devices(eq_screen, result, tmp_path, c
         eq_screen.undo()
     finally:
         _apart(sw, monkeypatch)
-    # (since 2026-11-12 the row gives the first device and the count, the message up to 3 names: first_names)
+    # (the row gives the first device and the count, the message up to 3 names: first_names)
     check("update a profile: a profile that is on for two devices has one row in Update a profile, “active on … and 1 "
           "more device”, and none in the menu itself; its tooltip and the message name the two devices",
           flats == [] and ups == ["Daily\tactive on Headset (EarPods) and 1 more device"]
@@ -313,7 +313,7 @@ def _without_the_app(eq_screen, tmp_path, monkeypatch, on, *endpoints, compare=N
 
 
 def test_apo_without_the_app_and_devices_not_used_now(eq_screen, result, tmp_path, check, monkeypatch):
-    # (2026-11-11: the APO sentence was tested only with connected devices; a device not connected was said to use
+    # (a device not connected was said to use
     # the new EQ when you connect it, but APO uses it only after the app is added)
     apo = "Equalizer APO isn't linked to AutoEQ Studio. Click Add AutoEQ Studio to APO… in Devices."
     line = "Current: 1 filter, -3 dB pre-amp."
@@ -446,12 +446,12 @@ def test_own_profile_with_items_left_out_stays_protected(eq_screen, result, tmp_
           and "graphic EQ" in first.toolTip() and "graphic EQ" in own.toolTip() and other.isEnabled(),
           (run.get("profile"), run.get("left_out"), first.text(), own.toolTip()))
     why = ("Can't update; its file has unsupported items (" + " · ".join(run.get("left_out") or []) + "). Click a "
-           "device in this menu to save as a new profile.")  # (the words of the text survey, 2026-11-24)
+           "device in this menu to save as a new profile.")
     check("update a profile: the off row of a whole (short) name has the reason with no name (“Can't update; …”), in "
           "the menu and in Update a profile",
           first.toolTip() == why and own.toolTip() == why and "Can't update “" not in first.toolTip() + own.toolTip(),
           (first.toolTip(), own.toolTip()))
-    # (from test_by_hand.py, the test audit of 2026-11-25: the profile stays, and a device row, which saves the EQ as a
+    # (the profile stays, and a device row, which saves the EQ as a
     # new profile, stays on)
     check("by hand: a profile with parts an EQ here can't show (a graphic EQ) can't be updated from it (said why); "
           "using it as a new profile stays open",
@@ -506,7 +506,7 @@ def test_own_profile_off_with_a_long_name_gives_the_whole_name(eq_screen, result
 
 
 def test_a_profile_or_a_copy_starts_when_it_is_selected(eq_screen, result, tmp_path, check, dialogs):
-    # (the user, 2026-12-02: a profile selected in Start from, and nothing loaded: it waited for Start)
+    # (a profile selected in Start from, and nothing loaded: it waited for Start)
     page, sw = eq_screen.page, eq_screen.sw
     ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
     calc = next(r for r in page.session_runs if r.get("mode") != "manual")
@@ -581,7 +581,7 @@ def test_cut_on_words_keep_the_count(eq_screen, result, tmp_path, check, monkeyp
           and max(wide) < 700
           and "Speakers (Realtek(R) High Definition Audio) and TV (NVIDIA) use the new EQ immediately." in tip,
           (where, wide, tip))
-    # (one device only, its name wider than the room: cut too, 2026-11-11: only names of two or more were tested)
+    # (one device only, its name wider than the room: cut too)
     dock = D.Endpoint("{9}", "Speakers", "Realtek(R) High Definition Audio, the second output of the dock", D.ACTIVE,
                       True)
     _two_devices(sw, monkeypatch, dock)
@@ -625,7 +625,7 @@ def test_the_groups_are_said_in_their_sequence(eq_screen, result, tmp_path, chec
 
 
 def test_a_profile_on_only_for_a_device_that_windows_does_not_list(eq_screen, result, tmp_path, check, monkeypatch):
-    # (2026-11-11: a device's record stays when Windows no longer lists it; nothing checked its profile's Update row)
+    # (a device's record stays when Windows no longer lists it; its profile's Update row stays too)
     page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
     _two_devices(sw, monkeypatch)
     try:
@@ -690,7 +690,7 @@ def test_each_device_row_uses_its_device(eq_screen, result, tmp_path, check, mon
 
 
 def test_a_device_not_connected_is_in_other_devices(eq_screen, result, tmp_path, check, monkeypatch):
-    # (the user, 2026-12-04: a menu of 15 rows was too long; the devices that are not connected went into a submenu)
+    # (the user decided: a menu of 15 rows was too long; the devices that are not connected are in a submenu)
     page, sw = eq_screen.page, eq_screen.sw
     _two_devices(sw, monkeypatch, D.Endpoint("{6}", "Speakers", "Realtek", D.UNPLUGGED, True))
     try:
@@ -733,7 +733,7 @@ def test_with_every_device_disconnected_all_are_in_the_menu(eq_screen, result, t
 
 
 def test_update_a_profile_lists_the_profiles_that_are_on_first(eq_screen, result, tmp_path, check, monkeypatch):
-    # (the user, 2026-12-04: the rows Update “…” of the profiles that are on left the menu for Update a profile)
+    # (the user decided: the rows Update “…” of the profiles that are on are in Update a profile, not the menu)
     page, sw = eq_screen.page, eq_screen.sw
     _two_devices(sw, monkeypatch)
     try:
@@ -785,7 +785,7 @@ def _message_for(eq_screen, tmp_path, monkeypatch, eps, *, unused=False, held=Fa
     return said[-1], tip, text
 
 
-# The names of each group in the message after Update, for 1, 2, 3, 4 and 12 devices (the rule of 2026-11-12: up to 3
+# The names of each group in the message after Update, for 1, 2, 3, 4 and 12 devices (the rule: up to 3
 # names, as and_list; 4 or more: the first 3 and the number of the others, in the same list, with its comma)
 GROUP_WORDS = {
     1: "Dev 20 (Maker)",
@@ -794,7 +794,7 @@ GROUP_WORDS = {
     4: "Dev 20 (Maker), Dev 21 (Maker), Dev 22 (Maker), and 1 more device",
     12: "Dev 20 (Maker), Dev 21 (Maker), Dev 22 (Maker), and 9 more devices",
 }
-# (the checks of Equalizer APO without the app, by the number of devices, with their names of before 2026-11-25)
+# (the checks of Equalizer APO without the app, by the number of devices, with their earlier names)
 APO_WITHOUT_THE_APP = {
     1: "update a profile: when Equalizer APO does not include AutoEQ Studio, no device uses the new EQ immediately: "
        "the message says so first, how to add it, then that the device uses the new EQ after that; the tooltip says "
@@ -805,7 +805,7 @@ APO_WITHOUT_THE_APP = {
 
 @pytest.mark.parametrize("n", [1, 2, 3, 4, 12])
 def test_the_message_gives_three_names_and_the_count(eq_screen, result, tmp_path, check, monkeypatch, n):
-    # (2026-11-11: the message after Update gave every name, 12 names in one sentence of about 600 characters; then
+    # (the message after Update gave every name, 12 names in one sentence of about 600 characters; then
     # one name and the count, which hid the second of two devices; now up to 3 names for each group and the count)
     names, verb = GROUP_WORDS[n], "uses" if n == 1 else "use"
     all_names = [f"Dev {k:02d} (Maker)" for k in range(20, 20 + n)]
@@ -813,15 +813,14 @@ def test_the_message_gives_three_names_and_the_count(eq_screen, result, tmp_path
     check(f"update a profile: {n} connected devices: the message gives up to 3 names and the count; the tooltip all",
           now == f"Updated “Daily”. {names} {verb} the new EQ immediately."
           and all(x in tip for x in all_names), (now, tip))
-    if n == 3:  # (from test_three_devices_named_in_the_message, the test audit of 2026-11-25: the row's words too)
+    if n == 3:  # (the row's words too)
         check("update a profile: a profile on for three devices: its row names the first and “2 more devices”; its "
               "tooltip and the message name the three, “A, B, and C”",
               text == "Daily\tactive on Dev 20 (Maker) and 2 more devices"
               and f"{names} use the new EQ immediately." in tip and f"{names} use the new EQ immediately." in now,
               (text, tip, now))
-    # (the tooltip halves of the next two checks are from test_the_message_of_twelve_devices, the test audit of
-    # 2026-11-25: only the message is short; a tooltip that also cut the not-connected or the no-APO group to 3 names
-    # was caught by that test alone)
+    # (the tooltip halves of the next two checks: only the message is short; a tooltip that also cut the
+    # not-connected or the no-APO group to 3 names fails them)
     away, away_tip, _ = _message_for(eq_screen, tmp_path, monkeypatch, _devices(n, D.UNPLUGGED))
     check(f"update a profile: {n} devices that are not connected: up to 3 names and the count; the tooltip all",
           away == f"Updated “Daily”. {names} {verb} the new EQ when you connect {'it' if n == 1 else 'them'}"
@@ -834,8 +833,7 @@ def test_the_message_gives_three_names_and_the_count(eq_screen, result, tmp_path
     later, later_tip, _ = _message_for(eq_screen, tmp_path, monkeypatch, _devices(n), unused=True)
     check(f"update a profile: {n} devices, Equalizer APO without the app: up to 3 names and the count",
           later == f"Updated “Daily”. {apo} {names} {verb} the new EQ after that.", later)
-    # (from test_apo_without_the_app_is_said, the test audit of 2026-11-25: the tooltip of the row also says it; that
-    # test made the same message with Headset and Speakers)
+    # (the tooltip of the row also says it)
     if n in APO_WITHOUT_THE_APP:
         check(APO_WITHOUT_THE_APP[n],
               later == f"Updated “Daily”. {apo} {names} {verb} the new EQ after that."
@@ -844,7 +842,7 @@ def test_the_message_gives_three_names_and_the_count(eq_screen, result, tmp_path
 
 
 def test_the_menu_and_the_message_have_their_own_limit(check):
-    # (2026-11-12: one limit for the two hid the second of two devices in the message; the menu must stay narrow)
+    # (one limit for the two hid the second of two devices in the message; the menu must stay narrow)
     from ui.eq_page_parts import MESSAGE_NAMES, NAMES_SHOWN, first_names, on_words
     names = [f"Dev {k}" for k in range(1, 13)]
     check("update a profile: the menu's on words give one name and the count; the message's limit is 3 names",
@@ -856,7 +854,7 @@ def test_the_menu_and_the_message_have_their_own_limit(check):
 
 
 def test_config_is_read_one_time_for_a_menu(eq_screen, result, tmp_path, check, monkeypatch):
-    # (2026-11-11: includes_studio() read Equalizer APO's config.txt one time for each Update row when the menu filled)
+    # (includes_studio() read Equalizer APO's config.txt one time for each Update row when the menu filled)
     page, sw = eq_screen.page, eq_screen.sw
     eps = _devices(12)
     _two_devices(sw, monkeypatch, *eps)
@@ -880,7 +878,7 @@ def test_config_is_read_one_time_for_a_menu(eq_screen, result, tmp_path, check, 
 
 @pytest.mark.parametrize("letter", ["W", "i"])
 def test_long_device_names_are_cut_in_their_rows(eq_screen, result, tmp_path, check, monkeypatch, letter):
-    # (2026-11-11: only the Update rows were cut; a device name of 65 characters made the menu 760 px, W x 200 3,023 px.
+    # (only the Update rows were cut; a device name of 65 characters made the menu 760 px, W x 200 3,023 px.
     # "W" x 80 is wider than the room and is cut; "i" x 80 fits it and stays whole)
     from ui.eq_page_parts import UPDATE_ROOM
     page, sw = eq_screen.page, eq_screen.sw
@@ -928,7 +926,7 @@ def _uses(sw, key):
 
 
 def test_the_message_is_true_after_the_compare(eq_screen, result, tmp_path, check):
-    # (2026-11-12: with its EQ off to compare, the device uses the new EQ when its EQ is on again)
+    # (with its EQ off to compare, the device uses the new EQ when its EQ is on again)
     page, sw, said = eq_screen.page, eq_screen.sw, eq_screen.said
     ids = _profiles(sw, str(tmp_path), ("Daily", {KEY: "on"}))
     try:

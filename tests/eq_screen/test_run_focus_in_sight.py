@@ -1,11 +1,11 @@
-"""Make an EQ's page when a run is done, in a window of a usual laptop's height (ui\\eq_page_result.py's _follow_result;
-2026-11-15, found by the verifier of the Calculate fault). The result card is scrolled into sight (UI-RULES 30), and
+"""Make an EQ's page when a run is done, in a window of a usual laptop's height (ui\\eq_page_result.py's
+_follow_result). The result card is scrolled into sight (UI-RULES 30), and
 the focus goes back to Calculate. A card taller than the view was centered: Calculate, with the focus, and the card's
 top were out of sight (a view of 768 px: Calculate at -71 px; 650 px: -130 px, the card's top at -36 px, measured).
 Now the page goes down as far as the card needs, but never past the card's top or past the control with the focus,
-when that control is in sight. Round 3 (2026-11-15): the page's last layout before the scroll, the room above a card
+when that control is in sight. Also: the page's last layout before the scroll, the room above a card
 higher than the view, a card all in sight that keeps the page where it is, and By hand's Start, which follows the same
-rule, as Manual's Add filter does (2026-11-25), at each click. One page for the file (the eq_screen fixture)."""
+rule, as Manual's Add filter does, at each click. One page for the file (the eq_screen fixture)."""
 from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
@@ -67,7 +67,7 @@ def test_a_run_done_keeps_the_focus_and_the_cards_top_in_sight(eq_screen, check)
     _quick(page)
     seen, moved = {}, {}
     try:
-        # (the card of 5 filters is 922 px high since 2026-12-04, the sliders only: all of it fits in the view of a
+        # (the card of 5 filters is 922 px high, the sliders only: all of it fits in the view of a
         # window 1100 px high, not in one of 900 px)
         for size in ((1000, 1100), (1000, 900), (1000, 768), (1000, 650)):
             d = _run_at(eq_screen, size)
@@ -81,7 +81,7 @@ def test_a_run_done_keeps_the_focus_and_the_cards_top_in_sight(eq_screen, check)
     check("eq page: a run done, the result card is scrolled into sight with its top, and Calculate, with the focus, "
           "stays in sight, in windows of 1100, 900, 768 and 650 px (the card was centered, Calculate out of sight)",
           all(all(v.values()) for v in seen.values()), seen)
-    # (2026-11-15, round 3: the page scrolled before Qt's last layout for the new result. After the scroll, the graph
+    # (the page scrolled before Qt's last layout for the new result. After the scroll, the graph
     # above Calculate grew 19 px at the first run of a page, and the card moved 10 px up at each run)
     check("eq page: Calculate and the result card stay where the page scrolled them to for the result (the page's "
           "last layout moved them after the scroll: Calculate 10 px to 29 px, the card 10 px up)",
@@ -105,10 +105,10 @@ def test_a_focus_out_of_sight_does_not_keep_the_card_away(eq_screen, check):
           "the result card comes into sight from its top all the same, and the page does not go to that control",
           d["done"] and d["focus"] is find and not d["focus in sight"] and d["card top in sight"],
           {k: v for k, v in d.items() if k != "focus"})
-    # (2026-11-15, round 3: the verifier's mutation D3, the card's top at the view's top edge, no test found it.
-    # 2026-11-24: this check read the card's top in the view of 768 px, where the card was 704 px high: not higher
+    # (the card's top at the view's top edge, a fault no other test finds.
+    # In the view of 768 px, where the card was 704 px high: not higher
     # than the view, but too high for 40 px of room above and below it (704 + 80 > 768), so its top was at 40 px. The
-    # line under the card's numbers then went from two lines of text to one: the card 685 px, 685 + 80 < 768, all of
+    # line under the card's numbers then became one line of text, not two: the card 685 px, 685 + 80 < 768, all of
     # it in sight with 40 px under its end and 43 px above its top, as _follow_result intends. So the view of 650 px
     # here, with a check that the card is higher than it: the text of the card can change its height, and the check
     # keeps its meaning)
@@ -125,9 +125,9 @@ def test_a_focus_out_of_sight_does_not_keep_the_card_away(eq_screen, check):
 
 
 def test_a_card_in_sight_keeps_the_page_where_it_is(eq_screen, check):
-    # (2026-11-15, round 3: the verifier's mutation D4 took the page up to the card's end also when all the card was
-    # in sight: 192 px in a window of 1100 px. No test found it. A result first, so that the card is there. A window
-    # of 1300 px since 2026-12-04: the card of the sliders, 922 px, under Calculate did not fit in one of 1100 px)
+    # (a fault that took the page up to the card's end also when all the card was
+    # in sight: 192 px in a window of 1100 px. A result first, so that the card is there. A window
+    # of 1300 px: the card of the sliders, 922 px, under Calculate does not fit in one of 1100 px)
     page = eq_screen.page
     _quick(page)
     area = page.page_area
@@ -157,7 +157,7 @@ def _pasted(n):
 
 
 def test_by_hand_keeps_start_and_the_cards_top_in_sight(eq_screen, check):
-    # (2026-11-15, round 3: By hand's Start centered a card higher than the view, as Calculate did, measured with 5
+    # (By hand's Start centered a card higher than the view, as Calculate did, measured with 5
     # to 16 filters: Start, with the focus, at -57 px in a view of 768 px and at -116 px in 650 px, the card's top at
     # -22 px in 650 px. Now the rule of a run done: the card from its top, Start kept in sight)
     page = eq_screen.page
@@ -196,7 +196,7 @@ def test_by_hand_keeps_start_and_the_cards_top_in_sight(eq_screen, check):
 
 
 def test_add_filter_keeps_itself_and_the_cards_top_in_sight(eq_screen, check):
-    # (2026-11-25: Manual's Add filter, clicked again and again, as its first click starts a manual EQ the way Start
+    # (Manual's Add filter, clicked again and again, as its first click starts a manual EQ the way Start
     # does; each later click scrolls the same way, so the new rows come into sight as far as the button allows)
     page = eq_screen.page
     area = page.page_area

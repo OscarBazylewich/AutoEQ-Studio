@@ -68,7 +68,7 @@ def _smooth(points):
     return fn
 
 
-# A made-up IEM with the forms of a real screen copy of the website (2026-11-11): the two channels 1 to 2 dB apart
+# A made-up IEM with the forms of a real screen copy of the website: the two channels 1 to 2 dB apart
 # below 8 kHz; from 8 to 16 kHz steep, narrow peaks and dips, the channels 5 to 13 dB apart for short parts and across
 # each other; the right channel (the lighter one) falls out of the grid at the bottom (below 40 dB) at about 18.7 kHz,
 # the left one at about 19.8 kHz. For website_graph(chan_fns=STEEP_END, clip_db=True).
@@ -342,8 +342,8 @@ def _relative_target(f):
 
 
 def target_graph(plot_w=1200, **kw):
-    """website_graph with the look of a website's graph of a target alone (measured on a real picture of
-    2026-11-12, kept only as scratch data): a dB axis of -20 to 20 dB (labels 20 to -20), no measurement, a dashed
+    """website_graph with the look of a website's graph of a target alone (measured on a real picture, kept only
+    as scratch data): a dB axis of -20 to 20 dB (labels 20 to -20), no measurement, a dashed
     gray target line (#9ca29a, 2.3 units wide: 7 px at a grid of 2310 px; dashes of 6 and gaps of 3 units), the
     soft dB bands, the gray watermark in the line's gray, the pale blue logo and the gray text at the top right, and
     the gray-green name of the target. kw: more website_graph options (they win)."""

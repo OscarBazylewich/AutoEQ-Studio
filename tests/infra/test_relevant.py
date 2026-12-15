@@ -484,7 +484,7 @@ def test_this_project(check):
 
 
 def test_this_project_expected_choices(check):
-    # The rows the consolidation checked once: kept here, so a later change that makes a helper
+    # Rows checked once by hand: kept here, so a later change that makes a helper
     # every test loads reach the EQ part (or the switcher) shows at once, instead of every change quietly choosing
     # nearly every test
     project = relevant_tests.Project(paths.PROJECT)

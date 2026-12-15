@@ -7,7 +7,7 @@ from helpers import paths
 
 
 def test_readme_words_of_update_and_the_filters(check):
-    # (2026-11-12: the message after Update names a maximum of 3 devices for each group; a device with its EQ off to
+    # (the message after Update names a maximum of 3 devices for each group; a device with its EQ off to
     # compare uses a change only after that)
     with open(os.path.join(paths.PROJECT, "README.txt"), encoding="utf-8") as fh:
         text = " ".join(fh.read().split())
@@ -17,21 +17,21 @@ def test_readme_words_of_update_and_the_filters(check):
           and "If Equalizer APO uses AutoEQ Studio, all other connected devices with Equalizer APO use the change "
           "immediately." in text and "A device with its EQ off to compare uses the change when its EQ is on again."
           in text
-          # (2026-11-12: the condition comes first)
+          # (the condition comes first)
           and "or with its EQ off to compare, uses the change after that" not in text, text[:0])
 
 
 def test_readme_words_of_a_graph_from_a_website(check):
-    # (2026-11-12: a window of the website in front of the graph (at the first visit) gave a picture with no graph,
+    # (a window of the website in front of the graph (at the first visit) gave a picture with no graph,
     # and a curve that goes out of the grid near an end of the frequency axis is traced only to a frequency before
     # that end: the measurement does not include that part, and 3 Save's text gives the values)
     with open(os.path.join(paths.PROJECT, "README.txt"), encoding="utf-8") as fh:
         raw = fh.read()
     text = " ".join(raw.split())
-    # (2026-11-25, the owner: steps 1 and 2 have the words of the wait window's two steps, ui\picture_wait.py)
+    # (the user decided: steps 1 and 2 have the words of the wait window's two steps, ui\picture_wait.py)
     check("readme: steps 1 and 2 of a graph from a website have the words of the wait window, and step 3 tells "
           "that the measurement does not include the part out of the grid",
-          # (2026-11-12: then what to do when the graph does not show the entry: the share link of an entry is not
+          # (then what to do when the graph does not show the entry: the share link of an entry is not
           # verified on each website)
           "1. Maximize your browser for better accuracy, and close any popups over the graph. If this entry isn't "
           "shown, select it from the site's list. For an entry of a target, show only the target on the graph of the "
@@ -43,7 +43,7 @@ def test_readme_words_of_a_graph_from_a_website(check):
           and "starts or stops at that frequency" not in text
           and not any(w in text for w in ("in front of the graph", "Windows + Shift + S", "list of the website",
                                           "If they agree", "Compare the curve")), text[:0])
-    # (2026-11-13: the tracer of a target from a website traces the target line when the graph shows only the target.
+    # (the tracer of a target from a website traces the target line when the graph shows only the target.
     # The instruction to show only the target is in step 1, before the picture; step 4 tells Add as target one time)
     check("readme: step 1 tells to show only the target for an entry of a target, and step 4 tells Add as target "
           "for an entry of a target or from Find a target, one time",
@@ -57,7 +57,7 @@ def test_readme_words_of_a_graph_from_a_website(check):
 
 
 def test_readme_words_of_remove_for_a_device(check):
-    # (2026-11-12: with Remove on the Devices screen, a device does not stay in the list for all time)
+    # (with Remove on the Devices screen, a device does not stay in the list for all time)
     with open(os.path.join(paths.PROJECT, "README.txt"), encoding="utf-8") as fh:
         text = " ".join(fh.read().split())
     check("readme: a device stays in the list of AutoEQ Studio until you remove it, and Remove removes it from Devices",

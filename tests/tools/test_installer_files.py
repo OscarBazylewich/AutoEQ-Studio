@@ -2,8 +2,7 @@
 files hold none of the user's files and every module of the app, and the program loads from that copy (its data
 beside it, your files in Documents\\AutoEQ Studio, a stand-in here); its own Python holds what the app needs (Python,
 its launcher named AutoEQ Studio, Qt's widgets, numpy, SciPy, the sound card's library) and not pip, Qt's QML or the
-tools for working on the app (pytest, Ruff). Moved from selftest.py's zip_checks; until 2026-11-30 these lists also
-made zips of the program (make_share_zip.py)."""
+tools for working on the app (pytest, Ruff)."""
 import os
 import shutil
 
@@ -61,7 +60,6 @@ def test_program_files(qapp, tmp_path, check):
     run = subproc.run_python("import sys; sys.path.insert(0, sys.argv[1]); import ui.app, eq.service, "
                              "eq.paths as p; print(p.ROOT); print(p.STUDIO_DATA)", app, env=env, timeout=120)
     where = [_norm(line) for line in run.stdout.strip().splitlines()[-2:]]
-    # was selftest.py:1008
     check("installer's program files: app, first-start and samples only, none of the user's files, every module of "
           "the app; it loads from a copy of them, its data beside it and your files in Documents\\AutoEQ Studio",
           parts == ["app", "first-start", "samples"] and not user and not missing and run.returncode == 0
@@ -76,7 +74,6 @@ def test_the_installers_own_python(qapp, check):
     mi = project.import_tool("make_installer")
     rt = [a for a, _ in mi.runtime_entries()]
     has = lambda end: any(a.endswith(end) for a in rt)
-    # was selftest.py:1017
     check("installer's Python: all of it under runtime (python, pythonw, the named launcher, Qt's widgets, numpy, "
           "SciPy, the sound card's library) without pip or Qt's QML",
           all(a.startswith("runtime/") for a in rt)
@@ -84,7 +81,7 @@ def test_the_installers_own_python(qapp, check):
                                    "/PySide6/QtWidgets.pyd", "/numpy/__init__.py", "/scipy/__init__.py",
                                    "libportaudio64bit.dll"))
           and not any("/site-packages/pip/" in a or "/PySide6/qml/" in a for a in rt), len(rt))
-    # (the consolidation, 2026-10-22: pytest is installed in .venv for the tests now; the runtime leaves it out,
+    # (pytest is installed in .venv for the tests; the runtime leaves it out,
     # with everything else only working on the app needs: make_installer.development_files)
     dev = sorted({top for top in (a.split("/site-packages/", 1)[1].split("/", 1)[0] for a in rt
                                   if "/site-packages/" in a) if _development(top)})

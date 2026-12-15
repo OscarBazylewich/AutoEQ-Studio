@@ -1,8 +1,8 @@
 """The stray watch (helpers\\qt.py's StrayWatch, installed by qt.app()) with the stray_check fixture
 (helpers\\fixtures_core.py), on an inner pytest run: a control shown as a window of its own fails the test in which it
-showed, naming it; a control inside a dialog does not; a test marked allow_strays passes with a note. The test audit
-of 2026-11-25 found that no test showed a stray on purpose: test_opening.py's last test could only see that the watch
-was there, so a watch that recorded nothing would have passed every test."""
+showed, naming it; a control inside a dialog does not; a test marked allow_strays passes with a note. The only test
+that shows a stray on purpose: test_opening.py's last test can only see that the watch is there, so without this a
+watch that recorded nothing would pass every test."""
 from helpers import inner, qt
 
 pytest_plugins = ["pytester"]

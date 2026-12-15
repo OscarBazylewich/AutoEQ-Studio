@@ -1,15 +1,15 @@
 """Settings (the window's settings screen, ui\\window.py; ui\\settings_screen.py once the window is split): restoring
-a backup (moved from selftest.py's qt_checks), and its look in Windows 11's (the restyle, 2026-10-23): it scrolls in a
+a backup, and its look in Windows 11's: it scrolls in a
 small window instead of squeezing its boxes and buttons, and a problem with the hotkey is said as a warning. The APO
-card's Add and Remove buttons keep the focus and the screen in place (2026-11-13: last in the file).
+card's Add and Remove buttons keep the focus and the screen in place (last in the file).
 
-(review 2) Restore: nothing is saved between putting the backup back and the restart (Listen's and the tracer's save
+Restore: nothing is saved between putting the backup back and the restart (Listen's and the tracer's save
 on quit wrote the old settings over it); the devices' poll stops. The dialogs and the backup's files are stand-ins.
 """
 from helpers import session, subproc
 
 # (after tests\ui\conftest.py's THEMED_WINDOW: Settings in the window at its smallest, the banner showing. Settings
-# shows no banner for "isn't loading AutoEQ Studio" since the control audit (2026-11-27, 1-2): APO's config folder
+# shows no banner for "isn't loading AutoEQ Studio": APO's config folder
 # stood in as one that cannot be written, a banner that Settings keeps)
 SMALL = r'''
 from PySide6.QtWidgets import QAbstractButton, QKeySequenceEdit, QLineEdit, QScrollArea
@@ -55,8 +55,8 @@ def test_a_hotkey_problem_said_as_a_warning(devices_window, check):
         del w.app.hotkey_problem  # (the stand-in app's own: none)
         w.win.render_settings()
     back = w.win.hotkey_note.isHidden()
-    # (the UI audit, 2026-11-08: under its box only a problem. The text survey, 2026-11-24: the ⓘ after the labels of
-    # the two hotkeys went; the boxes' tooltips, their Help lines, give the facts)
+    # (under its box only a problem. No ⓘ after the labels of
+    # the two hotkeys; the boxes' tooltips, their Help lines, give the facts)
     from ui import help_window
     from ui.bubble import InfoMark
     marks = w.win.pages["settings"].findChildren(InfoMark)
@@ -68,7 +68,7 @@ def test_a_hotkey_problem_said_as_a_warning(devices_window, check):
 
 
 def test_change_has_the_help_line_of_your_files(devices_window, check):
-    # (the text survey, 2026-11-24: Change… lost its own tooltip; it has the Help line of Your files, as Open the
+    # (Change… has no tooltip of its own; it has the Help line of Your files, as Open the
     # folder has)
     from ui import help_window
     w = devices_window
@@ -100,13 +100,12 @@ def test_after_a_restore_nothing_is_saved_before_the_restart(devices_window, che
         sw.read_only = False
         stub.timer.stop()
         del stub.timer, stub.restart  # (the stand-in app as it was)
-    # was selftest.py:625
     check("window: after a restore nothing is saved over it before the restart (settings read-only, the poll stopped)",
           seen == [(True, False)], seen)
 
 
 def test_backup_messages_say_one_file_and_one_profile(devices_window, check, monkeypatch):
-    # (2026-11-24, the text survey's older faults: the owner typed "{n} files ({n} profiles)", the words for more
+    # (the user typed "{n} files ({n} profiles)", the words for more
     # than one; a count of 1 said "1 files" and "1 profiles")
     import backup
     from PySide6.QtCore import QTimer
@@ -148,7 +147,7 @@ def test_backup_messages_say_one_file_and_one_profile(devices_window, check, mon
 
 
 def test_a_restore_names_equalizer_apo_only_for_its_own_files(devices_window, check, monkeypatch):
-    # (the wording audit, 2026-11-30: a file that is in no folder of the app, left out of the restore, was said to be
+    # (a file that is in no folder of the app, left out of the restore, was said to be
     # a profile's EQ file left out because Equalizer APO isn't installed)
     import backup
     from PySide6.QtCore import QTimer
@@ -179,7 +178,7 @@ def test_a_restore_names_equalizer_apo_only_for_its_own_files(devices_window, ch
 
 
 def test_a_hotkey_box_keeps_the_key_while_you_type(devices_window, monkeypatch, check):
-    # (the review of 2026-11-10: Qt empties the box at the first key press of a new hotkey, and that empty value was
+    # (Qt empties the box at the first key press of a new hotkey, and that empty value was
     # said as "no hotkey": the app saved it and took the hotkey off, so a key that Windows then refused could not put
     # the old key back)
     import types
@@ -239,7 +238,7 @@ def test_a_hotkey_box_keeps_the_key_while_you_type(devices_window, monkeypatch, 
 # ---------------------------------------------------------------- the APO card's buttons and the focus
 # ("Add AutoEQ Studio to APO…" and "Remove AutoEQ Studio from APO…" take the place of each other. A click gives the
 # button the focus; hidden with it, the button gave the focus to the next control in the window's order (Your files'
-# Open the folder) and the screen scrolled to it: 63 px, measured 2026-11-13, as Calculate took Make an EQ to its top.
+# Open the folder) and the screen scrolled to it: 63 px, measured, as Calculate took Make an EQ to its top.
 # Now the button that comes takes the focus. The screen stays where it is, or moves only as far as that button needs
 # to stay in sight: the banner over the screens shows or goes with the change, and takes or gives room (46 px
 # unthemed, 71 px in the app's theme). These tests use set_up_window, and so come last in the file)
@@ -365,9 +364,9 @@ print(json.dumps({"Remove in sight with the focus": there, "banner before": bann
 
 
 def test_remove_from_apo_keeps_add_in_sight_in_the_theme(themed_window, check, fake_apo, tmp_path):
-    # (2026-11-15, the verifier: in the app's theme the banner that comes takes 71 px, and the button with the focus
+    # (in the app's theme the banner that comes takes 71 px, and the button with the focus
     # went under the screen's bottom when the screen kept its place: the screen moves as far as that button needs.
-    # Since the control audit (2026-11-27, 1-2) no banner comes on Settings for "isn't loading AutoEQ Studio": the
+    # No banner comes on Settings for "isn't loading AutoEQ Studio": the
     # screen keeps all its room, and Add is in sight with the focus)
     out = subproc.run_python(themed_window + REMOVE_THEMED, session.SESSION.app, str(tmp_path))
     d = out.data or {}
@@ -379,7 +378,7 @@ def test_remove_from_apo_keeps_add_in_sight_in_the_theme(themed_window, check, f
 
 
 def test_no_banner_on_settings_for_what_its_card_says(devices_window, check, monkeypatch):
-    # (the control audit, 2026-11-27, 1-2: with Equalizer APO not loading AutoEQ Studio, Settings showed "Add
+    # (with Equalizer APO not loading AutoEQ Studio, Settings showed "Add
     # AutoEQ Studio to APO…" twice, in the banner and in its Equalizer APO card, which says "Not connected to Equalizer
     # APO". The banner stays on the other screens, and on Settings for a config folder that cannot be written: the
     # card has no word of that)

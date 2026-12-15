@@ -1,6 +1,6 @@
 """The tracer comes to the front when a picture comes or the user opens it (ui\\eq_page_files.py's open_trace): a
 minimized tracer is not minimized after Trace a graph image…, a picture pasted on the Make an EQ page and a picture
-from a website, and a maximized tracer comes back maximized. (2026-11-11, a trial on the real desktop: the minimized
+from a website, and a maximized tracer comes back maximized. (Seen on the real desktop: the minimized
 tracer stayed minimized when a new picture from a website came.)"""
 from PySide6.QtCore import Qt
 

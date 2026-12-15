@@ -1,5 +1,5 @@
 """The messages of Your files (ui\\your_files.py): "file" or "files" and "was" or "were" chosen by the count, and
-"(2), (3) …" when a renamed copy got (3) or more (the user, 2026-11-25; before, "file(s)" and "were renamed with (2)"
+"(2), (3) …" when a renamed copy got (3) or more (the user decided this; not "file(s)" and "were renamed with (2)"
 for any count). The folders and the moves are stood in: no file of yours is read or moved."""
 from PySide6.QtWidgets import QMessageBox
 

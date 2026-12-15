@@ -1,7 +1,6 @@
 """Make an EQ's Settings, one row with four sections (ui\\eq_settings.py over ui\\forms.py), on a page opened with a
 saved Website AutoEQ method (out in 1.7.16: it loads as Best fit): the sections it shows, no tick box's words cut, the
-tick boxes' names and words. A page of its own (the eq_screen fixture's opens with Best fit), offline. Until
-2026-12-06 the sections after the first were More settings, a second row with a tab for each."""
+tick boxes' names and words. A page of its own (the eq_screen fixture's opens with Best fit), offline."""
 import pytest
 
 from helpers import eqpage, qt
@@ -41,7 +40,7 @@ def test_settings_shows_its_four_sections(one_set, check):
           "sections one under the other (Fit, Limits, Saved files, Computer), with no tabs",
           page.S["mode"] == "best_fit" and heads == ["Fit", "Limits", "Saved files", "Computer"]
           and order == sorted(order) and len(set(order)) == 4 and tabs == [], (page.S["mode"], heads, order, tabs))
-    # (the convolution file's words were cut at every width, 2026-11-10)
+    # (the convolution file's words were cut at every width)
     check("settings: no tick box's words are cut", not cut, cut)
 
 
@@ -55,9 +54,9 @@ def test_tick_boxes_say_their_words(one_set, check):
                 iface = QAccessible.queryAccessibleInterface(f.box)
                 names[path] = (iface.text(QAccessible.Name) if iface is not None else "", f.box.text())
     wrong = {p: n for p, n in names.items() if n[0] != n[1] or not n[0]}
-    # (2026-11-10: a setting's path, as "export.apo", was what a screen reader said)
+    # (a setting's path, as "export.apo", was what a screen reader said)
     check("settings: a screen reader says each tick box's own words (never a setting's path or its tooltip)",
-          # (9: History's tick box went to the History window, 2026-11-27; "An HTML report" went, 2026-12-03; the
-          # tick box of Start from your filters went, 2026-12-04)
+          # (9: History's tick box is in the History window; no "An HTML report" and no tick box of Start from your
+          # filters)
           len(names) >= 9 and not wrong, wrong or len(names))
 

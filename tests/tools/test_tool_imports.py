@@ -1,4 +1,4 @@
-"""The two tools no other test loads (added after the tests' verification, V2, 2026-10-22): app\\tools\\edge_probe.py
+"""The two tools no other test loads: app\\tools\\edge_probe.py
 (odd files and requests tried on a copy of the app) and download_all.py (every database's curves, for offline use).
 Neither is run here (one takes minutes, the other downloads): each is imported, through helpers.paths.import_tool, so
 an import that breaks shows at once, and what each loads only when it runs is looked for: the app modules it imports

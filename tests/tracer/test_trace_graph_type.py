@@ -1,7 +1,6 @@
-"""3 Save of the tracer (ui\\trace_window.py): "The graph shows" is one question with 4 types of graph (the user,
-2026-11-16; before, the list had "Frequency response (not compensated)" and "Difference from <target>", and the type
-"a target line" was one of two add buttons; the fourth type, "A target line as the difference from a target", is
-that list's "Difference from <target>" with Add as target). The 4 choices in their order; "Target of the graph", in
+"""3 Save of the tracer (ui\\trace_window.py): "The graph shows" is one question with 4 types of graph (the user
+decided this; the fourth type, "A target line as the difference from a target", was "Difference from <target>" with
+Add as target). The 4 choices in their order; "Target of the graph", in
 sight only for the 2 types with a difference from a target; the one add button, whose name follows the list; the
 gray line under it; the files that each type sends to the app and that Save .txt… writes; a difference with no
 target; the selection that the app makes (an entry from Find a target, a target line alone, a measurement from a
@@ -85,10 +84,9 @@ def _tab_order(tw):
     """The names, for a screen reader, of the controls of 3 Save that Tab reaches, in the order of Tab. Measured with
     real Tab keys from the picture, until the focus comes to a control again (as test_trace_tab_keys.py's
     _tab_stops). Not with a Python call of nextInFocusChain: PySide6 6.11.2 then records the returned control as a
-    child of the control asked (AGENTS.md; such records were a cause of an access violation in the tests,
-    2026-11-15). Tab also goes to the side's scroll area one time, and to Open image…, Remove image and Guide: they
-    are not in the card of 3 Save. At the end the picture has the focus again, so the pictures of the card show no
-    control with the focus."""
+    child of the control asked (AGENTS.md; such records were a cause of an access violation in the tests). Tab also goes
+    to the side's scroll area one time, and to Open image…, Remove image and Guide: they are not in the card of 3 Save.
+    At the end the picture has the focus again, so the pictures of the card show no control with the focus."""
     card = tw.pages.currentWidget()
     tw.activateWindow()  # (a key goes to an active window only)
     qt.pump(120)
@@ -215,7 +213,7 @@ def test_four_types_one_add_button(eq_screen, tmp_path, check):
 
 
 def test_each_type_sends_its_files(eq_screen, monkeypatch, tmp_path, check):
-    """The files of each type are those of trace_core's outputs (not changed, 2026-11-16): the measurement curves as
+    """The files of each type are those of trace_core's outputs: the measurement curves as
     they are, the measurement curves with the target added, the selected curve as a target, or the selected curve
     with the target added as a target. Save .txt… writes the files of the measurement curves."""
     page, tw = _sample(eq_screen, 2)
@@ -422,8 +420,7 @@ def test_the_app_selects_the_type(eq_screen, monkeypatch, check):
     read(dict(ENTRY, **{"as": "target"}))
     tw.remove_image()
     seen["Remove image after Find a target"] = state()
-    # (from test_trace_save_row.py's test_accent_button_is_the_main_action, merged here by the test audit of
-    # 2026-11-25: the row of 3 Save with its accent after the app's "A target line", and an entry with no "as". The
+    # (the row of 3 Save with its accent after the app's "A target line", and an entry with no "as". The
     # app's own entries always have an "as" (eq_page_files.py), so only this test reads the default of select_shows)
     rows = {"Remove image after it": save_row(tw)}
     read(dict(ENTRY, **{"as": "target"}))
@@ -620,7 +617,7 @@ def test_guide_shows_the_list(eq_screen, check):
 
 def test_save_txt_of_a_target_line_alone(eq_screen, monkeypatch, tmp_path, check):
     """Save .txt… for a picture with only a target line (the read's one curve is the target line, marked): the box
-    said "Trace a curve first.", and no file was made (2026-11-16)."""
+    said "Trace a curve first.", and no file was made."""
     from ui import trace_core
     page = eq_screen.page
     page.open_trace()
@@ -653,8 +650,8 @@ def test_targets_that_change_while_the_tracer_is_open(eq_screen, monkeypatch, ch
     """"Target of the graph" follows the targets of the app while the tracer is open: a target that comes (Add as
     target in the tracer, Add… on Make an EQ) and a target that goes (Find…'s Delete…). The tracer read the targets
     only when it opened or got a picture: with no target in the app, the list stayed off with "No target in the
-    app", and the gray line and the box of the add button told to add a target first, after the user did that
-    (2026-11-16). The same targets shown again change nothing in an open list."""
+    app", and the gray line and the box of the add button told to add a target first, after the user did that.
+    The same targets shown again change nothing in an open list."""
     page = eq_screen.page
     had, active = list(page.inputs["targets"]), page.S["files"].get("active_target")
 
@@ -740,7 +737,7 @@ def test_targets_that_change_while_the_tracer_is_open(eq_screen, monkeypatch, ch
 
 
 def test_select_target_is_the_placeholder(eq_screen, monkeypatch, check):
-    """The control audit of 2026-11-27 (2-3): "Select target…" was the first row of "Target of the graph", a row with
+    """"Select target…" was the first row of "Target of the graph", a row with
     no target. It is now the list's gray placeholder while no target is selected; the list has only targets. The way
     back to no target: a picture from a website (select_shows) selects none again; a type with no difference hides
     the list and adds no target."""

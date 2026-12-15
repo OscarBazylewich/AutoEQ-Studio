@@ -1,10 +1,10 @@
-"""Make an EQ's By hand (ui\\eq_page_result.py, 2026-10-26): an EQ you make yourself, on the result card as a run of its
+"""Make an EQ's By hand (ui\\eq_page_result.py): an EQ you make yourself, on the result card as a run of its
 own: begun empty, from an EQ file (a Room EQ Wizard export here: read as Equalizer APO plays it, what an EQ here can't
-have said in a box), from lines pasted in the card's Filters box (no window of its own since 2026-11-25), from a
+have said in a box), from lines pasted in the card's Filters box (no window of its own), from a
 device's profile (Use on device › Update puts it back; refused for a
 profile with parts it can't show: test_update_a_profile.py) or as a copy of the EQ shown; saved, kept in History and listed in this session's
 runs as any result; with no measurement chosen, the EQ graph still shows it. The card's
-Add filter (An empty EQ, 2026-11-25) begins one with its first filter, adds to the manual EQ shown, and never replaces
+Add filter (An empty EQ) begins one with its first filter, adds to the manual EQ shown, and never replaces
 a calculated EQ that has edits. One page for the file (the eq_screen fixture: a stand-in APO folder and one stand-in
 device)."""
 import os
@@ -115,7 +115,7 @@ def test_pasted_filters_empty_or_unreadable(eq_screen, dialogs, check):
     page.hand_paste_name.clear()
     page.hand_start.click()
     run, _ = page.current()
-    # (the control audit, 2026-11-27, 2-1: a text with no filters was a box that waited for OK; now a bubble at Start,
+    # (a text with no filters was a box that waited for OK; now a bubble at Start,
     # as the empty box's)
     check("by hand: Start with an empty Filters box (spaces only) starts nothing, says to paste first in a bubble at "
           "Start and gives the focus to the box; a text with no filters says so in a bubble at Start (no box), stays "
@@ -127,7 +127,7 @@ def test_pasted_filters_empty_or_unreadable(eq_screen, dialogs, check):
 
 
 def test_no_filters_said_where_you_look(eq_screen, tmp_path, dialogs, check):
-    # (the control audit, 2026-11-27, 2-1: "No filters found" was a box that waited for OK. From Start: a bubble at
+    # ("No filters found" was a box that waited for OK. From Start: a bubble at
     # Start. From Profiles' Edit in Make an EQ, where Start wasn't clicked (and may be out of sight): the window's
     # message, which shows near what you used or at the window's bottom)
     from ui import bubble
@@ -174,7 +174,7 @@ def test_add_filter_in_the_card(eq_screen, check):
           "1 kHz, 0 dB, Q 1); a second click adds one more to the same EQ",
           first[:4] == ("manual", "from scratch", [{"enabled": True, "type": "PK", "freq": 1000, "gain": 0.0, "q": 1.0}], 1)
           and second[:2] == (2, 1), (first, second))
-    # (2026-11-25: the gray line under the title was written only when the EQ was shown, and kept "0 filters")
+    # (the gray line under the title was written only when the EQ was shown, and kept "0 filters")
     check("by hand: the gray line under a manual EQ's title follows its number of filters as they are added (it "
           "kept “0 filters”)", "· 1 filter" in first[4] and "· 2 filters" in second[2], (first[4], second[2]))
 
@@ -228,8 +228,8 @@ def test_from_a_profile_then_update_it(eq_screen, tmp_path, check):
           "name and device kept, still on)",
           "Gain 4.5 dB" in text and p["name"] == "Daily" and rec["active"] == pid
           and any("Updated “Daily”" in t for t in eq_screen.said[-2:]), (text, rec, eq_screen.said[-2:]))
-    # (a profile with a graphic EQ, refused: its check went to test_update_a_profile.py's
-    # test_own_profile_with_items_left_out_stays_protected, which reaches the same rows; the test audit, 2026-11-25)
+    # (a profile with a graphic EQ, refused: its check is test_update_a_profile.py's
+    # test_own_profile_with_items_left_out_stays_protected, which reaches the same rows)
 
 
 def test_a_copy_of_the_eq_shown(eq_screen, check):
@@ -330,7 +330,7 @@ def test_close_goes_back(eq_screen, check):
 
 
 def test_close_on_pasted_filters_offers_undo(eq_screen, check):
-    # (2026-10-27, the code's review: Close on an EQ by hand as it began took it off this session's runs for good,
+    # (Close on an EQ by hand as it began took it off this session's runs for good,
     # pasted filters too; an empty one has nothing to lose, so nothing is said)
     page = eq_screen.page
     page.session_runs = []

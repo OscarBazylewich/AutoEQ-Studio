@@ -61,11 +61,11 @@ def test_quick_run(screen, check):
 
 @pytest.fixture(scope="module")
 def saved_and_used(screen):
-    """The steps of the old order after the run: the result saved (save_result), shown again from History
+    """The steps after the run: the result saved (save_result), shown again from History
     (show_from_history) and used on the stand-in device (use_on_device), so the tracer and close_screen below work on
-    a page that did all of them, as before. Their own tests went in the test audit of 2026-11-25: the screen tests
-    that call the same helpers check what they did (tests/eq_screen/test_save_filters.py, test_history_window.py,
-    test_use_on_device.py), and save_result raises when Save makes no History entry. The saved EQ's History entry."""
+    a page that did all of them. The screen tests that call the same helpers check what they did
+    (tests/eq_screen/test_save_filters.py, test_history_window.py, test_use_on_device.py), and save_result raises when
+    Save makes no History entry. The saved EQ's History entry."""
     entry = eqpage.save_result(screen)
     eqpage.show_from_history(screen, entry)
     eqpage.use_on_device(screen)
@@ -200,7 +200,7 @@ set_items = emptied.append
 
 
 def test_reset_caches_waits_for_a_module_still_being_imported(tmp_path, monkeypatch, check):
-    # (2026-11-24: tests\ui\test_window.py shows Make an EQ, and the app then imports the EQ part in a thread of its
+    # (tests\ui\test_window.py shows Make an EQ, and the app then imports the EQ part in a thread of its
     # own (ui\preload.py). The next file's reset read eq.databases from sys.modules while that thread was still
     # importing it: "partially initialized module 'eq.databases' has no attribute '_state'", for all 16 tests of
     # tests\eq_screen\test_filter_editor.py run after it in one process)

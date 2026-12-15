@@ -1,43 +1,42 @@
-"""F1 on Make an EQ and the tracer (ui\\help_window.py's tags): every control tagged for F1 has a help text. Moved
-from eq_checks.py's guide_checks (lines 2632-2639), on a page opened as the old checks opened it (the eq_screen
-fixture) with the tracer as the old checks had made it by then (trace_checks: the sample graph opened and traced,
-helpers.eqpage.open_traced_sample), the page 1100x900 as there. And (2026-10-23) each tagged button's entry named in
+"""F1 on Make an EQ and the tracer (ui\\help_window.py's tags): every control tagged for F1 has a help text. On a
+page opened by the eq_screen fixture, with the tracer's sample graph opened and traced
+(helpers.eqpage.open_traced_sample), the page 1100x900. And each tagged button's entry named in
 Help as the button reads."""
 import pytest
 
 from helpers import eqpage, qt
 
-# The keys of HELP whose line is empty on purpose: the text survey of 2026-11-24 removed the tooltip of their
+# The keys of HELP whose line is empty on purpose: the user removed the tooltip of their
 # controls (ui\help_texts.py tells the mechanism). This is the one list of them: a key whose tooltip is removed
 # later is added here, and a line that becomes empty by accident fails test_controls_without_a_tooltip.
 NO_TOOLTIP = {"#opt-view", "#target-save", "#make-way", "#by-hand", "#hand-start",
               "#use-device", "#use-update",
-              # (2026-11-25: Manual's Name and Filters boxes; their labels say what they take, the ⓘ the formats)
+              # (Manual's Name and Filters boxes; their labels say what they take, the ⓘ the formats)
               "#hand-paste",
-              # (area 13 of the survey: the row Settings to try, and 10 settings boxes of Make an EQ)
+              # (the row Settings to try, and 10 settings boxes of Make an EQ)
               "sa", "best_fit.filter_counts", "best_fit.freq_range", "best_fit.gain_min", "best_fit.gain_max",
               "best_fit.q_min", "best_fit.q_max", "scoring.pick",
-              # (area 14: the 4 numbers of Your result, Number of filters, 8 file formats, Sample rate and CPU cores)
+              # (the 4 numbers of Your result, Number of filters, 8 file formats, Sample rate and CPU cores)
               "res.error", "res.preamp", "res.maxq", "res.boost", "fcounts",
               "export.apo", "export.graphic", "export.poweramp", "export.uapp", "export.soundsource",
               "export.voicemeeter", "export.rockbox", "export.convolution", "site.sample_rate",
               "performance.cores",
-              # (area 15: Listen's Sound, Tone from … to, Volume, Same level, Blind test (Hide the names then) and
+              # (Listen's Sound, Tone from … to, Volume, Same level, Blind test (Hide the names then) and
               # Your EQs to compare)
               "#snd-src", "#tone-from", "#snd-vol", "#snd-lm", "#snd-blind",
               "snd_list",
-              # (area 22: the source tabs of Find…, Targets and measurements, the Rig, Type and Source lists, Paste
+              # (the source tabs of Find…, Targets and measurements, the Rig, Type and Source lists, Paste
               # the picture, Rig of your target, Folders to search and Online databases)
               "#pk-src", "#pk-anykind", "pk_filters", "#pw-paste", "#cmp-rig", "library.folders", "databases",
-              # (area 26: the tracer's Automatic settings, Top, Bottom, Left, Right, Points per octave, Save
+              # (the tracer's Automatic settings, Top, Bottom, Left, Right, Points per octave, Save
               # from … to and Name)
               "#tr-auto-on", "#tr-d1", "#tr-d2", "#tr-f1", "#tr-f2", "#tr-ppo", "#tr-fmin", "#tr-name",
-              # (area 30: the line about Equalizer APO and Check again, Rename… and Edit in Make an EQ; and the lines
-              # of Remove (a device), which has an own tooltip of the survey that stays)
+              # (the line about Equalizer APO and Check again, Rename… and Edit in Make an EQ; and the lines
+              # of Remove (a device), which has a tooltip of its own that stays)
               "#dev-check", "#dev-rename", "#dev-eq-rename", "#prof-edit", "#dev-remove",
-              # (2026-12-04: the sliders' gain boxes and sliders, which have a tooltip of their own; F1 opens Sliders)
+              # (the sliders' gain boxes and sliders, which have a tooltip of their own; F1 opens Sliders)
               "#sliders",
-              # (2026-11-27: these lines went as bloat; the owner let the survey's choices go)
+              # (these lines were removed as bloat, with the user's consent)
               "slot:target", "slot:measurement", "target_adjust.bass_gain", "target_adjust.bass_freq",
               "target_adjust.bass_q", "target_adjust.halftilt_freq", "target_adjust.ear_gain",
               "target_adjust.ear_freq", "target_adjust.ear_q", "target_adjust.treble_gain",
@@ -58,10 +57,9 @@ def test_every_tagged_control_has_help(eq_screen, check):
     tagged = [w.property("help_key") for root in (page, page.tracer) for w in root.findChildren(QWidget)
               if w.property("help_key")]
     unknown = sorted({k for k in tagged if not help_window.help_key(k)})
-    # was eq_checks.py:2638
     check("help: every control tagged for F1 (Make an EQ, the tracer) has a help text", len(tagged) > 60 and not unknown,
           (len(tagged), unknown))
-    # (2026-11-24: a control gets its tooltip from the line of its key, so a tagged control with a line must show
+    # (a control gets its tooltip from the line of its key, so a tagged control with a line must show
     # words; only the keys of NO_TOOLTIP have none)
     from ui.help_texts import HELP
 
@@ -72,10 +70,10 @@ def test_every_tagged_control_has_help(eq_screen, check):
                      if w.property("help_key") and help_window.help_key(w.property("help_key"))
                      and line(w.property("help_key")) and not w.toolTip()})
     check("help: every tagged control whose Help line has words shows a tooltip", not silent, silent)
-    # (the owner's rule of 2026-11-24: the line a screen reader reads after a control's name is its tooltip. A review
-    # of the text survey found help_window.tag giving the Help line as the description, which stayed when the
+    # (the user's rule: the line a screen reader reads after a control's name is its tooltip. A fault this
+    # caught: help_window.tag gave the Help line as the description, which stayed when the
     # control's own code gave it a different tooltip, and the settings boxes giving the line without their limits)
-    # (a text box with no tooltip: Qt gives its gray placeholder instead, File name's "Auto-generated name", 2026-11-27)
+    # (a text box with no tooltip: Qt gives its gray placeholder instead, File name's "Auto-generated name")
     differ = sorted({(w.property("help_key"), type(w).__name__, w.toolTip(), qt.description(w))
                      for root in (page, page.tracer) for w in root.findChildren(QWidget)
                      if w.property("help_key") and qt.description(w) != w.toolTip()
@@ -86,7 +84,7 @@ def test_every_tagged_control_has_help(eq_screen, check):
 
 
 def test_screen_reader_line_is_the_tooltip(eq_screen, check):
-    # (the owner, 2026-11-24: Adjust…, Close of a manual EQ and the EQ graph had a tooltip of their own
+    # (Adjust…, Close of a manual EQ and the EQ graph had a tooltip of their own
     # and a different line in HELP, which a screen reader got. The line is now the words of the tooltip)
     from PySide6.QtWidgets import QWidget
     from ui import help_window
@@ -108,7 +106,7 @@ def test_screen_reader_line_is_the_tooltip(eq_screen, check):
 
 
 def test_controls_without_a_tooltip(eq_screen, check):
-    # (2026-11-24, the text survey: 9 short lines of Make an EQ removed, then 11 and 22 lines of its settings. Their
+    # (9 short lines of Make an EQ removed, then 11 and 22 lines of its settings. Their
     # keys stay, so F1, the name for a screen reader and the links of the Help entry stay)
     from ui import help_window
     from ui.help_texts import HELP
@@ -128,9 +126,9 @@ def test_controls_without_a_tooltip(eq_screen, check):
           got == {"View": ("", "View", "", "#opt-view"), "Start from": ("", "Start from", "", "#by-hand"),
                   "Start": ("", "Start (Manual)", "", "#hand-start"),
                   "Use on device": ("", "Use on device (Make an EQ)", "", "#use-device")}, got)
-    # (from test_use_on_device_has_its_own_help, the test audit of 2026-11-25: its tag and its empty tooltip are in the
-    # check above, its entry's title and links are only here. 2026-11-11: the button had the tag of one of its menu's
-    # items, so its tooltip and F1 told only one of its functions; since the text survey, 2026-11-24, it has no
+    # (its tag and its empty tooltip are in the
+    # check above, its entry's title and links are only here. The button once had the tag of one of its menu's
+    # items, so its tooltip and F1 told only one of its functions; it has no
     # tooltip and its entry tells all of them)
     btn = page.use_btn
     entry = help_window.entry_for(btn.property("help_key") or "")
@@ -141,7 +139,7 @@ def test_controls_without_a_tooltip(eq_screen, check):
           (btn.property("help_key"), entry, btn.toolTip(), e.get("title"), e.get("see")))
     own = {"Automatic": page.way_btns["auto"], "Manual": page.way_btns["hand"]}
     got = {n: (w.toolTip(), bool(w.accessibleName()), qt.description(w)) for n, w in own.items()}
-    # (2026-11-27: the tabs' own tooltips removed)
+    # (the tabs have no tooltips of their own)
     check("help: the tabs Automatic and Manual show no tooltip and keep their name",
           got["Automatic"] == ("", True, "") and got["Manual"] == ("", True, ""), got)
     adj = page.settings.adjust()
@@ -154,11 +152,11 @@ def test_controls_without_a_tooltip(eq_screen, check):
 
 
 def test_find_which_measurement_history_and_sources_lines(eq_screen, check):
-    # (2026-11-24, the text survey, area 22: the lines of Find…'s filter lists, Rig of your target, Folders to search
+    # (the lines of Find…'s filter lists, Rig of your target, Folders to search
     # and Online databases removed: no tooltip and no line for a screen reader, their name and F1 tag stay. Targets
-    # and measurements keeps the tooltip of its own code; the others show the owner's new words. Known rig: its
-    # tooltip and its line for a screen reader are one text, the Help line (the owner's decision of 2026-11-24: the
-    # screen-reader line of a control is its tooltip; area 16 gave the tooltip other words, area 22's fit the filter))
+    # and measurements keeps the tooltip of its own code; the others show the user's words. Known rig: its
+    # tooltip and its line for a screen reader are one text, the Help line (the user's decision: the
+    # screen-reader line of a control is its tooltip))
     from helpers import qt
     from ui import help_window
     from ui.compare_window import CompareWindow
@@ -196,7 +194,7 @@ def test_find_which_measurement_history_and_sources_lines(eq_screen, check):
             "Source": ("", "", True, "set-pk-filters"),
             "Known rig": ("Hide entries with an unknown, guessed, or mixed rig",
                           "Hide entries with an unknown, guessed, or mixed rig", True, "set-pk-f-sure"),
-            # (2026-11-27: Available to download, Targets and measurements and This measurement only lost their tooltip)
+            # (Available to download, Targets and measurements and This measurement only have no tooltip)
             "Available to download": ("", "", True, "set-pk-f-dl"),
             "Targets and measurements": ("", "", True, "set-pk-anykind"),
             "Model": ("All words must match the measurement name", "All words must match the measurement name", True,
@@ -211,7 +209,7 @@ def test_find_which_measurement_history_and_sources_lines(eq_screen, check):
 
 
 def test_settings_boxes_without_a_help_line(eq_screen, check):
-    # (2026-11-24, the text survey, area 13: the line of 10 settings boxes and of the row Settings to try removed.
+    # (the line of 10 settings boxes and of the row Settings to try removed.
     # A box with limits then shows only its limits, with no empty first line; a list or a text box and each label
     # show no tooltip; a box whose line has words shows the line, then its limits)
     from PySide6.QtCore import Qt
@@ -229,7 +227,7 @@ def test_settings_boxes_without_a_help_line(eq_screen, check):
     got = {p: fields[p].box.toolTip() for p in limits}
     check("help: a settings box whose Help line is removed shows only its limits, on one line",
           all(t.startswith("Allowed: ") and "\n" not in t for t in got.values()), got)
-    # (Layout's box went on 2026-12-05: Your EQ app sets the layout)
+    # (no Layout box: Your EQ app sets the layout)
     got = {p: fields[p].box.toolTip() for p in ("scoring.pick",)}
     check("help: Best result (no limits) shows no tooltip",
           set(got.values()) == {""}, got)
@@ -248,7 +246,7 @@ def test_settings_boxes_without_a_help_line(eq_screen, check):
     check("help: a settings box whose Help line has words shows the line, then its limits",
           [t[0] for t in got.values()] == ["The error is measured only in this range"] * 2
           and all(len(t) == 2 and t[1].startswith("Allowed: ") for t in got.values()), got)
-    # (2026-11-27: the lines of Sliders from … to removed)
+    # (the lines of Sliders from … to removed)
     got = {p: fields[p].box.toolTip() for p in ("best_fit.bands.gain_min", "best_fit.bands.gain_max")}
     check("help: Sliders from … to show only their limits, on one line",
           all(t.startswith("Allowed: ") and "\n" not in t for t in got.values()), got)
@@ -257,7 +255,7 @@ def test_settings_boxes_without_a_help_line(eq_screen, check):
             if w.text() in ("Tilt", "Bass", "Half-tilt", "Ear gain", "Treble", "Air")}
     boxes = {k: adj.form.fields["target_adjust." + k].box.toolTip().split("\n")
              for k in ("tilt", "bass_freq", "bass_q", "ear_q")}
-    # (2026-11-27: the lines of Bass, Ear gain, Treble and of every Hz and Q box removed)
+    # (the lines of Bass, Ear gain, Treble and of every Hz and Q box removed)
     check("help: Adjust the target: the name of a row and its value box show the same line and limits",
           rows["Tilt"] == boxes["tilt"] and rows["Tilt"][0] == "Tilts the full target: − gives more bass, + gives "
           "more treble" and [len(rows[n]) for n in ("Tilt", "Half-tilt", "Air")] == [2] * 3
@@ -269,7 +267,7 @@ def test_settings_boxes_without_a_help_line(eq_screen, check):
 
 
 def test_limits_and_files_boxes_without_a_help_line(eq_screen, check):
-    # (2026-11-24, the text survey, area 14: 22 more lines removed. A number box shows only its limits; a list, a
+    # (22 more lines removed. A number box shows only its limits; a list, a
     # tick box of a file format and Number of filters show no tooltip)
     from ui import help_window
     from ui.help_texts import HELP
@@ -295,7 +293,7 @@ def test_limits_and_files_boxes_without_a_help_line(eq_screen, check):
     got = (combo.toolTip(), combo.accessibleName(), qt.description(combo), combo.property("help_key"))
     check("help: Number of filters shows no tooltip (no line of Help for it)",
           got == ("", "Number of filters", "", "fcounts"), got)
-    # (the lines that the survey changed: on the box with its limits after it, and on a list alone)
+    # (changed lines: on the box with its limits after it, and on a list alone)
     got = {p: fields[p].box.toolTip().split("\n") for p in ("scoring.ear_db",)}
     check("help: a number box whose line the survey changed shows the new line, then its limits",
           [t[0] for t in got.values()] == ["Smaller differences count as the same sound"]
@@ -308,8 +306,8 @@ def test_limits_and_files_boxes_without_a_help_line(eq_screen, check):
 
 
 def test_buttons_named_in_help_as_they_read(eq_screen, check):
-    # (2026-10-23, the restyle's checkers: a button's Help entry was titled with the button's words before the
-    # restyle, a symbol before them; F1 opens that entry, and a screen reader names the button by it)
+    # (a button's Help entry was titled with the button's old words, a symbol before them; F1 opens that entry, and
+    # a screen reader names the button by it)
     from PySide6.QtWidgets import QAbstractButton, QCheckBox, QRadioButton
     from ui import help_text_eq, help_window
     page = eq_screen.page
@@ -325,7 +323,7 @@ def test_buttons_named_in_help_as_they_read(eq_screen, check):
 
 
 def test_handle_tooltip_names_its_menu(check):
-    # (2026-11-10, the review: the graph's handle tooltip still named an On item its menu does not have)
+    # (the graph's handle tooltip still named an On item its menu does not have)
     import os
     import re
     from types import SimpleNamespace
@@ -340,7 +338,7 @@ def test_handle_tooltip_names_its_menu(check):
 
 
 def test_update_words_are_true_for_each_device(check):
-    # (2026-11-11: the short help of Update and the Guide said that the devices that have the profile on use the new
+    # (the short help of Update and the Guide said that the devices that have the profile on use the new
     # EQ, with no condition: untrue for a device that is not connected or has no Equalizer APO)
     import os
 
@@ -348,18 +346,17 @@ def test_update_words_are_true_for_each_device(check):
     from ui.help_texts import HELP
     with open(os.path.join(paths.PROJECT_APP, "ui", "guide_eq.py"), encoding="utf-8") as fh:
         guide = fh.read()
-    # (2026-11-24, the text survey: Update a profile has no short help any more, so no short line can be untrue)
+    # (Update a profile has no short help, so no short line can be untrue)
     short = HELP["#use-update"][0]
     check("help: Update a profile has no short help, and the Guide does not say that all its devices use the new EQ",
           short == "" and "have it on use the new" not in guide, (short,))
-    # (2026-11-12: only the short help was checked; the long help can lose its conditions, and the message rule)
+    # (a check of only the short help would miss the long help losing its conditions, and the message rule)
     from ui.help_text_devices import SETTINGS_DEVICES
     body = next(e["body"] for g in SETTINGS_DEVICES for e in g["items"] if e["key"] == "#use-update")
     text = " ".join(p for p in body if isinstance(p, str))
     items = next(p for p in body if isinstance(p, list))
     late = [s for s in " ".join(items).split(". ") if "immediately" in s]
-    # (each item by the facts that were corrected, not word for word: the owner did not decide these words, the Help
-    # pages are not in the text survey; the test audit, 2026-11-25)
+    # (each item by the facts that were corrected, not word for word: the user did not decide these words)
     facts = (("Equalizer APO does not use AutoEQ Studio", "no device uses the new EQ immediately",
               "Add AutoEQ Studio to APO…"),
              ("EQ off to compare, it does not change", "When its EQ is on again", "the new EQ"),
@@ -376,11 +373,11 @@ def test_update_words_are_true_for_each_device(check):
 
 
 def test_help_names_the_info_mark_of_your_eq_app(eq_screen, check):
-    # (2026-11-12: Help said “the line below” Your EQ app; the words are in the ⓘ after its label, bubble.InfoMark)
+    # (Help said “the line below” Your EQ app; the words are in the ⓘ after its label, bubble.InfoMark)
     from ui import help_window
     from ui.bubble import InfoMark
     note = eq_screen.page.app_note
-    # (the text survey, 2026-11-23: the ⓘ shows the limits of the app only, so Help no longer says that it tells how
+    # (the ⓘ shows the limits of the app only, so Help does not say that it tells how
     # to load the EQ; the question “How do you put the EQ into your app?” lost that sentence)
     entries = [str(e) for e in help_window._by_id().values()]
     words = [w for w in entries if "after the label Your EQ app" in w]
@@ -392,8 +389,8 @@ def test_help_names_the_info_mark_of_your_eq_app(eq_screen, check):
 
 
 def test_every_eq_app_has_its_steps_in_help(eq_screen, check):
-    # (2026-11-24: the steps to load an EQ in each EQ app left the ⓘ after Your EQ app with the text survey; they are
-    # in Help now, in one entry. ui\help_text_apps.py cannot import the EQ part, so its keys, names and platforms
+    # (the steps to load an EQ in each EQ app are not in the ⓘ after Your EQ app; they are
+    # in Help, in one entry. ui\help_text_apps.py cannot import the EQ part, so its keys, names and platforms
     # are compared with eq\eq_apps.py here)
     from eq import eq_apps
     from ui import help_window
@@ -422,7 +419,7 @@ def test_every_eq_app_has_its_steps_in_help(eq_screen, check):
 
 
 def test_help_search_finds_an_eq_app_by_its_name(eq_screen, check):
-    # (2026-11-24: the name of an app typed in Search Help… shows the entry with its steps)
+    # (the name of an app typed in Search Help… shows the entry with its steps)
     from eq import eq_apps
     from ui import help_window
     w = help_window.open_at()
@@ -443,10 +440,10 @@ def test_help_search_finds_an_eq_app_by_its_name(eq_screen, check):
 
 
 def test_listen_without_help_lines(eq_screen, check):
-    # (2026-11-24, the text survey, area 15: the Help lines of 9 controls of Listen removed. A list, a slider, the
+    # (the Help lines of 9 controls of Listen removed. A list, a slider, the
     # two Hz boxes and the title Your EQs to compare show no tooltip; Same level and Blind test (Hide the names then)
-    # keep the tooltip that Listen gives them, which a screen reader reads after their name. 2026-12-04: the ABX test,
-    # Ears, Left and Right went; the other buttons of the blind test reach its entry through the part they're in)
+    # keep the tooltip that Listen gives them, which a screen reader reads after their name. The buttons of the
+    # blind test reach its entry through the part they're in)
     from PySide6.QtWidgets import QLabel
     from ui import help_window
     lis = eq_screen.page.listen
@@ -478,7 +475,7 @@ def test_listen_without_help_lines(eq_screen, check):
 
 
 def test_tracer_help_lines(eq_screen, check):
-    # (2026-11-24, the text survey, area 26: the Help lines of 8 controls of the tracer removed, 6 changed. A value
+    # (the Help lines of 8 controls of the tracer removed, 6 changed. A value
     # box's tooltip was its line, then "Allowed: …" on a second line: with no line it is "Allowed: …" alone, with no
     # empty first line, also after a value is typed)
     from ui import help_window
@@ -518,7 +515,7 @@ def test_tracer_help_lines(eq_screen, check):
     got = {n: (w.toolTip(), qt.description(w)) for n, (w, _line) in words.items()}
     check("help: the 3 changed lines of the tracer that stay are the tooltips of their controls, which a screen reader "
           "reads too", got == {n: (line, line) for n, (_w, line) in words.items()}, got)
-    # (2026-11-27: the lines of Align with grid lines, Dashed or dotted line, The graph shows and Add the target line
+    # (the lines of Align with grid lines, Dashed or dotted line, The graph shows and Add the target line
     # as target… removed; and Add a curve's own tooltip)
     bare = {"Align with grid lines": tw.snap, "Dashed or dotted line": tw.dashed, "The graph shows": tw.shows,
             "Add the target line as target…": tw.save_line, "Add a curve": tw.add_btn}
@@ -530,7 +527,7 @@ def test_tracer_help_lines(eq_screen, check):
 
 
 def test_numbers_of_your_result_without_a_help_line(eq_screen, check):
-    # (2026-11-24, the text survey, area 14: the Help lines of the 4 numbers of Your result removed. Maximum gain and
+    # (the Help lines of the 4 numbers of Your result removed. Maximum gain and
     # Maximum Q show no tooltip; Error and Pre-amp show the tooltip that the page gives them with a result. The last
     # test of this file, because it calculates an EQ on the shared page)
     from ui import help_window

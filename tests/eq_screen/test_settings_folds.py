@@ -2,10 +2,9 @@
 wrong one red and not used, one past a limit moved to it, a value handed back to the automatic settings, a website's
 profile setting its values, the automatic settings off; and the Search line (one search, said with its time).
 
-Moved from eq_checks.py's ui_checks (lines 1491-1527) and search_checks (2303-2321). The first five are one chain, as
-there: they share Best fit's filter counts box (made yours, then handed back) and Scoring's "to" box (left red, then
-shown again), so they run in this order on one page (the eq_screen fixture). Offline throughout: the old checks went
-online here (line 1490), which nothing in them needs."""
+The first five are one chain: they share Best fit's filter counts box (made yours, then handed back) and Scoring's
+"to" box (left red, then shown again), so they run in this order on one page (the eq_screen fixture). Offline
+throughout: nothing in them needs the internet."""
 import json
 
 import pytest
@@ -13,7 +12,7 @@ import pytest
 
 @pytest.fixture(scope="module")
 def fold(eq_screen):
-    """The Settings fold as the old checks had it at line 1493: your EQ app back to Equalizer APO (line 1491), and the
+    """The Settings fold: your EQ app back to Equalizer APO, and the
     fields the chain shares (filled in by its tests)."""
     eq_screen.page.choose_app("apo")
     return {"st": eq_screen.page.settings}
@@ -21,7 +20,7 @@ def fold(eq_screen):
 
 def test_value_of_your_own_and_a_wrong_one(eq_screen, fold, check):
     page, st = eq_screen.page, fold["st"]
-    st.auto_switched(True)  # (the starting settings have them off, as the old part's copy had)
+    st.auto_switched(True)  # (the starting settings have them off)
     page.refresh_auto()
     f = fold["f"] = st.form.fields["best_fit.filter_counts"]
     f.box.setText("4-8")
@@ -30,7 +29,6 @@ def test_value_of_your_own_and_a_wrong_one(eq_screen, fold, check):
     f.box.setText("4-x")
     f._typed()
     wrong = (f.box.property("bad"), page.S["best_fit"]["filter_counts"])
-    # was eq_checks.py:1503
     check("ui: settings: a value of your own is used and marked yours; a wrong one is red and not used",
           yours == ([4, 5, 6, 7, 8], True, "custom ↺") and wrong == (True, [4, 5, 6, 7, 8]), (yours, wrong))
 
@@ -44,7 +42,6 @@ def test_past_a_limit_and_to_below_from(eq_screen, fold, check):
     hi = fold["hi"] = st.form.fields["scoring.band_hz.1"]
     hi.box.setText("10")
     hi._typed()
-    # was eq_checks.py:1512
     check("ui: settings: past a limit it moves to the limit on leaving (said); a “to” below its “from” is red",
           page.S["scoring"]["band_hz"][0] == 20 and any("Adjusted to 20" in s for s in said) and hi.box.property("bad"),
           (page.S["scoring"]["band_hz"], said[-1:]))
@@ -54,7 +51,6 @@ def test_handing_a_value_back(eq_screen, fold, check):
     page, st, f, hi = eq_screen.page, fold["st"], fold["f"], fold["hi"]
     hi.show_value(page.S["scoring"]["band_hz"][1])
     st.make_auto("best_fit.filter_counts")
-    # was eq_checks.py:1517
     check("ui: settings: handing a value back gives it to the automatic settings again (auto tag)",
           "best_fit.filter_counts" not in page.S["auto"]["manual"] and f.tag.text() == "default", page.S["auto"]["manual"])
 
@@ -62,13 +58,12 @@ def test_handing_a_value_back(eq_screen, fold, check):
 def test_automatic_settings_off(eq_screen, fold, check):
     st, f = fold["st"], fold["f"]
     st.auto_switched(False)
-    # was eq_checks.py:1526
     check("ui: settings: with automatic settings off, no tags", not f.tag.isVisible(), f.tag.text())
 
 
 def test_rows_say_the_condition(eq_screen, check, monkeypatch):
-    # (the Settings row says the fit range: until 1.7.14 "automatic" or "manual" came first, the state of the tick
-    # box Automatic settings, which went (the user, 2026-12-03);
+    # (the Settings row says the fit range: in older versions "automatic" or "manual" came first, the state of a tick
+    # box Automatic settings, which the user removed;
     # the column title Value of Adjust… has no tooltip, as the ⓘ after it has those words)
     from PySide6.QtWidgets import QLabel
     page, st = eq_screen.page, eq_screen.page.settings
@@ -104,8 +99,7 @@ def test_one_search(eq_screen, check):
     old = settings.with_auto({"auto": {"level": 100}, "best_fit": {"fight_penalty": 0.004}})
     page.S["auto"] = kept
     page.refresh_auto()
-    # was eq_checks.py:2316
-    # (the UI audit, 2026-11-08: one short line, "36 EQs, 1 to 32 filters · ~20 s"; the whole text in its
+    # (one short line, "36 EQs, 1 to 32 filters · ~20 s"; the whole text in its
     # tooltip)
     check("search: one search, every limit with both fighting-filter penalties, said in one short line with its time "
           "(the whole text in its tooltip); no buttons; an older copy's level dropped and its one penalty not used",
@@ -117,7 +111,7 @@ def test_one_search(eq_screen, check):
 
 
 def test_settings_row_open_and_closed(eq_screen, check):
-    # (the user, 2026-12-03: Revert to defaults in the Settings row, after the title, while Settings is open; the
+    # (the user decided: Revert to defaults in the Settings row, after the title, while Settings is open; the
     # row's fit range only while it is closed, as the Fit range boxes say it when open)
     from helpers import qt
     st = eq_screen.page.settings

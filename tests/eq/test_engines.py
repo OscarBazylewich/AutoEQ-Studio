@@ -3,8 +3,7 @@ a filter's own response against known values (a peak, a low and a high shelf) an
 several widths, Best
 fit on fixed bands and on a device's layout, the number of fits its progress says, the fits
 counted and grown, split filters merged, the starting points, a failed fit stopping the others, the queue's errors, one V8 kept per thread, absurd curves, a shelf's Q,
-and the pick and the ear error. Moved from eq_checks.py's module_checks (and grow_checks and
-review2_maths_checks, which it ran); the known values added after the tests' verification.
+and the pick and the ear error.
 
 The curves are the sample target and device (the sample_curves fixture: those files by name). Best fit's runs on a
 device start a pool of worker processes, as the app's runs do (AUTOEQSTUDIO_MAX_WORKERS caps
@@ -17,18 +16,17 @@ import pytest
 
 from eq import engines, layouts, pipeline, settings
 from helpers import qt
-from helpers.checks import raises  # (eq_checks.py's raises, line 50: the message of a ValueError, or None)
+from helpers.checks import raises
 
 def fit_settings():
-    """Best fit's settings the fits are counted on: 2 filter counts x 2 boosts x 2 Q limits (eq_checks.py lines
-    309-310)."""
+    """Best fit's settings the fits are counted on: 2 filter counts x 2 boosts x 2 Q limits."""
     # (one penalty, as the automatic settings set it for such a run: no setting takes it since 1.7.16)
     return dict(settings.with_auto({"best_fit": {"filter_counts": [4, 6], "gain_max": [6, 9], "q_max": [2, 3]}})
                 ["best_fit"], build="scratch", fight_penalty=[0.01])
 
 
 # ---------------------------------------------------------------- a filter's own response, against known values
-# (added 2026-10-22 after the tests' verification, V2: every other check compares filters with filters, so a mistake
+# (every other check compares filters with filters, so a mistake
 # in the formula itself, engines.biquad, would show only by luck: every filter at half its gain failed one check of
 # 311, about something else. Known values instead: a peaking filter gives exactly its gain at its own frequency, and a
 # shelf its whole gain far on its side, half of it at its own frequency and nothing far on the other side.)
@@ -78,7 +76,7 @@ def cookbook_db(ftype, freqs, f0, gain, q):
 
 
 def test_filter_widths_match_the_textbook(eq_cfg, check):
-    # (added 2026-10-22 after the fix-ups' recheck: the known values above can't see a filter's width, its Q: at a
+    # (the known values above can't see a filter's width, its Q: at a
     # peak's own frequency and at a shelf's middle and far ends every Q gives the same answer, so a filter made twice as
     # wide passed the whole suite. Off the centre the width shows: a filter of the wrong width is off by 1.5 dB or more
     # there, while the app's digital filter stays within 0.02 dB of the textbook's analog curve up to 2 kHz at 48 kHz.)
@@ -101,13 +99,12 @@ def test_fixed_bands(lay, sample_curves, check):
         "freqs": [100, 1000, 5000], "q": 1, "step": 0.5, "gain_min": -6, "gain_max": 6}}})
     fl = pipeline.run_mode("best_fit", cg, curves)["pick"]["filters"]
     want, q = layouts.bands(cg["best_fit"])
-    # was eq_checks.py:239
     check(f"methods: Best fit, fixed bands ({lay}): its bands, only the gains, in 0.5 dB steps within ±6 dB",
           [f["freq"] for f in fl] == want and all(f["q"] == q and f["type"] == "PK" and -6 <= f["gain"] <= 6
                                                   and abs(f["gain"] * 2 - round(f["gain"] * 2)) < 1e-9 for f in fl), fl)
 
 
-# (FxSound: every band count is fitted in a run, with no setting for the counts; the user, 2026-11-24)
+# (FxSound: every band count is fitted in a run, with no setting for the counts; the user decided this)
 FX = settings.with_auto({"mode": "best_fit", "auto": {"enabled": False}, "best_fit": {"layout": "app:fxsound"}})
 
 
@@ -170,7 +167,6 @@ def test_device_layout_kept(sample_curves, check):
         "layout": "app:moondrop_free_dsp", "filter_counts": [4, 12], "gain_max": [6, 9], "q_max": [8], "random_starts": 1,
         "seed_with_site": False, "low_shelf": True, "high_shelf": False}})
     rs = pipeline.run_mode("best_fit", cd, curves)["results"]
-    # was eq_checks.py:246
     check("methods: Best fit, a device layout keeps to it (Moondrop Free DSP: 9 peaking filters, -12..+3 dB, Q 8 of its 10, 40 Hz up)",
           all(len(r["filters"]) <= 9 and all(f["type"] == "PK" and -12 <= f["gain"] <= 3 and f["q"] <= 8 and f["freq"] >= 40
                                               for f in r["filters"]) for r in rs) and max(r["rows"] for r in rs) == 9,
@@ -186,7 +182,6 @@ def test_progress_counts_the_fits(sample_curves, check):
     cm["best_fit"].update(build="scratch", fight_penalty=[0.01])  # (as the automatic settings set it)
     rs = pipeline.run_mode("best_fit", cm, curves, progress=lambda d, t, m="": said.append((t, m)))["results"]
     totals = {t for t, m in said if m.startswith("Calculated EQs") or m.endswith("EQs to calculate")}
-    # was eq_checks.py:262
     check("progress: the number of fits said is the number made", totals == {len(rs)} and len(rs) == 3, (totals, len(rs)))
 
 
@@ -203,7 +198,6 @@ def test_fits_counted_growing(check):
     bfg = dict(bfc, build="grow")
     grown = (engines.fit_count(bfg), engines.grows(bfg), engines.grows({k: v for k, v in bfc.items() if k != "build"}))
     both = (engines.fit_count(dict(bfc, fight_penalty=[0.003, 0.01])), engines.fit_count(dict(bfg, fight_penalty=[0.003, 0.01])))
-    # was eq_checks.py:320
     check("fits: growing (the app's way, with no setting for it), one per limit; two penalties, twice the fits",
           grown == (4, True, True) and both == (16, 8), (grown, both))
 
@@ -215,7 +209,6 @@ def test_split_filters_merged_within_the_gain_limit(check):
     lb, ub = np.array([1, -12, -3] * 2, float), np.array([5, 3, 3] * 2, float)
     kept_two = engines._params_to_filters(("PK", "PK"), two, lb, ub)
     merged = engines._params_to_filters(("PK", "PK"), two, lb, ub + [0, 6, 0] * 2)
-    # was eq_checks.py:379
     check("fits: split filters merged only within the gain limit (two +3 dB stay two at a +3 dB limit)",
           [f["gain"] for f in kept_two] == [3.0, 3.0] and [f["gain"] for f in merged] == [6.0], (kept_two, merged))
 
@@ -236,7 +229,7 @@ def test_starting_points_spread(sample_curves, monkeypatch, check):
 def test_failed_fit_stops_the_others(monkeypatch, check):
     # a task that fails stops the rest (they ran to the end before the error showed). Each of the others sleeps
     # time_limit(1), 1 s at the usual pace, and the limit is time_limit(2.5): on a busy PC both get longer together,
-    # so all four left running to the end (4 naps) still go past the limit, as in the old check.
+    # so all four left running to the end (4 naps) still go past the limit.
     monkeypatch.setitem(engines._stopping, "on", False)  # (the stop below sets it: put back as it was after the test)
     nap = qt.time_limit(1)
 
@@ -250,7 +243,6 @@ def test_failed_fit_stops_the_others(monkeypatch, check):
             engines.run_tasks(pool, task_fn, [0, 1, 2, 3, 4])
     except RuntimeError:
         pass
-    # was eq_checks.py:407
     check("runs: one failed fit stops the others (the error shows at once)", time.time() - t0 < qt.time_limit(2.5),
           round(time.time() - t0, 1))
 
@@ -263,8 +255,7 @@ def test_queue_errors_hidden_only_while_stopping(monkeypatch, check):
     engines._quiet_feeder_error(OSError("pipe"), None)
     monkeypatch.setitem(engines._stopping, "on", True)
     engines._quiet_feeder_error(OSError("pipe"), None)
-    monkeypatch.undo()  # (the real one and "not stopping" back, as the old check's finally did)
-    # was eq_checks.py:421
+    monkeypatch.undo()  # (the real one and "not stopping" back)
     check("runs: a queue's error goes to the log unless workers are being stopped", len(seen_err) == 1, seen_err)
 
 
@@ -277,7 +268,6 @@ def test_points_and_graphic_eq_one_v8_per_thread(sample_curves, eq_cfg, monkeypa
     counts = [engines.count_points(mt[0]) for _ in range(5)]
     texts = [engines.graphic_eq_text(eq_cfg, [{"type": "PK", "freq": 1000, "gain": 2, "q": 1}]) for _ in range(3)]
     monkeypatch.undo()
-    # was eq_checks.py:431
     check("files: points counted and GraphicEQ written with one V8 each per thread", len(made) == 2 and len(set(counts)) == 1
           and counts[0] >= 32 and len(set(texts)) == 1 and texts[0].startswith("GraphicEQ"), (len(made), counts[:1], texts[0][:20]))
 
@@ -292,7 +282,6 @@ def test_falloff_at_20k_followed(sample_curves, eq_cfg, check):
                              "best_fit": {"filter_counts": [4], "gain_max": [12], "q_max": [4], "random_starts": 2,
                                           "seed_with_site": False, "freq_range": [20, 20000]}})
     r = pipeline.run_mode("best_fit", ce, fall)["best"]
-    # was eq_checks.py:452
     check("methods: Best fit scored to 20 kHz follows a fall-off there (the grid's point past 20 kHz isn't guarded)",
           r["rms"] < 0.15 and not any(f["freq"] > 19500 and f["gain"] < 0 for f in r["filters"]), (r["rms"], r["filters"]))
 
@@ -300,7 +289,6 @@ def test_falloff_at_20k_followed(sample_curves, eq_cfg, check):
 def test_absurd_db_values_said(sample_curves, eq_cfg, check):
     tt = sample_curves[2]
     huge = "".join(f"{20 * 1.1 ** i:.2f}\t{900000 if i == 40 else 80}\n" for i in range(80))
-    # was eq_checks.py:483
     check("curves: absurd dB values give a clear message", raises(engines.load_curves, eq_cfg, [huge], tt)
           == "Invalid measurement data. Check that the file contains valid frequency/dB pairs.")
 
@@ -313,13 +301,11 @@ def test_previews_one_v8_per_thread(sample_curves, eq_cfg, monkeypatch, check):
     engines._kept.__dict__.pop("ctxs", None)  # (this thread's V8s: none yet, so each one started is counted)
     prev = [engines.preview_curve(eq_cfg, mts[:2]) for _ in range(3)]
     monkeypatch.undo()
-    # was eq_checks.py:1031
     check("previews: one V8 per thread for the same settings", len(made) == 1 and prev[0] == prev[2], len(made))
 
 
-# ---------------------------------------------------------------- review 2's fixes in Best fit's maths
+# ---------------------------------------------------------------- faults fixed in Best fit's maths
 def test_shelf_q_within_the_apps(check):
-    # was eq_checks.py:2182
     check("best fit: a shelf's Q stays within the EQ app's (0.5-6 took shelves at 0.44), AutoEq's 0.4-0.7 otherwise",
           engines.shelf_q({"q_min": 0.5, "q_max": 6}) == (0.5, 0.7) and engines.shelf_q({"q_min": 0.18, "q_max": 6})
           == (0.4, 0.7) and engines.shelf_q({"q_min": 1.0, "q_max": 6})[0] == 1.0)
@@ -342,7 +328,6 @@ def test_pick_target_first(check):
     far = [res(0, 3, bump(1.0, 5000)), res(1, 5, bump(0.95, 1000)), res(2, 8, bump(0.8, 1000))]
     (a, _, a_case), (b, _, b_case) = engines.pick(near, sc, cv, band), engines.pick(far, sc, cv, band)
     high = engines.ear_error(f, np.where(f > 10000, 3.0, 0.0), band)[0]  # (only above the scored range)
-    # was eq_checks.py:2280
     check("pick: the target first (a level offset isn't a difference); out of reach, the simplest close to the closest; "
           "the ear error only within the scored range",
           (a["id"], a_case, b["id"], b_case) == (1, "target", 1, "best") and high < 0.05 and "pick_case" not in a,

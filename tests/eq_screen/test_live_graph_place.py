@@ -1,5 +1,5 @@
 """The floating graph (ui\\eq_page_live.py) with Adjust…'s window, moved and given a size, the names that hide and
-show their curves, and Files (the user, 2026-12-02): Adjust…'s window has no graph of its own, so the copy shows with
+show their curves, and Files (the user's decisions): Adjust…'s window has no graph of its own, so the copy shows with
 it while the page's graph is out of sight or under the window, clear of the window; the copy is moved by its head
 and sized by its edges with the mouse, kept, and a double-click on its head gives its place back to the app; a click
 on a curve's name, on the graph or on the copy, takes that curve out of both; Files selects which files Channels

@@ -1,4 +1,4 @@
-"""Make an EQ made in steps (ui\\eq_page.py, ui\\eq_page_cards.py, 2026-10-24: made in one go, the page froze the
+"""Make an EQ made in steps (ui\\eq_page.py, ui\\eq_page_cards.py: made in one go, the page froze the
 window for ~0.45 s; now one step per turn of the window's event loop, each a few ms). What's checked, not how long
 anything takes (timing checks come and go on a busy PC; the measurements are in the work's report):
 - the page grows over many turns, ready only once it's whole, "Opening Make an EQ…" until then and the page shown
@@ -16,7 +16,7 @@ anything takes (timing checks come and go on a busy PC; the measurements are in 
   harm;
 - "/" (Find…), Ctrl+V (a picture into the tracer) and a picture dropped on the page do nothing until it's ready.
 
-The pages here are opened as helpers.eqpage.open_screen opens them (the settings the old screen checks started from,
+The pages here are opened as helpers.eqpage.open_screen opens them (its starting settings,
 offline, a stand-in device and APO folder), each by this file's own opener: one made ahead and watched as it opens,
 shared by most tests, and a page of their own for the deleted one and the failed one."""
 import dataclasses
@@ -241,8 +241,8 @@ def test_each_part_placed_in_the_step_that_makes_it(ahead, check):
             "Settings' sections": headings(form) + headings(adv),
             "a label above its box": above, "names": names,
             "shown": [a.isVisibleTo(page) for a in _content(page)], "opening shown": page.loading.isVisibleTo(page)}
-    # (the UI audit, 2026-11-08: Target and Measurement in one card above the graph; Settings a row in EQ method;
-    # labels above the boxes. One row with four sections since 2026-12-06: it was two rows, the second with tabs)
+    # (Target and Measurement in one card above the graph; Settings a row in EQ method;
+    # labels above the boxes. One row with four sections, not two rows with tabs in the second)
     check("eq page: the finished page's parts are where they were: the cards in order (Target and Measurement, the "
           "graph, EQ method with Settings in it, Your result, Listen), Adjust… last on the Target "
           "row, the four sections of Settings (the three after Fit one form, a label above its box, its boxes "
@@ -251,7 +251,7 @@ def test_each_part_placed_in_the_step_that_makes_it(ahead, check):
           and seen["Settings in EQ method"]
           and seen["Settings' sections"] == ["Fit", "Limits", "Saved files", "Computer"]
           and seen["a label above its box"]
-          # (no Layout row since 2026-12-05: Your EQ app sets the layout)
+          # (no Layout row: Your EQ app sets the layout)
           and names == {"best_fit.layout": None, "site.sample_rate": "Sample rate",
                         "export.apo": "Equalizer APO / squig.link filters (.txt)",
                         "performance.cores": "CPU cores (0 = all but 1)"}
@@ -289,7 +289,7 @@ def test_damaged_history_said(ahead, check):
 
 
 def test_graphs_value_axes_one_width(ahead, check):
-    # (2026-10-24, the checkers: pyqtgraph sized each graph's value axis to the first numbers it drew and kept it; made
+    # (pyqtgraph sized each graph's value axis to the first numbers it drew and kept it; made
     # ahead, the top graph was first drawn with its curves ("70") and the EQ graph under it empty ("0.9"), so their
     # axes were 36 and 40 px wide and the two graphs' left edges 4 px apart; and each jumped wider once its curves came)
     page = ahead.s.page
@@ -422,8 +422,8 @@ def test_keys_and_drops_wait_for_ready(ahead, check, dialogs):
 
 
 def test_adjust_window_made_at_first_use(ahead, check):
-    # (2026-11-10: Adjust…'s window, with its graph, was made in the build's "adjust" step, most of it; now at its
-    # first use. Until then a theme change and a changed setting must not fail, nor make it; it opens with the values
+    # (Adjust…'s window is made at its first use, not in the build's "adjust" step. Until then a theme change and a
+    # changed setting must not fail, nor make it; it opens with the values
     # as they are then)
     from PySide6.QtWidgets import QApplication
     from ui import theme

@@ -1,5 +1,5 @@
-"""The on/off hotkey's "EQ off for now, to compare" (switcher\\core.py's compare_toggle and switcher\\level.py,
-2026-10-26), on a stand-in APO folder in the test's own folder: how loud an EQ plays next to none, worked out in plain
+"""The on/off hotkey's "EQ off for now, to compare" (switcher\\core.py's compare_toggle and switcher\\level.py),
+on a stand-in APO folder in the test's own folder: how loud an EQ plays next to none, worked out in plain
 Python (the tray never loads the EQ part; that it's Listen's measure is checked with Listen's tests,
 tests\\listen\\test_hotkey_level.py, as it needs the EQ part); a graphic EQ's points, a part it can't measure said,
 per-channel parts passed over. Then the device's EQ off for now: level-matched, a pre-amp alone turned down to the
@@ -93,7 +93,7 @@ def test_truly_off_when_not_level_matched(sw, check):
 
 
 def test_every_off_is_the_off_to_compare(sw, check):
-    # (the user, 2026-12-06: Off in Devices was a plain off while the hotkey's off was at the EQ's loudness. With
+    # (the user decided: Off in Devices was a plain off while the hotkey's off was at the EQ's loudness. With
     # Match loudness when EQ is off, each "off" is the same one; without it, each is no EQ and nothing else)
     want = round(min(0.0, level.level(_read(os.path.join(sw.apo.profiles, "Mine.txt")))["db"]), 1)
     sw.compare_toggle(KEY)

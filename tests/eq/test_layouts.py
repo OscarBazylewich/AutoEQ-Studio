@@ -1,7 +1,7 @@
 """The EQ apps and their layouts (eq\\eq_apps.py, eq\\layouts.py): a device's limits leave ranges to fit in, a run
 outside them still makes filters, the shelves in use take a device's bands, a graphic EQ app's sliders, a shared
 layout's band count, each EQ app described with a known layout and file, and a choice kept (an old device key
-becoming the app's). Moved from eq_checks.py's module_checks.
+becoming the app's).
 
 The run on a device (a range outside it) starts a pool of worker processes, as the app's runs do
 (AUTOEQSTUDIO_MAX_WORKERS caps it: 2 in the tests)."""
@@ -9,7 +9,7 @@ from eq import autoset, eq_apps, exports, layouts, pipeline, settings
 
 
 def dv(lay, **bf):
-    """Best fit's settings for a layout, kept within the device's (eq_checks.py line 265)."""
+    """Best fit's settings for a layout, kept within the device's."""
     return layouts.device_settings(settings.with_auto({"best_fit": {"layout": lay, **bf}})["best_fit"])
 
 
@@ -18,7 +18,6 @@ def test_ranges_outside_a_device_become_its_own(check):
     # EQ with no filters)
     md, qx, mi = (dv("app:moondrop_free_dsp", freq_range=[12000, 20000]), dv("app:qudelix_5k", q_min=8, q_max=[10, 12]),
                   dv("app:minidsp_2x4hd", q_min=0.1, q_max=[0.3]))
-    # was eq_checks.py:268
     check("devices: ranges outside a device's become the device's (never empty)", md["freq_range"] == [40, 10000]
           and (qx["q_min"], qx["q_max"]) == (0.1, [7]) and (mi["q_min"], mi["q_max"]) == (0.5, [6]),
           (md["freq_range"], qx["q_min"], qx["q_max"], mi["q_min"], mi["q_max"]))
@@ -31,7 +30,6 @@ def test_a_run_outside_the_device_makes_filters(sample_curves, check):
         "layout": "app:moondrop_free_dsp", "freq_range": [12000, 20000], "filter_counts": [3], "gain_max": [3],
         "q_max": [2], "random_starts": 1, "seed_with_site": False}})
     rs = pipeline.run_mode("best_fit", cm2, curves)["results"]
-    # was eq_checks.py:275
     check("devices: a run with a range outside the device's makes filters", all(r["filters"] for r in rs), rs[:1])
 
 
@@ -50,14 +48,12 @@ def test_shelves_in_use_take_bands(check):
 def test_graphic_eq_apps_keep_their_sliders(check):
     # a graphic EQ app's sliders: its stated range and steps, whatever best_fit.bands was left at
     fx = settings.with_auto({"best_fit": {"layout": "app:fxsound", "bands": {"gain_min": -16, "gain_max": 16, "step": 0.1}}})
-    # was eq_checks.py:292
     check("graphic EQ apps: their sliders' range and steps are kept (FxSound ±12 dB in 1 dB)",
           layouts.sliders(fx["best_fit"]) == (-12, 12, 1.0) and "1 dB steps" in autoset.describe(dict(fx, mode="best_fit")),
           (layouts.sliders(fx["best_fit"]), autoset.describe(dict(fx, mode="best_fit"))))
 
 
 def test_shared_layout_band_count(check):
-    # was eq_checks.py:327
     check("EQ apps: a shared layout's band count from the layout itself; no empty 'Devices' group",
           eq_apps.summary("boom3d").startswith("31 graphic EQ bands") and eq_apps.summary("spotify").startswith("6 graphic EQ bands")
           and {x["group"] for x in layouts.listing()} == {"Any", "Graphic EQ", "EQ apps (Your EQ app)"},
@@ -66,23 +62,21 @@ def test_shared_layout_band_count(check):
 
 def test_each_eq_app_described(check):
     # the EQ apps (eq_apps.py): each described, sourced, with a layout Best fit knows and a file the app can write.
-    # (the text survey, 2026-11-23: the steps to load the EQ, "how", went; "note" is the one line of limits that the ⓘ
+    # (no steps to load the EQ, "how"; "note" is the one line of limits that the ⓘ
     # of Your EQ app shows, with no end period and no "how" beside it)
     bad_apps = [k for k, a in eq_apps.APPS.items()
                 if not (a["name"] and a["note"] and not a["note"].endswith(".") and "how" not in a
                         and a.get("source", "").startswith("http") and a["platforms"]
                         and set(a["platforms"]) <= set(eq_apps.PLATFORMS) and a["kind"] in ("parametric", "graphic", "curve", "site")
                         and eq_apps.layout_key(k) in layouts.KEYS and (a.get("file") is None or a["file"] in exports.FORMATS))]
-    # was eq_checks.py:516
     check("EQ apps: each has platforms, a source, its one line of limits, a known layout and file", not bad_apps, bad_apps)
 
 
 def test_eq_app_choice_kept(check):
-    # (an old device key with no app chosen: the app's layout, and the app; since 2026-12-05 a listed app keeps its
+    # (an old device key with no app chosen: the app's layout, and the app; a listed app keeps its
     # own layout, eq.settings.app_sets_layout)
     c_app = settings.with_auto({"eq_app": "", "best_fit": {"layout": "moondrop_free_dsp"}})
     bf_vm = dict(settings.DEFAULTS["best_fit"], layout="app:voicemeeter", filter_counts=[3, 6, 20], low_shelf=True, high_shelf=True)
-    # was eq_checks.py:519
     check("EQ apps: a choice is kept, an old device key becomes the app's; an app's shelves take its bands (Voicemeeter 6)",
           c_app["eq_app"] == "moondrop_free_dsp" and c_app["best_fit"]["layout"] == "app:moondrop_free_dsp"
           and settings.with_auto({"eq_app": "poweramp"})["eq_app"] == "poweramp"
@@ -91,7 +85,7 @@ def test_eq_app_choice_kept(check):
 
 
 def test_notes_of_peace_and_neutron(check):
-    # (2026-11-24: "(±60 dB max)" left the note of Peace, as no source of Peace states it; Neutron's store pages
+    # (no "(±60 dB max)" in the note of Peace, as no source of Peace states it; Neutron's store pages
     # state 4 to 130 bands)
     notes = {k: eq_apps.APPS[k]["note"] for k in ("peace", "neutron")}
     check("EQ apps: the note of Peace is “Up to 31 bands · ±30 dB” and that of Neutron “4–130 bands”, and Peace "
@@ -130,7 +124,7 @@ def test_fxsound_bands_are_the_tables_of_its_source(check):
     # The tables of FxSound, from the source: GraphicEqSet.cpp lines 118-250 and 430-492 of fxsound-app (main,
     # file commit 5246dbd9 of 2026-08-22, fetched 2026-11-24): a changed inner frequency of eq_apps.py (115.734 ->
     # 120 Hz) passed the checks of that time, which looked only at the number of bands, the two ends and the Q. These
-    # tables also fix the two ends of each set (their own check went in the test audit of 2026-11-25)
+    # tables also fix the two ends of each set)
     iso_31 = [20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000,
               2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000]  # (the ISO 1/3-octave centres)
     source = {5: [62.5, 250, 1000, 4000, 16000],

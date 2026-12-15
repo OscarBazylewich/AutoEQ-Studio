@@ -1,6 +1,6 @@
-"""The joined messages of the tracer's core (ui\\trace_core.py) that the text survey of 2026-11-24 changed: the error
+"""The joined messages of the tracer's core (ui\\trace_core.py): the error
 of one of several curves (the error's own end period goes before "(or remove it on 2 Trace)") and the message after
-a save with untraced gaps (one gap or more); sentences, which joins the causes of the automatic read (area 25), and
+a save with untraced gaps (one gap or more); sentences, which joins the causes of the automatic read, and
 a label read after its note. No window: a plain white picture with typed axis values."""
 import numpy as np
 
@@ -40,14 +40,14 @@ def test_gaps_message(check):
           and two.startswith("Saved a straight line across untraced gaps at ")
           and two.endswith(". Trace or draw across those gaps for an accurate curve.") and two.count("–") == 2,
           (one, two))
-    # (a review of the text survey, 2026-11-24: one gap said "Trace or draw across those gaps")
+    # (one gap said "Trace or draw across those gaps")
     check("tracer: the message after a save with one untraced gap says “across that gap”",
           one.endswith(". Trace or draw across that gap for an accurate curve.") and "those" not in one, one)
     check("tracer: no message when every part is traced", Tracer.gaps_text([{"gaps": []}]) == "")
 
 
 def test_sentences(check):
-    # (area 25 of the text survey: the causes of the automatic read have no end period, and the window joins them
+    # (the causes of the automatic read have no end period, and the window joins them
     # with the next sentence: the first part gets a period, the last stays as typed, an empty cause is left out)
     from ui.trace_core import sentences
     check("tracer: sentences gives a part with no end period one when another sentence follows it, and leaves out "
@@ -73,7 +73,7 @@ def test_label_read_after_the_automatic_note(check):
 
 
 def test_range_note_follows_the_range(check):
-    # (a review of the text survey, 2026-11-24: the range to save snaps to 20 kHz for a frame that ends above
+    # (the range to save snaps to 20 kHz for a frame that ends above
     # 18.5 kHz, but its note said "visible graph range" for a frame that ends below 19.9 kHz: "Save 20 Hz–20 kHz:
     # visible graph range". The frame's right side is moved; its left side is at 20 Hz)
     t = _tracer()
@@ -91,7 +91,7 @@ def test_range_note_follows_the_range(check):
 
 
 def test_your_value_ends_with_a_new_picture_as_help_says(check):
-    # (a review of the text survey, 2026-11-24: Help said that the app keeps your value "for the next picture", but a
+    # (Help said that the app keeps your value "for the next picture", but a
     # new picture gives the automatic values again)
     import os
 

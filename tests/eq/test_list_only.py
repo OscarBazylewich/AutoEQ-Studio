@@ -1,4 +1,4 @@
-"""List-only databases (eq\\databases.py, 2026-11-12): the measurements AND the targets of a database that does not
+"""List-only databases (eq\\databases.py): the measurements AND the targets of a database that does not
 let other programs download its files are in the lists, each with the link that opens it on the website (the graph
 tool's share link, or the page of the database for modernGraphTool); a download that the website refuses (HTTP 401
 or 403 for each address) makes any graph-page database list only (kept with its time, loaded again, tried again
@@ -84,15 +84,14 @@ def test_modern_graph_tool_link_is_the_page(lists, eq_cfg, check):
     got = lists([dict(SITE, browse=True)], conf=dict(CONF, targets_base=URL + "data/target/"))
     check("list only: for modernGraphTool (no known share link) the link of each entry is the page of the database",
           got and all(it.get("link") == URL for it in got), [it.get("link") for it in got])
-    # (the verifier's M17: no test gave the service a link to the page of a database. A test of its own before the
-    # test audit of 2026-11-25, with the same lists)
+    # (the only test that gives the service a link to the page of a database)
     e = service.call("/api/db/entry", {"id": got[0]["id"]})["entry"]
     check("list only: /api/db/entry says site_page for a link to the page of the database (modernGraphTool)",
           e["link"] == URL and e["site_page"] is True, e)
 
 
 def test_saved_lists_keep_the_links_for_version_1_6_1(db_guard, monkeypatch, tmp_path, check):
-    # (2026-11-13, the verifier's SF-a: a user can install 1.6.1 again. It reads the links only from the saved lists,
+    # (a user can install 1.6.1 again. It reads the links only from the saved lists,
     # and without them a Use of an entry of Hangout.Audio gave HTTP 403 until its lists were 3 days old)
     import json
     monkeypatch.setattr(databases, "CACHE_PATH", str(tmp_path / "dbs.json"))
@@ -103,7 +102,7 @@ def test_saved_lists_keep_the_links_for_version_1_6_1(db_guard, monkeypatch, tmp
     monkeypatch.setattr(databases, "_get", lambda url, **k: (json.dumps(book), url))
     site = dict(SITE, browse=True)
     databases.refresh_now([site], force=True)
-    # (1.6.1 (a99ec1f) loads the saved lists so: each entry of the file as it is, with the name and the address of
+    # (1.6.1 loads the saved lists so: each entry of the file as it is, with the name and the address of
     # its database)
     saved = [dict(it, site=site["name"], site_url=URL) for it in databases.load_cache()[URL]["items"]]
     links = {(it["kind"], it["name"]): it.get("link") for it in saved}
@@ -116,7 +115,7 @@ def test_saved_lists_keep_the_links_for_version_1_6_1(db_guard, monkeypatch, tmp
 
 
 def test_link_of_an_address_with_a_query_and_of_a_name_with_a_comma(lists, eq_cfg, check):
-    # (2026-11-13, the verifier's SF-f: an added address with a query got a second "?"; the graph tool divides the
+    # (an added address with a query got a second "?"; the graph tool divides the
     # names of its share link at each comma (from memory, not verified): such an entry gets the page of the database)
     query = "https://graphs.example.org/iems/?lang=en"
     check("list only: the share link of an address with a query adds “&share=”, not a second “?”",
@@ -163,7 +162,7 @@ def test_refusal_makes_the_database_list_only(lists, monkeypatch, code, check):
     err, gate = _refused(lists, monkeypatch, code)
     mine = [it for it in databases.items() if it["site_url"] == URL]
     got = _by_name(mine)
-    # (the verifier's M34: with the links given only to the first entry, the other entries were in the lists two
+    # (with the links given only to the first entry, the other entries were in the lists two
     # times, and a dict by name did not show it)
     check("list only: the refusal gives each entry of that database its link one time: no entry two times, no "
           "entry lost, and the target of the config added",
@@ -171,7 +170,7 @@ def test_refusal_makes_the_database_list_only(lists, monkeypatch, code, check):
               [("measurement", "Truthear Gate"), ("measurement", "Moondrop Aria (2023)"),
                ("target", "Harman IE 2019"), ("target", "IEF Neutral 2023")])
           and len({it["id"] for it in mine}) == len(mine), [(it["kind"], it["name"], it["id"]) for it in mine])
-    # (the verifier's M14: Find… asks for its rows again when this number changes; no new refresh of the lists
+    # (Find… asks for its rows again when this number changes; no new refresh of the lists
     # occurs in this test)
     check("list only: the refusal changes the number of changes of the lists (Find… then shows the links)",
           databases.status()["changes"] > changes + 1, (changes, databases.status()["changes"]))
@@ -201,7 +200,7 @@ def _use(entry_id):
 
 
 def test_refusal_while_the_lists_load_keeps_the_links(lists, monkeypatch, check):
-    # (2026-11-13, the verifier's case MF1: the refusal came after the refresh read the marks and before it gave the
+    # (the refusal came after the refresh read the marks and before it gave the
     # items. The refresh then gave the items with no links, and Find… opened an empty address)
     lists([SITE])
     monkeypatch.setattr(databases, "_get", _http(403))
@@ -230,7 +229,7 @@ def test_refusal_while_the_lists_load_keeps_the_links(lists, monkeypatch, check)
 
 
 def test_two_refusals_of_two_databases_at_the_same_time(lists, monkeypatch, check):
-    # (2026-11-13, the verifier's case MF2: each refusal read the items, then gave them with the links of its own
+    # (each refusal read the items, then gave them with the links of its own
     # database only: the links of one database were lost. Which measurement downloads in parallel threads)
     other = dict(SITE, name="Other site", url="https://other.squig.link/", short="Other")
     lists([SITE, other])
@@ -335,7 +334,7 @@ def test_mark_saved_loaded_and_tried_again(lists, monkeypatch, check):
 
 
 def test_a_mark_in_the_future_is_not_valid(lists, check):
-    # (2026-11-13, the verifier's SF-b: with the clock set back, a mark 30 days in the future kept the database list
+    # (with the clock set back, a mark 30 days in the future kept the database list
     # only for 37 days)
     import textfile
     now = time.time()
@@ -349,7 +348,7 @@ def test_a_mark_in_the_future_is_not_valid(lists, check):
 
 
 def test_a_damaged_mark_file_gives_no_error(lists, check):
-    # (the final verification's L05: with a mark whose time is not a number, list_only() gave a TypeError in each
+    # (with a mark whose time is not a number, list_only() gave a TypeError in each
     # state of the service; the file is the user's, and a different program or a damaged disk can change it)
     import textfile
     other = databases.norm_url("https://other.squig.link/")
@@ -370,7 +369,7 @@ def test_a_damaged_mark_file_gives_no_error(lists, check):
 
 
 def test_marks_are_read_from_the_file_only_at_the_start_and_kept_after_a_write(lists, monkeypatch, check):
-    # (2026-11-13, the verifier's SF-c: list_only() read list_only.json at each call, 0.18 ms, for each database of
+    # (list_only() read list_only.json at each call, 0.18 ms, for each database of
     # each state and each refresh)
     import textfile
     textfile.write_json(databases.LIST_ONLY_PATH, {"sites": {databases.norm_url(URL): time.time()}})
@@ -391,7 +390,7 @@ def test_marks_are_read_from_the_file_only_at_the_start_and_kept_after_a_write(l
 
 
 def test_a_mark_of_a_second_process_is_kept(lists, monkeypatch, check):
-    # (2026-11-13, the final verification: download_all.py kept a mark in the file after the app read the marks; the
+    # (download_all.py kept a mark in the file after the app read the marks; the
     # next write of the app, from its memory alone, removed that mark)
     import textfile
     lists([SITE])
@@ -430,7 +429,7 @@ def test_service_answers_with_the_entry_to_trace(lists, monkeypatch, eq_cfg, che
 
 
 def test_first_refusal_from_preview_has_the_words_of_preview(lists, monkeypatch, eq_cfg, check):
-    # (the verifier's M18: a refusal that came first from Preview gave the words of Use, "Thus, the app opens…",
+    # (a refusal that came first from Preview gave the words of Use, "Thus, the app opens…",
     # but Preview opens nothing)
     entries = lists([SITE])
     monkeypatch.setattr(databases, "_get", _http(403))
@@ -449,7 +448,7 @@ def test_which_measurement_lists_refused_entries_with_links(lists, monkeypatch, 
     r = compare.compare(eq_cfg, "truthear gate", None)
     check("list only: Which measurement lists an entry whose download was refused with its link, not as an error",
           [lnk["link"] for lnk in r["links"]] == [URL + "?share=Gate"] and not r["errors"] and not r["items"]
-          and r["note"] == "", r)  # (no note: the text survey, 2026-11-24; the links line names them)
+          and r["note"] == "", r)  # (no note: the links line names them)
     r2 = compare.compare(eq_cfg, "truthear gate", None)
     check("list only: the next search lists it with its link at once (no download)",
           [lnk["link"] for lnk in r2["links"]] == [URL + "?share=Gate"] and not r2.get("errors"), r2)
@@ -485,8 +484,8 @@ def test_download_all_skips_a_learned_database(db_guard, monkeypatch, tmp_path, 
 
 
 def test_download_all_skips_a_marked_database_with_no_links_in_its_lists(db_guard, monkeypatch, tmp_path, check):
-    # (the verifier's M32: the saved lists of the tests have the links of Hangout.Audio 5128, as 1.6.1 saved them.
-    # Lists saved with no links (as the version before 2026-11-13 saved them) must also skip its 7 entries: the
+    # (the saved lists of the tests have the links of Hangout.Audio 5128, as 1.6.1 saved them.
+    # Lists saved with no links (as versions before 1.6.1 saved them) must also skip its 7 entries: the
     # mark of the database (SITES), not the links of its entries)
     import io
     import json

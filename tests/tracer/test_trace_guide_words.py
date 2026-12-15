@@ -1,5 +1,5 @@
 """The words of the tracer's Guide (ui\\guide_trace.py): the first step, "How to trace a graph", keeps all its facts
-(2026-11-12: its text was made shorter). The steps are made from the window, as the Guide makes them."""
+(its text was made shorter). The steps are made from the window, as the Guide makes them."""
 
 # (what the window reaches through Make an EQ: for app\tools\relevant_tests.py)
 COVERS = ("ui.trace_core", "ui.guide_trace", "ui.eq_page")

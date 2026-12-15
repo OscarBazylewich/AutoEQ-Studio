@@ -1,4 +1,4 @@
-"""The focus frame on Make an EQ and in its windows (ui\\focus_frame.py; the user's decision, 2026-11-16), with real
+"""The focus frame on Make an EQ and in its windows (ui\\focus_frame.py; the user's decision), with real
 keys and clicks (QTest, on the window's native part, as Windows sends them) and what shows read from the pixels of the
 window's picture: Tab shows the frame on Calculate; Space on Calculate starts the job and the frame shows on Cancel,
 which the page gives the focus (UI-RULES 30), then on Calculate again when the job is done; after a click on Calculate
@@ -10,8 +10,8 @@ keyboard in use; one move of the focus takes less than 1 ms. One page for the fi
 
 A click outside the menu of a button and a notch of the mouse wheel on a drop-down list: tests\\ui\\test_focus_frame.py
 (a QPushButton with its QMenu and a SearchCombo, as the page's Use on device and Target list, with the theme's own
-filter, in light and dark). Their copies on this page went in the test audit of 2026-11-25: the frame's code does not
-depend on where the control is, and the same faults failed both."""
+filter, in light and dark). They are not repeated on this page: the frame's code does not depend on where the
+control is, and the same faults failed both."""
 import statistics
 import time
 
@@ -243,7 +243,7 @@ def test_tab_shows_it_on_calculate_and_space_on_cancel(eq_screen, qapp, check):
 
 
 def test_the_first_column_of_the_sliders(eq_screen, check):
-    # (until 2026-12-04 the first row of the filter table, whose view had no room above it)
+    # (once the first row of the filter table, whose view had no room above it)
     page = eq_screen.page
     _quick(page)
     if not page.current()[1]:

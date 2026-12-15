@@ -1,9 +1,9 @@
 """Make an EQ's Guide (ui\\guide_eq.py): what two of its demos point at and the window one opens, in sight and with
-room enough (2026-10-23, found by the restyle's checkers). The “Many results?” demo points at a ⇄ rig tag only once
+room enough. The “Many results?” demo points at a ⇄ rig tag only once
 its row is scrolled into sight in Find… (further down the list, the pointer and the tag's words went past the list's
-end), and (2026-10-24) the Source list it shows has its search box with a word typed in it; the “Several measurements
+end), and the Source list it shows has its search box with a word typed in it; the “Several measurements
 of the same model?” demo asks for Which measurement at least as tall as that window's smallest size and what its
-wrapped words need. Then (the recheck): the History demo at the window's smallest, its rows readable; the menu the
+wrapped words need. Then the History demo at the window's smallest, its rows readable; the menu the
 Use on device demo draws, the Guide's menu (a submenu's arrow the real menus' chevron), not its drop-down
 lists. On Make an EQ opened as the other screen tests open it (the eq_screen fixture); the demos are only looked at,
 as the Guide plays them."""
@@ -79,7 +79,7 @@ def test_many_results_points_at_tags_in_sight(eq_screen, check, monkeypatch):
 
 
 def test_many_results_source_list_searched(eq_screen, check, monkeypatch):
-    # (2026-10-24, left from the restyle: the Source list this demo shows had the word typed as a row of the list,
+    # (the Source list this demo shows had the word typed as a row of the list,
     # “🔍  crin”, where the real long list has its search box above its rows)
     from PySide6.QtWidgets import QLabel
     from ui import theme, tour
@@ -163,7 +163,7 @@ def _history_rows(hw):
 
 
 def test_history_demo_rows_readable_at_the_smallest(eq_screen, check, monkeypatch):
-    # (2026-10-23, the restyle's recheck: at the window's smallest the Guide shows History about 523 px wide, and each
+    # (at the window's smallest the Guide shows History about 523 px wide, and each
     # row's words were squeezed into a column about 100 px wide beside its buttons)
     from ui import tasks, tour
     from ui.history_window import WORDS_ROOM, HistoryWindow
@@ -204,8 +204,8 @@ def test_history_demo_rows_readable_at_the_smallest(eq_screen, check, monkeypatc
 
 
 def test_menus_drawn_with_the_real_submenu_arrow(eq_screen, check, monkeypatch):
-    # (2026-10-23, the restyle's recheck: the menus the Presets and Use on device demos drew wrote a submenu's arrow as
-    # a typed “▸”, where the real menus show Windows 11's chevron. Presets went in 1.7.16)
+    # (the menus the demos drew wrote a submenu's arrow as
+    # a typed “▸”, where the real menus show Windows 11's chevron)
     import re
     from PySide6.QtWidgets import QLabel
     from ui import guide_eq, tasks, theme
@@ -242,7 +242,7 @@ def test_menus_drawn_with_the_real_submenu_arrow(eq_screen, check, monkeypatch):
                   and s["arrow"] for s in seen)
           and any(s["arrow in"] == ["Update a profile"] for s in seen)
           and pictures[0] is not None and pictures[0] == pictures[1], (played, seen, pictures))
-    # (2026-10-23, the restyle's last merge: the demos drew their menus with the Guide's list, so they had a
+    # (the demos drew their menus with the Guide's list, so they had a
     # drop-down's round corners and the accent's bar beside the row pointed at, where the real menus have neither;
     # test_guide.py checks that the Guide's menu looks as a real one)
     stroke = theme.tokens()["stroke"]
@@ -253,7 +253,7 @@ def test_menus_drawn_with_the_real_submenu_arrow(eq_screen, check, monkeypatch):
 
 
 def test_use_on_device_demo_rows_as_the_real_menu(eq_screen, check, monkeypatch, tmp_path):
-    # (2026-11-11: the demo's rows came in the sequence of the profiles, or of Windows' device names, where the real
+    # (the demo's rows came in the sequence of the profiles, or of Windows' device names, where the real
     # menu has the sequence of its device rows (a nickname too); nothing checked the two, or the cut words)
     import copy
     import os
@@ -262,7 +262,7 @@ def test_use_on_device_demo_rows_as_the_real_menu(eq_screen, check, monkeypatch,
     from switcher import devices as D
     from ui import guide_eq, tasks
     page, sw = eq_screen.page, eq_screen.sw
-    # (2026-11-12: a device name wider than a row's room, so a Guide that does not cut its device rows fails)
+    # (a device name wider than a row's room, so a Guide that does not cut its device rows fails)
     dock = "Realtek(R) High Definition Audio, the second output of the dock"
     key, speakers = "Headset|EarPods", "Speakers|" + dock
     eps = [D.Endpoint("{5}", "Headset", "EarPods", D.ACTIVE, True),
@@ -287,7 +287,7 @@ def test_use_on_device_demo_rows_as_the_real_menu(eq_screen, check, monkeypatch,
                          "other": [a.text().replace("\t", "  ·  ") for a in other.actions()] if other else []})
         yield from real_pick(api, m, i, *a, **k)
         if first and tasks.alive(m):  # (the row pointed at: what the tour draws over its card, the lit parts and the
-            # words a demo typed, 2026-11-11: the wider menu put the card over File name and its typed “New EQ”)
+            # words a demo typed: a wider menu put the card over File name and its typed “New EQ”)
             t = api.t
             card = t.bubble.geometry()
             typed = [QRect(e[0].mapTo(t.win, QPoint(0, 0)), e[0].size()) for e in t.typed]
@@ -323,8 +323,8 @@ def test_use_on_device_demo_rows_as_the_real_menu(eq_screen, check, monkeypatch,
             del sw.s["devices"][k]
         sw.s["devices"][key] = headset
         sw.apply()
-    # (since 2026-12-04 the menu has no Update rows of its own (they are in Update a profile, which the demo does not
-    # open), so the check of a long profile name and its on words cut in the demo's rows went: no such row is drawn)
+    # (the menu has no Update rows of its own (they are in Update a profile, which the demo does not
+    # open), so no long profile name is drawn in the demo's rows)
     ok = len(seen) == 2 and all(s["mock"] == s["real"] for s in seen)
     check("guide: the Use on device demo's rows are the real menu's, in its sequence (a device with a nickname first), "
           "with the same words, a long device name cut as the menu cuts it: the connected devices, Other devices "
@@ -339,7 +339,7 @@ def test_use_on_device_demo_rows_as_the_real_menu(eq_screen, check, monkeypatch,
     check("guide: the device that is not connected is in the real menu's Other devices, not in the demo's rows",
           len(seen) == 2 and all(s["other"] == ["Radio (Sony)  ·  not connected"]
                                  and not any(r.startswith("Radio") for r in s["mock"]) for s in seen), seen)
-    # (until 2026-12-04 the menu's Update rows made it wider than 600 px, and the check asked for that width too; with
+    # (the menu's Update rows once made it wider than 600 px, and the check asked for that width too; with
     # those rows in Update a profile the menu is about 430 px wide, so only the card's room is checked)
     check("guide: while the Use on device demo points at its menu, nothing that the Guide draws over its card (a lit "
           "part, a typed name) is under the card",

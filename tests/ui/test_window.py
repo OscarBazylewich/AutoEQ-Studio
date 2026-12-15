@@ -1,6 +1,6 @@
 """The window (ui\\window.py): its screens, the EQ screen made only when it's opened (and not at all while the app
 starts hidden in the tray: the tray stays light), Online / Offline at the top, and closing it leaving the app in the
-tray. Moved from selftest.py's qt_checks. Then its look in Windows 11's (the restyle, 2026-10-23): the
+tray. Then its look in Windows 11's: the
 app's message boxes, the line at the bottom, the banner and the compare bar (drawn themed
 in a Python of their own, but the last). A window made here never makes Make an EQ ahead: only the app allows that
 (tests\\ui\\test_window_eq_opening.py).
@@ -14,7 +14,7 @@ from helpers import qt, session, stand_in_app, subproc, window_app
 
 COVERS = ("ui.window", "switcher.core", "switcher.apo", "switcher.devices", "net")
 
-# The old self-test's window (selftest.py lines 336-363) in a Python of its own. argv: the app's copy, the test's
+# The window in a Python of its own. argv: the app's copy, the test's
 # folder (holding apo\config: the fake_apo fixture), the screen to start on ("devices": shown, then its event loop
 # turning for 1.5 s, past when the app's own window would start making Make an EQ ahead; "eq": never shown, as when
 # the app starts hidden in the tray). It prints one JSON line.
@@ -54,8 +54,7 @@ print(json.dumps({"nav": [b.text() for b in win.nav.values()], "page": win.page(
 def test_screens_and_the_eq_part_not_loaded(check, fake_apo, tmp_path):
     out = subproc.run_python(CHILD, session.SESSION.app, str(tmp_path), "devices")
     d = out.data or {}
-    # was selftest.py:364 ("window: the screens; the EQ screen isn't made (nor the EQ part loaded) until it's opened":
-    # reworded 2026-10-24, when the app's own window began making it ahead)
+    # (only the app's own window may make the EQ screen ahead, not this one)
     check("window: the screens; a window the app didn't allow to make Make an EQ ahead doesn't make it (nor load the "
           "EQ part) until it's opened",
           d.get("nav") == ["Make an EQ", "Devices", "Profiles", "Settings"] and d.get("page") == "devices"
@@ -136,7 +135,7 @@ def test_messages_in_a_bubble(themed_window, check, fake_apo, tmp_path):
     out = subproc.run_python(themed_window + MESSAGES, session.SESSION.app, str(tmp_path))
     d = out.data or {}
     n = d.get("near") or {}
-    # (the UI audit, 2026-11-08: the line at the bottom was far from the button, and kept an empty band there)
+    # (the line at the bottom was far from the button, and kept an empty band there)
     check("window: a message shows in a bubble under the control that you used last, and at the bottom of the window "
           "when no control has the focus; the window has no line at its bottom",
           d.get("bars") == 0 and n.get("visible") and n.get("text") == "Saved." and 0 <= n.get("under", -1) <= 12
@@ -160,7 +159,7 @@ def test_the_banner_and_the_compare_bar_as_windows_11(devices_window, check):
 
 
 def test_online_offline(devices_window, online, check):
-    # (online first, as the old self-test started: the `online` fixture puts the session's offline back after)
+    # (online first: the `online` fixture puts the session's offline back after)
     win = devices_window.win
     from ui import help_texts
     box = win.chk_offline
@@ -170,8 +169,7 @@ def test_online_offline(devices_window, online, check):
     follows = (net.offline(), box.isChecked())
     box.click()
     box.click()
-    # was selftest.py:371
-    # (the user, 2026-12-06: the top bar's Online went; the tick box is the one control)
+    # (the user decided: no Online in the top bar; the tick box is the one control)
     check("window: Settings' tick box Offline switches the whole app; switched by the code, the box shows it; "
           "it has its entry in Help",
           off == (True, True) and follows == (False, False) and not net.offline()
@@ -202,7 +200,7 @@ def test_a_tab_click_draws_no_screen_again(devices_window, check, monkeypatch):
 
 
 def test_guide_on_make_an_eq_only(devices_window, check):
-    # (2026-10-27, .claude/notes/UI-RULES.md 28: the top bar's right side has the shown screen's own commands, then the
+    # (.claude/notes/UI-RULES.md 28: the top bar's right side has the shown screen's own commands, then the
     # app's; Guide tours Make an EQ, so it shows there only: on Devices it took you to Make an EQ)
     win = devices_window.win
     seen = {}
@@ -224,7 +222,6 @@ def test_closing_leaves_the_app_in_the_tray(devices_window, check):
         w.win.close()
     finally:
         del w.app.tray_message
-    # was selftest.py:591
     check("window: closing it leaves the app in the tray (said once, in the words of the text survey)",
           not w.win.isVisible() and w.sw.s["told_tray"]
           and told == [("Running in the system tray",
@@ -233,7 +230,7 @@ def test_closing_leaves_the_app_in_the_tray(devices_window, check):
 
 
 def test_top_bar_tooltips(devices_window, online, check):
-    """The text survey, 2026-11-23: Guide and Help have no tooltip of their own.
+    """Guide and Help have no tooltip of their own.
     A top bar button in a narrow window shows its name as the tooltip (the "tip" property keeps the tooltip for a wide
     window)."""
     win = devices_window.win
@@ -244,7 +241,7 @@ def test_top_bar_tooltips(devices_window, online, check):
 
 
 def test_online_offline_shows_no_message(check):
-    """The text survey, 2026-11-23: the change to Offline or Online shows no message bubble (the button of the top bar
+    """The change to Offline or Online shows no message bubble (the button of the top bar
     shows the state). The setting is still saved and the whole app still follows."""
     import types
 
@@ -267,7 +264,6 @@ def test_online_offline_shows_no_message(check):
 def test_starting_hidden_on_make_an_eq(check, fake_apo, tmp_path):
     out = subproc.run_python(CHILD, session.SESSION.app, str(tmp_path), "eq")
     d = out.data or {}
-    # was selftest.py:598
     check("window: starting hidden on Make an EQ makes the screen only when the window is shown (the tray stays light)",
           d.get("eq_page_none") is True and d.get("eq_pending") is True and d.get("eq") is False
           and d.get("numpy") is False, d or out.stderr[-300:])
@@ -359,7 +355,7 @@ def test_mica_and_rounded_popups(check, fake_apo, tmp_path):
 
 
 def test_fits_a_small_screen(qapp, stub_app, tmp_path, monkeypatch, check):
-    # (2026-10-24, left from the restyle: the window opened 760 high, taller than a 1920 x 1080 laptop's screen at 150 %
+    # (the window opened 760 high, taller than a 1920 x 1080 laptop's screen at 150 %
     # (672 px above the taskbar) and 175 %: its status line under the taskbar. No Equalizer APO folder here, so the
     # window asks APO nothing in the background and closes at once)
     from ui.window import Window
@@ -396,7 +392,7 @@ def test_the_top_bar_in_the_title_bar_and_narrow(devices_window, check):
     win.resize(1040, 760)
     qt.pump(10)
     names = ["Make an EQ", "Devices", "Profiles", "Settings"]
-    # (the UI audit, 2026-11-08: one row has the name, the screens, Help, Online and the window's 3 buttons; lines
+    # (one row has the name, the screens, Help, Online and the window's 3 buttons; lines
     # make 3 groups; below about 1,000 px the screens and Guide show only their symbols)
     check("window: the top bar has Minimize, Maximize and Close at its end, lines around Guide on Make an "
           "EQ only; on a narrow window the screens and Guide show only their symbols (their names in the "

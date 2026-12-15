@@ -1,8 +1,8 @@
-"""Devices and Profiles at the window's smallest width, and the window's other corrections of the visual review
-(2026-11-10): a long profile name in a device's card ends in "…" (Rename… and the row's ✕ stay whole and in view);
-Profiles' "Used by" column has a limit, so the Name column keeps a width to read; the empty device list has the gray
-line of every empty list; the line "Checking Equalizer APO…" is in a note's gray, not a warning's colour; and a window
-whose title bar Windows refused is drawn once when it shows, not twice."""
+"""Devices and Profiles at the window's smallest width, and the window's other corrections: a long profile name in a
+device's card ends in "…" (Rename… and the row's ✕ stay whole and in view); Profiles' "Used by" column has a limit, so
+the Name column keeps a width to read; the empty device list has the gray line of every empty list; the line "Checking
+Equalizer APO…" is in a note's gray, not a warning's colour; and a window whose title bar Windows refused is drawn once
+when it shows, not twice."""
 import os
 
 from helpers import qt, window_app
@@ -155,10 +155,10 @@ def test_settings_whole_at_the_smallest_width(devices_window, check):
 
 
 def test_settings_keeps_the_smallest_width(devices_window, qapp, check):
-    # (2026-11-10: Same level's words on one line made the Hotkeys card about 777 px wide, so the window's smallest
+    # (Same level's words on one line made the Hotkeys card about 777 px wide, so the window's smallest
     # width went from 788 to 805 px once Settings showed; now its words wrap)
     # (measured in the app's light theme, as a person sees the window: with no theme every control is narrower,
-    # and the check passed whatever the theme's font and padding did. The user, 2026-11-25)
+    # and the check passed whatever the theme's font and padding did)
     win = devices_window.win
     qt.light(qapp)
     win.show()
@@ -175,8 +175,8 @@ def test_settings_keeps_the_smallest_width(devices_window, qapp, check):
         box = win.chk_matched
         words = win.matched_words
         # (the words wrap: on more lines when the room they got is less than they need on one line, and at half that
-        # width in any case. The text survey, 2026-11-24, made them shorter: at the smallest width they now fit on one
-        # line, so "on more lines" alone failed without a fault)
+        # width in any case. The words are short: at the smallest width they fit on one
+        # line, so "on more lines" alone would fail without a fault)
         one = words.fontMetrics().horizontalAdvance(words.text())
         tall = words.fontMetrics().height() * 1.5
         lines = ((words.height() > tall or words.width() >= one)

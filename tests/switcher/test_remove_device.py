@@ -1,4 +1,4 @@
-"""A device off the lists (Switcher.remove_device, the Devices screen's Remove, 2026-11-12): after an update of
+"""A device off the lists (Switcher.remove_device, the Devices screen's Remove): after an update of
 Equalizer APO or a driver, Windows can give a device a new entry, and the old one stayed in Devices for good. Only a
 device that is not connected can go: one that Windows does not list (its record goes), or one that Windows lists as
 not connected (also hidden, hidden_devices, until it is connected again: then a new device). Its profiles stay. Undo

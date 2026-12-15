@@ -1,5 +1,5 @@
 """The focus in the filters' editor of Make an EQ (ui\\filter_editor.py's rebuild) when a filter's ✕ or its On
-tick box makes the columns again (2026-11-13, measured with the fault of Calculate: the page went to its top).
+tick box makes the columns again (measured with the fault: the page went to its top).
 The rebuild deleted the control with the focus, and the focus went to no control (a keyboard user's place lost).
 Now the focus goes to the new control of the same name ("Remove filter 1": the next filter's ✕), else to
 the filter before it (the last filter's ✕), else to Add filter (no filters left). One page for the file (the
@@ -83,7 +83,7 @@ def test_sliders_on_and_x_keep_the_focus(hand, check):
 
 
 def test_a_focus_out_of_the_editor_stays_there(hand, check):
-    # (2026-11-15, the verifier: the editor gives the focus again only when one of its own controls had it. A
+    # (the editor gives the focus again only when one of its own controls had it. A
     # double-click on the EQ graph adds a filter and makes the rows again while the graph, out of the editor, has the
     # focus: the focus stays on the graph, not on Add filter)
     import math

@@ -1,22 +1,21 @@
 """The automatic settings (eq\\autoset.py): what their notes say (a device's limits, one value and its fact a line),
 every method at every slider end valid and within the limits, the filter counts and the audible pick, Best fit's
-plans at every search, the time estimate of a huge sweep, and the analysis's key. Moved from eq_checks.py's
-module_checks (and grow_checks, which it ran).
+plans at every search, the time estimate of a huge sweep, and the analysis's key.
 
 The analysis of the sample curves (autoset.analyse) is made once for the file (the analysis fixture); the other
-checks use made-up analyses, as the old ones did."""
+checks use made-up analyses."""
 import json
 
 import pytest
 
 from eq import autoset, settings
-from helpers.checks import raises  # (eq_checks.py's raises, line 50: the message of a ValueError, or None)
+from helpers.checks import raises
 
-# a made-up analysis of a device's curves (eq_checks.py lines 296-298)
+# a made-up analysis of a device's curves
 AN = {"features": 12, "no_eq_rms": 3, "band_top": 10000, "band_why": "default", "n_files": 1, "unstable_from": None,
       "need_boost": 8, "boost_at": 3000, "need_cut": -6, "cut_at": 100, "q_need": 3, "q_at": 2000, "bass_step": 0,
       "treble_step": 0, "data_top": 20000, "agree_to": None}
-# the one grow_checks plans on (eq_checks.py lines 2225-2228 and 2230-2233: a fresh copy for each plan, as there)
+# the one the plans below are made on (a fresh copy for each plan)
 GROW_AN = {"features": 10, "no_eq_rms": 3, "band_top": 10000, "band_why": "default", "n_files": 1,
            "unstable_from": None, "need_boost": 6, "boost_at": 3000, "need_cut": -6, "cut_at": 100,
            "q_need": 3, "q_at": 2000, "bass_step": 0, "treble_step": 0, "data_top": 20000,
@@ -25,7 +24,7 @@ GROW_AN = {"features": 10, "no_eq_rms": 3, "band_top": 10000, "band_why": "defau
 
 @pytest.fixture(scope="module")
 def analysis(sample_curves):
-    """The sample curves' analysis, as the automatic settings make it (eq_checks.py line 486)."""
+    """The sample curves' analysis, as the automatic settings make it."""
     curves, mt, _tt = sample_curves
     return autoset.analyse(settings.with_auto({}), curves, mt)
 
@@ -37,7 +36,7 @@ def _notes(cfg, **an):
 
 
 def test_notes_say_which_limit_lowered_the_gain_and_q(check):
-    # (the text survey, 2026-11-23: "Max gain +3 dB: largest needed is +8.0 dB" looked like a mistake; the note now
+    # ("Max gain +3 dB: largest needed is +8.0 dB" looked like a mistake; the note now
     # says that the EQ app's own limit set the value. No such words when the curves set it.)
     free = _notes({"mode": "best_fit"})
     app = _notes({"mode": "best_fit", "best_fit": {"layout": "app:moondrop_free_dsp"}})  # (gain to +3 dB, Q to 10)
@@ -54,7 +53,7 @@ def test_notes_say_which_limit_lowered_the_gain_and_q(check):
 
 
 def test_no_note_for_what_the_eq_app_cannot_take(check):
-    # (the text survey, 2026-11-23: the list said "Low shelf on" for an app with no shelves)
+    # (the list said "Low shelf on" for an app with no shelves)
     low = {"bass_step": -4}  # (the bass 4 dB above the target: Low shelf on)
     free = _notes({"mode": "best_fit"}, **low)
     no_shelves = _notes({"mode": "best_fit", "best_fit": {"layout": "app:moondrop_free_dsp"}}, **low)
@@ -70,7 +69,7 @@ def test_no_note_for_what_the_eq_app_cannot_take(check):
 
 
 def test_graphic_eq_has_only_the_range_note(check):
-    # (the text survey, 2026-11-23: the line "{layout}: Best fit adjusts only the gains of the bands." is gone; the
+    # (no line "{layout}: Best fit adjusts only the gains of the bands."; the
     # gray line below Best fit in Settings says it)
     notes = _notes({"mode": "best_fit", "best_fit": {"layout": "graphic_10"}})
     check("automatic settings: a graphic EQ layout has only the note of the fit range (no line that Best fit adjusts "
@@ -138,7 +137,7 @@ def test_range_note_gives_its_cause(check):
 
 
 def test_moved_value_note_names_the_setting_and_the_values(check):
-    # (the text survey, 2026-11-23: the note said only "Set above your “from” value (12000)."; it now names the
+    # (the note said only "Set above your “from” value (12000)."; it now names the
     # setting as Settings does (settings.AUTO_NAMES) and gives the new value and yours with their unit)
     def last(cfg):
         return [(n["path"], n["text"]) for n in autoset.plan(settings.with_auto(cfg), dict(AN))["notes"]][-1]
@@ -154,7 +153,6 @@ def test_each_note_a_line(check):
     busy = dict(AN, treble_step=4, bass_step=-4, unstable_from=5600, band_why="unstable", n_files=10)
     wordy = [n["text"] for n in autoset.plan(settings.with_auto({"mode": "best_fit", "auto": {"level": 100}}), busy)["notes"]
              if len(n["text"]) > 80 or "test" in n["text"]]
-    # was eq_checks.py:307
     check("automatic settings: each note is a value and its fact in a line (the reasons are on the Help page)", not wordy, wordy)
 
 
@@ -168,7 +166,6 @@ def test_every_method_and_level_valid(mode, lv, analysis, check):
     p = autoset.plan(c2, analysis)
     autoset.apply(c2, p["values"])
     ok = settings.clamp(json.loads(json.dumps(c2))) == c2
-    # was eq_checks.py:493
     check(f"auto settings: {mode} at {lv} valid, with reasons", ok and p["notes"], p["values"])
 
 
@@ -176,7 +173,6 @@ def test_counts_reach_their_ceiling(analysis, check):
     # no cap below where fits stop improving: the counts reach their ceiling, the audible pick at 0.25 dB
     v = autoset.plan(settings.with_auto({"mode": "best_fit"}), analysis)["values"]
     reach = (max(v["best_fit.filter_counts"]), v["scoring.pick"], v["scoring.ear_db"])
-    # was eq_checks.py:498
     check("auto settings: filter counts reach their ceiling, the audible pick (0.25 dB)",
           reach == (settings.LIMITS["best_fit.filter_counts"]["max"], "audible", 0.25), reach)
 
@@ -188,7 +184,6 @@ def test_analysis_key_follows_the_curves(sample_curves, eq_cfg, check):
     cfg = eq_cfg
     key = autoset.analysis_key(cfg, mts, tts)
     moved = json.loads(json.dumps(cfg)); moved["scoring"]["band_hz"][1] = 12000  # (the automatic "to" changing: same key)
-    # was eq_checks.py:687
     check("runs: the analysis key follows the curves, not the automatic scored range",
           key == autoset.analysis_key(moved, mts, tts) and key != autoset.analysis_key(cfg, mts[:1], tts))
 
@@ -198,7 +193,6 @@ def test_grows_by_default_every_count_at_every_search(check):
     d = settings.DEFAULTS["best_fit"]
     plans = [autoset.plan(settings.with_auto({"mode": "best_fit", "auto": {"level": lv}}), dict(GROW_AN))["values"]
              for lv in (0, 50, 100)]
-    # was eq_checks.py:2236
     check("Best fit: grows by default, no website seeding; the automatic settings: every filter count, the audible pick "
           "(0.25 dB), no seeding, at every search",
           "build" not in d and "seed_with_site" not in d and settings.DEFAULTS["scoring"]["pick"] == "audible"
@@ -207,7 +201,7 @@ def test_grows_by_default_every_count_at_every_search(check):
           [(v["scoring.pick"], len(v["best_fit.filter_counts"])) for v in plans])
 
 
-# ---------------------------------------------------------------- the short text of what a run tries (2026-11-10)
+# ---------------------------------------------------------------- the short text of what a run tries
 def _short_cfg(**bf):
     """Best fit with one boost limit, one Q limit and one penalty (one growing EQ per limit), these settings over."""
     cfg = settings.with_auto({"mode": "best_fit"})
@@ -239,7 +233,7 @@ def test_short_text_with_no_filter_counts(check):
 
 
 def test_whole_text_says_one_without_s(check):
-    # (a code review, 2026-11-10: describe() said "1 filter rows", "1 gain limits × 1 Q limits";
+    # (describe() said "1 filter rows", "1 gain limits × 1 Q limits";
     # it now counts with _many, as describe_short does)
     def scratch(counts):
         cfg = _short_cfg(filter_counts=counts)
@@ -248,7 +242,7 @@ def test_whole_text_says_one_without_s(check):
     found = {"one growing EQ": autoset.describe(_short_cfg(filter_counts=[4])),
              "one EQ of 1": autoset.describe(scratch([1]))}
     found["up to one"] = autoset.describe(_short_cfg(filter_counts=[1]))
-    # (the words of the text survey, 2026-11-23: "1 gain × 1 Q" has no word to count any more)
+    # ("1 gain × 1 Q" has no word to count any more)
     wrong = [w for w in ("1 filters", "1 filter rows", "1 filter counts", "1 EQs", "1 random starts")
              if any(w in t for t in found.values())]
     check("automatic settings: the whole text says “1 filter count”, “1 EQ”, “up to 1 filter”",
@@ -260,7 +254,7 @@ def test_whole_text_says_one_without_s(check):
 
 
 def test_whole_text_of_each_kind_of_run(check):
-    # (the words of the text survey, 2026-11-23, with each part that shows only in some condition)
+    # (with each part that shows only in some condition)
     grown = _short_cfg(filter_counts=[2, 3], layout="app:moondrop_free_dsp", fight_penalty=[0.003, 0.01])
     lowest = dict(grown, scoring=dict(grown["scoring"], pick="lowest"))
     alone = _short_cfg(filter_counts=[2, 3], layout="app:moondrop_free_dsp")

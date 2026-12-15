@@ -1,6 +1,6 @@
 """Help (ui\\help_window.py, ui\\help_texts.py): its words told in AutoEQ Studio's own controls, every "See also" and
-F1 key found, the search, and F1 on a control (moved from selftest.py's help_checks); its look in Windows 11's, light
-and dark (2026-10-23), in a Python of its own: applying the theme restyles the whole application, as test_theme.py
+F1 key found, the search, and F1 on a control; its look in Windows 11's, light
+and dark, in a Python of its own: applying the theme restyles the whole application, as test_theme.py
 says; its page from the top for a search and named for a screen reader, and Rig tags' words as Find… shows the tags."""
 import json
 import os
@@ -15,17 +15,16 @@ def test_words_name_the_apps_controls(check):
     from ui.help_texts import WIKI
     words = json.dumps(WIKI, ensure_ascii=False)
     # ("Match loudness" only as the names of Settings' two tick boxes: AutoEQ
-    # Local's Listen called its Same level so; the second box is of 2026-12-01)
+    # Local's Listen called its Same level so)
     gone = [w for w in ("(top bar)", "AutoEQ Local", "Settings › Sources", "Settings › App",
                         "Adjust next to", '"id": "presets"') if w in words]
     if words.count("Match loudness") != (words.count("Match loudness when EQ is off")
                                          + words.count("Match loudness of a device's profiles")):
         gone.append("Match loudness")
-    # (2026-11-12: an ⓘ is now AutoEQ Studio's own control, bubble.InfoMark after a label (UI-RULES 127); Help names
+    # (an ⓘ is AutoEQ Studio's own control, bubble.InfoMark after a label (UI-RULES 127); Help names
     # it only so, never as the ⓘ of AutoEQ Local's page)
     if words.count("ⓘ") != len(re.findall(r"[Tt]he ⓘ after the label ", words)):
         gone.append("ⓘ")
-    # was selftest.py:880
     check("help: its words name AutoEQ Studio's controls (an ⓘ only as the ⓘ after a label; no top bar, presets or "
           "browser of AutoEQ Local's page)", not gone, gone)
 
@@ -35,13 +34,12 @@ def test_links_and_f1_keys(check):
     by = hw._by_id()
     missing = [(e["id"], s) for e in by.values() for s in e.get("see") or [] if s not in by]
     keys = set()
-    ui = os.path.join(paths.PROJECT_APP, "ui")  # (the project's own sources, as the old check read them)
+    ui = os.path.join(paths.PROJECT_APP, "ui")  # (the project's own sources)
     for name in os.listdir(ui):
         if name.endswith(".py"):
             with open(os.path.join(ui, name), encoding="utf-8") as fh:
                 keys |= set(re.findall(r'help_window\.tag\([^,]+, "([^"]+)"\)', fh.read()))
     unknown = sorted(k for k in keys if not hw.help_key(k))
-    # was selftest.py:890
     check("help: every “See also” opens an entry, and every control tagged for F1 has a help text",
           not missing and not unknown and len(keys) >= 10, (missing, unknown, len(keys)))
 
@@ -57,7 +55,6 @@ def test_search_and_going_to_an_entry(qapp, check):
         w.q.setText("rig")
         w.show_entry("set-best-fit-filter-counts")
         cur = _current(w)
-        # was selftest.py:899
         check("help: the search keeps the entries with every word; going to an entry clears a search that hid it and "
               "lights it", 0 < found < 15 and none and w.q.text() == "" and w.page_now == "set-best-fit-filter-counts"
               and cur == "set-best-fit-filter-counts", (found, none, w.page_now, cur))
@@ -72,7 +69,7 @@ def _current(w):
 
 
 def test_a_search_with_results_after_one_without(qapp, check):
-    # (2026-11-10, the review: after a search without results, a search with results left "No results" on the page)
+    # (after a search without results, a search with results left "No results" on the page)
     from ui import help_window as hw
     w = hw.open_at()
     try:
@@ -98,7 +95,7 @@ def test_a_search_with_results_after_one_without(qapp, check):
 
 
 def test_keys_in_the_contents_open_entries(qapp, check):
-    # (2026-11-10, the review: only a click opened an entry; the page shows one entry at a time, so the arrow keys
+    # (only a click opened an entry; the page shows one entry at a time, so the arrow keys
     # and Enter must open them too)
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
@@ -136,7 +133,7 @@ def test_keys_in_the_contents_open_entries(qapp, check):
 
 
 def test_clearing_the_search_keeps_the_entry_s_group_open(qapp, check):
-    # (2026-11-10, the review: clearing the search closed every group, the one with the entry shown too)
+    # (clearing the search closed every group, the one with the entry shown too)
     from ui import help_window as hw
     w = hw.open_at()
     try:
@@ -159,7 +156,7 @@ def test_clearing_the_search_keeps_the_entry_s_group_open(qapp, check):
 
 
 def test_help_has_a_smallest_size(qapp, check):
-    # (2026-11-10, the review: it could be made 392 x 153, its page 40 px wide)
+    # (it could be made 392 x 153, its page 40 px wide)
     from helpers import qt
     from ui import help_window as hw
     w = hw.open_at()
@@ -175,10 +172,10 @@ def test_help_has_a_smallest_size(qapp, check):
 
 
 def test_names_agree_with_their_controls(check):
-    # (2026-11-10, the review: one name for one item: Help called the rig list “Target is made for”. The graph
+    # (one name for one item: Help called the rig list “Target is made for”. The graph
     # handle's tooltip and menu: tests/eq_screen/test_help_tags.py, as that part loads the EQ part. The control's name
-    # is read from the source, not from a CompareWindow, which needs the EQ part too. Since the test audit of
-    # 2026-11-25 only the words in quotes, not the code around them: a QLabel(...) of a name kept in a variable is the
+    # is read from the source, not from a CompareWindow, which needs the EQ part too. Only the words in quotes, not
+    # the code around them: a QLabel(...) of a name kept in a variable is the
     # same control)
     from ui import help_window as hw
     with open(os.path.join(paths.PROJECT_APP, "ui", "compare_window.py"), encoding="utf-8") as fh:
@@ -193,9 +190,7 @@ def test_f1_on_a_control(qapp, check):
     from ui import help_window as hw
     box = QCheckBox("x")
     hw.tag(box, "scoring.band_hz.1")
-    # was selftest.py:903
-    # (2026-11-23, the text survey: the tooltip is the setting's line only, without "F1 opens Help." at its end.
-    # 2026-11-24: the setting of this check was Filter counts to try, whose line the survey then removed)
+    # (the tooltip is the setting's line only, without "F1 opens Help." at its end)
     check("help: F1 on a control opens its setting's entry (a “to” box: its “from” box's); its tooltip is the line of "
           "the setting, with no “F1 opens Help.”",
           hw.entry_of_widget(box) == "set-scoring-band-hz" and box.toolTip()
@@ -207,7 +202,7 @@ def test_f1_on_a_control(qapp, check):
 
 
 def test_no_text_names_the_f1_key(qapp, check):
-    # (the owner, 2026-11-24: the F1 key stays, no text names it. Help's All settings, README.md and README.txt still
+    # (the user decided: the F1 key stays, no text names it. Help's All settings, README.md and README.txt once
     # did)
     from ui import help_window as hw
     w = hw.open_at()
@@ -305,8 +300,8 @@ print(json.dumps(out))
 
 
 def test_the_look_follows_the_theme(check):
-    # (2026-10-23, the Windows 11 look: the page was the colour of a text box and its links the accent's fill colour;
-    # long questions in the contents came out wider than the list. The UI audit, 2026-11-08: the contents are groups
+    # (the Windows 11 look: the page was the colour of a text box and its links the accent's fill colour;
+    # long questions in the contents came out wider than the list. The contents are groups
     # that open and close, and the page shows one entry at a time)
     out = subproc.run_python(LOOK, session.SESSION.app)
     d = out.data or {}
@@ -325,7 +320,7 @@ def test_the_look_follows_the_theme(check):
 
 
 def test_rig_tags_say_what_find_shows(check):
-    # (2026-10-23: Help said a guessed tag (“711?”) had a dashed outline and that ⇄ was blue when its conversion is for
+    # (Help said a guessed tag (“711?”) had a dashed outline and that ⇄ was blue when its conversion is for
     # your target's rig; Find… draws every tag as the same plain chip, the “?” and “ ⇄” in its words)
     from ui import help_window as hw
     e = hw._by_id()["rig-tags"]
@@ -337,7 +332,7 @@ def test_rig_tags_say_what_find_shows(check):
 
 
 def test_help_fits_a_small_screen(qapp, monkeypatch, check):
-    # (2026-10-24, left from the restyle: it opened 760 high, under the taskbar of a 1920 x 1080 laptop at 150 % (672
+    # (it opened 760 high, under the taskbar of a 1920 x 1080 laptop at 150 % (672
     # px above it) and 175 %)
     from helpers import qt
     from ui.help_window import HelpWindow
@@ -349,7 +344,7 @@ def test_help_fits_a_small_screen(qapp, monkeypatch, check):
 
 
 def test_help_starts_a_cards_room_from_its_edges(qapp, check):
-    # (2026-10-27, the pictures' review: Help kept Qt's own 11 px, every other window CARD, UI-RULES 5)
+    # (Help kept Qt's own 11 px, every other window CARD, UI-RULES 5)
     from ui import help_window as hw
     from ui.theme_sheet import CARD
     w = hw.open_at()

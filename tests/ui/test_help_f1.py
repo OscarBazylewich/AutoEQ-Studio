@@ -1,8 +1,8 @@
 """F1 in the main window (ui\\window.py's F1Anywhere): on a tagged control, Help opens at its entry, as a window of its
-own that blocks nothing (as before 2026-11-11). The windows that block the others get an F1 of their own:
+own that blocks nothing. The windows that block the others get an F1 of their own:
 tests\\eq_screen\\test_help_f1.py. Also: F1 with Ctrl does nothing, the main window has one F1 (an application
 shortcut, as before, that a held F1 gives once), and a hotkey box of Settings records F1 as a hotkey and does not
-open Help (2026-11-12: an application event filter took each F1 before the box got it)."""
+open Help (an application event filter took each F1 before the box got it)."""
 
 
 def _help():
@@ -84,7 +84,7 @@ def test_f1_in_the_hotkey_boxes(devices_window, qapp, check):
 
 
 def test_a_minimized_help_comes_back(devices_window, qapp, check):
-    # (2026-11-12: open_at showed, raised and activated Help, but a minimized Help stayed minimized: F1 and the Help
+    # (open_at showed, raised and activated Help, but a minimized Help stayed minimized: F1 and the Help
     # button seemed to do nothing. The same fault as the tracer's, eq_page_files.EqFiles.open_trace)
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest

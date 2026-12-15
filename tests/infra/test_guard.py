@@ -127,7 +127,7 @@ def test_project_app_start_blocked(tmp_path, check):
                     [nowhere, "/c", os.path.join(paths.PROJECT, "AutoEQ Studio.bat")])),
                 "a start.py without a test data folder": _attempt(lambda: subprocess.Popen(
                     [nowhere, copy_start, "--quit"], env=no_data)),
-                # (the foundation's review: it would use the real APO folder, or your real files)
+                # (it would use the real APO folder, or your real files)
                 "a start.py without the stand-in APO folder": _attempt(lambda: subprocess.Popen(
                     [nowhere, copy_start, "--uninstall"], env=no_apo)),
                 "a start.py given your real home": _attempt(lambda: subprocess.Popen(

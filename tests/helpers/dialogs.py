@@ -3,7 +3,7 @@ dialogs with exec() in your_files.py, settings_screen.py, picker.py, listen.py, 
 
 install() (called by helpers.qt.app(), once per process) replaces, for the whole process:
 - QMessageBox.information, warning, critical, about: recorded, answered OK;
-- QMessageBox.question: recorded, answered Yes (as the old EQ checks did);
+- QMessageBox.question: recorded, answered Yes;
 - QInputDialog.getText, getItem, getInt, getDouble, getMultiLineText: recorded, cancelled;
 - QFileDialog.getOpenFileName, getOpenFileNames, getSaveFileName, getExistingDirectory: recorded, cancelled;
 - QDialog.exec, QMessageBox.exec, QMenu.exec: recorded with the window's kind and title, closed at once (Rejected;

@@ -2,8 +2,7 @@
 written again, graph-tool sites' settings read (a moved page, comments, modernGraphTool), phone-book entries, ids that
 stay the same through a refresh, downloads kept inside their database's folder and a cut-off copy fetched again, a
 refresh asked for during one, squig.link's list (only web addresses, fetched in the background, a failed try not
-repeated at once), and a refresh after a failed one. Moved from eq_checks.py's module_checks and
-review2_maths_checks.
+repeated at once), and a refresh after a failed one.
 
 Nothing is downloaded: every test that could reach the internet stands in for databases._get (the db_guard fixture,
 which also puts the module's state back afterwards), and the app is offline for the whole session."""
@@ -22,7 +21,7 @@ import textfile
 from helpers import qt
 from helpers.eq import DbGuard
 
-ITEM = {"name": "x", "url": "https://x.squig.link/", "type": "", "group": "added"}  # (eq_checks.py line 831)
+ITEM = {"name": "x", "url": "https://x.squig.link/", "type": "", "group": "added"}
 CURVE = "".join(f"{20 * 1.1 ** i:.2f}\t{80 + i % 5}\n" for i in range(80))  # (the curve a stood-in download gives)
 
 
@@ -43,20 +42,19 @@ def _downloads_as_found():
 
 
 def test_device_type_from_folders_database_and_names(check):
-    # (with squig.link's saved list, squigsites.json, in the session's data\eq\cache, put there from tests\fixtures\db,
-    # as the old check had it; without it, see test_device_type_without_squiglinks_list)
+    # (with squig.link's saved list, squigsites.json, in the session's data\eq\cache, put there from tests\fixtures\db;
+    # without it, see test_device_type_without_squiglinks_list)
     assert os.path.isfile(databases.DIRECTORY_PATH), "squig.link's saved list (squigsites.json) is missing"
     ae = "https://github.com/jaakkopasanen/AutoEq"
     forms = [databases.name_form(n) for n in ("Harman IE 2019", "Harman over-ear 2018", "HD600", "Tie T3")]
     forms += [databases.item_form({"kind": "measurement", "name": "HD600", "sub": "oratory1990 · over-ear", "site_url": ae}),
               databases.item_form({"kind": "measurement", "name": "X", "sub": "B", "site_url": "https://earphonesarchive.squig.link/headphones/"}),
               databases.item_form({"kind": "target", "name": "Harman IE 2019", "sub": "target", "site_url": ae})]
-    # was eq_checks.py:509
     check("search filters: device type from AutoEq's folders, the database and names", forms == ["iem", "hp", "", "", "hp", "hp", "iem"], forms)
 
 
 def test_device_type_without_squiglinks_list(db_guard, monkeypatch, tmp_path, check):
-    # (a bug the map stage found, fixed 2026-10-22: without squig.link's saved list, a first start offline, the index
+    # (a fault this caught: without squig.link's saved list, a first start offline, the index
     # of the databases was never built, not even of the built-in ones, so AutoEq's and Earphones Archive's entries had
     # no device type or rig)
     monkeypatch.setattr(databases, "DIRECTORY_PATH", os.path.join(tmp_path, "never saved", "squigsites.json"))
@@ -77,18 +75,17 @@ def test_recent_lists_read_not_written(db_guard, monkeypatch, tmp_path, check):
     site = {"name": "Test", "url": "https://example.invalid/", "short": "T"}
     monkeypatch.setattr(databases, "CACHE_PATH", os.path.join(tmp_path, "db-test.json"))
     item = {"kind": "measurement", "name": "X", "sub": ""}
-    item["h"] = databases.entry_base(site["url"], item)  # (as the app saves its lists since 2026-10-24)
+    item["h"] = databases.entry_base(site["url"], item)  # (as the app saves its lists)
     textfile.write_json(databases.CACHE_PATH, {site["url"]: {"time": time.time(), "conf": {}, "v": databases.LIST_VERSION,
                                                              "items": [item]}})
     os.utime(databases.CACHE_PATH, (1, 1))
     databases.refresh_now([site])
-    # was eq_checks.py:531
     check("databases: recent lists read, not written again", os.path.getmtime(databases.CACHE_PATH) == 1
           and databases.status()["count"] == 1, databases.status())
 
 
 def test_lists_saved_before_given_their_ids_once(db_guard, monkeypatch, tmp_path, check):
-    # (2026-10-24: each entry's id was worked out at every start, 55,000 hashes, ~146 ms of Python's time shared with
+    # (each entry's id was worked out at every start, 55,000 hashes, ~146 ms of Python's time shared with
     # the window; it's kept in the lists file now. A file saved before has none: they're worked out and written once)
     site = {"name": "Test", "url": "https://example.invalid/", "short": "T"}
     monkeypatch.setattr(databases, "CACHE_PATH", os.path.join(tmp_path, "db-old.json"))
@@ -108,7 +105,7 @@ def test_lists_saved_before_given_their_ids_once(db_guard, monkeypatch, tmp_path
 
 
 def test_lists_read_a_site_at_a_time(monkeypatch, check):
-    # (2026-10-24: json.loads of the whole lists file (9 MB) held Python's lock ~55 ms in one go, and the window,
+    # (json.loads of the whole lists file (9 MB) held Python's lock ~55 ms in one go, and the window,
     # which needs it to answer, waited that long; read a site at a time, the lock is let go after each. The session's
     # own lists, as installed for the tests)
     import json
@@ -146,8 +143,8 @@ def test_lists_ids_the_same(check):
 
 @pytest.fixture
 def graph_configs(monkeypatch):
-    """Two graph-tool sites' settings read from pages served from here (eq_checks.py lines 537-557: nothing
-    downloaded): a page that moved (a meta refresh) to an older graph tool's page, and a modernGraphTool page."""
+    """Two graph-tool sites' settings read from pages served from here (nothing downloaded): a page that moved (a
+    meta refresh) to an older graph tool's page, and a modernGraphTool page."""
     pages = {
         "https://a.test/": ('<meta http-equiv="refresh" content="0; url=https://b.test/hp/">', "https://a.test/"),
         "https://b.test/hp/": ('<script src="assets/js/config.js"></script>', "https://b.test/hp/"),
@@ -172,14 +169,12 @@ def graph_configs(monkeypatch):
 
 def test_moved_page_followed(graph_configs, check):
     old = graph_configs[0]
-    # was eq_checks.py:558
     check("databases: a moved page followed, a commented-out setting ignored",
           old.get("base") == "https://b.test/hp/data/" and old.get("phone_book") == "https://b.test/hp/data/phone_book.json", old)
 
 
 def test_modern_graph_tool_config(graph_configs, check):
     new = graph_configs[1]
-    # was eq_checks.py:560
     check("databases: modernGraphTool's config (folders, targets)",
           new.get("base") == "https://m.test/data/phones/" and new.get("targets_base") == "https://m.test/data/targets/"
           and new.get("phone_book") == "https://m.test/data/phone_book.json"
@@ -191,7 +186,6 @@ def test_phone_book_entries(check):
     got = [pv("X1"), pv({"name": "Maxwell", "file": ["M (EQ A)", "M (EQ B)"], "prefix": "M", "samples": 3}),
            pv({"name": "R50x", "hptfs": [{"suffix": "", "files": ["R Center", "R Front"]}]}),
            pv({"name": "Y", "file": ["Y a"], "suffix": ["(a)"], "variants": [{"suffix": "(a)", "file": "Y a", "samples": {"count": 4}}]})]
-    # was eq_checks.py:568
     check("databases: phone-book entries (own samples, seating sets, variants)", got == [
         [("X1", {"file": "X1"})],
         [("Maxwell (EQ A)", {"file": "M (EQ A)", "samples": 3}), ("Maxwell (EQ B)", {"file": "M (EQ B)", "samples": 3})],
@@ -201,10 +195,10 @@ def test_phone_book_entries(check):
 
 @pytest.fixture(scope="module")
 def fake_site(tmp_path_factory):
-    """eq_checks.py lines 856-882: a made-up squig.link site whose list is read twice, an entry added before the
+    """A made-up squig.link site whose list is read twice, an entry added before the
     others in between; then its entries downloaded (the downloads stood in for: each gives a whole curve), first with
     a channel name that tries to reach outside the site's download folder, then two entries of one name. Everything
-    the module's state was is put back before the checks (DbGuard), as the old checks did; the downloaded files stay
+    the module's state was is put back before the checks (DbGuard); the downloaded files stay
     for the cut-off copy's test below and are taken away after the module."""
     guard = DbGuard()
     guard.save()
@@ -238,20 +232,17 @@ def fake_site(tmp_path_factory):
 
 def test_entry_keeps_its_id(fake_site, check):
     ids1, ids2 = fake_site.ids1, fake_site.ids2
-    # was eq_checks.py:883
     check("databases: an entry keeps its id when a database adds entries before it",
           ids1 == ids2[1:] and ids2[0] not in ids1, (ids1, ids2))
 
 
 def test_channel_names_kept_inside(fake_site, check):
     msg_escape = fake_site.msg_escape
-    # was eq_checks.py:885
     check("databases: a site's channel names can't reach outside its download folder", msg_escape == "kept inside", msg_escape)
 
 
 def test_same_named_entries_own_files(fake_site, check):
     paths_a, paths_b = fake_site.paths_a, fake_site.paths_b
-    # was eq_checks.py:886
     check("databases: two entries of one name get their own files",
           len(paths_a) == 2 and not set(paths_a) & set(paths_b) and all("Aria 2021" in p for p in paths_a), (paths_a, paths_b))
 
@@ -266,10 +257,9 @@ def test_cut_off_copy_fetched_again(fake_site, db_guard, monkeypatch, check):
     databases.refresh_now([fake_site.site], force=True)
     monkeypatch.setattr(databases, "_get", lambda url, **k: (fetched.append(url), (CURVE, url))[1])
     databases.download(fake_site.ids2[1], lambda t: len(t.splitlines()))
-    monkeypatch.undo()  # (put back before checking, as the old check did)
+    monkeypatch.undo()  # (put back before checking)
     with open(paths_a[0], encoding="utf-8") as fh:
         whole = fh.read()
-    # was eq_checks.py:905
     check("databases: a cut-off copy is fetched again (a whole one is reused)", len(fetched) == 1 and whole.count("\n") == 80,
           (fetched, whole.count("\n")))
 
@@ -284,12 +274,11 @@ def test_refresh_asked_during_one_runs_after(db_guard, monkeypatch, check):
     databases.start_refresh(settings.DEFAULTS)
     time.sleep(0.05)  # (the second one asked for while the first is loading: it takes 0.3 s)
     databases.start_refresh(settings.DEFAULTS)
-    end = time.monotonic() + qt.time_limit(2)  # (the old check: 40 looks, 0.05 s apart)
+    end = time.monotonic() + qt.time_limit(2)
     while time.monotonic() < end:
         time.sleep(0.05)
         if not databases._state["loading"] and len(runs) == 2:
             break
-    # was eq_checks.py:922
     check("databases: a refresh asked for during one runs right after it", len(runs) == 2, runs)
 
 
@@ -299,15 +288,14 @@ def test_only_web_addresses_from_squiglink_list(db_guard, monkeypatch, tmp_path,
     textfile.write_json(databases.DIRECTORY_PATH, {"time": time.time(), "items": [ITEM, dict(ITEM, url="javascript:alert(1)"),
                                                                                   dict(ITEM, url="file:///C:/x")]})
     odd = databases.directory()
-    # was eq_checks.py:1041
     check("databases: only web addresses from squig.link's list", odd == [ITEM], odd)
 
 
 def test_squiglink_list_in_background(db_guard, monkeypatch, tmp_path, check):
     # the database lists start in the background: squig.link's list (the network) never holds up the window; a failed
-    # try isn't repeated for a while (eq_checks.py lines 828-853, checked at line 1063). The stood-in fetch sleeps
+    # try isn't repeated for a while. The stood-in fetch sleeps
     # time_limit(0.5) and the limit is time_limit(0.3): on a busy PC both get longer together, so a refresh that waits
-    # for the list still goes past the limit at any time factor, as in the old check (0.5 s against 0.3 s)
+    # for the list still goes past the limit at any time factor (0.5 s against 0.3 s)
     seen, tries = [], []
     nap = qt.time_limit(0.5)
     monkeypatch.setattr(databases, "refresh_now", lambda sites, force=False: databases._state.update(loading=False))
@@ -317,7 +305,7 @@ def test_squiglink_list_in_background(db_guard, monkeypatch, tmp_path, check):
         t0 = time.time()
         databases.start_refresh(settings.DEFAULTS)
         quick = time.time() - t0
-        end = time.monotonic() + qt.time_limit(2.5)  # (the old check: 50 looks, 0.05 s apart)
+        end = time.monotonic() + qt.time_limit(2.5)
         while databases._state["loading"] and time.monotonic() < end:
             time.sleep(0.05)
     # (squig.link's list as saved long ago; fetching it fails, as offline)
@@ -325,8 +313,7 @@ def test_squiglink_list_in_background(db_guard, monkeypatch, tmp_path, check):
     textfile.write_json(databases.DIRECTORY_PATH, {"time": 0, "items": [ITEM]})
     monkeypatch.setattr(databases, "_get", lambda *a, **k: (tries.append(1), (_ for _ in ()).throw(OSError("offline")))[1])
     lists = [databases.directory(), databases.directory(), databases.added_site("https://a.squig.link/")]
-    monkeypatch.undo()  # (put back before checking, as the old checks did; db_guard puts back the failed try's time)
-    # was eq_checks.py:1063
+    monkeypatch.undo()  # (put back before checking; db_guard puts back the failed try's time)
     check("databases: squig.link's list is fetched in the background (the window doesn't wait); a failed try isn't "
           "repeated at once", quick < qt.time_limit(0.3) and seen and seen[0] != threading.get_ident() and len(tries) == 1
           and lists[0] == [ITEM], (quick, seen, tries))
@@ -342,12 +329,11 @@ def test_refresh_after_failed_one(api, db_guard, monkeypatch, check):
     end = time.monotonic() + qt.time_limit(5)
     while databases._state.get("loading") and time.monotonic() < end:
         time.sleep(0.05)
-    # was eq_checks.py:2214
     check("databases: a refresh after a failed one isn't refused with \"Missing 'url'\"", "url" not in str(r.get("error", "")), r)
 
 
 def test_offline_list_error_has_no_doubled_word(db_guard, monkeypatch, tmp_path, check):
-    # (the text survey, 2026-11-24: Sources shows this error as the tooltip of "failed to load". With the name of the
+    # (Sources shows this error as the tooltip of "failed to load". With the name of the
     # error's type before it, as the other errors have, it started "Offline: Offline.")
     site = {"name": "Test", "url": "https://example.invalid/", "short": "T"}
     monkeypatch.setattr(databases, "CACHE_PATH", os.path.join(tmp_path, "db-offline.json"))
@@ -387,7 +373,7 @@ def test_too_large_file_names_the_limit(monkeypatch, check):
 
 
 def test_list_error_has_no_python_type_name(db_guard, monkeypatch, tmp_path, check):
-    # (2026-11-24: Sources shows this error as the tooltip of "failed to load". It started with the Python name of the
+    # (Sources shows this error as the tooltip of "failed to load". It started with the Python name of the
     # error's type: "ValueError: file is too large (over 20 MB)")
     site = {"name": "Test", "url": "https://example.invalid/", "short": "T"}
     monkeypatch.setattr(databases, "CACHE_PATH", os.path.join(tmp_path, "db-error.json"))
@@ -404,7 +390,7 @@ def test_list_error_has_no_python_type_name(db_guard, monkeypatch, tmp_path, che
 
 
 def test_list_error_of_the_code_keeps_its_type_name(db_guard, monkeypatch, tmp_path, check):
-    # (2026-11-24: with the message alone, a KeyError (a site list with a field missing) was only a quoted word in
+    # (with the message alone, a KeyError (a site list with a field missing) was only a quoted word in
     # the tooltip of "failed to load": 'items'. The message of such an error is not a sentence: the name of its type
     # stays before it. An error of the app's own checks (ValueError) or of the connection (OSError) has a sentence)
     import urllib.error
@@ -427,7 +413,7 @@ def test_list_error_of_the_code_keeps_its_type_name(db_guard, monkeypatch, tmp_p
 
 
 def test_added_database_switched_off_not_loaded(db_guard, check):
-    # (the control audit, 2026-11-27, 4-1: an added database switched off in Sources stays in "extra" and is listed in
+    # (an added database switched off in Sources stays in "extra" and is listed in
     # "extra_off": its list is not loaded, so Find… does not show its entries. Nothing is downloaded: sites_for only
     # names the databases)
     cfg = settings.clamp(settings.with_auto({"databases": {

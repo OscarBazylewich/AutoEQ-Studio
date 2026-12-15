@@ -1,10 +1,10 @@
-"""The tracer's window in Windows 11's look (ui\\trace_window.py and theme_sheet.py's tracer part: the restyle's
-stage 2, 2026-10-23): the picture's card drawn in the theme's colours and following a change, no control with a style
-of its own (the traced colour's swatch: only that colour; a drop-down's search list neither), the chosen curve's row
-marked as a chosen list row (and the mark moved without rebuilding the rows), its dot and ✕ filled when pointed at,
-the Automatic settings card's content at a card's inset, nothing cut or squeezed at the new sizes, Windows 11's symbols
-beside the main actions' words, each curve's dot and ✕ named with the curve's name for a screen reader, and the notes
-and the zoom bar taking no room while they've nothing to show.
+"""The tracer's window in Windows 11's look (ui\\trace_window.py and theme_sheet.py's tracer part): the picture's card
+drawn in the theme's colours and following a change, no control with a style of its own (the traced colour's swatch:
+only that colour; a drop-down's search list neither), the chosen curve's row marked as a chosen list row (and the mark
+moved without rebuilding the rows), its dot and ✕ filled when pointed at, the Automatic settings card's content at a
+card's inset, nothing cut or squeezed at the new sizes, Windows 11's symbols beside the main actions' words, each
+curve's dot and ✕ named with the curve's name for a screen reader, and the notes and the zoom bar taking no room while
+they've nothing to show.
 
 On Make an EQ (the eq_screen fixture), each test with a tracer's window of its own (deleted at its end) and the app's
 sample graph, its dB values typed whatever Windows' text reader read (as test_trace_window.py does)."""
@@ -65,8 +65,8 @@ def test_picture_card_follows_the_theme(eq_screen, check):
         qt.light(qapp)  # (the light theme back, whatever happened: every later test runs light)
         qt.pump(50)
     # (a drop-down's long list, with its search box, opened once so it's looked at too: "Target of the graph" (in
-    # sight for a difference from a target; until 2026-11-16 "The graph shows" had the targets) given more choices
-    # than open without it. It had a style of its own until 2026-10-23, and this check let it off)
+    # sight for a difference from a target) given more choices
+    # than open without it)
     tw.show_tab(2)
     tw.set_shows("difference")
     for k in range(SEARCH_FROM + 1):
@@ -123,7 +123,7 @@ def test_chosen_curve_row(eq_screen, check):
 
 
 def test_traced_colour_has_its_words(eq_screen, check):
-    # (2026-11-27, faults seen in the pictures: beside Trace automatically an empty gray square showed: the swatch of
+    # (beside Trace automatically an empty gray square showed: the swatch of
     # the traced colour, gray for the sample's gray target line, with no words; it read as an empty control)
     tw = _new(eq_screen)
     seen = {}
@@ -169,7 +169,7 @@ def test_open_image_once(eq_screen, check):
           and seen.get("removed") == seen.get("no image") and seen.get("focus after Remove image"), seen)
 
 def test_chosen_rows_buttons_pointed_at(eq_screen, check):
-    # (2026-10-23: pointed at, the chosen curve's dot and ✕ showed almost no fill: the quiet buttons' own fill on the
+    # (pointed at, the chosen curve's dot and ✕ showed almost no fill: the quiet buttons' own fill on the
     # chosen row's, #eaeaea on #ececec in light, #383838 on #3a3a3a in dark. Now as Find…'s row's ✕: Windows 11 lays
     # a quiet button's fill, the text's colour at 6 % (4 % pressed), over the row's)
     from PySide6.QtCore import QPoint, QPointF
@@ -217,7 +217,7 @@ def test_chosen_rows_buttons_pointed_at(eq_screen, check):
 
 
 def test_cards_content_at_one_inset(eq_screen, check):
-    # (2026-10-23: a card frame kept Qt's own 9 px layout margin on top of the card's padding, so its content
+    # (a card frame kept Qt's own 9 px layout margin on top of the card's padding, so its content
     # started 5 px further in)
     from PySide6.QtCore import QPoint
     from ui import theme_sheet
@@ -256,8 +256,8 @@ def test_nothing_cut_at_the_new_sizes(eq_screen, check):
             out.append(("the side", side.width(), side.minimumSizeHint().width(), room))
         return out
     def each_card():
-        """cut() for each step's card (the side shows one at a time, the UI audit 2026-11-08); 3 Save also with a
-        difference from a target, which shows the row "Target of the graph" (2026-11-16)."""
+        """cut() for each step's card (the side shows one at a time); 3 Save also with a
+        difference from a target, which shows the row "Target of the graph"."""
         out = []
         for i in range(3):
             tw.show_tab(i)
@@ -298,15 +298,15 @@ def test_nothing_cut_at_the_new_sizes(eq_screen, check):
 def test_symbols_beside_the_words(eq_screen, check):
     tw = _new(eq_screen)
     _sample(eq_screen, tw, 0)  # (a picture: the zoom bar shows)
-    # (the header's Open image… and the empty page's: one act, one name, 2026-10-27)
+    # (the header's Open image… and the empty page's: one act, one name)
     words = [("Open image…", tw.open_btn), ("Remove image", tw.remove_btn), ("Guide", tw.guide_btn),
              ("Open image…", tw.stage.choose_btn), ("Add a curve", tw.add_btn), ("Trace automatically", tw.auto_btn),
              ("Add as measurement", tw.save_btn),
              ("Save .txt…", tw.download_btn), ("Show all", tw.stage.zoom_btns["fit"]),
              *[(text, tw.tool_btns[key]) for key, text, _tip in TOOLS]]
     wrong = [w for w, b in words if b.text() != w or b.icon().isNull()]
-    # (2026-10-27, UI-RULES 9: in one row every button has its symbol or none does: Smooth and Clear had none, so the
-    # edit row has none now; Add as target has Add as measurement's: since 2026-11-16 it is the same button)
+    # (UI-RULES 9: in one row every button has its symbol or none does: Smooth and Clear had none, so the
+    # edit row has none; Add as target has Add as measurement's: it is the same button)
     tw.set_shows("target")
     if tw.save_btn.text() != "Add as target" or tw.save_btn.icon().isNull():
         wrong.append(tw.save_btn.text())
@@ -321,8 +321,8 @@ def test_symbols_beside_the_words(eq_screen, check):
 
 
 def test_buttons_without_a_tooltip(eq_screen, check):
-    # (the text survey, 2026-11-24: the owner removed the tooltips of the zoom bar, of Click curve, Draw and
-    # Erase, of Open image… and of Remove image; Move keeps one, in the owner's words. Zoom out and Zoom in show only a
+    # (the user removed the tooltips of the zoom bar, of Click curve, Draw and
+    # Erase, of Open image… and of Remove image; Move keeps one, in the user's words. Zoom out and Zoom in show only a
     # symbol: they keep their names for a screen reader, which came from their tooltips before)
     tw = _new(eq_screen)
     _sample(eq_screen, tw, 0)
@@ -340,7 +340,7 @@ def test_buttons_without_a_tooltip(eq_screen, check):
 
 
 def test_curve_rows_named_for_a_screen_reader(eq_screen, check):
-    # (2026-10-23: every curve's dot was read as “Trace into this curve” and every ✕ as “Delete this curve”, so a
+    # (every curve's dot was read as “Trace into this curve” and every ✕ as “Delete this curve”, so a
     # screen reader couldn't tell the curves apart; the row's buttons now the shared quiet ones, as the zoom bar's)
     tw = _new(eq_screen)
     _sample(eq_screen, tw, 2)
@@ -375,11 +375,11 @@ def test_notes_and_zoom_bar_take_no_room_when_empty(eq_screen, check):
 
 
 def test_one_step_at_a_time(eq_screen, check):
-    # (the UI audit, 2026-11-08: no large title, the picture's name in bold at the top, its size in gray, or "No
+    # (no large title, the picture's name in bold at the top, its size in gray, or "No
     # picture"; the side's Automatic settings card, then the tabs 1 Axes, 2 Trace and 3 Save with one card at a time; a
     # new picture shows 1 Axes, a key of the Trace step (A, T…) shows 2 Trace; 1 Axes in two rows, its labels at the
-    # left; 2 Trace with Trace automatically first and "Trace manually" over the tools and the edit row. The user,
-    # 2026-12-03: "Curves" over the curves, and the two line settings last under "Line settings", since Click curve
+    # left; 2 Trace with Trace automatically first and "Trace manually" over the tools and the edit row. The user
+    # decided: "Curves" over the curves, and the two line settings last under "Line settings", since Click curve
     # uses them too)
     from PySide6.QtGui import QKeyEvent
     tw = _new(eq_screen)

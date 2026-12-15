@@ -1,4 +1,4 @@
-"""Reading EQ text made elsewhere (eq\\eqtext.py, 2026-10-26): every Filter line Make an EQ reads draws the curve
+"""Reading EQ text made elsewhere (eq\\eqtext.py): every Filter line Make an EQ reads draws the curve
 Equalizer APO plays for it, checked against APO's own maths (its BiQuadFilterFactory, BiQuadFilter and BiQuad,
 transcribed below from its source: how it reads each form, then its coefficients and its gainAt): shelves at a corner
 frequency moved to their centre, slopes and widths in octaves as the Q that draws the same curve, decimal commas,
@@ -188,7 +188,7 @@ Preamp: -0,5 dB
 
 
 def test_filter_outside_a_range_with_a_negative_minimum(check):
-    # (the owner, 2026-11-24: "outside -36–35 dB" had the minus sign adjacent to the dash)
+    # ("outside -36–35 dB" had the minus sign adjacent to the dash)
     from eq import settings
     lim = settings.UI_LIMITS["edit.gain"]
     gain = eqtext.outside_limits({"freq": 1000, "gain": lim["min"] - 4, "q": 1})

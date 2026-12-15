@@ -1,5 +1,5 @@
 """FxSound's band counts in Make an EQ: a run fits each of its counts (5, 10, 15, 20, 31) and Best result selects
-one; the user selects another in Number of filters. No box of Settings holds the counts (the user, 2026-11-24: no
+one; the user selects another in Number of filters. No box of Settings holds the counts (the user decided: no
 new control), with Automatic settings on or off. The items of Number of filters, All results (no grid),
 Compare and History say "bands". Peace is as before (no box of its own). One page for the file (the eq_screen
 fixture: Automatic settings off at its start)."""
@@ -158,7 +158,7 @@ def test_history_says_bands(eq_screen, five_counts, check):
     n = shown["n_filters"]
     check("history: a saved result of a graphic EQ reads “N bands” in the History window",
           entry["result"].get("engine") == "graphic" and any(f"· {n} bands ·" in t for t in lines), lines)
-    # (its engine too: Listen's row of the EQ counts bands with it, 2026-11-24)
+    # (its engine too: Listen's row of the EQ counts bands with it)
     check("history: Keep to compare names the EQ of a graphic result “Best fit, N bands (day time)” and "
           "gives Listen its engine",
           len(kept) == 1 and kept[0][0].startswith(f"Best fit, {n} bands (") and kept[0][1] == "graphic", kept)

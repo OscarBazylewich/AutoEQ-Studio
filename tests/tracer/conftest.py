@@ -3,7 +3,7 @@
 What every file here shares: it starts from the same state, whatever ran before it (helpers.eq.file_reset: no run
 going, nothing set aside, offline, the studio as new, no window left open), as the files of tests\\eq and
 tests\\eq_screen do. A file that needs the tracer's window opens it from its own Make an EQ (the eq_screen fixture,
-on the settings the old screen checks started from: helpers.eqpage.OLD_START), as the old checks did.
+on the starting settings helpers.eqpage.OLD_START).
 """
 import pytest
 

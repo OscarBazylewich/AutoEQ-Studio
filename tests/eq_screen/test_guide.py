@@ -2,27 +2,25 @@
 every step to Done; every step's demo played to its end with nothing of yours changed (and with Windows' animation
 effects off, numbered markers instead); the card's Pause / Resume, the wheel and the step list; the tracer's Guide on
 the sample graph; a resized window keeping the Guide's graph picture inside it; Tab staying in the Guide; the ring cut
-to what its scroll area shows; and (2026-10-23) its Windows 11 look: its marks in the accent, light and dark, the
-card's symbols drawn again when the theme changes, a demo's messages and keys fitting and gone when it stops; then the
-checkers' findings on it: the windows the demos show fitting their frames beside the card (at the app's own size and
+to what its scroll area shows; and its Windows 11 look: its marks in the accent, light and dark, the
+card's symbols drawn again when the theme changes, a demo's messages and keys fitting and gone when it stops; then
+the windows the demos show fitting their frames beside the card (at the app's own size and
 the window's smallest), every step in sight at the smallest size, one ring round two lit cards that touch, the step
-list's headings as Windows 11's, Play demo only on a step with a demo; and after their recheck, the step list's button
-with Windows 11's chevron, and the lists and menus a demo shows looking as the real ones; then (2026-10-24) a demo
+list's headings as Windows 11's, Play demo only on a step with a demo; the step list's button
+with Windows 11's chevron, and the lists and menus a demo shows looking as the real ones; then a demo
 window's frame growing when its parts come to need more room.
 
-Moved from eq_checks.py's guide_checks (lines 2625-2760), review_checks (1764-1780) and review_low_checks (1946-1948),
-on a page opened as the old checks opened it (the eq_screen fixture) with the result they had on the card by then (a
-run, a second run, saved, brought back with History's Show), 1100x900 as guide_checks made it (line 2632, kept for the
-later checks there), offline throughout: the old checks were online here and the demos' Find… then refreshed every
-database list from the internet, which nothing here needs.
+On a page opened by the eq_screen fixture with a result on the card (a run, a second run, saved, brought back with
+History's Show), 1100x900, offline throughout: online, the demos' Find… would refresh every database list from the
+internet, which nothing here needs.
 
-Windows' animation effects: a tour reads them as it starts (tour._animations_on). The old checks ran where they were
-on, so the demos glided; here they're taken as on for every tour of this file, whatever this PC's setting, and the
-check of the markers turns them off itself, as the old one did (t.glide = False).
+Windows' animation effects: a tour reads them as it starts (tour._animations_on). Here they're taken as on for every
+tour of this file, so the demos glide whatever this PC's setting, and the check of the markers turns them off itself
+(t.glide = False).
 
 Two demos used to reach for a row of Find…'s list that Find… had drawn again meanwhile (it does every half second
 while its lists load): "many results" ("QListWidgetItem already deleted") and "choose the measurement" ("QWidget
-already deleted"). Fixed 2026-10-22 (ui\\guide_demos.py row_now): test_find_demos_while_find_redraws plays both while
+already deleted"). Fixed in ui\\guide_demos.py row_now: test_find_demos_while_find_redraws plays both while
 Find… redraws its rows every 100 ms."""
 import json
 
@@ -42,10 +40,9 @@ def glide():
 
 @pytest.fixture(scope="module")
 def s(eq_screen):
-    """The page as guide_checks found it: the result the old checks had on the card by then (Best fit's Run with 3
-    and 5 filters, run again, saved as "UI check", brought back with History's Show: lines 1528-1587),
-    so the page runs on below the Run button as it did there (the wheel's check scrolls it); then 1100x900, as
-    guide_checks made it first (line 2632)."""
+    """The page with a result on the card (Best fit's Run with 3
+    and 5 filters, run again, saved as "UI check", brought back with History's Show),
+    so the page runs on below the Run button (the wheel's check scrolls it); then 1100x900."""
     eqpage.quick_run(eq_screen)
     eqpage.quick_run(eq_screen)  # (a second run: two runs this session)
     eqpage.show_from_history(eq_screen, eqpage.save_result(eq_screen))
@@ -58,7 +55,6 @@ def test_every_step_points_at_a_control(s, check):
     from ui import guide, tour
     page = s.page
     probs = tour.problems(page, guide.eq_steps(page))
-    # was eq_checks.py:2641
     check("guide: every step of Make an EQ's Guide points at a control that's there and in sight", not probs, probs)
 
 
@@ -73,14 +69,13 @@ def test_arrow_steps_through_to_done(s, check):
     for _ in range(len(t.steps)):
         seen.append(t.title.text())
         t.keyPressEvent(QKeyEvent(QEvent.KeyPress, Qt.Key_Right, Qt.NoModifier))
-    # was eq_checks.py:2648
     check("guide: → steps through every step to Done; the Settings fold is as it was", len(set(seen)) == len(t.steps)
           and not t.isVisible() and page.settings.fold.btn.isChecked() == fold, (len(set(seen)), t.isVisible()))
 
 
 @pytest.mark.timeout(900)  # (every demo played, each waited for up to 20 s times the time factor)
 def test_demos(s, check):
-    # (three checks from one tour, as the old checks worked them out in one go before checking any)
+    # (three checks from one tour, worked out in one go before checking any)
     from PySide6.QtCore import QPoint, QPointF, Qt
     from PySide6.QtGui import QWheelEvent
     from PySide6.QtWidgets import QScrollArea
@@ -157,19 +152,16 @@ def test_demos(s, check):
     after_S = json.dumps(page.S, sort_keys=True, default=str)
     now = (page.view_combo.currentIndex(), page.yrange_combo.currentIndex(), page.channels_chk.isChecked(),
            page.estimate.text(), page.name_edit.text(), page.settings.fold.btn.isChecked())
-    # was eq_checks.py:2725
-    # (made firm 2026-10-22: a demo that fails ends as if it had finished, its error only in the log, so "played to
+    # (a demo that fails ends as if it had finished, its error only in the log, so "played to
     # its end" counted it too; the tour's demo_errors names each one)
     check("guide: every step's demo plays to its end, a view it shows is put back when the tour ends mid-demo, and "
           "nothing of yours changed (settings, the graph's view, the search chosen, the file name)",
           played >= 20 and not stuck and not t.demo_errors and mid == "rel" and before == after
           and before_S == after_S and now == kept and not changing,
           (played, stuck, t.demo_errors, mid, before == after, before_S == after_S, now, kept, changing))
-    # was eq_checks.py:2729
     check("guide: with Windows' animation effects off, a step's demo is numbered markers on its controls and a list "
           "in the card (nothing moves)", marked == (5, True, False), marked)
-    # was eq_checks.py:2731
-    # (2026-10-23, the Windows 11 look: "Resume" with Windows 11's play symbol beside it, where it was "▶ Resume")
+    # (the Windows 11 look: "Resume" with Windows 11's play symbol beside it, where it was "▶ Resume")
     check("guide: the card's Pause / Resume; the wheel scrolls the page and pauses the demo, Resume scrolls back; the "
           "step list (3 of 28 ▾) goes straight to a step",
           paused == (True, "Continue") and scrolled == (True, True, True) and resumed == (True, False) and listed
@@ -178,7 +170,7 @@ def test_demos(s, check):
 
 @pytest.mark.timeout(900)
 def test_find_demos_while_find_redraws(s, check):
-    # (a bug the tests' reorganization found, fixed 2026-10-22: the demos kept a row of Find…'s list across their
+    # (a fault this caught: the demos kept a row of Find…'s list across their
     # pauses, while Find… draws its rows again every half second until its lists and This PC's search finish; the demo
     # then reached for a deleted row and stopped short, with an error inside a Qt call-back. Here Find… redraws every
     # 100 ms while both demos play at their own speed, so their pauses always see their rows drawn again)
@@ -225,7 +217,7 @@ def test_tracers_guide(s, check):
     from PySide6.QtWidgets import QMessageBox
     from ui import guide, tour
     page, wait_for = s.page, s.wait_for
-    eqpage.open_traced_sample(s)  # (page.tracer, as the old checks had made it by then: trace_checks, line 2772)
+    eqpage.open_traced_sample(s)  # (page.tracer: the sample graph opened and traced)
     tw = page.tracer
     tw.show()
     with pytest.MonkeyPatch.context() as m:  # (Yes: its picture removed)
@@ -247,12 +239,11 @@ def test_tracers_guide(s, check):
             t.replay()
             demos += wait_for(lambda: not t.demo_running, 20)
     t.end()
-    # was eq_checks.py:2757
     check("guide: the tracer's Guide opens the sample graph, every step's control is there, its demo traces the "
           "sample, and the tracer is empty again after", opened and not probs and traced >= 2 and not tw.t.has_image
           and not tw.sample_open and demos >= 7, (opened, probs, traced, demos))
-    # (2026-10-23: Play demo showed on the tracer's steps that have no demo, doing nothing: its row was put in the
-    # card before the demo's box that hides on such a step. The UI audit, 2026-11-08: Play all steps and the speed
+    # (Play demo showed on the tracer's steps that have no demo, doing nothing: its row was put in the
+    # card before the demo's box that hides on such a step. Play all steps and the speed
     # are in the list of steps, not on the card)
     wrong = [(title, has, shown) for title, has, shown, opts in play if shown != has or opts]
     check("guide: the card's Play demo shows on a step with a demo and not on one without (the tracer's “How to "
@@ -262,7 +253,7 @@ def test_tracers_guide(s, check):
 
 
 def test_resized_window_and_tab(s, check):
-    # (two checks from one tour, as the old checks had them: Tab and Shift+Tab pressed first, then the window resized)
+    # (two checks from one tour: Tab and Shift+Tab pressed first, then the window resized)
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication
@@ -274,8 +265,7 @@ def test_resized_window_and_tab(s, check):
     qapp.processEvents()
     # (real keys, each control that gets the focus meanwhile recorded: Qt's own Tab moved the focus to a control of
     # the page under the Guide, and the tour's _keep_focus then took it back, so only the record shows it. The check
-    # before called the tour's focusNextPrevChild and read its answer, which passed with Qt's own method too: the test
-    # audit, 2026-11-25)
+    # before called the tour's focusNextPrevChild and read its answer, which passed with Qt's own method too)
     got = []
 
     def moved(_old, new):
@@ -291,7 +281,7 @@ def test_resized_window_and_tab(s, check):
         qapp.focusChanged.disconnect(moved)
     under = [f"{type(w).__name__} {w.objectName() or w.accessibleName()!r}" for w in got if not in_guide(w)]
     kept_focus = started and not under and in_guide(QApplication.focusWidget())
-    # (review 2) the window resized mid-demo: the kept graph picture is laid out again inside it
+    # the window resized mid-demo: the kept graph picture is laid out again inside it
     win = t.win
     was_size = win.size()
     t.pin_graph(page.plot)
@@ -302,17 +292,15 @@ def test_resized_window_and_tab(s, check):
     win.resize(was_size)
     qapp.processEvents()
     t.end()
-    # was eq_checks.py:1778
     check("review: a resized window keeps the Guide's graph picture inside it, laid out again", pin_inside,
           (t.rect(), t.pin.geometry() if t.pin is not None else None))
-    # was eq_checks.py:1780
     check("review: Tab stays in the Guide (the controls under it can't be reached)", kept_focus, (started, under))
 
 
 def test_ring_cut_to_the_scroll_area(s, check):
     # (the page scrolled so that Listen's card is partly in the view: the ring of a part lit there is that part's
     # rectangle cut to the view. The check before compared the ring's height with the window's, which every card
-    # lower than the window passed, cut or not: the test audit, 2026-11-25)
+    # lower than the window passed, cut or not)
     from PySide6.QtCore import QPoint, QRect
     from ui import tour
     page = s.page
@@ -329,7 +317,6 @@ def test_ring_cut_to_the_scroll_area(s, check):
     finally:
         bar.setValue(at)
         s.qapp.processEvents()
-    # was eq_checks.py:1948
     check("review: the Guide's ring is cut to what its scroll area shows",
           page.listen.isVisible() and not shown.contains(whole) and 0 < r.height() < whole.height()
           and r == whole.intersected(shown), (r.getRect(), whole.getRect(), shown.getRect()))
@@ -360,7 +347,7 @@ def _icon_colour(button):
 
 
 def test_the_guides_look_follows_the_theme(s, check):
-    # (2026-10-23, the Windows 11 look: the Guide's own colours moved into the stylesheet, its marks drawn in the
+    # (the Windows 11 look: the Guide's own colours moved into the stylesheet, its marks drawn in the
     # accent; before, the ring round what a demo points at and a drag's trail were in c2, which became the graph's
     # pink EQ, and the card's tag and links in c1, the accent's fill colour rather than its text colour)
     from PySide6.QtCore import QPointF
@@ -418,7 +405,7 @@ def test_the_guides_look_follows_the_theme(s, check):
 
 
 def test_messages_and_keys_fit(s, check):
-    # (2026-10-23: a message a demo shows measured itself before its look applied, so at Windows 11's text size it came
+    # (a message a demo shows measured itself before its look applied, so at Windows 11's text size it came
     # out 16 px tall, its words hidden; a key cap sat under the pointer's "demo" tag, which hid its name, and stayed on
     # the window when its demo stopped meanwhile, for the rest of the tour)
     from PySide6.QtCore import QPointF, QRect, QRectF, Qt
@@ -466,7 +453,7 @@ def _ancestors(w, until):
 
 @pytest.mark.timeout(900)  # (five demos at two sizes, each waited for up to 30 s times the time factor)
 def test_demo_windows_fit_their_frames(s, check, monkeypatch):
-    # (2026-10-23, after the restyle: Which measurement's own smallest size, 700 x 660, was bigger than the frame the
+    # (Which measurement's own smallest size, 700 x 660, was bigger than the frame the
     # Guide gives it at the app's own size, so it was cut 100 px at the right and 123 at the bottom, its Compare and
     # Close hidden; at the window's smallest size Find…, Which measurement and History were cut at the bottom and the
     # card covered them. Each window is looked at as it opens, its demo paused there as P pauses it)
@@ -550,7 +537,7 @@ def test_demo_windows_fit_their_frames(s, check, monkeypatch):
 
 
 def test_demo_window_frame_grows(s, check):
-    # (2026-10-24, left from the restyle: the Guide framed a demo's window once, as it opened; when its parts came to
+    # (the Guide framed a demo's window once, as it opened; when its parts came to
     # need more room later (Find… opened while its online lists were still loading), they were squeezed into the old
     # frame. Now the frame grows with them, kept inside the Guide, and a window that comes to need more room than the
     # Guide has scrolls inside its frame, as one that opened so)
@@ -599,7 +586,7 @@ def test_demo_window_frame_grows(s, check):
 
 @pytest.mark.timeout(900)  # (every step's before and after, as test_every_step_points_at_a_control)
 def test_every_step_in_sight_at_the_smallest_size(s, check):
-    # (2026-10-23: at the window's smallest size tour.problems() said Choose your IEM or headphone was outside the
+    # (at the window's smallest size tour.problems() said Choose your IEM or headphone was outside the
     # window: it measured straight after the step before had closed Adjust, before the page had settled; and the Guide
     # itself, going on from that step, scrolled the page past the Measurement card the same way)
     from helpers import qt
@@ -635,7 +622,7 @@ def test_every_step_in_sight_at_the_smallest_size(s, check):
 
 
 def test_ring_joins_cards_that_touch(s, check):
-    # (2026-10-23: two lit cards that touch, step 1's Target and Measurement, were drawn as two rings whose round
+    # (two lit cards that touch, step 1's Target and Measurement, were drawn as two rings whose round
     # corners met in a small notch at both sides, pointing in)
     from ui import guide, theme, tour
     page, qapp = s.page, s.qapp
@@ -645,7 +632,7 @@ def test_ring_joins_cards_that_touch(s, check):
         s.wait_for(lambda: t.demo_running, 10)  # (step 1's demo starts by itself: stopped, as Skip demo does)
         t.stop_demo()
         qapp.processEvents()
-        # (Rig change's row is between them since 2026-11-27: lit with them)
+        # (Rig change's row is between them: lit with them)
         rows = [tour._rect(t.win, [w]) for w in (page.target_box, page.rig_row, page.measurement_box)]
         tb, mb = rows[0], rows[-1]
         touch = max(b.top() - a.bottom() - 1 - 2 * tour.PAD for a, b in zip(rows, rows[1:]))  # (the room: none)
@@ -658,7 +645,7 @@ def test_ring_joins_cards_that_touch(s, check):
         holes = [h.getRect() for h in t.holes]
     finally:
         t.end()
-    # (the UI audit, 2026-11-08: they are 2 rows of one card now, a few px apart, and still lit as one)
+    # (they are 2 rows of one card, a few px apart, and still lit as one)
     check("guide: two lit parts that touch or almost touch (step 1's Target and Measurement rows) are lit as one, the "
           "ring's sides running straight past where they meet (no notch)", touch <= 4 and ring == (True, True)
           and len(holes) == 1,
@@ -666,7 +653,7 @@ def test_ring_joins_cards_that_touch(s, check):
 
 
 def test_step_list_headings(s, check):
-    # (2026-10-23: the step list's chapter headings were small capitals, smaller and greyed: Windows 11's group
+    # (the step list's chapter headings were small capitals, smaller and greyed: Windows 11's group
     # headings, and Find…'s, are the list's own text in semibold, their words as written)
     from PySide6.QtCore import Qt
     from PySide6.QtGui import QFont
@@ -727,7 +714,7 @@ def _chevron(img, x0, x1, y0, y1, bg):
 
 
 def test_step_list_button_chevron(s, check):
-    # (2026-10-23: the step list's button ended in a typed ▾, where the app's drop-downs and menu buttons have Windows
+    # (the step list's button ended in a typed ▾, where the app's drop-downs and menu buttons have Windows
     # 11's chevron)
     from PySide6.QtCore import QPoint, QRect
     from helpers import qt
@@ -763,7 +750,7 @@ def test_step_list_button_chevron(s, check):
 
 
 def test_lists_a_demo_shows(s, check):
-    # (2026-10-23: a drop-down's list a demo shows marked the row in use only in semibold, where the real list fills it
+    # (a drop-down's list a demo shows marked the row in use only in semibold, where the real list fills it
     # and puts the accent's bar beside it, the mark following the mouse, and had no search box where the real long list
     # has one; a menu a demo shows had a list's rows and round corners, a submenu a typed ▸ after its words)
     from PySide6.QtCore import QPoint, QRect
@@ -884,10 +871,10 @@ def test_lists_a_demo_shows(s, check):
 
 
 def test_the_card_top_and_the_step_list(s, check):
-    # (the UI audit, 2026-11-08: ✕ at the card's top right closes the Guide, no "Close the Guide" at its foot; the
+    # (✕ at the card's top right closes the Guide, no "Close the Guide" at its foot; the
     # Demo words in gray under the bar; Play all steps and the speed at the foot of the list of steps, which clears
-    # Play all steps when you click a step. 2026-12-02, the user: a demo's words are in the card only, where they
-    # stay still; the box that followed the pointer is gone)
+    # Play all steps when you click a step. The user decided: a demo's words are in the card only, where they
+    # stay still, with no box that follows the pointer)
     from PySide6.QtWidgets import QPushButton
     from ui import theme
     t = _on_step(s.page, "Calculate")
@@ -952,7 +939,7 @@ def test_the_card_top_and_the_step_list(s, check):
 
 
 def test_typed_value_goes_with_the_graph(s, check):
-    # (2026-11-10, the code's review: Adjust's demo typed a value, the graph went back, and the typed value stayed in
+    # (Adjust's demo typed a value, the graph went back, and the typed value stayed in
     # its box until the demo ended)
     page = s.page
     t = _on_step(page, "Adjust the target (optional)")
@@ -987,7 +974,7 @@ def _low_card_window(height):
 
 
 def test_step_list_inside_the_window(s, check):
-    # (2026-11-10, the code's review: the list of steps opened down from the card's step button and went past the
+    # (the list of steps opened down from the card's step button and went past the
     # window's bottom when the card was low: Play all steps and the speed were cut off, in a window 600 px high)
     from PySide6.QtCore import QPoint, QRect
     from helpers import qt
@@ -1020,7 +1007,7 @@ def test_step_list_inside_the_window(s, check):
 
 @pytest.mark.timeout(900)  # (the demo of Calculate played, waited for up to 60 s times the time factor)
 def test_the_focus_after_the_guide(s, check):
-    # (2026-11-15, round 3 of the fault of Calculate: hidden with the focus, the Guide kept it (Tab stays in the
+    # (hidden with the focus, the Guide kept it (Tab stays in the
     # Guide), and the keys of the page did nothing after the Guide. Now the focus goes back to the control that had it
     # before the Guide when it is there and in sight, else to the first control in sight in the page's Tab order)
     from PySide6.QtCore import QPoint, QRect, Qt
@@ -1081,9 +1068,9 @@ def test_the_focus_after_the_guide(s, check):
 
 
 def test_the_focus_after_the_tracers_guide_on_another_tab(s, check):
-    # (2026-11-15, the verifier of round 3: the Guide of the tracer shows the tab of each step, and at its end the tab
+    # (the Guide of the tracer shows the tab of each step, and at its end the tab
     # that you had comes back (on_end) before the focus goes back (end_focus). In the other order, a box of 1 Axes was
-    # on a hidden tab, and the focus went to Open image…. No test found that)
+    # on a hidden tab, and the focus went to Open image….)
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication

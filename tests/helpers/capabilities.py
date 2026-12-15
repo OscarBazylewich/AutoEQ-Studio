@@ -3,7 +3,7 @@ plain words). require(what, check, "name", ...) skips a test when it's missing: 
 check names are logged as skipped, with the reason, never as missing.
 
 The same tests run on GitHub's Windows machine: there a test skips, and says why, where that machine lacks
-something (an interactive desktop for the hotkey, Windows' text reader, Claude's notes).
+something (an interactive desktop for the hotkey, Windows' text reader, the AI notes).
 """
 import ctypes
 import os
@@ -35,7 +35,7 @@ def iscc():
 def ocr_ready():
     """Windows' text reader, with a language installed for it (the tracer reads axis labels with it). Qt is loaded
     first, as in the app: Qt loaded after the reader has started crashes Python (an access violation; checked
-    2026-10-22 with PySide6 6.11 and winrt 3.2)."""
+    with PySide6 6.11 and winrt 3.2)."""
     try:
         import PySide6.QtWidgets  # noqa: F401
         from ui import ocr

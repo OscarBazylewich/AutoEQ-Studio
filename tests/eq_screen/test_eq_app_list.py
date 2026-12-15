@@ -1,5 +1,5 @@
-"""Your EQ app's list on Make an EQ with the entries for an EQ that isn't listed (the user, 2026-12-05: they took the
-place of the Layout setting): the rows pinned on top, the layout and the rows of Settings that
+"""Your EQ app's list on Make an EQ with the entries for an EQ that isn't listed (the user decided: they take the
+place of a Layout setting): the rows pinned on top, the layout and the rows of Settings that
 each entry gives, its ⓘ, and a layout put aside by Settings › Features before that loading as its entry. One page
 for the file (the eq_screen fixture)."""
 import copy
@@ -82,7 +82,7 @@ def test_no_layout_row_in_settings(eq_screen, check):
 
 
 def test_a_kept_layout_comes_back_as_its_entry(eq_screen, check):
-    # (Settings › Features put aside a layout chosen in Layout, with Your EQ app "other", before 2026-12-05: shown
+    # (Settings › Features put aside a layout chosen in Layout, with Your EQ app "other", in an older version: shown
     # again, it is the entry that sets that layout, so the EQ is the same)
     page = eq_screen.page
     before = copy.deepcopy(page.S)
@@ -120,7 +120,7 @@ def test_a_kept_layout_comes_back_as_its_entry(eq_screen, check):
 
 
 def test_a_long_list_shows_its_start(eq_screen, check):
-    # (seen in a picture, 2026-12-05: the box of Band frequencies showed "5, 62.5, …", its text scrolled to its end)
+    # (seen in a picture: the box of Band frequencies showed "5, 62.5, …", its text scrolled to its end)
     st = eq_screen.page.settings
     form = next(f for f in st.forms() if "best_fit.bands.freqs" in f.fields)
     field = form.fields["best_fit.bands.freqs"]

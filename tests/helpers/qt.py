@@ -7,11 +7,9 @@ dialogs answered by themselves (helpers.dialogs), a recorder in place of opening
 Errors inside Qt call-backs (a slot, a timer, an event handler): PySide6 hands them to sys.excepthook and carries on.
 Each one is kept in QT_ERRORS (the running test, the error's last line), logged ({"event": "qt_error"}) and passed on
 to the usual hook (its traceback is still printed). The qt_error_check fixture fails the test it happened in (or the
-one its module's fixtures were made for), since 2026-10-22: until then they were only noted, as in the old checks,
-while the Guide's two known ones (demos reaching for a row Find… had drawn again) waited to be fixed. `reported`:
-how many of QT_ERRORS have been checked.
+one its module's fixtures were made for). `reported`: how many of QT_ERRORS have been checked.
 
-The stray watch (the old EQ checks' rule): a control (a button, a label, a box, a bare widget or frame) shown as a
+The stray watch: a control (a button, a label, a box, a bare widget or frame) shown as a
 window of its own flashes on the screen: made visible before it had a parent. Windows by design (dialogs, the main
 window, menus, pop-up lists, tooltips) aren't counted. The stray_check fixture fails a test in which one showed;
 at the end of the session, if the watch was installed and never found one, STRAY_CHECK is logged once as ok.
@@ -19,7 +17,7 @@ at the end of the session, if the watch was installed and never found one, STRAY
 Leftovers (after every test, tests\\conftest.py): a Qt object made without a parent is Python's to delete. Kept only
 by a loop of references (a control whose signal was used is in one), it goes whenever Python's garbage collector
 next runs, and if that's while Qt hands it or one of its parts an event, the process crashes (an access violation,
-in some later test: GitHub's run of 2026-10-22). free_leftovers() runs the collector after each test, when Qt is
+in some later test, as on GitHub once). free_leftovers() runs the collector after each test, when Qt is
 handling no event, deletes the Qt objects it finds and names them; the test that left them fails (LEFTOVER_CHECK).
 
 Layout items (app\\ui\\__init__.py says why the app makes no Python object for one): app() watches the calls that
@@ -66,7 +64,7 @@ ITEM_OBJECT_CHECK = ("ui: no test leaves a Python object that PySide6 made for a
 # each item of a layout with items when the receiving layout has a parent widget; for the three QFormLayout calls it
 # makes none (measured: 0), they are watched for the rule only. addItem is not watched: it is virtual, and a Python
 # function put on QBoxLayout.addItem or QGridLayout.addItem makes Qt's own calls of it (QLayout::addWidget on a layout
-# made from Python) go through Python, which makes an object for each item they add (measured, 2026-11-16: 2 objects
+# made from Python) go through Python, which makes an object for each item they add (measured: 2 objects
 # for 2 such calls, 0 without the function). The check after each test (ITEM_OBJECT_CHECK) finds what addItem makes.)
 LAYOUT_CALLS = (("QBoxLayout", "addLayout"), ("QBoxLayout", "insertLayout"), ("QBoxLayout", "insertItem"),
                 ("QGridLayout", "addLayout"), ("QFormLayout", "addRow"), ("QFormLayout", "insertRow"),
@@ -96,7 +94,7 @@ def _stray_watch_class():
                                    QLineEdit, QProgressBar, QWidget)
 
     class StrayWatch(QObject):
-        """Every control shown as a window of its own (eq_checks.py's watch_strays, line 1309). found: since
+        """Every control shown as a window of its own. found: since
         clear(); seen_any: anything found, ever."""
 
         def __init__(self):
@@ -285,7 +283,7 @@ def layout_parts(lay, among=None) -> list:
 
 def forget_items(items):
     """PySide6 told to forget these objects (shiboken6.invalidate: no Qt object is read, and an item that still lives
-    stays in its layout, deleted by Qt as before: measured, 2026-11-16), so a new Qt object at one of their addresses
+    stays in its layout, deleted by Qt as before: measured), so a new Qt object at one of their addresses
     gets a new Python object. Returns their class names. Nothing is imported when there are none: a test process that
     never uses Qt never loads it."""
     if not items:
@@ -326,7 +324,7 @@ def app():
 
 
 def wait_for(cond, sec=90, step=0.02) -> bool:
-    """Let Qt work until cond() is true or time_limit(sec) has passed (eq_checks.py's wait_for, line 1365)."""
+    """Let Qt work until cond() is true or time_limit(sec) has passed."""
     from PySide6.QtWidgets import QApplication
     qapp = QApplication.instance()
     end = time.monotonic() + time_limit(sec)
@@ -373,7 +371,7 @@ def pump(ms=50):
 def description(widget) -> str:
     """What a screen reader reads after a control's name: Qt's accessible description, which is the widget's own
     description, or its tooltip when it has none (QAccessibleWidget). The app sets no description on a control that
-    has a tooltip (the owner's rule of 2026-11-24: the line is the tooltip), so a test reads this, not the widget's
+    has a tooltip (the user's rule: the line is the tooltip), so a test reads this, not the widget's
     accessibleDescription(), which is empty then."""
     from PySide6.QtGui import QAccessible
     return QAccessible.queryAccessibleInterface(widget).text(QAccessible.Description)
@@ -401,7 +399,7 @@ def free_leftovers() -> list[str]:
     import shiboken6
     from PySide6.QtCore import QCoreApplication, QEvent, QObject
     # (what Make an EQ's opening set aside from the collector, gc.freeze, looked at again: never collected, a loop of
-    # references made before it would never be found, 2026-10-24)
+    # references made before it would never be found)
     gc.unfreeze()
     gc.set_debug(gc.DEBUG_SAVEALL)  # (what it finds kept in gc.garbage, to look at, rather than freed at once)
     try:

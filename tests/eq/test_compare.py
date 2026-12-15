@@ -1,8 +1,7 @@
 """Which measurement to use (eq\\compare.py): measurements ranked by their rig (the same rig as the target's first,
 then one the target is converted for, then one it can't be converted for), your own files kept in the list however
 many database entries match, short names matched as whole words, and an averaged file named as Windows allows.
-Moved from eq_checks.py's module_checks. And (the recheck, 2026-10-23) your own files' rig as Make an EQ and Find…
-give it."""
+And your own files' rig as Make an EQ and Find… give it."""
 import os
 
 from eq import compare, databases, engines, library, rigconv
@@ -13,7 +12,7 @@ COVERS_FILES = ("samples/**",)  # (the averaged file is made from the sample mea
 
 
 def test_rig_ranking(check):
-    # (only the rigs' average conversion from rigdata.json is needed here: eq_checks.py made it at line 607)
+    # (only the rigs' average conversion from rigdata.json is needed here)
     avg = rigconv.expected_rig_error("iem", "5128", "711", None)
     base = {"sure": True, "dev": None, "bass": None, "n_files": 2, "fmin": 20, "fmax": 20000, "points": 300,
             "channels": ["L", "R"], "source": "X"}
@@ -23,12 +22,11 @@ def test_rig_ranking(check):
                     ("no data", dict(base, rig="711", conv={"how": "nodata"}))):
         compare.score(c, "5128")
         scores[name] = c["score"]
-    # was eq_checks.py:619
     check("rig ranking: same rig > converted > converting off > no data", scores["same"] > scores["converted"] > scores["off"] > scores["no data"], scores)
 
 
 def test_own_files_stay_past_40_matches(monkeypatch, check):
-    top = session.SESSION.studio  # (the studio: the old checks' copy, "top")
+    top = session.SESSION.studio
     many = [{"kind": "measurement", "name": f"Brand HD 600 v{i}", "site": "S", "site_url": "https://s.squig.link/",
              "id": f"x{i}", "tag": "S", "ref": {"file": f"HD 600 v{i}"}} for i in range(50)]
     mine_g = {"kind": "measurement", "name": "HD 600", "folder": os.path.join(top, "Measurements"),
@@ -36,14 +34,12 @@ def test_own_files_stay_past_40_matches(monkeypatch, check):
     monkeypatch.setattr(databases, "items", lambda: many)
     monkeypatch.setattr(library, "status", lambda with_items=False: {"items": [mine_g]})
     cands = compare.candidates("HD 600")
-    monkeypatch.undo()  # (put back before checking, as the old check did)
-    # was eq_checks.py:981
+    monkeypatch.undo()  # (put back before checking)
     check("compare: your own files stay in the list past 40 database matches",
           len(cands) == 40 and cands[-1]["id"] == "mine", (len(cands), cands[-1]["id"]))
 
 
 def test_short_name_matches_whole_words(check):
-    # was eq_checks.py:983
     check("compare: a short name matches whole words only (\"S12\" isn't inside \"KZ ZS12\")",
           compare.matches("S12", "Letshuoer S12") and not compare.matches("S12", "KZ ZS12")
           and compare.matches("Blessing 2", "Moondrop Blessing2"))
@@ -62,7 +58,7 @@ def nothing_loads(monkeypatch):
 
 
 def test_nothing_could_be_loaded(monkeypatch, check):
-    # (a bug the tests' reorganization found, fixed 2026-10-22: with the target's rig known and none of the model's
+    # (a fault this caught: with the target's rig known and none of the model's
     # measurements loaded, e.g. offline with nothing downloaded before, the note read the first of no measurements,
     # and Which measurement answered "list index out of range")
     from eq import settings
@@ -80,8 +76,8 @@ def test_nothing_could_be_loaded(monkeypatch, check):
 
 
 def test_nothing_found_has_no_note(monkeypatch, check):
-    # (the text survey, 2026-11-24: "The app found no measurements with that name" went from the warning box; the list
-    # says "No downloadable results …" instead)
+    # (no "The app found no measurements with that name" in the warning box; the list says "No downloadable
+    # results …" instead)
     monkeypatch.setattr(databases, "items", lambda: [])
     monkeypatch.setattr(library, "status", lambda with_items=False: {"items": []})
     res = compare.compare({}, "No such model", None)
@@ -90,8 +86,8 @@ def test_nothing_found_has_no_note(monkeypatch, check):
 
 
 def test_reasons_without_full_bass_and_seatings(check):
-    # (the text survey, 2026-11-24: the "+" lines "Full bass (good seal)" and "The average of {n} seatings/channels"
-    # went; their points stay in the score)
+    # (no "+" lines "Full bass (good seal)" and "The average of {n} seatings/channels"; their points stay in the
+    # score)
     base = {"sure": True, "rig": "5128", "conv": {"how": "same"}, "dev": 0.5, "peers": 2, "fmin": 20, "fmax": 20000,
             "points": 300, "channels": "LR", "source": "X"}
     seen = {}
@@ -110,7 +106,7 @@ def test_reasons_without_full_bass_and_seatings(check):
 
 
 def test_reasons_name_one_other_measurement_and_rig_change_off(check):
-    # (the owner, 2026-11-25: "the other 1 on this rig" read wrongly; and with Rig change off the line said "Target
+    # ("the other 1 on this rig" read wrongly; and with Rig change off the line said "Target
     # adjusted via rig average …" although the target was not changed)
     base = {"sure": True, "rig": "5128", "conv": {"how": "same"}, "bass": None, "n_files": 2, "fmin": 20,
             "fmax": 20000, "points": 300, "channels": "LR", "source": "X"}
@@ -156,7 +152,7 @@ def test_note_with_rig_change_off(monkeypatch, check):
 
 
 def test_your_files_rig_as_the_app_gives_it(monkeypatch, check):
-    # (the recheck, 2026-10-23: for the app's sample measurement, from listener800's 5128 IEMs (its files named
+    # (a fault this caught: for the app's sample measurement, from listener800's 5128 IEMs (its files named
     # "… (L800 IEM) L1.txt"), Which measurement said "in the app · rig not known" and warned "None of these was measured
     # on the B&K 5128", while Make an EQ's Measurement card said "measured on 5128": compare.py read a file's rig only
     # from the record of where the app downloaded it, which the sample hasn't, and never for a file on this PC)
@@ -189,18 +185,17 @@ def test_your_files_rig_as_the_app_gives_it(monkeypatch, check):
 
 def test_averaged_name_is_windows_safe(sample_curves, monkeypatch, check):
     curves = sample_curves[0]
-    # (the last comparison: two made-up measurements with the sample's curve, as eq_checks.py lines 987-990 put them)
+    # (the last comparison: two made-up measurements with the sample's curve)
     monkeypatch.setattr(compare, "_LAST", {k: {"rig": "711", "vals": curves["meas"][:len(compare.F)] if len(curves["meas"]) >= len(compare.F)
                                                else engines.np.zeros(len(compare.F)), "name": k, "source": "S"} for k in ("a", "b")})
     avg_name = compare.average(["a", "b"], "Bad: name?\t.")[0]
     monkeypatch.undo()
-    # was eq_checks.py:995
     check("compare: an averaged file's name is Windows-safe as add_file keeps it",
           avg_name == textfile.safe_name(avg_name) and avg_name.startswith("Bad_ name__"), avg_name)
 
 
 def test_link_entry_has_its_id(monkeypatch, check):
-    # (2026-11-11, the picture from a website: Which measurement's link starts the wait for a picture of that entry,
+    # (the picture from a website: Which measurement's link starts the wait for a picture of that entry,
     # by its id)
     entry = {"kind": "measurement", "name": "Truthear Gate", "site": "Hangout.Audio IEMs (Crinacle, 5128)",
              "site_url": "https://graph.hangout.audio/iem/5128/", "id": "abc123", "tag": "Hangout 5128",

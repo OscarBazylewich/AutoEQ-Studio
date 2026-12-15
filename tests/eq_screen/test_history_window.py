@@ -1,10 +1,9 @@
 """History on Make an EQ (ui\\history_window.py, ui\\eq_page.py, eq\\history.py): a saved EQ is kept once (copying it
 again adds none); Show brings it back as a result of its own and loads its measurement as choosing it does; the
 History window lists the EQs and ✕ removes one; a long History draws in batches and a typed search waits a moment; a
-History file that can't be read is said and kept as .bad. Moved from eq_checks.py's ui_checks, review_checks and
-review_low_checks: one page for the file (the eq_screen fixture), a quick run of its own saved as "UI check" (the
-History entry the old checks used), then the checks in the old order. History starts empty here, as it did for the
-old checks (the parts before them had emptied it). Then the window's look (Windows 11's, 2026-10-23) on a made-up
+History file that can't be read is said and kept as .bad. One page for the file (the eq_screen fixture), a quick run
+of its own saved as "UI check", then the checks in order. History starts empty here. Then the window's look
+(Windows 11's) on a made-up
 History: the rows' colours following the theme, the symbols, ✕, and the window at its smallest; a row's words at a
 card's inset, and its buttons under its words when the window is narrow."""
 import contextlib
@@ -25,10 +24,9 @@ EARPODS = os.path.join(paths.SAMPLES, "measurements", "Apple EarPods - B&K 5128"
 
 @pytest.fixture(scope="module")
 def chain(eq_screen):
-    """A result saved as "UI check" (eq_checks.py lines 1528-1532 and 1573-1574), and what each check leaves for the
-    next one."""
+    """A result saved as "UI check", and what each check leaves for the next one."""
     page = eq_screen.page
-    page.choose_app("apo")  # (your EQ app as the old checks had chosen it before their run, line 1491)
+    page.choose_app("apo")
     eqpage.quick_run(eq_screen)  # (raises when the run makes no result)
     run, _r = page.current()
     eqpage.save_result(eq_screen, "UI check")  # (raises when Save keeps nothing in History)
@@ -40,7 +38,6 @@ def test_history_keeps_a_saved_eq(eq_screen, chain, check):
     kept = [e for e in page.history if e.get("saved")]  # (line 1578)
     page.copy_filters(page.enabled_filters(), page.stats()["preamp_raw"])  # (the off-screen clipboard: Windows' isn't touched)
     chain["kept"] = kept
-    # was eq_checks.py:1580
     check("ui: History keeps a saved EQ (copying the same one again doesn't add another)",
           len(kept) == 1 and len([e for e in page.history if e.get("saved")]) == 1
           and kept[0]["device"] == run["device"] and kept[0]["filters"], [e.get("label") for e in page.history])
@@ -52,7 +49,6 @@ def test_show_brings_it_back(eq_screen, chain, check):
     page, kept = eq_screen.page, chain["kept"]
     eqpage.show_from_history(eq_screen, kept[0])  # (History's Show, line 1583)
     shown = page.current()
-    # was eq_checks.py:1585
     check("ui: History's Show brings the EQ back as a result of its own (its filters, “History (date)”)",
           shown[0].get("history") == kept[0]["base"] and len(page.EDIT) == len(kept[0]["filters"])
           and page.res_sub.text().startswith("History ("), page.res_sub.text())
@@ -65,13 +61,12 @@ def test_history_window_lists_and_removes(eq_screen, chain, check):
     was = next(e for e in page.history if e["key"] == kept[0]["key"])  # (as it is now: Copy kept it again since)
     hw.remove([kept[0]["key"]])
     gone = not any(e["key"] == kept[0]["key"] for e in page.history)
-    # (2026-10-27, UI-RULES 20: Undo beside it, in History's own line; it puts the entry back as it was, its time too)
+    # (UI-RULES 20: Undo beside it, in History's own line; it puts the entry back as it was, its time too)
     line = hw.footer.line
     offered = (line.text.text().startswith("Removed “"), line.undo_btn.isVisibleTo(hw))
     line.undo_btn.click()
     back = next((e for e in page.history if e["key"] == kept[0]["key"]), None)
     hw.remove([kept[0]["key"]])  # (taken out again: the checks after this one find it gone, as before)
-    # was eq_checks.py:1592
     check("ui: the History window lists the EQs (this IEM only) and ✕ removes one, with Undo in its own line that "
           "puts it back as it was", rows >= 1 and gone and offered == (True, True) and back is not None
           and back["when"] == was["when"], (rows, gone, offered, back and back["when"], was["when"]))
@@ -79,7 +74,7 @@ def test_history_window_lists_and_removes(eq_screen, chain, check):
 
 
 def test_clear_off_with_nothing_to_clear(eq_screen, check):
-    # (2026-10-27, the code's review: pressed with History empty, "already empty" took the place of the Undo of the
+    # (pressed with History empty, "already empty" took the place of the Undo of the
     # last ✕ in its line)
     page = eq_screen.page
     kept = page.history
@@ -98,7 +93,7 @@ def test_clear_off_with_nothing_to_clear(eq_screen, check):
 
 
 def test_clear_one_eq_says_the_eq(eq_screen, check, dialogs):
-    # (2026-11-10: with one EQ in History, its question said "delete all 1 EQs")
+    # (with one EQ in History, its question said "delete all 1 EQs")
     from PySide6.QtWidgets import QMessageBox
     page = eq_screen.page
     kept = page.history
@@ -121,8 +116,8 @@ def test_clear_one_eq_says_the_eq(eq_screen, check, dialogs):
 
 
 def test_clear_says_no_message(made_up_history, eq_screen, check, dialogs, monkeypatch):
-    # (the text survey, 2026-11-24: "You cleared the history." after a clear and "The history is empty." with nothing
-    # to clear were taken out; the emptied list shows the result, and the button is off with nothing in History)
+    # (no "You cleared the history." after a clear and no "The history is empty." with nothing
+    # to clear; the emptied list shows the result, and the button is off with nothing in History)
     from PySide6.QtWidgets import QMessageBox
     hw, page = made_up_history, eq_screen.page
     real = page.svc.call
@@ -164,14 +159,13 @@ def test_long_history_in_batches(eq_screen, check):
         hw.close()
     finally:
         page.history = real_history
-    # was eq_checks.py:1614
     check("ui: a long History draws its first rows at once and the rest after; a typed search waits a moment",
           first <= hwm.FIRST_ROWS < every == 300 and at_once == 300 and after == 0, (first, every, at_once, after))
 
 
 def test_show_loads_the_measurement(eq_screen, chain, check, dialogs):
-    page, entry = eq_screen.page, chain["kept"][0]  # (the saved EQ, though ✕ took it out of History: line 1640)
-    # (another measurement in use first, as in the old run, where the tracer's "Sample IEM" was by then: so Show
+    page, entry = eq_screen.page, chain["kept"][0]  # (the saved EQ, though ✕ took it out of History)
+    # (another measurement in use first, so Show
     # really loads the EQ's own measurement again. Here the sample EarPods, added with Add… and chosen)
     dialogs.answer("getOpenFileNames", ([os.path.join(EARPODS, n) for n in sorted(os.listdir(EARPODS))], ""))
     page.add_files("measurement")
@@ -184,7 +178,6 @@ def test_show_loads_the_measurement(eq_screen, chain, check, dialogs):
                            f" (Listen's EQs to compare for {page.listen.pins_for})")
     page.show_history_entry(entry)  # (lines 1692-1693)
     eq_screen.wait_for(lambda: page.curves is not None, 30)
-    # was eq_checks.py:1694
     check("review: History's Show loads the measurement as a choice does (Listen's EQs to compare, Error without EQ)",
           page.curves and page.listen.pins_for == page.curves["name"] and page.chip_noeq.isVisibleTo(page),
           (page.listen.pins_for, page.curves and page.curves["name"]))
@@ -248,8 +241,8 @@ def test_history_look_follows_the_theme(made_up_history, eq_screen, check):
         and light["muted"] != dark["muted"]
     check("history: a row's target is in the theme's quieter colour, redone when Windows switches light/dark (it kept "
           "the colour it was drawn in)", follows, {"light": light["heads"][:1], "dark": dark["heads"][:1]})
-    # (2026-10-23, the restyle's checkers: Show has its symbol too now, and its accent on the first row only, below)
-    # (the UI audit, 2026-11-08: Show, then ⋯ with Copy, Keep to compare and Remove from History)
+    # (Show has its symbol too, and its accent on the first row only, below)
+    # (Show, then ⋯ with Copy, Keep to compare and Remove from History)
     check("history: a row has Show (the main one, its accent) and ⋯, a quiet button with its symbol (the row's card shows "
           "through it, light and dark), its menu Copy, Keep to compare and Remove from the history",
           any(accent for accent, _symbol in shows) and menu == ["Copy", "Keep to compare", "Remove from History"]
@@ -261,7 +254,7 @@ def test_history_look_follows_the_theme(made_up_history, eq_screen, check):
 
 
 def test_history_more_names_its_eq(made_up_history, check):
-    # (2026-11-10, the code's review: a screen reader read "More commands" on every row's ⋯, never which EQ)
+    # (a screen reader read "More commands" on every row's ⋯, never which EQ)
     from PySide6.QtWidgets import QPushButton
     names = [b.accessibleName() for b in made_up_history.scroll.widget().findChildren(QPushButton)
              if b.accessibleName().startswith("More actions")]
@@ -271,7 +264,7 @@ def test_history_more_names_its_eq(made_up_history, check):
 
 
 def test_history_remove_gives_the_focus_to_the_next_row(made_up_history, eq_screen, check, monkeypatch):
-    # (2026-11-13, measured with the fault of Calculate: Remove from History, from a row's ⋯ menu, made the rows
+    # (measured with the fault: Remove from History, from a row's ⋯ menu, made the rows
     # again; the ⋯ with the focus went with its row, and the focus went to no control)
     from PySide6.QtCore import QCoreApplication, QEvent, Qt
     from PySide6.QtWidgets import QApplication, QPushButton
@@ -303,7 +296,7 @@ def test_history_remove_gives_the_focus_to_the_next_row(made_up_history, eq_scre
 
 
 def test_history_empty_line(eq_screen, check):
-    # (2026-11-10, the code's review: an empty History had a plain gray label at its top, not every empty list's line
+    # (an empty History had a plain gray label at its top, not every empty list's line
     # (window_parts.EmptyText, UI-RULES 21))
     from PySide6.QtWidgets import QLabel
     page = eq_screen.page
@@ -326,7 +319,7 @@ def test_history_empty_line(eq_screen, check):
 
 
 def test_keep_to_compare_refusal_shown_in_history(made_up_history, eq_screen, monkeypatch, check):
-    # (2026-11-10, the code's review: Listen said "no filters" or "the list is full" at its own card, behind History)
+    # (Listen said "no filters" or "the list is full" at its own card, behind History)
     from ui import bubble
     hw, page = made_up_history, eq_screen.page
     told = []
@@ -372,7 +365,7 @@ def _rows_now(hw, first=3):
 
 
 def test_history_rows_words_at_a_cards_inset(made_up_history, check):
-    # (2026-10-23, the restyle's recheck: each row, a card frame, kept Qt's own 9 px layout margin on top of its
+    # (each row, a card frame, kept Qt's own 9 px layout margin on top of its
     # padding, so its words started 5 px further in than a card's, 23 px in)
     from ui import theme_sheet
     rows = _rows_now(made_up_history)
@@ -383,7 +376,7 @@ def test_history_rows_words_at_a_cards_inset(made_up_history, check):
 
 
 def test_history_rows_buttons_under_the_words_when_narrow(made_up_history, check):
-    # (2026-10-23, the restyle's recheck: at its smallest, 520 x 380, each row's words were squeezed into a column about
+    # (at its smallest, 520 x 380, each row's words were squeezed into a column about
     # 100 px wide, up to 9 lines tall, beside Show, Copy, Listen and ✕; the Guide's frame shows it about as narrow)
     from ui.history_window import WORDS_ROOM
     hw = made_up_history
@@ -396,7 +389,7 @@ def test_history_rows_buttons_under_the_words_when_narrow(made_up_history, check
         qt.pump(250)
         seen[name] = _rows_now(hw)
     beside = lambda rows: len(rows) == 3 and all(r["Show beside them"] and r["words wide"] >= WORDS_ROOM for r in rows)
-    # (the UI audit, 2026-11-08: Show and ⋯ only; at its smallest they can stay beside the words, which keep room)
+    # (Show and ⋯ only; at its smallest they can stay beside the words, which keep room)
     under = lambda rows: len(rows) == 3 and all(r["words wide"] >= WORDS_ROOM for r in rows)
     check("history: at its smallest a row's words keep room to be read, the buttons beside them or under them (they "
           "were squeezed into a column about 100 px wide, up to 9 lines tall); at its own size the buttons stay beside "
@@ -407,7 +400,7 @@ def test_history_rows_buttons_under_the_words_when_narrow(made_up_history, check
 def test_history_deleted_straight_after_drawing_again(made_up_history, check):
     # (drawn again keeping its place in the list, as ✕ does, the window puts the place back once laid out: a moment
     # later, by a timer that had no owner, so it reached for the scroll bar of a window deleted meanwhile, an error
-    # inside a Qt call-back (qt_error_check fails this test then). Find… had the same, 2026-10-23)
+    # inside a Qt call-back (qt_error_check fails this test then). Find… had the same)
     import shiboken6
     from PySide6.QtCore import QCoreApplication, QEvent
     hw = made_up_history
@@ -439,7 +432,7 @@ def _show_with_page_put_back(page, entry, before_put_back=lambda: None):
 
 
 def test_show_says_the_frequency_range_without_decimals(eq_screen, check, monkeypatch):
-    # (a review of the text survey, 2026-11-24: History keeps an EQ's frequency range as numbers with decimals, and
+    # (History keeps an EQ's frequency range as numbers with decimals, and
     # Show said "Fit range changed from 20.0–19000.0 Hz …")
     page = eq_screen.page
     if page.curves is None:
@@ -458,7 +451,7 @@ def test_show_says_the_frequency_range_without_decimals(eq_screen, check, monkey
 
 
 def test_show_says_why_the_curves_failed(eq_screen, check, dialogs, monkeypatch):
-    # (a review of the text survey, 2026-11-24: with the EQ's measurement and target both in the app, curves that
+    # (with the EQ's measurement and target both in the app, curves that
     # failed made Show say "Original target not found". A stand-in /api/curves gives the error)
     page = eq_screen.page
     names = [m["name"] for m in page.inputs["measurements"] if m["included"]]
@@ -485,11 +478,10 @@ def test_unreadable_history_is_said(eq_screen, check, dialogs, fresh_studio):
     try:
         with open(hist, "w") as fh:  # (lines 1883-1888)
             fh.write("{cut off")
-        dialogs.asked.clear()  # (the message boxes said so far: the old BOXES)
+        dialogs.asked.clear()  # (the message boxes said so far)
         page.svc.call("/api/history")
         eq_screen.wait_for(lambda: dialogs.asked, 5)
         boxes = [text for _kind, text in dialogs.asked]
-        # was eq_checks.py:1889
         check("review: a data file that can't be read (History's) is said, kept as .bad", any("Couldn't read" in b for b in boxes)
               and os.path.exists(hist + ".bad"), boxes[-1:])
     finally:

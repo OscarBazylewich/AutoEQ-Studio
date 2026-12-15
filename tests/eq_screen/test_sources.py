@@ -1,13 +1,12 @@
 """Find… › Sources (ui\\sources_window.py): a group with databases you added switched off asks nothing and keeps
 them, off; a database switched off and on, one added by its address (a wrong or repeated address said), switched off
 and on; one you added switched off stays in the list (the Off list shows it), and its ✕ removes it with Undo; This
-PC's folders a list with Add a folder… and a ✕ on each row; offline, squig.link's list isn't fetched. Moved from
-eq_checks.py's rest_checks (lines 2022-2076), on a page opened as the old checks opened it (the eq_screen fixture),
-offline. The two checks share one Sources window and one list of what it said, as there, so they're one test: the
-second's two messages come from the adds made before the first check. Its Windows 11 look (the restyle, 2026-10-23):
+PC's folders a list with Add a folder… and a ✕ on each row; offline, squig.link's list isn't fetched. On a page
+opened by the eq_screen fixture, offline. The two checks share one Sources window and one list of what it said, so
+they're one test: the second's two messages come from the adds made before the first check. Its Windows 11 look:
 closed straight after a tick, it never reaches for its deleted tree; and on a short screen (a laptop at 150 %
 or 175 %, stood in) it fits above the taskbar with every part its room and its bottom row in sight, and on a big one
-it opens and shrinks as before, with no page that scrolls (a tab for each part since the UI audit, 2026-11-08)."""
+it opens and shrinks as before, with no page that scrolls (a tab for each part)."""
 import json
 
 from helpers import qt
@@ -56,7 +55,7 @@ def test_sources(eq_screen, monkeypatch, dialogs, check):
         src.add_database("https://example.squig.link/")
         src.add_database("https://example.squig.link")
         added = S["databases"]["extra"] == kept_db.get("extra", []) + ["https://example.squig.link/"]
-        # (the control audit, 2026-11-27, 4-1: the added one's group switched off asked "Disabling removes your added
+        # (the added one's group switched off asked "Disabling removes your added
         # databases. Continue?" and then removed them; now it asks nothing and they stay in the list, off)
         src.render()
         grp = next(src.tree.topLevelItem(i) for i in range(src.tree.topLevelItemCount())
@@ -91,7 +90,6 @@ def test_sources(eq_screen, monkeypatch, dialogs, check):
         src.reject()
     finally:
         net.set_offline(was_off)
-    # was eq_checks.py:2073
     check("sources: a database switched off and on, one added by its address (a wrong or repeated address said), "
           "switched off and on (kept in the list), the folders added from Windows' folder dialog; offline, squig.link's "
           "list isn't fetched",
@@ -101,7 +99,7 @@ def test_sources(eq_screen, monkeypatch, dialogs, check):
 
 
 def test_added_database_off_then_removed(eq_screen, check):
-    # (the control audit, 2026-11-27, 4-1: unticking a database that you added deleted it at once, with no question and
+    # (unticking a database that you added deleted it at once, with no question and
     # no Undo, so the Off list could never show one. Now its tick box only switches it off; its ✕ removes it, and Undo
     # puts it back in its place, off as it was. Settings from before, with no "extra_off", still open)
     from PySide6.QtCore import Qt
@@ -185,7 +183,7 @@ def test_added_database_off_then_removed(eq_screen, check):
 
 
 def test_database_websites_by_the_keyboard(eq_screen, check):
-    # (a review of 2026-11-29: each of about 150 rows' "↗ website" was in the Tab sequence after the list, and a screen
+    # (each of about 150 rows' "↗ website" was in the Tab sequence after the list, and a screen
     # reader read only "↗ website". Now Tab passes them by, Enter on a row opens its website, each is named by its
     # database, and the list keeps the focus and its row when a ✕ or a tick draws it again: UI-RULES 30)
     from PySide6.QtCore import Qt
@@ -259,7 +257,7 @@ def test_database_websites_by_the_keyboard(eq_screen, check):
 
 
 def test_added_database_from_squiglink_off_keeps_its_name(eq_screen, monkeypatch, check):
-    # (a review of 2026-11-27: a database added from squig.link's list and switched off has no list loaded, so its row
+    # (a database added from squig.link's list and switched off has no list loaded, so its row
     # was made from its address, in "Added by you", and its own group's tick box never reached it. squig.link's list
     # saved after the page opened is stood in: the page's list of databases without that one)
     from PySide6.QtCore import Qt
@@ -304,8 +302,8 @@ def test_added_database_from_squiglink_off_keeps_its_name(eq_screen, monkeypatch
 
 
 def test_squiglink_note_hidden_while_loading(eq_screen, monkeypatch, check):
-    # (the text survey, 2026-11-24: the gray line above squig.link's list said "From squig.link's list (in progress…),
-    # or with the URL of a page." while the list loaded; that text went, and the line is hidden then: the list's own
+    # (the gray line above squig.link's list said "From squig.link's list (in progress…),
+    # or with the URL of a page." while the list loaded; now the line is hidden then: the list's own
     # line says that it loads. Online is stood in for net.offline() only; the answer of the background call is given
     # by the test, so nothing connects)
     import net
@@ -347,7 +345,7 @@ def test_squiglink_note_hidden_while_loading(eq_screen, monkeypatch, check):
 
 def test_offline_line_in_the_middle_of_the_list(eq_screen, check):
     # (UI-RULES 21: an empty list shows one gray line in its middle. Offline, Add a database's list said "Offline: go
-    # online to browse squig.link's list" near its top, in a list 600 px high: faults-seen.md, 2026-11-27)
+    # online to browse squig.link's list" near its top, in a list 600 px high)
     import net
     from ui.sources_window import Sources
     was_off = net.offline()
@@ -373,7 +371,7 @@ def test_offline_line_in_the_middle_of_the_list(eq_screen, check):
 
 
 def test_folders_list(eq_screen, dialogs, check):
-    # (the control audit, 2026-11-27, 4-6: the folders were a box of typed paths, one on each line, and a wrong path
+    # (the folders were a box of typed paths, one on each line, and a wrong path
     # gave no word. Now a list: Add a folder… (Windows' folder dialog, stood in), a ✕ on each row with Undo in the
     # window's line, and an empty list says that the usual four folders are searched)
     from ui import bubble
@@ -430,7 +428,7 @@ def test_folders_list(eq_screen, dialogs, check):
 
 
 def test_folder_listed_twice_undo(eq_screen, check):
-    # (a review of 2026-11-27: older settings can list a folder twice; its ✕ took one, and Undo did nothing, as the
+    # (older settings can list a folder twice; its ✕ took one, and Undo did nothing, as the
     # folder was still in the list)
     from ui.sources_window import Sources
     page = eq_screen.page
@@ -488,9 +486,8 @@ def test_fits_a_small_screen(eq_screen, monkeypatch, check):
                                                                  for b in row),
                     "over": _overlapping(_parts(src)) + _overlapping(_parts(src.pages.currentWidget())),
                     "tree": (src.tree.height(), src.tree.minimumHeight()),
-                    # (a scroll area of the window's own: the page of its parts, before the UI audit's tabs. The check
-                    # before read whether that area scrolled, and there has been none since: it could not fail;
-                    # the test audit, 2026-11-25)
+                    # (a scroll area of the window's own: the page of its parts, before the tabs. A check of
+                    # whether that area scrolled could not fail: there is none)
                     "no page that scrolls": src.findChild(QScrollArea) is None}
             finally:
                 src._refresh_soon.stop()
@@ -498,7 +495,7 @@ def test_fits_a_small_screen(eq_screen, monkeypatch, check):
     finally:
         net.set_offline(was_off)
     small, big = [seen[h] for _w, h in SMALL_SCREENS], seen[1032]
-    # (the UI audit, 2026-11-08: a tab for each part, so nothing scrolls as a page)
+    # (a tab for each part, so nothing scrolls as a page)
     check("restyle: Sources fits a laptop's screen at 150 % and 175 % (its size and its smallest above the taskbar): "
           "nothing over another, and its bottom row (Update the lists, Open the downloads folder, Close) stays in "
           "sight; on a big screen it opens and shrinks as before, without scrolling",
@@ -509,7 +506,7 @@ def test_fits_a_small_screen(eq_screen, monkeypatch, check):
 
 
 def test_page_is_no_tab_stop(eq_screen, check):
-    # (Qt's scroll areas take Tab by default: the page its parts are on (since 2026-10-23) would have been a stop of its
+    # (Qt's scroll areas take Tab by default: the page its parts are on would have been a stop of its
     # own, showing nothing, between Close and the folders' box)
     from PySide6.QtWidgets import QPushButton
     from ui.sources_window import Sources
@@ -546,7 +543,7 @@ def _branch_mark(tree, item):
 
 
 def test_groups_have_the_chevrons_of_help(eq_screen, check):
-    # (faults-seen.md, 2026-11-27: Sources' groups had Qt's filled triangles, where Help's contents have Windows 11's
+    # (Sources' groups had Qt's filled triangles, where Help's contents have Windows 11's
     # chevrons, as the app's folds and drop-downs)
     from ui.sources_window import Sources
     src = Sources(eq_screen.page)
@@ -571,7 +568,7 @@ def test_groups_have_the_chevrons_of_help(eq_screen, check):
 
 def test_closed_straight_after_a_tick(eq_screen, check):
     # (after a tick its tree is drawn again a moment later, not inside the item's own signal; a window closed and
-    # deleted in that moment had it reach for its deleted tree: found 2026-10-23, as Find…'s scroll place was)
+    # deleted in that moment had it reach for its deleted tree, as Find…'s scroll place did)
     from PySide6.QtCore import Qt
     from ui.sources_window import Sources
     page = eq_screen.page
@@ -598,7 +595,7 @@ def test_closed_straight_after_a_tick(eq_screen, check):
 
 
 def test_browse_database_from_a_picture(eq_screen, check):
-    # (2026-11-11, the picture from a website: a database that does not let other programs download its files (the
+    # (the picture from a website: a database that does not let other programs download its files (the
     # fixture's Hangout.Audio 5128 list) says that its entries come from a picture, not "only in the list")
     from eq import databases
     from ui.sources_window import Sources
@@ -619,7 +616,7 @@ def test_browse_database_from_a_picture(eq_screen, check):
 
 
 def test_curve_file_counts_say_one_file(eq_screen, monkeypatch, check):
-    # (a review of the text survey, 2026-11-24: This PC's gray line said "1 curve files", and "1 cloud-only OneDrive
+    # (This PC's gray line said "1 curve files", and "1 cloud-only OneDrive
     # files skipped". A stand-in for the EQ part's answer about the search)
     from ui.sources_window import Sources
     src = Sources(eq_screen.page)
@@ -643,7 +640,7 @@ def test_curve_file_counts_say_one_file(eq_screen, monkeypatch, check):
 
 
 def test_database_added_offline_says_no_loading(eq_screen, monkeypatch, check):
-    # (a review of the text survey, 2026-11-24: offline, a database added said "Database added. Loading list…", but
+    # (offline, a database added said "Database added. Loading list…", but
     # the app loads no list offline. Online is stood in for net.offline() only, and the background calls of the
     # Sources window get no answer, so nothing connects: as test_squiglink_note_hidden_while_loading)
     import net

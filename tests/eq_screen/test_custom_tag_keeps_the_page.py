@@ -1,5 +1,5 @@
-"""Make an EQ's Settings: the "custom ↺" tag of a setting, pressed with the keyboard (ui\\forms.py's Field.set_tag;
-2026-11-15, found by the verifier of the Calculate fault). The tag goes off when it says "default", and Qt gave the
+"""Make an EQ's Settings: the "custom ↺" tag of a setting, pressed with the keyboard (ui\\forms.py's
+Field.set_tag). The tag goes off when it says "default", and Qt gave the
 focus of a control that goes off to the next control in the page's order: the next setting, and the page scrolled to
 it (670 px to 791 px, measured). Now the value's box beside the tag gets the focus first, after it shows the automatic
 value (a box with the focus keeps what it shows), and the page stays where it is. One page for the file (the eq_screen
@@ -47,7 +47,7 @@ def test_custom_tag_with_the_keyboard_keeps_the_page(eq_screen, check):
     area = page.page_area
     bar, vp = area.verticalScrollBar(), area.viewport()
     # (the tag and its box at the bottom of the view: the next setting is under them, out of sight. The box is the
-    # taller one: until 1.7.14 the row of the custom values above went with the last custom value, which moved the
+    # taller one: in older versions the row of the custom values above went with the last custom value, which moved the
     # box up into sight)
     low = max(w.mapTo(area.widget(), QPoint(0, 0)).y() + w.height() for w in (tag, field.box))
     bar.setValue(low - vp.height() + 2)
@@ -86,9 +86,9 @@ def test_custom_tag_with_the_keyboard_keeps_the_page(eq_screen, check):
 
 
 def test_the_box_shows_new_values_only_until_the_focus_goes(eq_screen, check):
-    # (2026-11-15, round 3: the box that gets the focus of the tag shows each new value until you type in it or the
-    # focus goes. The verifier's mutation D10 kept that mark after the focus went: when you clicked in the box again,
-    # a new value replaced what the box showed under your cursor. No test found it)
+    # (the box that gets the focus of the tag shows each new value until you type in it or the
+    # focus goes. Had it kept that mark after the focus went, when you clicked in the box again,
+    # a new value would replace what the box showed under your cursor)
     from eq import settings as eq_settings
     from ui.forms import Fold, number_text
     page = eq_screen.page

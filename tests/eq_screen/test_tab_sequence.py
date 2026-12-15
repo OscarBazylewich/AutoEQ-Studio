@@ -1,16 +1,16 @@
-"""The Tab sequence of Make an EQ's page (ui\\eq_page_parts.py's tab_order; found by the verifier of the focus work,
-2026-11-16: Tab on EQ method's last button gave the focus to the Target row's Adjust…, and the page went to its top, 597 px to 0, as a
-click on Calculate had). Qt puts a new control at the end of its window's Tab sequence, wherever it is on the page.
+"""The Tab sequence of Make an EQ's page (ui\\eq_page_parts.py's tab_order; a fault this caught:
+Tab on EQ method's last button gave the focus to the Target row's Adjust…, and the page went to its top, 597 px to 0, as
+a click on Calculate had). Qt puts a new control at the end of its window's Tab sequence, wherever it is on the page.
 The page makes Adjust… and Settings after the cards under them, and it makes the filters' columns,
 the versions' buttons and the rows of the EQs to compare again with each change: each came after the controls under
-it. In one more place the keys stopped: Qt's own Tab in the filters' table (gone since 2026-12-04) went from cell to
+it. In one more place the keys stopped: Qt's own Tab in the filters' table (gone now) went from cell to
 cell and never left the table.
 What's checked, in each state of the page that a person can get: real Tab keys go down the page (never back up, nor
 back to the left in a row), stop at every control that shows, leave the page after its last control, and Shift+Tab
 goes the opposite way.
 Only real keys measure the sequence. A Python call of nextInFocusChain makes PySide6 6.11.2 keep the control that it
 returns as a child of the control asked: when Qt deletes one control, PySide6 then marks the later ones of the walk
-as deleted, the page's scroll bar among them (measured, 2026-11-16).
+as deleted, the page's scroll bar among them (measured).
 One page for the file (the eq_screen fixture)."""
 import pytest
 import shiboken6
@@ -160,7 +160,7 @@ def test_tab_at_the_parts_made_after_the_cards_under_them(eq_screen, check):
           _under(page, page.run_btn, got) and at > 0 and after >= at, (_name(got), at, after))
     adjust = page.settings.adjust_btn
     add = next(b for b in page.target_box.findChildren(QPushButton) if b.text() == "Add…")
-    rig = page.settings.rig_box  # (Rig change, the row between Target and Measurement since 2026-11-27)
+    rig = page.settings.rig_box  # (Rig change, the row between Target and Measurement)
     got = [_tab(page, add)[0], _tab(page, adjust)[0], _tab(page, rig)[0], _tab(page, adjust, Qt.Key_Backtab)[0],
            _tab(page, page.measurement_combo, Qt.Key_Backtab)[0]]
     check("eq page: Tab on the Target row's Add… goes to its Adjust…, Tab on Adjust… to Rig change, then to "
@@ -214,7 +214,7 @@ def test_tab_sequence_with_no_result(eq_screen, check):
 
 
 def test_tab_sequence_with_pasted_filters(eq_screen, check):
-    # (2026-11-25: Manual's Name and Filters boxes, in the card with Pasted filters, and Add filter beside Start)
+    # (Manual's Name and Filters boxes, in the card with Pasted filters, and Add filter beside Start)
     page = _open(eq_screen)
     c = page.hand_source
     was = c.currentIndex()
@@ -294,7 +294,7 @@ PARTS = ("gain (dB)", "gain slider", "frequency knob", "Q knob", "frequency (Hz)
 
 
 def _columns(n):
-    """The names of the controls of n filters' columns, as Tab goes through them (in the table until 2026-12-04)."""
+    """The names of the controls of n filters' columns, as Tab goes through them."""
     return [f"Filter {i} {part}" if part != "x" else f"Remove filter {i}" for i in range(1, n + 1) for part in PARTS]
 
 

@@ -2,8 +2,7 @@
 line_alone, target_ends, db_range_check, the constants ALONE_*, EXIT_CUT, DB_TARGET_LOWEST, ROW_GREY, SECOND_SHARE)
 and its known limits, on drawn look-alikes (helpers.website_graph; no picture of a real website is kept here). The true
 words of each picture stand in for Windows' text reader (helpers.website_graph.truth_reader). Each test holds a rule
-or a measured limit (2026-11-13: the verifier's weak checks S1 and limits S2 of the first build; the final
-verification's weak checks SF1, ROW_GREY on a white page SF2, and limits MF3, MF4 and SF4)."""
+or a measured limit (also ROW_GREY on a white page)."""
 import math
 
 import numpy as np
@@ -39,7 +38,7 @@ def reason(r, name):
 
 
 def harman(lo, hi):
-    """A target shape on the dB axis lo to hi (a bass shelf and a peak near 3 kHz), as the verifier's scan."""
+    """A target shape on the dB axis lo to hi (a bass shelf and a peak near 3 kHz)."""
     mid, sc = (lo + hi) / 2, (hi - lo) / 40
     return lambda f: (mid - 4 * sc + 6 * sc / (1 + (f / 100) ** 2)
                       + 8 * sc * math.exp(-(math.log2(f / 3000) ** 2) / 1.2))
@@ -283,7 +282,7 @@ GREY_ROWS = [("800 px, PNG, rows and line #9e9ea3", 800, None, False, "#9e9ea3",
 @pytest.mark.parametrize("form", GREY_ROWS, ids=[f[0] for f in GREY_ROWS])
 @pytest.mark.parametrize("over", [True, False], ids=["rows over the line", "rows under the line"])
 def test_grey_db_grid_lines_are_not_the_target(qapp, monkeypatch, check, form, over):
-    # (2026-11-13, the verifier's M1: with dB grid lines in a gray, a row was the target line, 25.0, 20.1, 10.2 and
+    # (with dB grid lines in a gray, a row was the target line, 25.0, 20.1, 10.2 and
     # 5.1 dB off with all checks passed. rows_are_grey: no points on a row; second_line: the rows that follow() took
     # as lines are second lines)
     name, w, jpeg, page_dark, colour, kind, rows = form
@@ -347,7 +346,7 @@ TWO = [("8 dB above it, solid", "solid", lambda f: harman(-20, 20)(f) + 8),
 
 @pytest.mark.parametrize("form", TWO, ids=[f[0] for f in TWO])
 def test_two_target_lines(qapp, monkeypatch, check, form):
-    # (2026-11-13, the verifier's M2: two targets on one graph, one of them was the result, up to 16 dB off with all
+    # (two targets on one graph, one of them was the result, up to 16 dB off with all
     # checks passed. second_line: trace_single fails)
     name, kind, other = form
     _truth, r = read_rgb(monkeypatch, 1396, curves=False, target=kind, target_fn=harman(-20, 20), db_range=(-20, 20),

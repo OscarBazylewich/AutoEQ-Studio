@@ -1,5 +1,5 @@
-"""The targets of a list-only database in Find a target, and a download that a website refuses in Find… (2026-11-12,
-ui\\picker.py, ui\\eq_page_files.py, ui\\picture_wait.py, ui\\sources_window.py): a target of the fixture's
+"""The targets of a list-only database in Find a target, and a download that a website refuses in Find…
+(ui\\picker.py, ui\\eq_page_files.py, ui\\picture_wait.py, ui\\sources_window.py): a target of the fixture's
 Hangout.Audio 5128 list shows "trace from website ↗", and Use opens its share link and waits, with the entry
 marked as a target for the tracer and the words about the settings of the website; a Use whose download is refused
 (a made HTTP 403: nothing connects) says so in Find…'s line and goes on with the trace in the same Use; Sources
@@ -172,7 +172,7 @@ def test_page_link_tells_to_select_the_entry(eq_screen, online, check):
 
 
 def test_words_of_a_website_entry(check):
-    # (2026-11-13: the verifier's MF4 and MF5. For a database whose link is the page of the database
+    # (for a database whose link is the page of the database
     # (modernGraphTool, a name with a comma), "the app opens the entry on the website" was not true; Help did not
     # tell what to do for a target)
     from eq import databases
@@ -184,7 +184,7 @@ def test_words_of_a_website_entry(check):
     target = ("For an entry of a target, show only the target on the graph of the website. The tracer then traces the "
               "target line. If the line stops before an end of the frequency axis, 3 Save shows its first and last "
               "frequency.",
-              # (2026-11-16: one add button, whose name follows the type in "The graph shows")
+              # (one add button, whose name follows the type in "The graph shows")
               "For an entry of a target or from Find a target, the tracer selects “A target line”. So, the add "
               "button is Add as target. The text on 3 Save tells you to click it. If the app cannot trace only the "
               "target line, remove the measurement curve from the graph of the website, then capture the graph again.")
@@ -192,7 +192,7 @@ def test_words_of_a_website_entry(check):
           all(p in paras for p in target)
           and " ".join(paras).count("the add button is Add as target") == 1,  # (one sentence tells it)
           paras)
-    # (2026-11-25, the owner: Help of the tracer's target line tells the new picture in the wait window's words,
+    # (the user decided: Help of the tracer's target line tells the new picture in the wait window's words,
     # "Capture this entry's graph")
     from ui import help_text_trace
     line = " ".join(next(it["body"] for group in help_text_trace.SETTINGS_TRACE for it in group["items"]
@@ -209,7 +209,7 @@ def test_words_of_a_website_entry(check):
 
 
 def test_entry_with_no_link_opens_nothing(eq_screen, online, check):
-    # (2026-11-13, the verifier's MF1: an entry with no link in the lists of this moment opened an empty address, and
+    # (an entry with no link in the lists of this moment opened an empty address, and
     # Windows said that it cannot open the website)
     from eq import databases
     page = online
@@ -223,7 +223,7 @@ def test_entry_with_no_link_opens_nothing(eq_screen, online, check):
 
 
 def test_find_a_target_can_hide_the_entries_it_cannot_download(eq_screen, online, tmp_path, check):
-    # (2026-11-13, the verifier's MF3: Find a target has targets of a website now, and it hid the tick box)
+    # (Find a target has targets of a website, and it hid the tick box)
     page = online
     pk = _picker(page, "target", TARGET.lower())
     try:
@@ -254,8 +254,8 @@ def test_find_a_target_can_hide_the_entries_it_cannot_download(eq_screen, online
 
 
 def test_refused_download_shows_the_links_with_no_new_load_of_the_lists(eq_screen, online, monkeypatch, check):
-    # (the verifier's M14 and M24: Find… asks for its rows again when the number of changes of the lists changes. In
-    # the older test, a new load of the lists gave the rows; here no load of the lists occurs)
+    # (Find… asks for its rows again when the number of changes of the lists changes. A new load of the lists
+    # would give the rows anyway; here no load of the lists occurs)
     import urllib.error
     from eq import databases
     monkeypatch.setattr(databases, "start_refresh", lambda cfg, force=False: False)
@@ -286,7 +286,7 @@ def test_refused_download_shows_the_links_with_no_new_load_of_the_lists(eq_scree
 
 
 def test_refused_preview_says_so_in_find(eq_screen, online, monkeypatch, check):
-    # (the verifier's M25: the message of a Preview whose download the website refuses was not tested in the window)
+    # (the message of a Preview whose download the website refuses, in the window)
     import urllib.error
     from eq import databases
     monkeypatch.setattr(databases, "_get", lambda url, **k: (_ for _ in ()).throw(
@@ -312,7 +312,7 @@ def test_refused_preview_says_so_in_find(eq_screen, online, monkeypatch, check):
 
 
 def test_target_words_of_the_wait_window_come_from_the_kind_of_the_entry(eq_screen, online, check):
-    # (the verifier's M28 and M29. The kind of the entry is correct, not "as": the website changes a target with its
+    # (the kind of the entry is correct, not "as": the website changes a target with its
     # settings (tilt and bass), not a measurement. A target from Find a measurement is a target on the website, and a
     # measurement from Find a target is a measurement there)
     from ui import picture_wait

@@ -1,4 +1,4 @@
-"""Set up's two lines that tell what it does (ui\\setup_dialog.py; the wording audit, 2026-11-30): "The enabled EQ
+"""Set up's two lines that tell what it does (ui\\setup_dialog.py): "The enabled EQ
 file becomes the active EQ for …" only for a playing device with no profile (with profiles there, Set up leaves its EQ
 as it is), and "AutoEQ Studio has your EQ Switcher profiles and selections" only when a profile came over from EQ
 Switcher (any profile, an imported one too, gave that line). On the ui folder's window before Set up

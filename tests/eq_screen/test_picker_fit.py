@@ -1,6 +1,6 @@
 """Find… (ui\\picker.py) at its smallest width (680 px), at 1000 px and at the width it opens at (900 px): each source
 tab's label whole with 0, 12 and 3,456 results (also while This PC is searched: "…" after its number), and each
-message of its message line (the footer's) whole, in light and in dark (2026-11-11: "This PC  0…" was cut at 1000
+message of its message line (the footer's) whole, in light and in dark ("This PC  0…" was cut at 1000
 px, and the messages were cut at 680 px). The website flow's messages measured are checked to be the app's words."""
 import os
 
@@ -77,8 +77,7 @@ def _messages(name):
 
 
 def test_messages_are_the_apps_words(check):
-    # (from test_picture_wait.py::test_messages_fit_finds_line, the test audit of 2026-11-25: that test measured the
-    # messages that the website flow really gave; test_messages_whole measures fixed copies of them. This keeps the
+    # (test_messages_whole measures fixed copies of the messages that the website flow gives. This keeps the
     # copies the app's words, so a longer message in the app cannot go unmeasured. The app says them inline, not as
     # constants, so its source is read; no window is needed)
     import inspect
@@ -126,9 +125,9 @@ def test_messages_whole(eq_screen, look, check):
 
 
 def test_tabs_say_what_the_mark_means(eq_screen, check):
-    # (2026-11-12: "This PC  0…" looked like a cut label. The "…" says that This PC is still searched, or, as the
+    # ("This PC  0…" looked like a cut label. The "…" says that This PC is still searched, or, as the
     # number of All and Online databases, that the online lists still load: the tabs' Help entry says so, and F1 on
-    # a tab opens that entry. The text survey, 2026-11-24, removed the tabs' tooltip: a screen reader still reads
+    # a tab opens that entry. The tabs have no tooltip: a screen reader still reads
     # each tab's name)
     from ui import help_window
     from ui.picker import SOURCES, Picker

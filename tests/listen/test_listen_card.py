@@ -1,17 +1,15 @@
 """Listen's card on Make an EQ (ui\\listen.py): the versions and Play, keys 1 and 2, the tone marked on the graph, Keep
 to compare, Blind test (its own file: test_blind_test.py), History's Listen, the device's own EQ said and switched
-off, ✕ and Stop; and the review's fixes: an EQ with no filter on refused, colours not in use, the volume saved a
-moment later, a pasted EQ and Undo, the tone's range. Moved from eq_checks.py's listen_checks, review_checks and
-review_low_checks. Then the Windows 11 look (2026-10-23): Play / Stop's symbols, each version marked in its curve's
-colour by the theme (light and dark), your EQs to compare in columns, the versions in rows that fit the card, Paste
-filters' OK as its main action; the device's own EQ said in Windows 11's warning card, the EQs to compare's ✕ quiet
-and their name boxes named for a screen reader.
+off, ✕ and Stop; an EQ with no filter on refused, colours not in use, the volume saved a
+moment later, a pasted EQ and Undo, the tone's range. Then the Windows 11 look: Play / Stop's symbols, each version
+marked in its curve's colour by the theme (light and dark), your EQs to compare in columns, the versions in rows that
+fit the card, Paste filters' OK as its main action; the device's own EQ said in Windows 11's warning card, the EQs to
+compare's ✕ quiet and their name boxes named for a screen reader.
 
-As in the old checks, it all happens on one Make an EQ, in order (the tests below are a chain, written in the order
-they ran): with a result on its card (a quick Best fit run with the Run button), saved as "UI check" (so History has
-it), brought back with History's Show, and made the stand-in device's EQ with Use on device (eq_checks.py lines
-1528-1624, the steps before listen_checks). Nothing is played: tests\\listen\\conftest.py stands in for the sound
-card for the whole file."""
+It all happens on one Make an EQ, in order (the tests below are a chain, written in the order
+they run): with a result on its card (a quick Best fit run with the Run button), saved as "UI check" (so History has
+it), brought back with History's Show, and made the stand-in device's EQ with Use on device. Nothing is played:
+tests\\listen\\conftest.py stands in for the sound card for the whole file."""
 import json
 import types
 
@@ -29,7 +27,7 @@ COVERS = ("ui.listen", "ui.audio", "ui.eq_page", "eq.service", "eq.listening", "
 
 @pytest.fixture(scope="module")
 def card(eq_screen):
-    """Make an EQ as it was when the old Listen checks began: a result on the card, saved (its History entry), shown
+    """Make an EQ as Listen's checks start on it: a result on the card, saved (its History entry), shown
     again from History, and the stand-in device's EQ on. Also what the chain below keeps between its tests."""
     s = eq_screen
     eqpage.quick_run(s)
@@ -41,20 +39,19 @@ def card(eq_screen):
 
 def test_versions_and_play(card, check):
     lis = card.lis
-    # (Play's sound card stood in for: tests\listen\conftest.py, as eq_checks.py line 2926)
+    # (Play's sound card stood in for: tests\listen\conftest.py)
     lis.src.setCurrentIndex(lis.src.findData("tone"))
     lis.source_changed()
     keys = [k for k, *_ in lis.versions()]
     lis.play()
-    # was eq_checks.py:2933
     check("listen: the versions are EQ off, the selected EQ, then the EQs to compare; Play plays the selected EQ",
           keys[:2] == ["off", "sel"] and lis.playing and lis.engine.active == "sel"
           and [s["key"] for s in lis.engine.slots] == keys, (keys, lis.play_btn.text(), lis.engine.active))
 
 
 def test_layout_of_the_card(card, check):
-    # (the UI audit, 2026-11-08: one gray line of help at the top; Same level in the row of how you compare; each
-    # version button's key in its tooltip. 2026-12-04: Blind test in that row, after Same level, and no ABX test)
+    # (one gray line of help at the top; Same level in the row of how you compare; each
+    # version button's key in its tooltip; Blind test in that row, after Same level, and no ABX test)
     from PySide6.QtWidgets import QLabel
     lis = card.lis
     lis.render_versions()
@@ -100,7 +97,6 @@ def test_keys_1_and_2(card, check):
     page.keyPressEvent(QKeyEvent(QEvent.KeyPress, Qt.Key_1, Qt.NoModifier))
     k1 = lis.engine.active
     page.keyPressEvent(QKeyEvent(QEvent.KeyPress, Qt.Key_2, Qt.NoModifier))
-    # was eq_checks.py:2940
     check("listen: keys 1 and 2 switch to EQ off and the selected EQ",
           (k1, lis.engine.active) == ("off", "sel"), (k1, lis.engine.active))
 
@@ -108,7 +104,6 @@ def test_keys_1_and_2(card, check):
 def test_tone_marked(card, check):
     page, lis = card.page, card.lis
     page.draw_marker()
-    # was eq_checks.py:2943
     check("listen: the tone's frequency is marked on the graph", page.marker.isVisible()
           and abs(10 ** page.marker.value() - lis.engine.tone_hz) < 0.5, (page.marker.value(), lis.engine.tone_hz))
 
@@ -120,7 +115,6 @@ def test_keep_to_compare(card, check):
     lis.add_selected()
     names = [it.name() for it in page.plot.listDataItems()]
     saved = page.svc.call("/api/listen", {"device": page.curves["name"]}).get("eqs") or []
-    # was eq_checks.py:2950
     check("listen: Keep to compare adds the result once (kept for this IEM, on the graph, a version to hear)",
           len(lis.pins) == n + 1 and len(saved) == n + 1 and lis.pins[-1]["name"] in names
           and lis.pins[-1]["key"] in [s["key"] for s in lis.engine.slots]
@@ -128,7 +122,7 @@ def test_keep_to_compare(card, check):
 
 
 def test_keep_to_compare_of_a_graphic_eq_says_bands(card, check, monkeypatch):
-    # (a review, 2026-11-24: Keep to compare named a graphic EQ's result "#1: Best fit, 20 filters" and its row said
+    # (Keep to compare named a graphic EQ's result "#1: Best fit, 20 filters" and its row said
     # "20 filters", while History's Keep to compare said "20 bands")
     from PySide6.QtWidgets import QLabel
     page, lis = card.page, card.lis
@@ -156,7 +150,7 @@ def test_keep_to_compare_of_a_graphic_eq_says_bands(card, check, monkeypatch):
 
 
 def test_blind_test(card, check):
-    # (2026-12-04: the tick box Hide the names became the button Blind test; its other checks: test_blind_test.py)
+    # (the button Blind test; its other checks: test_blind_test.py)
     lis = card.lis
     lis.blind_begin()
     hidden = [b.text() for b in lis.ab_box.findChildren(QPushButton)]
@@ -165,7 +159,6 @@ def test_blind_test(card, check):
     shown = [b.text() for b in lis.ab_box.findChildren(QPushButton)]
     lis.blind_end()
     back = [b.text() for b in lis.ab_box.findChildren(QPushButton)]  # (the old buttons are taken out at once)
-    # was eq_checks.py:2958
     check("listen: Blind test names the versions A, B, C … (A playing) until This one sounds best; Stop gives their "
           "names back",
           [t.split()[1] for t in hidden] == ["A", "B", "C"][:len(hidden)] and len(hidden) >= 3 and heard == first
@@ -191,14 +184,13 @@ def test_history_listen_for_another_iem(card, check):
     hw.keep_to_compare(dict(entry, device="Another IEM", filters=[dict(f, gain=f["gain"] - 1) for f in entry["filters"]]))
     told = hw.footer.line.text.text()  # (said in History's own line, not the window's behind it: UI-RULES 7)
     hw.close()
-    # was eq_checks.py:2971
     check("listen: History's Keep to compare adds an EQ made for another IEM, and says in History's own line that it "
           "won't sound as intended", len(lis.pins) == n + 2 and "made for Another IEM" in lis.pins[-1]["note"]
           and "won't sound accurate on" in told, told)
 
 
 def test_history_says_already_in_its_own_line(card, check):
-    # (2026-10-27, the rules' review: that the EQ is in the list already was said in the main window's line, behind
+    # (that the EQ is in the list already was said in the main window's line, behind
     # History)
     page, lis, entry = card.page, card.lis, card.entry
     hw = HistoryWindow(page, True)
@@ -214,7 +206,7 @@ def test_history_says_already_in_its_own_line(card, check):
 
 
 def test_one_filter_named_filter(card, check, monkeypatch):
-    # (2026-11-10: an EQ of one filter went into the list as "…, 1 filters")
+    # (an EQ of one filter went into the list as "…, 1 filters")
     page, lis, entry = card.page, card.lis, card.entry
     one = [dict(entry["filters"][0], gain=entry["filters"][0]["gain"] + 3)]
     names = []
@@ -241,7 +233,6 @@ def test_one_filter_named_filter(card, check, monkeypatch):
 
 def test_device_eq_said(card, check):
     lis = card.lis
-    # was eq_checks.py:2973
     said = lis.apo_text.text()
     check("listen: the device's own EQ (Use on device switched it on) is said: it plays on top", lis.apo_box.isVisibleTo(lis)
           and "Headset" in said.split(" has “")[0]
@@ -249,7 +240,7 @@ def test_device_eq_said(card, check):
 
 
 def test_device_eq_in_a_warning_card(card, check):
-    # (Windows 11 look, 2026-10-23: it was a warning-coloured box without the warning symbol the banner and Which
+    # (Windows 11 look: it was a warning-coloured box without the warning symbol the banner and Which
     # measurement's note have. Here in the chain while the device's own EQ is still on)
     from PySide6.QtWidgets import QLabel
 
@@ -276,7 +267,6 @@ def test_device_eq_in_a_warning_card(card, check):
 def test_device_eq_switched_off(card, check):
     lis, sw = card.lis, card.sw
     lis.device_eq_off()
-    # was eq_checks.py:2976
     said = card.said[-1]
     check("listen: Switch it off turns the device's EQ off, and the window's line says so",
           sw.record("Headset|EarPods")["active"] is None and not lis.apo_box.isVisibleTo(lis)
@@ -288,8 +278,7 @@ def test_remove_and_stop(card, check):
     page, lis, n = card.page, card.lis, card.n
     lis._remove(lis.pins[-1])
     lis.stop()
-    # was eq_checks.py:2980
-    # (since the Windows 11 look, 2026-10-23, the ▶ beside Play is Windows' symbol, not a character of its words)
+    # (the ▶ beside Play is Windows' symbol, not a character of its words)
     check("listen: ✕ removes an EQ to compare; Stop stops and the mark goes",
           len(lis.pins) == n + 1 and not lis.playing and not page.marker.isVisible() and lis.play_btn.text() == "Play")
     card.s.qapp.processEvents()
@@ -297,11 +286,11 @@ def test_remove_and_stop(card, check):
 
 def test_refuses_eq_with_no_filter_on_and_new_colour(card, dialogs, check):
     s, page, lis = card.s, card.page, card.lis
-    # (first, as before it in the old run: History's Show loads the EQ's measurement as a choice does, so Listen has
-    # that IEM's EQs to compare: eq_checks.py lines 1692-1693, a check of its own elsewhere)
+    # (first: History's Show loads the EQ's measurement as a choice does, so Listen has
+    # that IEM's EQs to compare, a check of its own elsewhere)
     eqpage.show_from_history(s, card.entry)
     s.wait_for(lambda: page.curves is not None, 30)
-    dialogs.reset()  # (what the message boxes said, from here: eq_checks.py line 1706 emptied its BOXES)
+    dialogs.reset()  # (what the message boxes said, from here)
     empty = lis.add("Nothing", [{"type": "PK", "freq": 1000, "gain": 3, "q": 1, "enabled": False}])
     while len(lis.pins) > 1:
         lis._remove(lis.pins[-1])
@@ -310,7 +299,6 @@ def test_refuses_eq_with_no_filter_on_and_new_colour(card, dialogs, check):
     lis._remove(next(p for p in lis.pins if p["name"] == "One"))
     lis.add("Three", [{"type": "PK", "freq": 700, "gain": 2, "q": 1}])
     colours = [p.get("color") for p in lis.pins]
-    # was eq_checks.py:1715
     check("review: Listen refuses an EQ with no filter switched on; a new EQ to compare takes a colour not in use",
           empty is False and any("no filters" in text for _kind, text in dialogs.asked)
           and len(set(colours)) == len(colours), colours)
@@ -330,11 +318,10 @@ def test_volume_saved_a_moment_later(card, check):
             lis.vol.setValue(v)
         now = (on_disk(), list(told), sw.s["listen"].get("vol"))
         s.wait_for(lambda: on_disk() == -32, 3)
-        # was eq_checks.py:1725
         check("review: Listen's volume is saved a moment after it stops moving, and the other screens aren't redrawn "
               "for it", now[0] != -32 and now[1:] == ([], -32) and on_disk() == -32, (now, on_disk()))
     finally:
-        sw.listeners.remove(listener)  # (the old check left it there for the rest of its run)
+        sw.listeners.remove(listener)
 
 
 def test_tone_shown_pasted_eq_and_undo(card, monkeypatch, check):
@@ -343,9 +330,8 @@ def test_tone_shown_pasted_eq_and_undo(card, monkeypatch, check):
     from ui import eq_page_parts
     lis = card.lis
     tone_text = lis.tone_lab.text()
-    # (Paste filters… as a click on it adds the EQ: its window answered with a name and a filter. The test audit of
-    # 2026-11-25: the check before called _add_text with the note "pasted" itself, so it passed with any note of
-    # add_paste, and it did not look at the row)
+    # (Paste filters… as a click on it adds the EQ: its window answered with a name and a filter. A call of
+    # _add_text with the note "pasted" itself would pass with any note of add_paste, and not look at the row)
     monkeypatch.setattr(eq_page_parts, "paste_dialog", lambda *a, **k: ("Pasted check", "Filter 1: ON PK Fc 333 Hz Gain 2 dB Q 1"))
     lis.add_paste()
     monkeypatch.undo()
@@ -362,7 +348,6 @@ def test_tone_shown_pasted_eq_and_undo(card, monkeypatch, check):
     check("listen: the window's line says an EQ added to the EQs to compare (with its IEM) and one removed",
           added_said == f"Added “Pasted check” to EQs to compare for {lis.pins_for}"
           and removed_said == "Removed “Pasted check” from EQs to compare", (added_said, removed_said))
-    # was eq_checks.py:1921
     check("review: Listen: the tone's frequency shown from the start; a pasted EQ says so; ✕ offers Undo, which puts it back",
           tone_text.endswith("Hz") and pasted_note == "pasted" and row_notes == ["1 filter · pasted"] and undo_shown
           and len(lis.pins) == n + 1, (tone_text, pasted_note, row_notes, undo_shown, len(lis.pins), n))
@@ -377,7 +362,7 @@ def _type_in(box, text):
 
 
 def test_tone_range_values_used_and_kept(card, monkeypatch, check):
-    # (the control audit, 2026-11-27, 4-4: Tone from and to said nothing: "nan" or "abc" went back to the value
+    # (Tone from and to said nothing: "nan" or "abc" went back to the value
     # before and 5 became 20 with no word. Now as the app's other number boxes: red with the reason in its tooltip,
     # and a value past a limit moved to the limit on leaving, with "Adjusted to … (allowed: …)")
     from PySide6.QtTest import QTest
@@ -397,7 +382,6 @@ def test_tone_range_values_used_and_kept(card, monkeypatch, check):
     QTest.keyClick(lis.tone_to, Qt.Key_Return)  # (as leaving the box)
     seen["left"] = (lis.tone_to.text(), red(lis.tone_to), list(said))
     kept = {k: (page.sw.s.get("listen") or {}).get(k) for k in ("tone_from", "tone_to")}
-    # was eq_checks.py:1929
     check("listen: the tone's From and To show the values used (\"nan\", 5 Hz) and are kept for the next start",
           (lis.tone_from.text(), lis.tone_to.text()) == ("20", "20") and kept == {"tone_from": 20, "tone_to": 20}
           and lis.tone_lab.text().endswith("Hz"), (lis.tone_from.text(), lis.tone_to.text(), kept))
@@ -408,12 +392,12 @@ def test_tone_range_values_used_and_kept(card, monkeypatch, check):
           seen["above To"] == (True, "Must be at most 50 Hz", 20) and seen["nan"] == (True, "Enter a number", 20)
           and seen["20"] == (False, "", 20) and seen["5"] == (True, "Allowed: 20 to 20000 Hz")
           and seen["left"][:2] == ("20", False) and "Adjusted to 20 (allowed: 20 to 20000 Hz)" in seen["left"][2], seen)
-    for box, text in ((lis.tone_to, "20000"), (lis.tone_from, "20")):  # (back to the whole range, as the old check
-        _type_in(box, text)  # left it: lines 1932-1934)
+    for box, text in ((lis.tone_to, "20000"), (lis.tone_from, "20")):  # (back to the whole range)
+        _type_in(box, text)
     monkeypatch.undo()
 
 
-# ---------------------------------------------------------------- the Windows 11 look (2026-10-23)
+# ---------------------------------------------------------------- the Windows 11 look
 def _edge(widget):
     """The colour in the middle of a control's left edge, as drawn."""
     img = widget.grab().toImage()
@@ -524,7 +508,7 @@ def test_eqs_to_compare_x_quiet_and_names(card, check):
     names = [_read_as(w) for w in lis.pins_box.findChildren(QLineEdit) if w.isVisible()]
     check("restyle: each EQ to compare's ✕ is quiet as every ✕ (no fill or border until pointed at)",
           len(xs) == len(lis.pins) >= 2 and all(quiet), (len(xs), quiet))
-    # (the text survey, 2026-11-24: its tooltip "Remove from the list" is gone)
+    # (no tooltip "Remove from the list")
     check("listen: each EQ to compare's ✕ has no tooltip, and a screen reader reads what it removes",
           len(xs) >= 2 and [(b.toolTip(), b.accessibleName()) for b in xs]
           == [("", f"Remove {p['name']} from the EQs to compare") for p in lis.pins],
@@ -565,7 +549,7 @@ def test_paste_ok_is_the_main_action(card, monkeypatch, check):
     seen = {}
 
     def look(dlg, *a, **k):
-        # (2026-10-27, UI-RULES 2: Set up's Windows 11 band, its main button named by its verb)
+        # (UI-RULES 2: Set up's Windows 11 band, its main button named by its verb)
         band = dlg.findChild(QFrame, "dialogFooter")
         main = band.findChildren(QPushButton)[0] if band is not None else None
         seen.update(ok=main.property("primary") if main else None, words=main.text() if main else None,
@@ -583,7 +567,7 @@ def test_paste_ok_is_the_main_action(card, monkeypatch, check):
 
 
 def test_eq_file_read_as_by_hand_reads_it(card, dialogs, monkeypatch, check):
-    # (2026-10-27, UI-RULES 16: one reader for an EQ's file: Listen's read Equalizer APO's lines only, so a Room EQ
+    # (UI-RULES 16: one reader for an EQ's file: Listen's read Equalizer APO's lines only, so a Room EQ
     # Wizard export or a Peace preset worked in By hand but not here)
     lis = card.lis
     n = len(lis.pins)
@@ -597,7 +581,7 @@ def test_eq_file_read_as_by_hand_reads_it(card, dialogs, monkeypatch, check):
     if len(lis.pins) > n:  # (the list as it was, for the checks after this one)
         lis.pins = lis.pins[:n]
         lis.save_pins()
-    # (the control audit, 2026-11-27, 4-3: these two refusals were message boxes; now a bubble at the button, as the
+    # (these two refusals were message boxes; now a bubble at the button, as the
     # same buttons' other refusals)
     from ui import bubble
     paste, told_at = lis.add_btns["Paste filters…"], []
@@ -624,7 +608,7 @@ def test_eq_file_read_as_by_hand_reads_it(card, dialogs, monkeypatch, check):
 
 
 def test_add_buttons_symbol(card, check):
-    # (the recheck, 2026-10-23: The selected EQ, An EQ file… and Paste filters… began with a typed "+", where every other
+    # (The selected EQ, An EQ file… and Paste filters… began with a typed "+", where every other
     # Add has Windows 11's add symbol; the Guide's step about your EQs to compare finds them by their words)
     from PySide6.QtCore import QSize
 
@@ -648,7 +632,7 @@ def test_add_buttons_symbol(card, check):
 
 
 def test_empty_list_tells_how_to_add_an_eq(card, check):
-    # (2026-11-12: the line said "use a button below this text", with no word about what the buttons do)
+    # (the line said "use a button below this text", with no word about what the buttons do)
     from PySide6.QtWidgets import QLabel
 
     from helpers import qt
@@ -669,7 +653,7 @@ def test_empty_list_tells_how_to_add_an_eq(card, check):
 
 
 def test_full_list_names_the_real_limit(card, dialogs, monkeypatch, check):
-    # (2026-11-24: the bubble said "max 12" also when the service gave a different limit)
+    # (the bubble said "max 12" also when the service gave a different limit)
     lis = card.lis
     n = len(lis.pins)
     monkeypatch.setattr(lis, "max_pins", n, raising=False)
@@ -682,7 +666,7 @@ def test_full_list_names_the_real_limit(card, dialogs, monkeypatch, check):
 
 
 def test_undo_of_x_says_restored(card, check):
-    # (2026-11-24: the Undo of ✕ said "Added …" with the same IEM selected and "Restored …" with a different one)
+    # (the Undo of ✕ said "Added …" with the same IEM selected and "Restored …" with a different one)
     lis, said = card.lis, card.said
     n = len(lis.pins)
     lis.add("Undo check", [{"type": "PK", "freq": 444, "gain": 1.5, "q": 1}], "a note")
@@ -695,7 +679,7 @@ def test_undo_of_x_says_restored(card, check):
 
 
 def test_x_of_the_name_above_the_graph_removes_the_eq(card, check):
-    # (the user, 2026-12-06: an EQ kept to compare has a ✕ after its name above the graph, as a preview has)
+    # (the user decided: an EQ kept to compare has a ✕ after its name above the graph, as a preview has)
     from PySide6.QtCore import QPoint
     from PySide6.QtTest import QTest
     page, lis, said = card.page, card.lis, card.said

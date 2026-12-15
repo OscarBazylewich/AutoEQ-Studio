@@ -1,4 +1,4 @@
-"""Make an EQ's EQ graph as a place to edit the filters (ui\\eq_page_handles.py, 2026-10-26): a handle for each filter
+"""Make an EQ's EQ graph as a place to edit the filters (ui\\eq_page_handles.py): a handle for each filter
 on its own curve (a shelf's half way up), numbered, a switched-off one hollow; dragged with the mouse (real mouse
 events sent to the graph: the pointer itself never moves) its filter's frequency and gain follow, and the sliders
 and numbers with it, while the handle stays in hand and the scale stays put; let go, the graph is drawn again with it
@@ -166,7 +166,7 @@ def test_right_click_menu(eq_screen, check):
     shelf = page.EDIT[0]["type"]
     page.handle_menu(1, QPointF(10, 10))
     next(a for a in page.handle_menu_now.actions() if a.text() == "Remove").trigger()
-    # (the user's answer, 2026-11-08: no On in the menu; the On tick box under each slider turns a filter off)
+    # (the user decided: no On in the menu; the On tick box under each slider turns a filter off)
     check("handles: right-click shows the filter's type with its check mark, and no On; choosing changes it, and "
           "Remove takes the filter away (the sliders and the handles follow)",
           ticked == ["Peak"] and "On" not in acts and shelf == "LSQ" and len(page.EDIT) == 2
@@ -174,7 +174,7 @@ def test_right_click_menu(eq_screen, check):
 
 
 def test_remove_said_with_undo(eq_screen, check):
-    # (the control audit, 2026-11-27, 2-2: Remove took the filter with no word, and only Undo all brought it back)
+    # (Remove took the filter with no word, and only Undo all brought it back)
     from PySide6.QtCore import QPointF
     page = eq_screen.page
     _fresh(page)

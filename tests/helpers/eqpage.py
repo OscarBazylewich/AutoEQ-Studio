@@ -1,24 +1,21 @@
-"""Make an EQ on the session, as the old EQ screen checks drove it (each function repeats eq_checks.py's own steps,
-named by line). Qt and the app are imported inside the functions.
+"""Make an EQ on the session, driven as a person would. Qt and the app are imported inside the functions.
 
-open_screen(tmp, settings=None)  the page opened and loaded (lines 1332-1371)
+open_screen(tmp, settings=None)  the page opened and loaded
 close_screen(s)                  everything it started stopped, its windows closed and deleted
-quick_run(s)                     a quick Best fit run with the Run button (lines 1528-1532)
-save_result(s, name)             Save under a file name (lines 1573-1578): the saved History entry
-show_from_history(s, entry)      History's Show (line 1585)
-use_on_device(s, name)           Use on device for the stand-in device (lines 1617-1620)
-open_traced_sample(s)            the tracer on the app's sample graph, traced (lines 2770-2795)
+quick_run(s)                     a quick Best fit run with the Run button
+save_result(s, name)             Save under a file name: the saved History entry
+show_from_history(s, entry)      History's Show
+use_on_device(s, name)           Use on device for the stand-in device
+open_traced_sample(s)            the tracer on the app's sample graph, traced
 """
 import dataclasses
 import os
 
 from helpers import qt, studio
 
-# The settings the old EQ screen part opened on: it found the ones the old modules and requests parts had saved in
-# the copy they shared (the requests part's automatic settings off, 2 worker cores, every file format ticked, its
-# Best fit values). Taken on 2026-10-22 from a real run of eq_checks.py --inner-modules and
-# --inner-requests on eq_checks.make_copy()'s copy (a stand-in home and TEMP, offline): what its data\eq\settings.json
-# held that differs from settings.with_auto({}).
+# The settings Make an EQ's tests open on: automatic settings off, 2 worker cores, every file format ticked, small
+# Best fit values. Taken from a real run (a stand-in home and TEMP, offline): what its data\eq\settings.json held
+# that differs from settings.with_auto({}).
 OLD_START = {
     "best_fit": {"filter_counts": [3, 5], "gain_max": [6], "q_max": [2]},
     "export": {"graphic": True, "poweramp": True, "uapp": True, "soundsource": True, "voicemeeter": True,
@@ -61,7 +58,7 @@ def _key(widget):
 
 
 def open_screen(tmp, settings=None, size=(1000, 900)) -> EqScreen:
-    """Make an EQ opened as the old checks opened it (lines 1332-1371): `settings` the EQ part starts from (None:
+    """Make an EQ opened: `settings` the EQ part starts from (None:
     OLD_START; {}: the defaults) with the studio as new; a stand-in APO folder in tmp whose config.txt includes
     AutoEQ Studio's file; one stand-in device, Headset (EarPods), playing; offline; the light theme; the page
     1000x900, shown and started, and waited for (90 s) until it has drawn the curves and the automatic settings.
@@ -120,7 +117,7 @@ def close_screen(s):
             qt.wait_for(lambda: service.JOB.get("status") != "running", 60)
         service.SET_ASIDE[:] = [fn for fn in service.SET_ASIDE if any(fn is b for b in s.set_aside_before)]
     # (quiet first, not only "nothing running now": each load that ends starts the next as its answer arrives (the
-    # curves, their analysis, the automatic settings). Since 2026-10-22 the page's loads name it as their owner
+    # curves, their analysis, the automatic settings). The page's loads name it as their owner
     # (ui.tasks.background), so an answer arriving once the page is deleted is dropped; waiting for quiet still lets a
     # test's last load finish rather than be cut off, as the app would have it)
     qt.settle(0.5, 30)
@@ -149,7 +146,7 @@ def quick_run(s, counts=(3, 5)) -> dict:
     page.S["auto"].update(enabled=False, fixed=True)
     page.S["best_fit"].update(filter_counts=list(counts), random_starts=0, gain_max=[6], q_max=[2], seed_with_site=False)
     before = page.run_result
-    page.run_btn.click()  # (the button itself, as the old check did: a click passes Qt's checked=False on)
+    page.run_btn.click()  # (the button itself: a click passes Qt's checked=False on)
     s.wait_for(lambda: page.run_btn.isEnabled(), 180)
     if page.run_result is None or page.run_result is before:
         from helpers import dialogs

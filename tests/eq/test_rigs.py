@@ -2,10 +2,10 @@
 rigmap.json): the rig tags, a file's rig and a target's from their names, a conversion by zero, the shipped
 conversions complete, a database's own conversion (with a made-up database), the ranking's kinds of conversion, the
 search list's marks, a headphones folder, a per-entry rig the app doesn't know, sources.json read once per list, and
-a conversion without its error figures. Moved from eq_checks.py's module_checks.
+a conversion without its error figures.
 
-The made-up database (the fake_db fixture) is added for the TestFakeDatabase checks only and taken away after them,
-as the old checks added it and took it away around theirs."""
+The made-up database (the fake_db fixture) is added for the TestFakeDatabase checks only and taken away after
+them."""
 import os
 
 import pytest
@@ -16,32 +16,28 @@ from helpers import session, studio
 
 
 def top():
-    """The studio's own folder (your files' folders and data: the old checks' copy of the app, "top")."""
+    """The studio's own folder (your files' folders and data)."""
     return session.SESSION.studio
 
 
 # ---------------------------------------------------------------- tags and names
 def test_rig_tags(check):
-    # was eq_checks.py:573
     check("rigs: tags", [rigs.rig_tag(r) for r in (("5128", True), ("711", False), (None, False))] == ["5128", "711?", ""])
 
 
 def test_sample_iem_on_a_5128(check):
     meas = studio.measurement_paths()
-    # was eq_checks.py:574
     check("rigs: the sample IEM is on a 5128", rigs.file_rig(os.path.basename(meas[0]))[0] == "5128", meas[0])
 
 
 def test_target_rig_from_its_name(check):
     named = [rigs.target_rig(n, {})[0] for n in ("Harman IE 2019.txt", "Harman OE 2018 Linear.txt", "Crinacle OE.txt",
                                                   "IEF Neutral 2020.txt")]
-    # was eq_checks.py:577
     check("rigs: target rig from its name (over-ear names before the IEM ones: review 2)",
           named == ["711", "43AG", "43AG", "711"], named)
 
 
 def test_converting_by_zero(check):
-    # was eq_checks.py:579
     check("rigs: converting by zero changes nothing", "\t1.000" in rigconv.convert_text("1000 1\n", [0.0] * len(rigconv.data()["grid"])))
 
 
@@ -49,7 +45,6 @@ def test_shipped_conversions_complete(check):
     # a database's own conversion (build_unit_conversions.py): used for files from that database, whatever its rig
     n = len(rigconv.data()["grid"])
     shipped = rigconv.data().get("units", [])
-    # was eq_checks.py:584
     check("rig units: the shipped conversions are complete", shipped and all(
         u["from"] in rigs.RIGS and len(u["conversion"]) == n and len(u["uncertainty"]) == n and u["device"] in ("iem", "headphone")
         for u in shipped), len(shipped))
@@ -59,8 +54,8 @@ def test_shipped_conversions_complete(check):
 @pytest.fixture(scope="class")
 def fake_db():
     """A made-up database, "Fake DB", with its own conversion: two of its files recorded in sources.json as
-    downloaded from it (one of them measured on a 711) and its conversion added to the shipped ones (eq_checks.py
-    lines 587-594). Afterwards the conversion is taken out and sources.json written back as it was (lines 622-624).
+    downloaded from it (one of them measured on a 711) and its conversion added to the shipped ones. Afterwards the
+    conversion is taken out and sources.json written back as it was.
     Gives the database's unit key."""
     saved_sources, n = rigs.sources(), len(rigconv.data()["grid"])
     with pytest.MonkeyPatch.context() as mp:
@@ -79,45 +74,39 @@ def fake_db():
 
 
 class TestFakeDatabase:
-    """The made-up database's checks, in the old order (eq_checks.py lines 595-621)."""
+    """The made-up database's checks, in order."""
 
     def test_database_from_where_downloaded(self, fake_db, check):
         key = fake_db
-        # was eq_checks.py:595
         check("rig units: a file's database from where it was downloaded", rigs.file_unit("Test IEM (Fake DB) L1.txt") == key
               and rigs.file_unit("unknown.txt") is None, rigs.file_unit("Test IEM (Fake DB) L1.txt"))
 
     def test_unknown_rig_gets_its_own_conversion(self, fake_db, check):
         c = settings.with_auto({})
         st = rigconv.status(c, "IEM 5128 DF.txt", [os.path.join(top(), "Measurements", "Test IEM (Fake DB) L1.txt")])
-        # was eq_checks.py:599
         check("rig units: a database of unknown rig gets its own conversion", st.get("state") == "available" and st.get("unit") == "Fake DB"
               and st["meas_rig"] is None and st["conversion"][0] == 2.0, {k: st.get(k) for k in ("state", "unit", "meas_rig")})
 
     def test_own_conversion_before_the_rigs_average(self, fake_db, check):
         c = settings.with_auto({})
         st = rigconv.status(c, "IEM 5128 DF.txt", [os.path.join(top(), "Measurements", "Test IEM 711 (Fake DB) L1.txt")])
-        # was eq_checks.py:602
         check("rig units: its own conversion before the rigs' average", st.get("unit") == "Fake DB" and st["meas_rig"] == "711", st.get("unit"))
 
     def test_none_from_that_rig_same_rig(self, fake_db, check):
         c = settings.with_auto({})
         st = rigconv.status(c, "Harman IE 2019.txt", [os.path.join(top(), "Measurements", "Test IEM 711 (Fake DB) L1.txt")])
-        # was eq_checks.py:604
         check("rig units: none from that rig: as before (same rig)", st.get("state") == "same" and not st.get("unit"), st.get("state"))
 
     def test_ranking_kinds_of_conversion(self, fake_db, check):
         # ranking measurements ("Other measurements of this model"): the rig counts by the error left after converting
         key = fake_db
         own, avg = rigconv.expected_rig_error("iem", "5128", None, key), rigconv.expected_rig_error("iem", "5128", "711", None)
-        # was eq_checks.py:608
         check("rig ranking: own conversion, the rigs' average, same rig, unknown", own["how"] == "own" and avg["how"] == "rigs"
               and 0 <= avg["rig_part"] < avg["error"] and rigconv.expected_rig_error("iem", "5128", "5128", None)["how"] == "same"
               and rigconv.expected_rig_error("iem", "5128", None, None)["how"] == "unknown", (own.get("how"), avg))
 
     def test_search_list_marks(self, fake_db, check):
         pu = rigconv.page_units()
-        # was eq_checks.py:621
         check("rig units: the search list's marks", "Fake DB" in pu and pu["Fake DB"][0]["from"] == "5128", list(pu)[:3])
 
 
@@ -128,13 +117,12 @@ def test_headphones_folder_without_a_record(eq_cfg, check):
     # (an HMS target: its name says no kind, so the measurement's folder decides; a 711 target means an IEM anyway)
     st_hp = rigconv.status(eq_cfg, os.path.join(top(), "Targets", "Neutral HMS target.txt"),
                            [os.path.join(hp_dir, "Some Model L.txt")])
-    # was eq_checks.py:1002
     check("rigs: a file's folder says headphones when there's no record", st_hp.get("device") == "headphone",
           {k: st_hp.get(k) for k in ("state", "meas_rig", "target_rig", "device")})
 
 
 def test_a_file_known_by_its_tag_has_its_databases_rig(monkeypatch, check):
-    # (2026-12-02: a file with a "(database)" tag and no record had the rig of the app's list of databases, not the
+    # (a file with a "(database)" tag and no record had the rig of the app's list of databases, not the
     # rig worked out from the database's measurements, which a recorded file of the same database had)
     units = {"https://sai.squig.link": {"rig": "43AG", "confidence": "high", "models": 59, "wins": 0.8},
              "https://squig.link": {"rig": "711", "confidence": "high", "models": 60, "wins": 0.9,
@@ -165,9 +153,8 @@ def test_unknown_per_entry_rig_not_used(monkeypatch, check):
                                                                             "entries": {"Odd": "unknown", "Fine": "5128"}}}})
     odd_rig = rigmap.lookup({"site_url": "https://m.squig.link/", "name": "Odd"})
     fine_rig = rigmap.lookup({"site_url": "https://m.squig.link/", "name": "Fine"})
-    monkeypatch.undo()  # (rigmap.json's own data back, as the old check's finally did)
-    # was eq_checks.py:1013
-    # (2026-11-24: the answer had a third value, words on how the rig was found, that no screen showed: removed)
+    monkeypatch.undo()  # (rigmap.json's own data back)
+    # (the answer has no third value, words on how the rig was found, that no screen showed)
     check("rigs: a per-entry rig the app doesn't know isn't used (it broke the comparison)",
           odd_rig == (None, False) and fine_rig == ("5128", True), (odd_rig, fine_rig))
 
@@ -178,7 +165,6 @@ def test_targets_rigs_read_sources_once(monkeypatch, check):
     monkeypatch.setattr(rigs, "sources", lambda: (reads.append(1), real_sources())[1])
     rigs.library_rigs([{"kind": "target", "name": f"T{i}", "files": [f"T{i}.txt"], "folder": top()} for i in range(5)])
     monkeypatch.undo()
-    # was eq_checks.py:1022
     check("rigs: the targets' rigs read sources.json once per list", len(reads) == 1, len(reads))
 
 
@@ -192,14 +178,13 @@ def test_conversion_without_error_figures_not_used(tmp_path, monkeypatch, check)
     textfile.write_json(rigconv.DATA_PATH, {"grid": [20, 20000], "pairs": [good, dict(good, bands={}, to="43AG")],
                                             "units": [{"unit": "u", "from": "711", "name": "U", "bands": None}]})
     kept_pairs, units = [p["to"] for p in rigconv.data()["pairs"]], rigconv.page_units()
-    monkeypatch.undo()  # (the shipped conversions back, as the old check's finally did)
-    # was eq_checks.py:1061
+    monkeypatch.undo()  # (the shipped conversions back)
     check("rigs: a conversion without its error figures isn't used (no crash)", kept_pairs == ["711"] and units == {},
           (kept_pairs, units))
 
 
 def test_traced_file_rig_from_its_record(check):
-    # (2026-11-11, the picture from a website: the tracer's file of a database entry has the name that the user gave,
+    # (the picture from a website: the tracer's file of a database entry has the name that the user gave,
     # or "… (2)"; its source record gives the database's rig)
     names = ["My own name.txt", "Truthear Gate (Hangout 5128) (2).txt"]
     before = [rigs.file_rig(n) for n in names]
@@ -215,7 +200,7 @@ def test_traced_file_rig_from_its_record(check):
 
 
 def test_rig_notes_of_the_tags(monkeypatch, check):
-    # (the text survey, 2026-11-24: how the app found a rig, in the tooltip of a rig tag. Each part ends without a
+    # (how the app found a rig, in the tooltip of a rig tag. Each part ends without a
     # period, so the joined text has no doubled punctuation)
     units = {"https://a.squig.link": {"name": "A", "rig": "5128", "confidence": "stated", "source": "its About page"},
              "https://b.squig.link": {"name": "B", "rig": "711", "confidence": "high", "models": 41, "wins": 0.93},
@@ -255,7 +240,7 @@ def test_target_rig_says_where_it_is_from(check):
 
 def test_target_saved_from_adjust_says_your_adjusted(check):
     # (Save as a target… of Adjust records rigs.ADJUSTED and the name of the target it was made from. A record made
-    # before 2026-11-24 has the words of that time in the file: it shows with the words of today.)
+    # by an older version has the words of that time in the file: it shows with the words of today.)
     new = rigs.target_rig("Mine.csv", {"Mine.csv": {"site": rigs.ADJUSTED + "Harman IE 2019", "rig": "711"}})
     old = rigs.target_rig("Mine.csv", {"Mine.csv": {"site": "your adjustments of Harman IE 2019", "rig": "711"}})
     check("rigs: a target saved from Adjust says “from your adjusted {target}”, an older record too",

@@ -1,13 +1,12 @@
 """Make an EQ opening (ui\\eq_page.py): the app's files drawn (the curves, the automatic settings), the line under
-File name saying what Save writes from the start (2026-10-23), and your EQ app setting the method and what Save
-writes. Moved from eq_checks.py's ui_checks (the page opened as the old checks opened it: helpers.eqpage.open_screen,
-on the settings they started from).
+File name saying what Save writes from the start, and your EQ app setting the method and what Save
+writes (the page opened by helpers.eqpage.open_screen).
 
 At the end: the stray watch is there. The watch itself (helpers.qt) watches every Qt test of the session, from before
 the page is made: the stray_check fixture fails the test in which a control was shown as a window of its own, naming
 it, and at the end of a session in which none ever was, the check is logged once as ok (tests\\conftest.py). A watch
 that is not there turns that guard off with no error, so the last test here checks that it is there; that it records
-a control shown alone is tests\\infra\\test_stray_watch.py's test (the test audit, 2026-11-25)."""
+a control shown alone is tests\\infra\\test_stray_watch.py's test."""
 import pytest
 
 from helpers import qt
@@ -31,11 +30,10 @@ def settled(eq_screen):
 
 def test_opens_with_the_apps_files(eq_screen, check):
     page = eq_screen.page
-    # (open_screen waits until page.curves and page.auto are there, so a check of them can't fail here; the test audit,
-    # 2026-11-25. What can: the graph's two curves drawn, and the automatic settings' line (page.estimate: what a run
+    # (open_screen waits until page.curves and page.auto are there, so a check of them can't fail here. What can:
+    # the graph's two curves drawn, and the automatic settings' line (page.estimate: what a run
     # tries and its time, refresh_auto) filled)
     drawn = [item.name() for item in page.plot.listDataItems() if item.name()]
-    # was eq_checks.py:1372
     check("ui: the EQ screen opens with the app's files and draws them (the curves, the automatic settings)",
           "Measurement" in drawn and any(n.startswith("Target") for n in drawn) and page.estimate.text() != ""
           and page.target_combo.count() >= 1 and page.measurement_combo.count() >= 1
@@ -44,7 +42,7 @@ def test_opens_with_the_apps_files(eq_screen, check):
 
 def test_says_what_save_writes_from_the_start(eq_screen, check):
     # (before anything changes a setting, so before the next test: the line under File name was empty when the page
-    # opened, and filled in only once a setting changed. The Guide's save demo points at it. Found 2026-10-23)
+    # opened, and filled in only once a setting changed. The Guide's save demo points at it)
     page = eq_screen.page
     line = page.formats_line.text()
     check("ui: the line under File name says what Save filters writes as soon as the page opens",
@@ -55,13 +53,12 @@ def test_eq_app_sets_method_and_files(eq_screen, check):
     page = eq_screen.page
     page.choose_app("poweramp")
     try:
-        # was eq_checks.py:1376
         check("ui: your EQ app sets the method and Save writes exactly its file",
               page.S["eq_app"] == "poweramp" and page.S["mode"] == "best_fit"
               and [k for k in ("apo", "poweramp", "graphic") if page.S["export"][k]] == ["poweramp"]
               and "Poweramp" in page.formats_line.text(), page.S["export"])
     finally:
-        page.choose_app("apo")  # (back as the old checks put it, line 1491)
+        page.choose_app("apo")  # (back as it was)
 
 
 def test_eq_app_says_the_file_types_it_unticks(eq_screen, check):
@@ -96,8 +93,7 @@ def test_eq_app_says_the_file_types_it_unticks(eq_screen, check):
 def test_no_control_shown_as_a_window_of_its_own(eq_screen, check):
     # (only that the watch is there: a control shown as a window of its own in a test of this file has failed that
     # test already, through the stray_check fixture, which then empties the watch's `found`, so a check of `found` or
-    # `seen_any` here could not fail; the test audit, 2026-11-25)
-    # was eq_checks.py:1642
+    # `seen_any` here could not fail)
     check("ui: no control is ever shown as a window of its own (each flashed on the screen: Find…'s rows showed one "
           "Show button each while the lists loaded, 779 in a session, and each cost the window's time)",
           qt.stray_watch() is not None, "the stray watch isn't installed")

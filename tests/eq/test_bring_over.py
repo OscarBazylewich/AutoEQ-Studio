@@ -1,11 +1,10 @@
 """Bringing AutoEQ Local's files in, once (eq\\bring_over.py): AutoEQ Local found beside the program, nothing brought
 while AutoEQ Studio's EQ part has settings of its own, its files copied in (the settings last) but not its logs or
 the rig builds' download cache, a file already here kept, and only once; its record of where each file came from
-added to the app's (the app's own kept); and never on a test's data folder alone. Moved from eq_checks.py's
-studio_checks and review_low_checks.
+added to the app's (the app's own kept); and never on a test's data folder alone.
 
-The bring-over looks beside the program's folder for AutoEQ Local, so its three steps run as the old studio part ran
-them: in a copy of the app of their own (in tmp_path, never the session's copy, which must never find an AutoEQ Local
+The bring-over looks beside the program's folder for AutoEQ Local, so its three steps run in a copy of the app of
+their own (in tmp_path, never the session's copy, which must never find an AutoEQ Local
 beside it, and never your Downloads), with a stand-in AutoEQ Local beside that copy, in a Python of their own whose
 AUTOEQSTUDIO_ROOT and AUTOEQSTUDIO_DATA point at the copy. That Python prints what each step did; the checks are made
 here."""
@@ -20,8 +19,8 @@ from helpers import session, subproc
 
 COVERS = ("eq.bring_over", "eq.paths", "paths")  # (the chain reaches them only through text: python -c, in its copy)
 
-# The chain eqa-178 -> 179 -> 180 (eq_checks.py lines 1250-1290), run in the copy: sys.argv[1] is the copy's main
-# folder (the old checks' `top`). Its last line: what each step did, as JSON.
+# The chain eqa-178 -> 179 -> 180, run in the copy: sys.argv[1] is the copy's main folder. Its last line: what each
+# step did, as JSON.
 CHAIN = r'''
 import json
 import os
@@ -85,7 +84,6 @@ def chain(tmp_path_factory):
 def test_found_beside_nothing_brought_with_own_settings(chain, check):
     src, found = chain.src, chain.default_source
     # (paths compared the long way on both sides, never as text)
-    # was eq_checks.py:1275
     check("studio: AutoEQ Local is found beside it; nothing brought while it has its own settings",
           found is not None and os.path.realpath(found) == os.path.realpath(src) and not chain.needed
           and chain.brought == [], (found, src, chain.needed, chain.brought))
@@ -93,7 +91,6 @@ def test_found_beside_nothing_brought_with_own_settings(chain, check):
 
 def test_files_copied_in_settings_last(chain, check):
     done, kept, src = chain.done, chain.kept, chain.src
-    # was eq_checks.py:1284
     check("studio: AutoEQ Local's files are copied in (settings last), its logs and the rig builds' cache aren't, and "
           "a file already here is kept", sorted(done) == sorted([
               r"data\eq\cache\timing.json", r"Targets\T.csv", r"Saved EQs\My EQ - filters.txt",
@@ -103,7 +100,6 @@ def test_files_copied_in_settings_last(chain, check):
 
 
 def test_brought_once(chain, check):
-    # was eq_checks.py:1290
     check("studio: brought once", chain.again == [] and not chain.needed_again, (chain.again, chain.needed_again))
 
 
@@ -122,6 +118,5 @@ def test_records_merged_never_on_a_test_data_folder_alone(tmp_path, monkeypatch,
     monkeypatch.delenv("AUTOEQSTUDIO_ROOT")  # (AUTOEQSTUDIO_DATA stays: a test's data folder alone)
     blocked = not bring_over.needed()
     monkeypatch.undo()
-    # was eq_checks.py:1965
     check("review: bring-over adds AutoEQ Local's file records to the app's (keeps its own); never on a test's data "
           "folder alone", merged == {"y.txt": {"site": "mine"}, "x.txt": {"site": "A"}} and blocked, merged)
