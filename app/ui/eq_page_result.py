@@ -391,9 +391,7 @@ class EqResult:
     def preamp_text(self, raw):
         """The pre-amp as saved: rounded down to 0.1 dB (the headroom and the rounding are fixed:
         eq\\settings.py's FIXED)."""
-        e = self.S["export"]
-        p = raw - float(e.get("extra_headroom") or 0)
-        v = round(p * 10) / 10 if e.get("preamp_rounding") == "site" else np.floor(p * 10 + 1e-9) / 10
+        v = np.floor(raw * 10 + 1e-9) / 10
         return f"{(0.0 if v == 0 else v):.1f}"
 
     def live_update(self):
