@@ -1,4 +1,4 @@
-"""The main window's top bar in its title bar (the UI audit, 2026-11-08, the user's selection: one row has the name,
+"""The main window's top bar in its title bar (one row has the name,
 the screens, Help and the 3 window buttons, as File Explorer, Edge and Windows Terminal have their tabs in the
 title bar; the screens get approximately 30 px more height).
 
@@ -8,12 +8,12 @@ How (title_mode): two ways, after whether the window is see-through (Mica, Windo
   shadow and its rounded corners, and Qt counts the same frame as Windows does (its geometry agrees, also maximized
   and after a DPI change). Never Qt::FramelessWindowHint for it: Qt makes a frameless see-through window a layered
   window (WS_EX_LAYERED), and Windows gives a click on its fully transparent pixels (the empty parts of the top bar,
-  between a button's words) to the window below it. In 1.5.0 a drag on the title bar so activated the window behind,
+  between a button's words) to the window below it. A drag on the title bar so activated the window behind,
   and a maximized window kept its old picture (a layered window's picture must be as large as the whole window).
   Maximized, it is the work area with the frame off the screen (WM_WINDOWPOSCHANGING: Qt would put it at the
   monitor's corner, under a taskbar at the top or left). The trade-off: no WS_CAPTION (with it, Windows draws its own
   caption buttons over the top bar), so Windows animates a minimize and a restore, but not a maximize or a restore
-  from maximized (measured 2026-11-09: Windows plays those only for a window with WS_CAPTION).
+  from maximized (measured: Windows plays those only for a window with WS_CAPTION).
 - "frameless", a window that is not see-through (Windows 10): frameless for Qt (not layered without see-through
   pixels), Windows' frame styles put back (WS_CAPTION, WS_THICKFRAME): its shadow, Snap and the minimize and maximize
   animations; WM_NCCALCSIZE makes the whole window client area (maximized, the frame that would be off the screen is
@@ -428,8 +428,8 @@ def install(win, bar, framed=False):
 
 class TopBar(QFrame):
     """The top bar: its own minimum width is the one with only the symbols of its screens (and of Guide):
-    when it has less room than their names need, they show only their symbols, their names in their tooltips (the UI
-    audit, 2026-11-08: the window can then fill one half of a screen, also at 125 %). compact(buttons) names the
+    when it has less room than their names need, they show only their symbols, their names in their tooltips (the
+    window can then fill one half of a screen, also at 125 %). compact(buttons) names the
     buttons that do this."""
 
     def __init__(self):

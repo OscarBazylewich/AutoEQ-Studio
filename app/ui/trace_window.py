@@ -58,7 +58,7 @@ frequency-response graph (a maker's sheet, a review's screenshot) becomes a meas
   (picture_wait.heading_name: a long name does not make the side wider).
 sample_image() draws AutoEQ Local's sample graph (an IEM's two channels and a dashed target) for checks and the tour.
 
-The look is Windows 11's, as the rest of the app (2026-10-23): the picture on a card, the tools as one group, Windows
+The look is Windows 11's, as the rest of the app: the picture on a card, the tools as one group, Windows
 11's symbols beside the main actions' words; the window's own rules are theme_sheet.py's tracer part (by the
 objectNames and the tr* properties set here). The tracer's marks on the picture keep their colours (the red and blue
 lines, the green boxes: the Guide and Help name them): they're drawn on the graph's own picture, not on the app.
@@ -85,8 +85,8 @@ from ui.window_parts import fit_to_screen
 
 RED, BLUE, GREEN = "#d93025", "#1a73e8", "#16a34a"
 STROKES = ["#ff00d4", "#00a8e8", "#ff8a00", "#8e44ff", "#00b35f", "#e6b800"]
-# (the tools: key, name, tooltip. Click curve, Draw and Erase have no tooltip: the text survey, 2026-11-24, the
-# Guide step Trace manually gives their keys T, D and E)
+# (the tools: key, name, tooltip. Click curve, Draw and Erase have no tooltip: the Guide step Trace manually
+# gives their keys T, D and E)
 TOOLS = [("trace", "Click curve", ""),
          ("draw", "Draw", ""),
          ("erase", "Erase", ""),
@@ -94,31 +94,30 @@ TOOLS = [("trace", "Click curve", ""),
 TOOL_SYMBOLS = {"trace": "trace", "draw": "pen", "erase": "erase", "pan": "move"}  # (icons.GLYPHS' names)
 # (the settings' width: room for 10.5 pt text and symbols. 528, not 500: 3 Save's row "Save from (Hz)" with two boxes
 # as wide as "20000" and two tags "your value ↺" (now "custom ↺", which is narrower) needs 513 px, also with the side's
-# scroll bar, 2026-11-11. 544, not
+# scroll bar. 544, not
 # 528: the longest choice of "The graph shows", "A measurement as the difference from a target", needs 286 px and had
-# 280 px with the side's scroll bar, so it ended in "…" at the smallest size of the window; now 296 px, 2026-11-16.
+# 280 px with the side's scroll bar, so it ended in "…" at the smallest size of the window; now 296 px.
 # 534 is enough at a display scale of 100 % (the fourth choice, "A target line as the difference from a target",
 # needs 264 px). The 10 px more are for larger scales: Windows' text measure (GDI) gives 291 px for the longest
 # choice at 150 % and 200 % and 293 px at 24 px text (171 %), and a label column 2 to 3 px wider. Not measured in the
 # app at those scales)
 SIDE = 544
 RADIUS = 8  # (the picture's card: a card's corners, as theme_sheet's)
-# (the message line has no words of the selected tool: the text survey, 2026-11-24. Where the tool's words showed, the
-# message line is empty now, IDLE)
+# (the message line has no words of the selected tool: with no other message it is empty, IDLE)
 IDLE = ""
 # (the automatic read of a picture from a website: the picture is not a graph; the read stopped with an error)
-# (NOT_GRAPH and CORRECT_STEP: the words of the whole message in the text survey, with their end periods; the survey's
-# items of the two lines alone have none, but the message always shows them after the cause)
+# (NOT_GRAPH and CORRECT_STEP: the owner's words of the whole message, with their end periods; the two lines
+# alone have none, but the message always shows them after the cause)
 NOT_GRAPH = "Copy a new graph image and paste it here (Ctrl+V)."
 NBSP = "\N{NO-BREAK SPACE}"  # (between a tab's number and its name: the name stays on one line)
 READ_ERROR = f"Couldn't auto-trace this image. Complete 1{NBSP}Axes and 2{NBSP}Trace manually, then go to 3{NBSP}Save."
 CORRECT_STEP = f"Fix this step, then go to 3{NBSP}Save."  # (after a check of the automatic read that is not OK)
 READ_FAILED = "Couldn't auto-trace this image."  # (the start of the message after a check that is not OK)
 # (a picture of more pixels than this loads in a thread: its load stopped the window for 286 ms at 3840 x 2160 and
-# 580 ms at 16 MP; a smaller one loads at once, measured 40 ms or less, 2026-11-11: .claude/notes/benchmarks)
+# 580 ms at 16 MP; a smaller one loads at once, measured 40 ms or less: .claude/notes/benchmarks)
 SYNC_PIXELS = 1_000_000
 # (rgb_of draws the scaled picture in strips of this many rows: each draw keeps Python's lock for 10 ms or less, at
-# 8000 x 6000 too; 256 rows took 42 ms in all at 6000 x 4000, one draw 40 ms, 2026-11-12)
+# 8000 x 6000 too; 256 rows took 42 ms in all at 6000 x 4000, one draw 40 ms)
 STRIP_ROWS = 256
 LOADING = "Opening image…"
 READING = "Analyzing graph…"
@@ -126,7 +125,7 @@ HAS_PICTURE = "Image loaded"  # (the same picture of a website again: take_pictu
 NO_CLIPBOARD = "No image on clipboard. Copy a graph image first."  # (Ctrl+V with no picture: here and the wait window)
 # ("The graph shows": the types of graph, in the order of the list (also A to Z). One question in place of the list
 # "Frequency response (not compensated)" / "Difference from <target>" and the two buttons Add as measurement and Add
-# as target: the user did not know what the list was for, 2026-11-16. The fourth type is the list's "Difference from
+# as target: the user did not know what the list was for. The fourth type is the list's "Difference from
 # <target>" with Add as target of before: some graph websites show a target as the difference from a different target)
 SHOWS = (("measurement", "A measurement"), ("difference", "A measurement as the difference from a target"),
          ("target", "A target line"), ("target_difference", "A target line as the difference from a target"))
@@ -163,7 +162,7 @@ def _no_focus(root):
 
 def _range_tip(line, allowed):
     """A value box's tooltip: its Help line (help_of), then "Allowed: …" on a line of its own. With no Help line
-    (the text survey, 2026-11-24, removed the lines of Top, Bottom, Left, Right and Save from … to) only "Allowed:
+    (Top, Bottom, Left, Right and Save from … to have none) only "Allowed:
     …", with no empty first line."""
     return "\n".join(p for p in (line, f"Allowed: {allowed}") if p)
 
@@ -200,7 +199,7 @@ class _Note(QLabel):
 class _Elided(QLabel):
     """A one-line label that never widens its window: a text longer than its room is cut in its middle ("…"), the whole
     text in its tooltip and its name for a screen reader (the picture's name: a long file name made the tracer wider
-    than the screen, 2026-11-10)."""
+    than the screen)."""
 
     def __init__(self):
         super().__init__("")
@@ -235,7 +234,7 @@ class _Elided(QLabel):
 
 class _RangeBox(QLineEdit):
     """A box of "Save from (Hz)": never narrower than its widest value, "20000", needs (at the smallest size of the
-    window the side's scroll bar took its room, and the "to" box cut the first pixels of "20000", 2026-11-11). The
+    window the side's scroll bar took its room, and the "to" box cut the first pixels of "20000"). The
     width is the style's for that text, as QLineEdit's own size hint works it out."""
     WIDEST = "20000"
 
@@ -268,7 +267,7 @@ def _dot(colour, size=16):
 
 def _name_curve_buttons(pick, delete, label, i):
     """A curve's dot and ✕ named with the curve's name for a screen reader ("Select curve L", "Remove curve L"), again
-    when it's renamed: every row's were read alike ("Trace into this curve", "Delete this curve"), 2026-10-23. (✕ is
+    when it's renamed: every row's were read alike ("Trace into this curve", "Delete this curve"). (✕ is
     Remove: Undo brings the curve back, .claude/notes/UI-RULES.md 10.)"""
     name = label or str(i + 1)
     pick.setAccessibleName(f"Select curve {name}")
@@ -286,7 +285,7 @@ def rgb_of(img):
     """A QImage as an RGB NumPy array (transparent parts on white), scaled down to MAX_PIXELS at most. The scale is
     drawn in strips of STRIP_ROWS rows of the result (a clip rectangle for each strip: the same pixels as one draw).
     One draw kept Python's lock for 40 ms at 6000 x 4000 and 50 ms at 8000 x 6000 (QPainter does not let it go), and
-    the window's thread waited for it while a load ran in a thread, 2026-11-12. Each strip is made white first, in
+    the window's thread waited for it while a load ran in a thread. Each strip is made white first, in
     the same draw: one fill of all the new picture kept the lock for 8 ms at 16 MP)."""
     w, h = img.width(), img.height()
     k = min(1.0, math.sqrt(tc.MAX_PIXELS / max(1, w * h)))
@@ -306,7 +305,7 @@ def rgb_of(img):
 
 def stage_image(rgb):
     """An RGB array (H x W x 3) as the QImage that the stage draws (its own copy of the pixels). NumPy copies the
-    pixels into the new QImage: QImage.copy kept Python's lock for 10 ms at 16 MP, 2026-11-12."""
+    pixels into the new QImage: QImage.copy kept Python's lock for 10 ms at 16 MP."""
     h, w = rgb.shape[:2]
     out = QImage(w, h, QImage.Format_RGB888)
     dst = np.frombuffer(out.bits(), np.uint8, count=out.bytesPerLine() * h).reshape(h, out.bytesPerLine())
@@ -467,8 +466,7 @@ class Stage(QWidget):
         zl.setContentsMargins(3, 3, 3, 3)
         zl.setSpacing(2)
         self.zoom_btns = {}
-        # (no tooltips: the text survey, 2026-11-24. The two symbol-only buttons keep their names for a screen reader,
-        # which theme's _reader_name took from their tooltips before)
+        # (no tooltips. The two symbol-only buttons keep their names for a screen reader)
         for key, text, name, fn in (("out", "", "Zoom out (-)", lambda: self.zoom(0.8)),
                                     ("fit", "Show all", "", self.fit_now),
                                     ("in", "", "Zoom in (+)", lambda: self.zoom(1.25))):
@@ -852,7 +850,7 @@ class TraceWindow(QWidget):
         head = placed(v, QHBoxLayout())
         head.setSpacing(8)
         # (no large title: the title bar says "Trace a graph image", as Help's says its name. The picture's name in bold
-        # where the title was, its size in gray beside it, or "No image". The UI audit, 2026-11-08)
+        # where the title was, its size in gray beside it, or "No image")
         self.file_lab = _Elided()
         theme.mark(self.file_lab, role="heading")  # (bold, a card title's size)
         head.addWidget(self.file_lab)
@@ -893,7 +891,7 @@ class TraceWindow(QWidget):
         sv.setContentsMargins(0, 0, 6, 0)
         sv.setSpacing(8)
         # (one step at a time: the tabs 1 Axes, 2 Trace and 3 Save, and the step's card under them, so the side does not
-        # scroll. The UI audit, 2026-11-08)
+        # scroll)
         tabs = placed(sv, QHBoxLayout())
         tabs.setSpacing(20)
         self.tab_btns = []
@@ -905,11 +903,10 @@ class TraceWindow(QWidget):
             tabs.addWidget(b)
             self.tab_btns.append(b)
         tabs.addStretch(1)
-        # (no tick box "Automatic settings" since 1.7.15 (the user, 2026-12-03, as Make an EQ's): the values that you
-        # did not change are always set for the picture; a tag shows which are yours, and Revert to defaults, gray
-        # with no custom value, makes them all default again. It is for all the steps, so it is in the tabs' row:
-        # the card About these settings above the tabs went (the user, 2026-12-06), and how a default value was set
-        # is the tooltip of its "default")
+        # (the values that you did not change are always set for the picture (the user, as on Make an EQ); a tag
+        # shows which are yours, and Revert to defaults, gray with no custom value, makes them all default again. It
+        # is for all the steps, so it is in the tabs' row; how a default value was set is the tooltip of its
+        # "default")
         self.tags = {}
         self.revert_btn = QPushButton("Revert to defaults")
         self.revert_btn.setToolTip(help_of("#tr-auto-on"))
@@ -929,7 +926,7 @@ class TraceWindow(QWidget):
         _no_focus(side)
         # (the tracer's message line under the side, outside its scrolling part: in sight on every tab. It was in 2
         # Trace's card, so a value moved to its limit, an empty clipboard or Remove image said nothing on 1 Axes and
-        # 3 Save, 2026-11-10. As wide as the side: a long message wraps, the window never grows)
+        # 3 Save. As wide as the side: a long message wraps, the window never grows)
         col = placed(body, QVBoxLayout())
         col.setSpacing(6)
         col.addWidget(side_scroll, 1)
@@ -981,7 +978,7 @@ class TraceWindow(QWidget):
         v.addWidget(_label("Align red lines to two dB grid lines and blue lines to two frequency grid lines, then enter "
                            "their values", "muted"))
         # (two rows with their labels in a column at the left, as 3 Save's form; Top, Bottom, Left and Right small and
-        # gray in the row, the boxes' full names for a screen reader. The UI audit, 2026-11-08)
+        # gray in the row, the boxes' full names for a screen reader)
         g = placed(v, QGridLayout())
         g.setColumnStretch(2, 1)
         g.setColumnStretch(4, 1)
@@ -1032,7 +1029,7 @@ class TraceWindow(QWidget):
         # (automatic first, the button the Guide says to use first: no heading, the button is its name. Then, each
         # with its heading, "Curves", "Trace manually" (the tools and the edit row, Clear set apart) and "Line
         # settings": Color tolerance and Dashed or dotted line act on Trace automatically and on Click curve, so
-        # they are not under the automatic button, where they were until 1.7.14 (the user, 2026-12-03))
+        # they are not under the automatic button (the user))
         box, v = self._card()
         # Trace automatically with the colour it traced beside it
         row = placed(v, QHBoxLayout())
@@ -1043,7 +1040,7 @@ class TraceWindow(QWidget):
         icons.put(self.auto_btn, "run")
         row.addWidget(self.auto_btn)
         # (its words before the swatch: alone, a gray colour (a gray target line traced) read as an empty box, a
-        # control with nothing in it; faults seen in the pictures, 2026-11-27)
+        # control with nothing in it; faults seen in the pictures)
         self.swatch_lab = _label("Traced color", "muted", wrap=False)
         row.addWidget(self.swatch_lab)
         self.swatch = QLabel()
@@ -1292,10 +1289,9 @@ class TraceWindow(QWidget):
         for a measurement, "as": "measurement"); "A measurement" for each other picture from a website (a website's
         graph is not compensated, and the target of the picture before must not go into its curve: "Target of the
         graph" has no target again). A picture of the user keeps the selection, but not a target line: the next
-        picture is a measurement again, as the add button was Add as measurement again before 2026-11-16 ("A target
-        line as the difference from a target" becomes "A measurement as the difference from a target": the
-        difference and its target stay, as before that date). The user can select a different type after it
-        (shows_selected). The app never selects "A target line as the difference from a target" itself."""
+        picture is a measurement again ("A target line as the difference from a target" becomes "A measurement as
+        the difference from a target": the difference and its target stay). The user can select a different type
+        after it (shows_selected). The app never selects "A target line as the difference from a target" itself."""
         e = self.entry or {}
         as_target = e.get("as") == "target" or (self.read_target and e.get("as") != "measurement")
         now = self.shows.currentData()
@@ -1352,7 +1348,7 @@ class TraceWindow(QWidget):
         """3 Save's note after an automatic read that passed: auto_note, then the name of the add button at this
         moment (it follows "The graph shows") and, for a picture with a target line next to the measurement
         (auto_line), what the button of that line adds. (The note told the user to click Add as target while Add as
-        measurement was the accent button, 2026-11-11.)"""
+        measurement was the accent button.)"""
         if not self.auto_note:
             return ""
         as_target = self.add_kind() == "target"
@@ -1427,7 +1423,7 @@ class TraceWindow(QWidget):
                 and e.reason() in (Qt.TabFocusReason, Qt.BacktabFocusReason, Qt.MouseFocusReason,
                                    Qt.ShortcutFocusReason):
             self.chosen_meanwhile = obj  # (the user's: Tab, a click or a shortcut. Not Qt's own focus when the window
-            # opens, which Find…'s way gives to Open image…, measured 2026-11-15: focus_picture)
+            # opens, which Find…'s way gives to Open image…, measured: focus_picture)
             self.chosen_load = self.load_token  # (the load of that time: a new picture after it drops the record)
         if e.type() == QEvent.FocusIn and obj.property("curve") is not None and obj.property("curve") != self.t.cur:
             # (the curve whose name is being typed becomes the selected one; its row isn't rebuilt under the click)
@@ -1456,9 +1452,9 @@ class TraceWindow(QWidget):
         Trace automatically, Clear, a click on a curve. A load that starts does not keep it (load_image), and a message
         box does not show next to it (box). While a picture loads, LOADING follows it; while the automatic read
         operates (and no picture loads), READING. Ctrl+V with an empty clipboard then wrote only its message, and the
-        status line did not tell that the load or the read continues (2026-11-15). A message with no end period is
+        status line did not tell that the load or the read continues. A message with no end period is
         joined to them with " · " ("Image loaded · Analyzing graph…"), one with a period with a space: the owner's
-        words of the text survey, 2026-11-24 (no period before " · ")."""
+        words (no period before " · ")."""
         if text:
             wait = LOADING if self.loading else READING if self.reading_graph else ""
             self.said = f"{text}{' ' if text.endswith('.') else ' · '}{wait}" if wait else text
@@ -1469,7 +1465,7 @@ class TraceWindow(QWidget):
         the buttons of a question and its default). Behind the box, the status line does not show a message of
         say() about a step that ended: it is empty, or it shows the words of the load or of the read while one operates.
         HAS_PICTURE showed next to a box that says the file is not a picture, and a person can think that the message is
-        about the file (the verifier of round 8, 2026-11-16)."""
+        about the file."""
         if self.status.text() == self.said:
             self.status.setText(LOADING if self.loading else READING if self.reading_graph else IDLE)
         return getattr(QMessageBox, kind)(self, title, text, *buttons)
@@ -1513,11 +1509,11 @@ class TraceWindow(QWidget):
         traced or changed), a curve renamed, a value typed on 1 Axes, a red or blue line moved, or (`edited`) the Name
         box, "The graph shows" (with "Target of the graph"), "Points per octave" or the range to save changed: its
         value is not the value before the user's first change of it (a row selected again, or a name typed back, is
-        no change, 2026-11-12).
+        no change).
         (Each new picture, the automatic read's take() and a label read set the typed and moved flags back, so they
         are the user's own after the read; the automatic read and the automatic settings set the values of 3 Save
         with no signal of the user: they are not in `edited`. A changed name, setting or range did not count, and a
-        new Use replaced it with no message, 2026-11-11.)"""
+        new Use replaced it with no message.)"""
         t = self.t
         return bool(t.undo_stack or t.redo_stack or self.renamed or any(t.typed.values()) or any(t.moved.values())
                     or any(self.save_value(k) != was for k, was in self.edited.items()))
@@ -1568,7 +1564,7 @@ class TraceWindow(QWidget):
         """A picture with no curve that the user changed (users_work: a typed axis value, a moved line, a changed
         value of 3 Save …): a new Use would replace that work too. For a picture from a website, only after its
         automatic read (the read told the user to correct a step); a picture of the user too (it was replaced with no
-        message, 2026-11-11). A picture with no change is replaced."""
+        message). A picture with no change is replaced."""
         t = self.t
         if not t.has_image or any(map(t.has_data, t.curves)) or (self.entry and self.read_ok is None):
             return False
@@ -1592,14 +1588,13 @@ class TraceWindow(QWidget):
                                auto=dict(t.ta["auto"]))
         if not self.loading:  # (a load that starts during a load: the status line says LOADING)
             # (a message of say() about a step that ended does not come back after the load: IDLE. HAS_PICTURE
-            # showed next to the box that says the picture could not open, 2026-11-15)
+            # showed next to the box that says the picture could not open)
             now = self.status.text()
             self.status_kept = IDLE if now == self.said else now
             self.focus_kept = self.focusWidget()  # (before the load turns the picture and the side off)
         if qimg.width() * qimg.height() <= SYNC_PIXELS:
             # (take_picture turns the inputs on: a load in a thread that this picture drops is a wait too, and the
-            # same picture again then gives a focus, focus_after_load. No control had the focus, the verifier of
-            # round 8, 2026-11-16)
+            # same picture again then gives a focus, focus_after_load. Else no control had the focus)
             try:
                 res, err = prepared(qimg, shown, jpeg, v, ta), None
             except Exception as e:  # noqa: BLE001 - as in tasks.background: the box of a large picture follows
@@ -1642,13 +1637,13 @@ class TraceWindow(QWidget):
             # times, or after a close of the tracer. As a picture of yours it would replace the automatic result, the
             # name and the rig; after a read that was not OK (kept_entry), a new read would remove the user's changes.
             # While its read operates, the words of the read follow (say): the status line did not tell that the read
-            # continues, 2026-11-15)
+            # continues)
             self.say(HAS_PICTURE)
             self.focus_after_load()
             return
         if self.chosen_load != self.load_token:
             # (a new picture: a control selected before its load was for the read or the load before. Open image…
-            # kept the focus after it opened a new picture, and Space opened the file window again, 2026-11-15)
+            # kept the focus after it opened a new picture, and Space opened the file window again)
             self.chosen_meanwhile = None
         self.picture_mark = mark
         self.sample_open = False  # (a picture of yours: the Guide's sample, set again by the Guide, isn't on any more)
@@ -1699,7 +1694,7 @@ class TraceWindow(QWidget):
         if chosen is not None and self.busy and chosen is self.focusWidget():
             # (the automatic read follows the load at once: for the user, one wait. A control selected while the
             # picture loaded stays selected for the end of the read; the read cleared it, and the focus went from
-            # Remove image to the picture, 2026-11-15)
+            # Remove image to the picture)
             self.chosen_meanwhile = chosen
 
     def entry_name(self, entry=None):
@@ -1757,7 +1752,7 @@ class TraceWindow(QWidget):
                 return
             if self.loading:
                 # (a new picture loads: the read waits for the load's end, and goes when the picture changes. It went
-                # into the tracer during the load, with 3 Save and its own words in the status line, 2026-11-12)
+                # into the tracer during the load, with 3 Save and its own words in the status line)
                 self.late_read = lambda: done(res, err)
                 return
             self._reading_graph(False)
@@ -1778,8 +1773,8 @@ class TraceWindow(QWidget):
         tracer that opens (open_trace, not when it was open behind Make an EQ) come here. Open image…, the first
         control for Qt, had it in each way that the tracer opens with a picture (Find…, a picture or a picture file
         pasted, Trace a graph image… with a picture), and Space opened the file window. After a read, no control had
-        it when it began with the focus on the picture or in the side: the read turns them off (all measured,
-        2026-11-15). Not 3 Save's main button: the side's buttons take no focus so that Space stays the picture's
+        it when it began with the focus on the picture or in the side: the read turns them off (all measured).
+        Not 3 Save's main button: the side's buttons take no focus so that Space stays the picture's
         (with the focus, Add as measurement took Space and added the curve, measured). A control that the user
         selected while a read ran or a picture loaded (Tab or a click on Open image… or Remove image: they stay on)
         keeps the focus, as after Calculate's run. But a new picture that comes after that read or load gets it
@@ -1797,12 +1792,11 @@ class TraceWindow(QWidget):
     def focus_after_load(self):
         """The focus after a load that does not change the picture: the same picture of a website again (HAS_PICTURE,
         also a small one that drops a load in a thread), or a load that Remove image dropped before No to its question
-        (remove_image). A load in a thread turned the picture off, and no control had the focus after it (measured,
-        2026-11-15; the small picture, 2026-11-16). As for a new picture, focus_picture: a control that the user
+        (remove_image). A load in a thread turned the picture off, and no control had the focus after it (measured
+        with the small picture). As for a new picture, focus_picture: a control that the user
         selected during the load keeps it, else the picture has it. But a control that had the focus when the load
         started and still has it keeps it (Open image… or Remove image: the load does not turn them off), because
-        nothing changed: the picture took it, and Space then did not push that control (the verifier of round 8,
-        2026-11-16; 87b3f09 kept it there)."""
+        nothing changed: the picture took it, and Space then did not push that control."""
         had, self.focus_kept = self.focus_kept, None
         f = self.focusWidget()
         if f is not None and f is had and f is not self.stage and f.isEnabled() and f.isVisible():
@@ -1837,7 +1831,7 @@ class TraceWindow(QWidget):
         # target, unless Find… for a measurement wants it as a measurement)
         self.select_shows()
         if r.ok:
-            # (the site in quotation marks: a cut site ended in "…" and then the period of the sentence, 2026-11-12)
+            # (the site in quotation marks: a cut site ended in "…" and then the period of the sentence)
             site = e.get("site", "")
             # (a curve that goes out of the grid: where, and to where the app traced it, in the words of trace_curve;
             # the saved measurement ends there. The instruction then starts a new line: these words can be several
@@ -1879,7 +1873,7 @@ class TraceWindow(QWidget):
     def settle_layout(self):
         """The layouts' requests done at once, before the window paints: after the automatic read, 3 Save's note had
         19 to 38 px of the 76 px that it needs when it showed, and all of it only 2 or 3 turns of the event loop later
-        (about 10 ms; measured 2026-11-11), as each turn worked out one more level of the wrapped words' heights.
+        (about 10 ms; measured), as each turn worked out one more level of the wrapped words' heights.
         A few passes: each one can ask for one more."""
         from PySide6.QtCore import QEvent
         for _ in range(4):
@@ -1915,7 +1909,7 @@ class TraceWindow(QWidget):
         had = self.focusWidget()
         late = None
         # (the load turned the picture off: focus_after_load after No. Remove image with the focus was the user's: Qt
-        # does not move the focus there when the load turns a control off, measured 2026-11-15)
+        # does not move the focus there when the load turns a control off, measured)
         dropped = self.loading and had is not self.remove_btn
         if self.loading:
             self.load_token += 1
@@ -1931,14 +1925,13 @@ class TraceWindow(QWidget):
                 late()
             elif dropped:
                 # (Remove image pushed with no move of the focus, as a screen reader pushes it, during the load of a
-                # large picture, then No: no control had the focus. The verifier of round 5, 2026-11-15. Space on
-                # Remove image, which had the focus before the load, moved the focus to the picture: the verifier of
-                # round 6, 2026-11-15)
+                # large picture, then No: no control had the focus. Space on
+                # Remove image, which had the focus before the load, moved the focus to the picture)
                 self.focus_after_load()
             else:
                 # (Remove image keeps the focus, but not as a selection of the dropped load: after Tab to Remove image
                 # during the load, Space and No, Trace a graph image… left the focus on Remove image, not on the
-                # picture, measured 2026-11-15)
+                # picture, measured)
                 self.chosen_meanwhile = None
             return
         self.entry, self.added, self.read_ok, self.auto_note, self.auto_line = None, False, None, "", False
@@ -1969,9 +1962,9 @@ class TraceWindow(QWidget):
         read): on Open image…, as in a new tracer, unless had (the
         control with the focus before) is a different control of the user and keeps it. Remove image hides: Qt gave
         the focus to Guide, and Space started the Guide. Or the empty picture kept it, and Space did nothing (both
-        measured, 2026-11-15). A hidden had does not keep it: after Yes to Remove image, Remove image hid while the
+        measured). A hidden had does not keep it: after Yes to Remove image, Remove image hid while the
         message box of Qt was the active window, so Qt did not move the focus, and when the tracer was the active
-        window again, Qt gave it to Guide (measured with a real box, round 10, 2026-11-16)."""
+        window again, Qt gave it to Guide (measured with a real box)."""
         # (had went when Remove image hid or a row of the curves was made again; the order of the tests keeps a
         # deleted control away from isVisibleTo and isAncestorOf)
         if (had is None or had is not self.focusWidget() or not had.isVisibleTo(self)
@@ -2200,8 +2193,8 @@ class TraceWindow(QWidget):
     def follow_targets(self):
         """Make an EQ shows its files again (EqFiles.show_inputs: a target added, deleted or moved, here or there):
         "Target of the graph" gets the targets of the app when they are not the ones in the list. The same targets
-        change nothing: filled again, an open list lost the row that the arrow keys had marked (measured,
-        2026-11-17; Make an EQ also shows its files again when the database lists come)."""
+        change nothing: filled again, an open list lost the row that the arrow keys had marked (measured;
+        Make an EQ also shows its files again when the database lists come)."""
         targets = (getattr(self.page, "inputs", None) or {}).get("targets", [])
         if sorted(targets) != sorted(self.comp.itemData(i) for i in range(self.comp.count())):
             self.fill_comp()
@@ -2311,7 +2304,7 @@ class TraceWindow(QWidget):
 
     def save_txt(self):
         """The traced curves as .txt files wherever you choose: the measurement curves, or a target line alone (as
-        the add of a measurement, save: the box said "Trace a curve first." for a traced target line, 2026-11-16)."""
+        the add of a measurement, save: the box said "Trace a curve first." for a traced target line)."""
         alone = not any(self.t.has_data(c) and not c.get("target") for c in self.t.curves)
         try:
             outs = self.outputs(alone)
@@ -2362,7 +2355,7 @@ class TraceWindow(QWidget):
         if typing:
             return super().keyPressEvent(e)
         # (a key whose control is on a tab shows that tab first, so you see what it changed: Undo and Redo are 2
-        # Trace's, the arrows move a line of 1 Axes. They acted on a hidden tab, 2026-11-10. Ctrl+V, F, + and - are
+        # Trace's, the arrows move a line of 1 Axes. They acted on a hidden tab. Ctrl+V, F, + and - are
         # the picture's own: no tab changes)
         ctrl = bool(mods & Qt.ControlModifier)
         if ctrl and key in (Qt.Key_Z, Qt.Key_Y):

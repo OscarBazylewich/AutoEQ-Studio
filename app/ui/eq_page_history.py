@@ -20,9 +20,9 @@ def _missing(have_m, have_t):
 
 
 class EqHistory:
-    # ---------------------------------------------------------------- History (history.js)
+    # ---------------------------------------------------------------- History
     def run_label(self, run, r):
-        """What a result is, in a line (results.js runLabel)."""
+        """What a result is, in a line."""
         lay = next((l for l in self.meta.get("layouts", []) if l["key"] == r.get("layout")), None)
         if run.get("mode") == "manual":  # (an EQ made by hand: where it began, and its filters)
             n = r.get("n_filters", len(r.get("filters") or []))

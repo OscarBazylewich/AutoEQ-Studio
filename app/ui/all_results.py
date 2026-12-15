@@ -1,4 +1,4 @@
-"""Every result of a run (AutoEQ Local's "All N results" window, results.js renderRuns/renderGrid, natively):
+"""Every result of a run (AutoEQ Local's "All N results" window, natively):
 - the grid (not for a graphic EQ's results, one for each band count): the lowest error for each filter count (or the
   website's filter rows) and max Q, shaded when it sounds
   the same as the target (the audible pick's rule); a click shows that result (Best fit and the website sweep, with
@@ -8,7 +8,7 @@
   filter rows), sorted by a click on a heading; a click on a row shows it
 The shading is the theme's colour for "good" (its "pill"), taken as each cell is drawn: it follows light and dark
 (in Windows' contrast themes: Windows' highlight).
-Both in Windows 11's table look, as Profiles and Run several (2026-10-23): no grid lines, each heading over its
+Both in Windows 11's table look, as Profiles and Run several: no grid lines, each heading over its
 words at the left (the cells' room at the left: ui\\theme_sheet.py's eq_windows, #eqwGrid and #eqwResults); the
 grid's rows told apart by a thin line under each (drawn in the theme's colour for lines, as each cell is: shading
 there means "sounds the same"), the table's by their shade. The window opens wide enough for its whole grid when
@@ -195,8 +195,8 @@ class AllResults(QDialog):
     @staticmethod
     def tried(r):
         """How many filters Best fit tried for a result: those it added (its row in the grid, `rows`), with the
-        shelves it added. A result of a History run made before 1.7.16 can have filters of your own ("yours": Start
-        from your filters, removed then): they count too; your own alone (row 0): yours. A result may keep fewer:
+        shelves it added. A result of a History run made by an older version can have filters of your own ("yours":
+        Start from your filters): they count too; your own alone (row 0): yours. A result may keep fewer:
         filters too small to matter are left out."""
         added = r.get("rows") or 0
         shelves = bool(r.get("low_shelf")) + bool(r.get("high_shelf")) if added else 0
@@ -216,7 +216,7 @@ class AllResults(QDialog):
         filters the run tried there (tried()), "6 filters", or "up to 7 filters" when a result kept fewer (each such
         cell says its own count). Not `rows` alone: it leaves out the shelves, and an old History run's own filters ("9
         filters" for results of 10 with a shelf, "0 filters" for a row of your filters alone). Not a range of
-        counts either: rows that all start at 6 look alike ("6–7 filters" … "6–10 filters") (2026-10-23)."""
+        counts either: rows that all start at 6 look alike ("6–7 filters" … "6–10 filters")."""
         if site:
             return f"{rv} row{'' if rv == 1 else 's'}"
         most, every = cls.row_most(rv, cells)
@@ -328,7 +328,6 @@ class AllResults(QDialog):
                     it.setFont(f)
                 t.setItem(i, c, it)
         t.setSortingEnabled(True)
-        # (the lowest error at the top, its arrow up: Qt sorted them again from the highest when sorting came on;
-        # the UI audit, 2026-11-08)
+        # (the lowest error at the top, its arrow up: Qt sorted them again from the highest when sorting came on)
         t.sortByColumn(*sort)
         self._fit_columns()

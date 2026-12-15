@@ -53,7 +53,7 @@ def filters_key(filters):
 
 
 def sentences(parts):
-    """Sentences joined with one space. Many of the text survey's words have no period at their end (the owner's
+    """Sentences joined with one space. Many of the app's texts have no period at their end (the owner's
     words, kept as typed): such a part gets one here when another sentence comes after it, so that two sentences never
     run together ("… when you connect it Equalizer APO isn't installed …"); the last part stays as it is. Empty parts
     are left out."""
@@ -83,7 +83,7 @@ class EqResult:
             return
         # (Cancel first, with the focus when a button that goes off has it: Qt gave the focus of a button it turns off
         # to the next control in the page's order, and the page scrolled to that control, the Target row's Adjust… at
-        # its top: 597 px to 0, 2026-11-13. A click on Calculate gives it the focus, as Space does)
+        # its top: 597 px to 0. A click on Calculate gives it the focus, as Space does)
         self.cancel_btn.show()
         self.hand_cancel.show()
         had = self.window().focusWidget()
@@ -138,7 +138,7 @@ class EqResult:
             shown = self.run_result
             if getattr(self, "way", "auto") == "hand" and shown is not None and shown.get("mode") == "manual":
                 # (a manual EQ begun while it was calculated stays on the card: the result took its place while you
-                # edited it, the user, 2026-12-02. The result waits in EQs that you made; History gets it when it is
+                # edited it, the user. The result waits in EQs that you made; History gets it when it is
                 # first shown (show_run), as an entry is made from the card)
                 new = dict(j["result"], n=self.runs, _history_due=True)
                 self.keep_run(new)
@@ -192,7 +192,7 @@ class EqResult:
         self.pick_lab.setText(note)
         self.pick_lab.setVisible(bool(note))
         # (the tooltips of these two numbers are set here; their Help lines are empty, so help_window.tag gives
-        # none, and Maximum gain and Maximum Q show no tooltip: the text survey, 2026-11-24)
+        # none, and Maximum gain and Maximum Q show no tooltip)
         self.chips["error"].setToolTip("Average difference from the target in the fit range")
         self.chips["preamp"].setToolTip("Highest EQ boost, to prevent clipping")
         # the best result for each filter count (the pick for its own count), as AutoEQ Local's chips (an EQ by hand
@@ -248,7 +248,7 @@ class EqResult:
         return (f"Couldn't match target: closest is {best['ear']:.2f} dB off" + (f" near {where}" if where else "")
                 + ("" if best["id"] == r["id"] else f" (fewer {things})"))
 
-    # ---------------------------------------------------------------- runs this session (results.js RUNS)
+    # ---------------------------------------------------------------- runs this session
     def open_all_results(self):
         """Every result of the run shown, and the error grid (ui/all_results.py)."""
         from ui.all_results import AllResults
@@ -306,7 +306,7 @@ class EqResult:
     def follow_measurement(self, name):
         """Another measurement is selected (name: the one whose curves just came). A calculated EQ belongs to the
         measurement it was made for: on another IEM or headphone, "With the EQ" and the error were that EQ on the
-        wrong one (the user, 2026-12-06). So the card shows the last EQ of this session that was calculated for
+        wrong one (the user). So the card shows the last EQ of this session that was calculated for
         this measurement, or none; the EQ taken off stays in the session's runs, with your changes to its filters,
         and comes back when its measurement is selected again. An EQ by hand stays: it is tied to no measurement.
         Only a change of the measurement does this, not an EQ that you open from EQs that you made or History."""
@@ -371,7 +371,7 @@ class EqResult:
         return filters_key(self.EDIT) != filters_key(self.ORIG)
 
     def stats(self):
-        """The filters' numbers as AutoEQ Local's plot.js worked them out: the error in the scored range, the pre-amp
+        """The filters' numbers: the error in the scored range, the pre-amp
         (the EQ's highest point, turned down), the biggest Q and boost."""
         from eq import engines
         act, c = self.enabled_filters(), self.curves
@@ -389,7 +389,7 @@ class EqResult:
                 "max_q": max([0] + [x["q"] for x in act]), "max_boost": max([0] + [x["gain"] for x in act])}
 
     def preamp_text(self, raw):
-        """The pre-amp as saved: rounded down to 0.1 dB (the headroom and the rounding are fixed since 1.7.16:
+        """The pre-amp as saved: rounded down to 0.1 dB (the headroom and the rounding are fixed:
         eq\\settings.py's FIXED)."""
         e = self.S["export"]
         p = raw - float(e.get("extra_headroom") or 0)
@@ -404,7 +404,7 @@ class EqResult:
         st, ed = self.stats(), self.edited()
         manual = run.get("mode") == "manual"
         # (the title says "recommended" for the app's pick, as the filter counts' list and All results…
-        # do: one word for it everywhere, the owner, 2026-11-24)
+        # do: one word for it everywhere, the owner)
         tag = "" if manual else "recommended" if r["id"] == run["pick"] else "lowest error" if r["id"] == run["best"] else ""
         self.res_title.setText(MODE_SHORT.get(run["mode"], run["mode"]) + (f"  ·  {tag}" if tag else "")
                                + ("  ·  edited" if ed else ""))
@@ -588,7 +588,7 @@ class EqResult:
         if key == "profile:":
             note = NO_PROFILES
         elif key.startswith("profile:"):
-            # ("click", not "use": "then use Use on device" had the same word 2 times; the user, 2026-11-24)
+            # ("click", not "use": "then use Use on device" had the same word 2 times; the user)
             note = "Edit a device profile's filters, then click Use on device › Update to save back to it"
         self.hand_src_note.setText(note)
         words = "Import an EQ file…" if key == "file" else "Start"
@@ -627,7 +627,7 @@ class EqResult:
     def source_chosen(self):
         """An item that you selected in Start from (the box's activated: not the app's own fills, not the Guide's
         demo). A device's profile, or A copy of the selected EQ with an EQ shown, starts at once: nothing else is
-        needed for it, and a profile selected with nothing shown looked like a fault (the user, 2026-12-02). Start
+        needed for it, and a profile selected with nothing shown looked like a fault (the user). Start
         stays, and begins it again. The other items wait for their button (a file to select, lines to paste, Add
         filter). A calculated EQ shown with edits is not replaced by a selection (its edits are only in the filters
         shown): a bubble at Start says so, and Start replaces it."""
@@ -696,7 +696,7 @@ class EqResult:
         sight.
         The page's last layout comes first: Qt had not yet laid out the page again for the new result, and after the
         scroll the graph above Calculate grew 19 px at a page's first result (Calculate at 29 px, not 10 px) and the
-        card moved 10 px up at each result (measured, 2026-11-15). Each pass of the posted layouts can post one more,
+        card moved 10 px up at each result (measured). Each pass of the posted layouts can post one more,
         for a parent: two passes of the six made the page final there."""
         from PySide6.QtCore import QEvent, QPoint, QRect
         from PySide6.QtWidgets import QApplication, QScrollArea
@@ -859,7 +859,7 @@ class EqResult:
                 rec, d = self.sw.record(key), self.sw.device(key)
                 where = ("active" if key == self.sw.playing_key else "connected" if d and d.connected
                          else "not connected")
-                # (the condition in a column at the right, as a menu's keys: the UI audit, 2026-11-08)
+                # (the condition in a column at the right, as a menu's keys)
                 a = self._device_row(menu, shown(rec), where)
                 a.triggered.connect(lambda _=False, k=key: self.use_on(k))
         device_rows(m, keys)

@@ -76,7 +76,7 @@ class SetUpDialog(QDialog):
             self.chk_off.setChecked(True)
             lay.addWidget(self.chk_off)
         # EQ Switcher, which AutoEQ Studio takes over from: its line in config.txt, its Start with Windows off, and it
-        # asked to quit; under a title of its own (the UI audit, 2026-11-08: the long dialog's 3 parts had no titles)
+        # asked to quit; under a title of its own (the long dialog's 3 parts had no titles)
         from ui import winsys
         es_line = any("EQ Switcher" in line for line in self.others)
         es_auto, es_open = winsys.eq_switcher_autostart(), winsys.eq_switcher_running()
@@ -89,7 +89,7 @@ class SetUpDialog(QDialog):
                     " (AutoEQ Studio does not have the EQ Switcher profiles. Their EQ files are in the “EQ "
                     "Switcher\\profiles” folder of Equalizer APO. To add them, use “Import EQ files…” in "
                     "Profiles)")
-            # (no period at the end: the user's words of the text survey, 2026-11-24)
+            # (no period at the end: the user's words)
             lay.addWidget(muted("“Include: EQ Switcher\\switcher.txt” belongs to EQ Switcher, which AutoEQ Studio "
                                 "replaces" + note))
         self.chk_es_auto = self.chk_es_quit = None

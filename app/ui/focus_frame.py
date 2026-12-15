@@ -1,5 +1,5 @@
 """The focus frame: a frame round the control with the focus, shown only while the person uses the keyboard (the
-user's decision, 2026-11-16: no button of the app showed clearly which one has the focus). The look is that of
+user's decision: no button of the app showed clearly which one has the focus). The look is that of
 Windows 11's focus visual: a line in the text's colour with a thin line in the opposite colour inside it, so that it
 is clear on a card, on the window and on the accent button, in light and in dark (theme_tokens.py: "focus_outer",
 "focus_inner"). It is drawn outside the control, in a widget of its own (_Ring), so no control changes its size, its
@@ -10,7 +10,7 @@ round buttons, drop-down lists and sliders get the same frame (inferred). Text b
 a control that draws its own keyboard focus says so with the property ownFocus (the filter editor's sliders).
 theme_sheet.py's focus_frame part takes Fusion's own focus box off the buttons, so that there is one look.
 
-When it shows (measured with PySide6 6.11.2, 2026-11-16):
+When it shows (measured with PySide6 6.11.2):
 - Qt sets Qt.WA_KeyboardFocusChange on a window when Tab, Shift+Tab or an arrow key moves the focus in it, and takes
   it off at the next move of the focus by anything else (a click, the code, a window that becomes active). It is
   set before QApplication.focusChanged is sent, so the attribute read there says "a key moved the focus".
@@ -29,7 +29,7 @@ When it shows (measured with PySide6 6.11.2, 2026-11-16):
   is Qt.MouseFocusReason, but QApplication.focusChanged tells no cause). Qt hands the turn to the window's native
   part first, and moves the focus while it takes the turn on to the control (measured). So the native parts watched
   for a mouse press are watched for a turn too, and a move of the focus while a turn is handed on is the mouse's, as
-  a click's: no frame (it went to the list, found by a verifier). A turn that moves no focus, as one that scrolls
+  a click's: no frame (it went to the list). A turn that moves no focus, as one that scrolls
   the page, changes nothing: the frame stays on its control. Qt does not tell when it is done with an event, so
   "handed on" ends at the app's next free moment, or at a key press before that (measured off-screen: without this,
   Tab showed no frame after a turn with no pass of the event loop between the two; on Windows that is a turn and a
@@ -45,7 +45,7 @@ When it shows (measured with PySide6 6.11.2, 2026-11-16):
 No Python runs on each event of the app: FocusFrame is an event filter only on the few objects above (one control,
 or the windows' native parts, a menu or list while it shows, and the framed control with its parents up to the
 frame's parent), never on the application. One move of the focus by the code, in the main window with the theme
-(the median of 300, measured 2026-11-16): 11 µs before the frame was there, 19 µs with the mouse in use, 40 µs with
+(the median of 300, measured): 11 µs before the frame was there, 19 µs with the mouse in use, 40 µs with
 the frame in one parent, and 131 µs when the frame goes to another parent (tests\\ui\\test_focus_frame.py checks
 that it stays under 1 ms).
 
@@ -58,9 +58,9 @@ control's own parent (measured), and its place and shape come from the style, no
 
 A control with no padding at its sides (the property flush: the tabs in a card or a window, whose words start at the
 left edge of the labels under them) has its frame further out at its left and right (FLUSH, side_margin): at MARGIN,
-the frame's lines touched the words (2026-11-17). The frame keeps clear of the other controls of the tab's row, so
+the frame's lines touched the words. The frame keeps clear of the other controls of the tab's row, so
 it is less far out when one is near (two tabs 6 px apart: 4 px). The tracer's tabs take no keyboard focus
-(trace_window.py's _no_focus), so they get no frame (measured with real Tab keys, 2026-11-17).
+(trace_window.py's _no_focus), so they get no frame (measured with real Tab keys).
 """
 import weakref
 
@@ -81,7 +81,7 @@ INNER = 1
 RADIUS = 4 + MARGIN
 # At the left and right of a control with no padding at its sides (side_margin): the frame this far out, which
 # leaves 5 px between its lines and the words, and at least KEEP away from the next control of the row (the two
-# values are inferred: the rows of tabs were 20, 14 and 6 px apart, measured 2026-11-17; the 6 px row, Your
+# values are inferred: the rows of tabs were 20, 14 and 6 px apart, measured; the 6 px row, Your
 # filters', is 14 px apart now).
 FLUSH = 8
 KEEP = 2
@@ -394,7 +394,7 @@ class FocusFrame(QObject):
         """The frame round its control as the control is now: MARGIN outside it (at its left and right: the ring's
         side, side_margin), hidden with it. A side with less room than that to the parent's edge comes in to that
         edge, while the control is whole on that side (a table's first row and a button at the right edge of a
-        scroll area had no line there: measured, 2026-11-16); a control that the view cuts has its frame cut with
+        scroll area had no line there: measured); a control that the view cuts has its frame cut with
         it."""
         w = self._target() if self._target is not None else None
         ring = self._ring

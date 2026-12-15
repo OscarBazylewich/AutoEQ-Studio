@@ -13,7 +13,7 @@ accent, btn, sel, shade …). LIGHT and DARK are the two with Windows' default b
 "on_accent", "accent_text") for what the window marks, never for a curve; a curve takes theme.graph_colours() or the
 graph's own c2 to c5.
 
-The graph's colours are Fluent's data-visualisation colours (the user's choice, 2026-10-23: orange measurement,
+The graph's colours are Fluent's data-visualisation colours (the user's choice: orange measurement,
 Windows blue with the EQ, pink EQ, a grey dashed target), checked as the dataviz skill says (tests\\ui\\test_theme.py):
 told apart by colour-blind eyes and at a glance, on the cards of both themes."""
 

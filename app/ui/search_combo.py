@@ -5,7 +5,7 @@ box at its top when it holds more than SEARCH_FROM choices (type part of a name:
 
 SearchCombo is a QComboBox (addItem, findData, setCurrentIndex, currentData and activated work as usual): only its
 long list is its own, and its gray placeholder (setPlaceholderText) while nothing is chosen (index -1), drawn as Qt's
-own drop-down draws it. Every drop-down in the app is one (the user's ask, 2026-10-13: a list over some number of
+own drop-down draws it. Every drop-down in the app is one (the user's ask: a list over some number of
 choices gets the search box, as Find…'s filters had; Advanced's Layout was the one asked for), and each is A to Z
 (sort_items, where it's filled; the user's ask too).
 
@@ -36,7 +36,7 @@ def natural_key(s):
 def place_list(top, height, x, w, h, screen):
     """Where a drop-down's long list goes: (x, y, h). Below the drop-down (its top and height, on the screen) when its
     h fits there; else on the side with more room, only as high as that room, so its search box, the list's top, is
-    never off the screen (2026-11-10: above a drop-down low in a high window, the list's top went past the screen's);
+    never off the screen (above a drop-down low in a high window, the list's top went past the screen's);
     and not past the screen's right or left."""
     gap = 2
     below = screen.bottom() + 1 - (top + height + gap)
@@ -244,7 +244,7 @@ class SearchCombo(QComboBox):
 
     def _widen_list(self, pop):
         """The short list as wide as its longest choice, so every name shows whole, and kept on the screen (Qt's own
-        list is only as wide as the drop-down; Fusion's menu-like one, before 2026-10-23, widened itself)."""
+        list is only as wide as the drop-down; Fusion's menu-like one widened itself)."""
         view = self.view()
         bar = view.verticalScrollBar()
         need = view.sizeHintForColumn(0) + 2 * view.frameWidth() + (bar.width() if bar.isVisible() else 0)

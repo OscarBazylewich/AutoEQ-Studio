@@ -35,7 +35,7 @@ REMOVABLE = ((PREVIEW, "Remove preview"), (PIN, "Remove from EQs to compare"))  
 
 
 class HoverEnd(QObject):
-    """The pointer left the graph: the line of the values under it is emptied (the user, 2026-12-02: the last values
+    """The pointer left the graph: the line of the values under it is emptied (the user: the last values
     stayed there, and read as something about the graph). The graph's scene tells only moves inside the graph."""
 
     def __init__(self, graph, label):
@@ -78,7 +78,7 @@ class EqGraph:
     # ---------------------------------------------------------------- the curves and the graph
     def load_curves(self):
         """The curves for the settings now, worked out off the window's thread (an older answer arriving after a
-        newer request is dropped, as plot.js curveSeq)."""
+        newer request is dropped)."""
         s = json.loads(json.dumps(self.S))  # (a copy: the settings may change while it's worked out)
         self._curves_seq = getattr(self, "_curves_seq", 0) + 1
         seq = self._curves_seq
@@ -98,7 +98,7 @@ class EqGraph:
             self.chip_noeq.hide()
             self.draw()
             # (Settings to try for the settings as they are, with no curves to analyse: with no measurement the line
-            # stayed empty, or kept what it said for the curves before; a code review, 2026-11-10)
+            # stayed empty, or kept what it said for the curves before)
             self.analysis = None
             self.refresh_auto()
             return
@@ -155,11 +155,11 @@ class EqGraph:
                 if p not in manual and eq_settings.get_path(self.S, p) != v:
                     eq_settings.set_path(self.S, p, v)
                     moved.append(p)
-        if moved:  # (kept, and as auto.js applyValues: a new scored range is a new "Error without EQ")
+        if moved:  # (kept: a new scored range is a new "Error without EQ")
             self._save_timer.start()
             if any(p.startswith("scoring.band_hz") for p in moved):
                 self.load_curves()
-        # (one short line, its whole text in the tooltip: the UI audit, 2026-11-08)
+        # (one short line, its whole text in the tooltip)
         search, short = a.get("search") or "", a.get("short") or ""
         self.estimate.setText(" · ".join(x for x in (short, a.get("time") or "") if x))
         self.estimate.setToolTip(" · ".join(x for x in (search,  # (as autoset.describe gives it: it can start with
@@ -231,7 +231,7 @@ class EqGraph:
         return undo
 
     def _hover(self, pos):
-        """The values under the pointer (frequency, then each curve's dB), as plot.js's tooltip."""
+        """The values under the pointer (frequency, then each curve's dB)."""
         c = getattr(self, "_drawn", None)
         if not c or not self.plot.sceneBoundingRect().contains(pos):
             self.hover_lab.setText("")
@@ -425,8 +425,8 @@ class EqGraph:
                 self._live_series["with"] = sub(meas + gain)
             else:
                 # (an EQ that changes nothing, as an EQ made manually with no filters yet: "With the EQ" would be
-                # the measurement's own curve under another name, so it has no name and no values (the user,
-                # 2026-12-02). Its curve is there, empty, for a handle that is dragged: unless its name was hidden)
+                # the measurement's own curve under another name, so it has no name and no values (the user's
+                # choice). Its curve is there, empty, for a handle that is dragged: unless its name was hidden)
                 with_eq = None if "with" in hidden else self.plot.plot([], [], pen=pen)
             # (the curves a held handle moves: EqHandles.follow sets their data, nothing drawn again)
             self._eq_drawn = {"f": f, "eq": self._draw_eq(f, gain, col), "with": with_eq, "meas": meas, "base": base}
@@ -434,7 +434,7 @@ class EqGraph:
             self.eqplot.setYRange(-12, 12, padding=0)  # (no EQ yet: a sensible scale, not a line's own)
             self.eqplot.addLine(y=0, pen=pg.mkPen(col["axis"], width=1))
         self.plot.setXRange(np.log10(20), np.log10(20000), padding=0)
-        # the Y range (plot.js): auto from the curves (60 dB at most), or a span around the target's 100 Hz-10 kHz
+        # the Y range: auto from the curves (60 dB at most), or a span around the target's 100 Hz-10 kHz
         ys = g.get("y", "auto")
         if ys == "auto":
             # (every curve with values hidden: the scale of the target and the measurement, as if they showed)

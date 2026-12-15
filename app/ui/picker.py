@@ -1,4 +1,4 @@
-"""Finding a target or a measurement (AutoEQ Local's picker.js, natively): one search over three sources:
+"""Finding a target or a measurement (AutoEQ Local's picker, natively): one search over three sources:
 - In the app: your files (a measurement is a set: its files can be ticked or unticked one by one; moved to the other
   side, or deleted)
 - This PC: curve files found in your Downloads, Documents, Desktop and Music (scanned when the window opens, unless
@@ -117,8 +117,8 @@ class Lines(QLayout):
     what its choice needs, a tick or a button its words), else the `first` ones on a line and the others under them.
     The room a line has over goes to the controls that stretch, in equal widths (none under what it asks for), else
     it's left after them. It says how tall it is at a width (height for width), so a window as narrow as the Guide's
-    frame for Find… (598 px wide at the app's own size and 523 at its smallest) gives both lines their room. (The
-    recheck, 2026-10-23: squeezed into that frame, Find…'s boxes read "Any sour", "Any ri", its tick "Downloadal", and
+    frame for Find… (598 px wide at the app's own size and 523 at its smallest) gives both lines their room. (Squeezed
+    into that frame, Find…'s boxes read "Any sour", "Any ri", its tick "Downloadal", and
     its status line stopped mid-sentence.)"""
 
     def __init__(self):
@@ -237,8 +237,8 @@ class Lines(QLayout):
 class FoundList(QListWidget):
     """Find…'s list (findList), its rows' widgets laid out again, as wide as the list, whenever it changes size: Qt
     places them before it takes the list's new width, so a window made narrower left every row as wide as before,
-    its rig tag, Use and ⋯ out of sight with no way to scroll to them, until the list was drawn again (the
-    recheck, 2026-10-23: from 900 px to its smallest, 680, each row's Use ended at 855 in a list 644 wide)."""
+    its rig tag, Use and ⋯ out of sight with no way to scroll to them, until the list was drawn again
+    (from 900 px to its smallest, 680, each row's Use ended at 855 in a list 644 wide)."""
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
@@ -248,7 +248,7 @@ class FoundList(QListWidget):
 class MoreButton(QPushButton):
     """A row's ⋯: its other commands in a menu (quiet, as a row's ✕; no chevron: its symbol says it). Its menu is
     made the first time it can be needed: the pointer on the button, the button focused or pressed, or menu() asked
-    for. A menu made with each row cost Find… about 45 ms each time it opened (the code's review, 2026-11-10)."""
+    for. A menu made with each row cost Find… about 45 ms each time it opened."""
 
     MENU_EVENTS = (QEvent.Enter, QEvent.FocusIn, QEvent.MouseButtonPress, QEvent.KeyPress, QEvent.Shortcut)
 
@@ -321,10 +321,9 @@ class Picker(QDialog):
         for key, name in SOURCES:
             b = QPushButton(name)
             b.setCheckable(True)
-            theme.mark(b, nav=True, flush=True)  # (its words at the window's left edge, as every tab's: the UI audit)
+            theme.mark(b, nav=True, flush=True)  # (its words at the window's left edge, as every tab's)
             b.setAccessibleName(name)
-            # (F1 opens the Help entry that says what the "…" after a count means. No tooltip: the text survey,
-            # 2026-11-24, removed the tabs' line)
+            # (F1 opens the Help entry that says what the "…" after a count means. No tooltip)
             help_window.tag(b, "#pk-src")
             self.src_by_key[key] = b
             b.setChecked(key == "")
@@ -343,14 +342,14 @@ class Picker(QDialog):
             fl.add(box, first=True, stretch=True, least=choice_room)
         self.f_sure = QCheckBox("Known rig")
         # (no tooltip of its own: it shows the first line of its Help entry, #pk-f-sure, which is also its screen-reader
-        # line: the owner, 2026-11-24, one text for both)
+        # line: the owner, one text for both)
         self.f_sure.toggled.connect(lambda on: self.set_filter("sure", on))
         self.f_dl = QCheckBox("Available to download")
         for w, key in ((self.anykind, "#pk-anykind"), (self.f_rig, "pk_filters"), (self.f_form, "pk_filters"),
                        (self.f_site, "pk_filters"), (self.f_sure, "#pk-f-sure"), (self.f_dl, "#pk-f-dl")):
             help_window.tag(w, key)
         # (Available to download and Targets and measurements show no tooltip: their names say what they do, and their
-        # Help lines are empty, 2026-11-27)
+        # Help lines are empty)
         self.f_dl.toggled.connect(lambda on: self.set_filter("dl", on))
         self.f_clear = QPushButton("Clear filters")  # (always there, off with no filter on: it made the row jump)
         self.f_clear.clicked.connect(self.clear_filters)
@@ -373,7 +372,7 @@ class Picker(QDialog):
         icons.put(sources, "list")
         sources.setToolTip("Manage local folders and online databases")
         sources.clicked.connect(self.open_sources)
-        trace = QPushButton("Trace a graph image…")  # (no tooltip: its name says what it does; the text survey, 2026-11-24)
+        trace = QPushButton("Trace a graph image…")  # (no tooltip: its name says what it does)
         icons.put(trace, "trace")
         trace.clicked.connect(lambda: (self.reject(), self.page.open_trace()))
         for b in (sources, trace):
@@ -383,7 +382,7 @@ class Picker(QDialog):
         features.gate(trace, "trace")
         # (its message line wraps its words onto more lines when they need them, as the status line above the list:
         # at Find…'s smallest width, 680 px, the line has about 177 px between the buttons, and each message was cut
-        # there, "Moved “Truthear Ga", 2026-11-11. Its tooltip has the whole message too)
+        # there, "Moved “Truthear Ga". Its tooltip has the whole message too)
         self.footer.line.text.setWordWrap(True)
         v.addWidget(self.footer)
         self._later = QTimer(self, singleShot=True, interval=80, timeout=self.render)
@@ -481,7 +480,7 @@ class Picker(QDialog):
     def want_kind(self, k):
         return self.anykind.isChecked() or k == self.kind
 
-    # ---------------------------------------------------------------- the rows of each source (picker.js)
+    # ---------------------------------------------------------------- the rows of each source
     def app_rows(self, ws):
         hit = lambda hay: all(w in hay for w in ws)
         inp = self.page.inputs
@@ -599,7 +598,7 @@ class Picker(QDialog):
         rigs = self.meta.get("rigs") or {}
         rig_name = lambda v: "Rig not known" if v == "-" else "Mixed rigs" if v == "mixed" else rigs.get(v, v).split(" (")[0]
         # (Source lists the databases only: its rows "In the app" and "Your files on this PC" did what the tabs do, and a
-        # tab and a Source that disagreed gave an empty list; the control audit, 2026-11-27, 4-5)
+        # tab and a Source that disagreed gave an empty list)
         facets = [(self.f_rig, "rig", self.rig_of, rig_name, "All rigs"),
                   (self.f_form, "form", lambda r: r["form"] or "-",
                    lambda v: "Type not known" if v == "-" else FORMS.get(v, v),
@@ -695,8 +694,7 @@ class Picker(QDialog):
                 more = f"{len(rows) - lim:,} more: refine your search" +\
                     ("" if self.src else f", or switch to {title} above")  # (the tab's name as it shows: "This PC")
                 later.append(lambda t=more: self._add_note(t))
-            # (no row of its own while the online lists load: the gray line above the list says it. The text survey,
-            # 2026-11-24, removed the row "The database lists load…")
+            # (no row of its own while the online lists load: the gray line above the list says it)
         if not shown:
             later.append(lambda: self._add_note(("No results" if ws or hidden else "No items")
                                             + (" · Still loading online lists…" if self.db.get("loading") else "")))
@@ -709,12 +707,12 @@ class Picker(QDialog):
                 lst.setCurrentRow(place[2])
             lst.verticalScrollBar().setValue(place[1])
             # (once laid out; the list its owner, so a window closed and deleted meanwhile drops it: without one it
-            # reached for the deleted list, 2026-10-23)
+            # reached for the deleted list)
             QTimer.singleShot(0, lst, lambda v=place[1]: lst.verticalScrollBar().setValue(v))
         self._mark_use()
         lst.setUpdatesEnabled(True)
         # (each source tab with the number of results it shows: for the search and the selections, as its heading in
-        # All; the UI audit, 2026-11-08)
+        # All)
         n = {s: sum(1 for r in found if self.passes(r, f)) for s, _title, found in every}
         self._fails = {}  # (by id: only while these rows are alive)
         loading = self.db.get("loading")
@@ -791,7 +789,7 @@ class Picker(QDialog):
         if key not in rigs:
             return "rig ?", ("Target rig unknown" if made else "Measurement rig unknown") + how
         guess = tag.endswith("?")
-        # (", likely" also after a name that ends in brackets, "… (IEC 60318-4), likely": the owner, 2026-11-25)
+        # (", likely" also after a name that ends in brackets, "… (IEC 60318-4), likely": the owner)
         tip = f"{what}: {rigs[key]}" + (", likely" if guess else "") + how
         convs = r.get("convs") or []
         label = key + ("?" if guess else "")
@@ -851,7 +849,7 @@ class Picker(QDialog):
         prev = self.page.has_preview(r["key"])
         eye = QPushButton("Hide" if prev else "Preview")  # ("Show" puts an EQ on the result card: UI-RULES 16)
         eye.setMinimumWidth(QFontMetrics(eye.font()).horizontalAdvance("Preview") + 2 * 12 + 2)
-        # (Hide has no tooltip, its name says it: the text survey, 2026-11-24)
+        # (Hide has no tooltip, its name says it)
         eye.setToolTip("" if prev else "Show as a dotted line on the graph without selecting it")
         eye.clicked.connect(lambda _=False, r=r: self.preview(r))
         h.addWidget(_keep_room_when_hidden(eye))
@@ -859,7 +857,7 @@ class Picker(QDialog):
         # flashed one on the screen while the lists loaded: the user saw them, and each cost the window's time)
         eye.setVisible(not r.get("link"))
         # (the row's other commands in its ⋯ menu: Show files or Move to Measurement, and Delete…; as the list of
-        # apps in Windows 11's Settings. The UI audit, 2026-11-08: the rows in the app had one more button, and the
+        # apps in Windows 11's Settings. the rows in the app had one more button, and the
         # columns of the rows did not line up)
         use = QPushButton("Use")
         use.setObjectName("findUse")  # (the accent only on the one Enter presses: _mark_use)
@@ -882,7 +880,7 @@ class Picker(QDialog):
         line (made when the menu is first needed: MoreButton)."""
         if r.get("device"):
             shown = r["device"]["name"] in self.expanded
-            # (no tooltip: a menu shows none; the text survey, 2026-11-24, removed the one it had)
+            # (no tooltip: a menu shows none)
             m.addAction(FILES_WORDS[1] if shown else FILES_WORDS[0], lambda d=r["device"]["name"]: self.toggle_expand(d))
             m.addSeparator()
             m.addAction("Delete…", lambda d=r["device"]: self.remove("measurement", [f["name"] for f in d["files"]],
@@ -953,7 +951,7 @@ class Picker(QDialog):
         self.render()
 
     def keyPressEvent(self, e):
-        """In the search box (as picker.js): ↑ ↓ move through the results, Enter uses the one picked (the first when
+        """In the search box: ↑ ↓ move through the results, Enter uses the one picked (the first when
         none is); Enter never presses a button Qt made the dialog's default."""
         k = e.key()
         if k in (Qt.Key_Return, Qt.Key_Enter):

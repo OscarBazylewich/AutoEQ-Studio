@@ -40,9 +40,9 @@ auto_read(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None) does 
    trace_curve fails (NO_STRONG_CURVE, and ONLY_GREY_LINE when the app found a gray line; the first failed check
    gets ONLY_GREY_LINE too, as the status line shows only that one).
 
-Every limit here was measured (2026-11-10 to 2026-11-12) on five real pictures (the fourth: a screen copy of a grid of
+Every limit here was measured on five real pictures (the fourth: a screen copy of a grid of
 1396 px, a channel out of the grid at 18.7 kHz; the fifth: the file of the website's Screenshot button, 2400 px) and
-on a drawn look-alike (tests\\helpers\\website_graph.py; the reviews' sets, 13,297 look-alikes of 420 to 2000 px, PNG
+on a drawn look-alike (tests\\helpers\\website_graph.py; the test sets, 13,297 look-alikes of 420 to 2000 px, PNG
 and JPEG 85 to 20, with the stand-in for the text reader; STEEP_END for the forms of the screen copy): see
 .claude\\notes\\benchmarks\\BENCHMARKS.md. The pale targets of item 10, and items 14 and 16, were measured on 2845e1a
 and not again.
@@ -107,7 +107,7 @@ largest difference from the true average, and the count of points (of about 470)
    fails). Where the website cuts the curves there, a part of less than 0.6 % of the width next to the edge is such a
    line too (out_parts): 0.17 to 0.27 dB at 1 to 5 columns.
 
-A target line alone (item 7; measured 2026-11-12 on the look-alike with curves=False and on target_graph, the true
+A target line alone (item 7; measured on the look-alike with curves=False and on target_graph, the true
 words in place of the text reader; a real picture of a website's target, 2400 px: all checks pass, 461 points from
 24.1 Hz to 18.5 kHz). "N dB at P points" here is against the true target line:
 19. A gray, solid or dashed target line, 1000 to 2234 px, PNG and JPEG 85 and 60, dB axes of 30, 40 and 50 dB, light
@@ -130,7 +130,7 @@ words in place of the text reader; a real picture of a website's target, 2400 px
 24. A picture with a measurement that a JPEG made pale (no strong color on half of the grid's columns) can be read as
    a target line alone: of 384 (8 colors, 500 to 800 px, JPEG 20 to 50), 29 give a target result, none with all
    checks passed (ALONE_GREY). For an entry of a measurement, no line alone is the result (trace_curve fails).
-Items 25 to 30: the verifier's scan of 1,650 forms (2026-11-13: families A, M, N, O, T, W, X, 600 to 3000 px, PNG and
+Items 25 to 30: a scan of 1,650 forms (families A, M, N, O, T, W, X, 600 to 3000 px, PNG and
 JPEG 85 to 20, light and dark, a page), measured on the code of these items; "before" is the code before them.
 25. Two target lines (of 190 with two different lines): 28 pass, 24 of them more than 1 dB from the true target and
    0.57 dB or less from the other line (the app follows only one of the two, or the second has less than SECOND_SHARE
@@ -155,7 +155,7 @@ JPEG 85 to 20, light and dark, a page), measured on the code of these items; "be
    one row for half of its points or more is a row) stopped these 6, but it gave 2 new results 4.38 and 9.79 dB off
    (the lighter edge of a row); with each color between the page's and the rows', it lost 4 correct results (a level
    pale target line on a row). Not in the code. On a white or a neutral gray page, ROW_GREY is the limit (600
-   forms with dB grid lines of 0 to 20 levels, 2026-11-13): a white page (of 296), 92 pass, 30 of them more than 0.5
+   forms with dB grid lines of 0 to 20 levels): a white page (of 296), 92 pass, 30 of them more than 0.5
    dB off; a gray page, #ececec (of 159), 53 pass, 18 of them more than 0.5 dB off; 27.19 dB at most (a row is the
    result). The cream page (of 145): 30 pass, 1 of them 18.92 dB off.
 27. A dotted line (dashes of 1 and 3, 3 and 6 units, of 114): 2 pass, 0.22 dB or less; the others fail.
@@ -188,7 +188,7 @@ LOGT = np.log10(np.array(TICKS, float) / 20.0)  # 0 .. 3
 MIN_TRACED = 0.97   # of the grid's width: the curve must be on this much of it
 MAX_GAP = 0.01      # of the grid's width: the longest part with no curve
 # of the grid's width: the curve must have values on this much of it, also where it goes out of the grid (approved
-# by the user 2026-11-12: real forms have 93 to 98 %, a curve to 7.6 kHz only passed before; BENCHMARKS.md; see
+# by the user: real forms have 93 to 98 %, a curve to 7.6 kHz only passed before; BENCHMARKS.md; see
 # trace_curve in auto_read)
 MIN_IN_GRID = 0.9
 MAX_BAND_DB = 6.0   # the difference between the two channels that 9 of 10 columns must stay under
@@ -232,10 +232,10 @@ ALONE_GAP = 0.02
 ALONE_GREY = 25
 # dB grid lines are gray when the difference of their color's channels is under this, or under the background's less
 # 3 (rows_are_grey). On the website's cream page (21 levels) the second limit, 18, applies; on a white or a neutral
-# gray page, this one. 600 look-alikes with dB grid lines of 0 to 20 levels on a white, a gray and the cream page
-# (2026-11-13): with 8, 175 pass, 49 of them more than 0.5 dB off; with 4, 8 more such results; with 12 or 16, 16 or
+# gray page, this one. 600 look-alikes with dB grid lines of 0 to 20 levels on a white, a gray and the cream page:
+# with 8, 175 pass, 49 of them more than 0.5 dB off; with 4, 8 more such results; with 12 or 16, 16 or
 # 35 of them fail, but 7 or 17 correct results fail too; no form on the cream page changes (known limit 26).
-# The user keeps the value 8 (2026-11-16)
+# The user keeps the value 8
 ROW_GREY = 8
 # A second line alone with this share of the points of the line with the most points, apart from it, is a second
 # target line (second_line)
@@ -256,7 +256,7 @@ DB_STEPS = (-5, -10, -2.5, -2, -1)  # dB between grid lines (the first one wins 
 DB_MIN_SPAN = 15
 DB_LOWEST, DB_HIGHEST = 10, 130
 # The lowest value of the dB axis of a graph with only a target line: a CrinGraph website shows a target around 0 dB
-# (a real picture of 2026-11-12: -20 dB to 20 dB, labels 20 to -20); the level of a target is relative (inferred)
+# (a real picture: -20 dB to 20 dB, labels 20 to -20); the level of a target is relative (inferred)
 DB_TARGET_LOWEST = -40
 # Letters that the text reader gives for digits of the website's font (a zero with a line through it, and 5, 1, 8)
 LOOSE = str.maketrans({"e": "0", "o": "0", "O": "0", "Q": "0", "@": "0", "ø": "0", "Ø": "0", "s": "5",
@@ -783,7 +783,7 @@ def _continued(solid, memory, long, edges=None):
     band, or makes a run longer than the band's rows, for a letter's width only: it goes.
     Each edge of the band that moves steadily (edge_slope: the edge of the whole run of solid rows that holds the kept
     edge, in the last 3 columns) also stays with its own slope: where one channel is steep and the other is not, the
-    slope of the edge that moved less cut the steep channel off (a real screen copy, 2026-11-11: a channel lost on 6
+    slope of the edge that moved less cut the steep channel off (a real screen copy: a channel lost on 6
     and 14 columns at 12 to 19 kHz). Text that touches the curve makes an edge jump once, or stay level: not steady.
     A run that comes into the grid at its top or bottom edge (edges: those rows of solid, where the website stops
     drawing a curve; None: the first and last row) and moves away from it is a line too (comes_in): a channel that goes
@@ -976,8 +976,8 @@ def line_edge(x, edge, line, lw, at_top):
     is 0.75 to 2 line widths high (the strokes of the legend's letters are thinner than the curve's line, a letter's
     stem is higher); from x - K to x + K (K: 4 columns, or a line width if more) the move of that edge from one
     column to the next changes by less than a line width (a peak's edge bends smoothly; at the end of a word the edge
-    jumps back to the curve). (A real screen copy,
-    2026-11-11: a dip of one channel where the other channel fell was cut as text, 14 columns.) line: (runs, first,
+    jumps back to the curve). (A real screen copy:
+    a dip of one channel where the other channel fell was cut as text, 14 columns.) line: (runs, first,
     c1, c2) of band()."""
     nruns, first, c1, c2 = line
     k = max(4, int(math.ceil(lw)))
@@ -1596,7 +1596,7 @@ def find_target(t, top, bot, lw, alone=False):
     # the grid's color: the median at the frequency grid lines
     gc = np.median(np.concatenate([t.px[box["y0"]:box["y1"], int(round(g["p"]))] for g in t.grid_x]), axis=0)
     # alone: also the dB grid lines' color, the median at their rows (a website can draw them as wide, soft bands:
-    # the look-alike's band of 2026-11-12 was traced as the target, 20.8 dB off at all points with all checks passed)
+    # a look-alike's band was traced as the target, 20.8 dB off at all points with all checks passed)
     hc, grey_rows = None, False
     if alone and rows:
         xs = np.arange(box["x0"] + 3, box["x1"] - 2, max(1, width // 200))
@@ -1690,8 +1690,8 @@ def find_target(t, top, bot, lw, alone=False):
             # onto it, or onto its soft edge in a JPEG, where the band hides the target line (measured: a level target
             # in the band's edge, 800 px, JPEG 60: the whole target 2.4 px from a grid row, 3.5 dB off), or from a pale
             # pixel of text (orange channels, 1000 px: a grid line was a target)
-            # (alone: only when the dB grid lines are gray, rows_are_grey: a part on a row can be the row. The
-            # verifier's gray dB grid lines: a row was the line, 25 and 20 dB off at all points with all checks
+            # (alone: only when the dB grid lines are gray, rows_are_grey: a part on a row can be the row. On
+            # gray dB grid lines a row was the line, 25 and 20 dB off at all points with all checks
             # passed, 800 and 1700 px; a pale line went onto the soft edge of a darker row for half of the width,
             # 5.1 dB off, 2600 px, JPEG 85)
             long_gap = max(12, int(0.02 * width))
@@ -1754,7 +1754,7 @@ def second_line(best, others, lw, box):
     the points of the best line or more, points in SECOND_TENTHS of the tenths of the grid's width or more (not the
     watermark or a word), and apart from the best line (less than half of its points within 2 line widths and 2 rows
     of the best line's row at that column, between its columns a straight line). Two targets on one graph: the line
-    with the most points was the result, 16 dB off at all points with all checks passed (the verifier's scan, 113 of
+    with the most points was the result, 16 dB off at all points with all checks passed (a scan: 113 of
     157 results more than 1 dB off)."""
     x0, width = box["x0"], max(1, box["x1"] - box["x0"])
     lx = np.array(sorted(best["line"]), float)
@@ -2155,8 +2155,8 @@ def auto_read(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None):
             sentences([NO_STRONG_CURVE, ONLY_GREY_LINE if grey else ""]))
         # (an entry of a measurement and a gray line alone: the status line shows only the first failed check. For
         # the website's graph of a target, that was axes_db_range (-20 dB to 20 dB), and the user did not see that the
-        # graph showed only a target, 2026-11-13: that check gets the sentence too. The user approved this rule for
-        # now, 2026-11-16)
+        # graph showed only a target: that check gets the sentence too. The user approved this rule for
+        # now)
         first = next(i for i, c in enumerate(checks) if not c.ok)
         if grey and checks[first].name != "trace_curve":
             checks[first] = checks[first]._replace(reason=sentences([checks[first].reason, ONLY_GREY_LINE]))

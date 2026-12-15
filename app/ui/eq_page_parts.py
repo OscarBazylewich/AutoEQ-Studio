@@ -8,8 +8,9 @@ from ui.search_combo import SearchCombo
 
 FORMAT_NAMES = {"apo": "Equalizer APO / squig.link (.txt)", "graphic": "GraphicEQ for Wavelet (.txt)",
                 "poweramp": "Poweramp (.json)", "uapp": "USB Audio Player PRO (.xml)", "soundsource": "SoundSource (.txt)",
-                "voicemeeter": "Voicemeeter (.xml)", "rockbox": "Rockbox (.cfg)", "convolution": "impulse response (.wav)"}  # (AutoEQ Local's export.js)
-# (the two Website names: an EQ of History made with a Website AutoEQ method, which went in 1.7.16)
+                "voicemeeter": "Voicemeeter (.xml)", "rockbox": "Rockbox (.cfg)",
+                "convolution": "impulse response (.wav)"}
+# (the two Website names: an EQ of History made with a Website AutoEQ method, which the app no longer has)
 MODE_SHORT = {"site_single": "Website AutoEQ", "site_sweep": "Website best settings", "best_fit": "Best fit",
               "manual": "Manual"}
 TICKS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]
@@ -120,7 +121,7 @@ def use_menu_order(sw, own=None):
     first, then A to Z by the name shown, a nickname too; a device that Windows does not list only with profiles, as
     there: one that you removed is in neither), and the ids of the profiles that are on for them, in that sequence,
     each one time (own: the profile the EQ came from, left out: it has its own row at the top). The devices that are
-    not connected are apart, for the submenu Other devices (the user, 2026-12-04: a menu of 15 rows was too long);
+    not connected are apart, for the submenu Other devices (the user: a menu of 15 rows was too long);
     with none connected they all stay in the menu. Returns (keys, other keys, ids)."""
     listed = sw.listed()
     profiles, ids = sw.profiles(), []
@@ -199,11 +200,11 @@ def tab_order(*parts):
     come directly after it.
     Qt puts each new control at the end of its window's Tab sequence, wherever it is on the page. Make an EQ makes
     its page in steps and makes some rows again later: a part made after the parts under it is put into its place
-    with this, in the step that makes it (2026-11-16: Tab on the last button of EQ method went to Adjust…, at the page's top, and the page
-    scrolled there).
+    with this, in the step that makes it (Tab on the last button of EQ method went to Adjust…, at the page's top,
+    and the page scrolled there).
     The controls come from findChildren, not from a walk of Qt's sequence: a Python call of nextInFocusChain makes
     PySide6 6.11.2 keep the control that it returns as a child of the control asked, and mark it as deleted when Qt
-    deletes that one (measured, 2026-11-16)."""
+    deletes that one (measured)."""
     stops = []
     for part in parts:
         window = part.window()
@@ -248,7 +249,7 @@ class WrapRow(QLayout):
     controls keep their sequence and the row never makes its card wider than the window. It says how high it is at a
     width (height for width).
     The result card's tools were the widest row of Make an EQ: 869 px on one line, with 779 px of room in the smallest
-    window (841 px), so the page scrolled sideways by 90 px (measured, 2026-11-16)."""
+    window (841 px), so the page scrolled sideways by 90 px (measured)."""
 
     def __init__(self):
         super().__init__()
@@ -266,7 +267,7 @@ class WrapRow(QLayout):
     def group(self):
         """The controls added from now on are a group of their own: they go to the next line together when they do
         not all fit after the controls before them. (Without groups the row's last control went there alone, and one
-        button on a line did not look good: the user, 2026-11-16.)"""
+        button on a line did not look good: the user.)"""
         self._group += 1
 
     # ---------------------------------------------------------------- Qt's own: what's in it
@@ -350,9 +351,9 @@ class WrapRow(QLayout):
 
 class NameCombo(SearchCombo):
     """A drop-down of names (a target, a measurement, a run). A name too long for it ends in "…": every SearchCombo
-    does that now (2026-11-10). Its gray placeholder never makes it wider than its minimum contents length: Qt widens
+    does that now. Its gray placeholder never makes it wider than its minimum contents length: Qt widens
     a drop-down for its placeholder, and at the window's smallest width (841 px) the empty Target and Measurement
-    boxes made the page scroll sideways (2026-11-28). A placeholder too long for the room ends in "…" as a name."""
+    boxes made the page scroll sideways. A placeholder too long for the room ends in "…" as a name."""
 
     def _without_placeholder(self, s):
         t = self.placeholderText()
@@ -375,8 +376,8 @@ class NameCombo(SearchCombo):
 
 
 def file_base_name(device, target, engine, n):
-    """A result's own name: "<IEM> to <target> - 8 filters", or "- 10 bands" for a graphic EQ (the user,
-    2026-12-05: no method and no "8f")."""
+    """A result's own name: "<IEM> to <target> - 8 filters", or "- 10 bands" for a graphic EQ (the user:
+    no method and no "8f")."""
     return f"{device} to {target} - {count_words(n, engine)}"
 
 
@@ -393,7 +394,7 @@ def modal(dlg):
 
 def paste_dialog(parent, title, name_hint, words, verb="OK"):
     """A window to paste filters into, with a name: (name, text), or None when it's cancelled (Listen's Paste
-    filters…; Manual has its Name and Filters boxes in the card since 2026-11-25). Windows 11's dialog, as Set up's
+    filters…; Manual has its Name and Filters boxes in the card). Windows 11's dialog, as Set up's
     (.claude/notes/UI-RULES.md 2): the words on the card's colour, its buttons on a band below
     (window_parts.dialog_band): `verb` (what it does: Add) first, in the accent, then Cancel."""
     from PySide6.QtWidgets import QDialog, QLineEdit, QPlainTextEdit, QVBoxLayout, QWidget
@@ -407,7 +408,7 @@ def paste_dialog(parent, title, name_hint, words, verb="OK"):
     body = QWidget()
     v = QVBoxLayout(body)
     v.setContentsMargins(24, 24, 24, 20)  # (Windows 11's dialog padding)
-    v.addWidget(QLabel("Name"))  # (its label: the gray example goes as you type, the UI audit)
+    v.addWidget(QLabel("Name"))  # (its label: the gray example goes as you type)
     name = QLineEdit()
     name.setPlaceholderText(name_hint)
     name.setAccessibleName("Name")
@@ -426,17 +427,17 @@ def paste_dialog(parent, title, name_hint, words, verb="OK"):
 
 
 class CurveNames(QWidget):
-    """The names of a graph's curves in a line next to it, each after a short line in its colour and style (the UI
-    audit, 2026-11-08: pyqtgraph's names were in the graph, on the curves at its top left); more lines when they
+    """The names of a graph's curves in a line next to it, each after a short line in its colour and style
+    (pyqtgraph's names were in the graph, on the curves at its top left); more lines when they
     need them. set_items([(name, pen)]). A name
-    longer than the whole line ends in "…" (it went past the graph's edge, cut off: a code review, 2026-11-10), its
+    longer than the whole line ends in "…" (it went past the graph's edge, cut off), its
     whole name in its tooltip (full_name_at).
     With keys (set_items' keys, one for each name), a click on a name tells its key (clicked): the graph then hides
-    or shows that curve (the user, 2026-12-02). Such a name has a small eye after it, so that it looks like a thing
-    to click (the user, 2026-12-02: of five looks, the eye); the eye is darker under the pointer. A name in `off`
+    or shows that curve (the user). Such a name has a small eye after it, so that it looks like a thing
+    to click (the user: of five looks, the eye); the eye is darker under the pointer. A name in `off`
     is a curve not drawn now: gray, its short line gray too, its eye crossed out. A name whose key is in
     `removable` ({key: its ✕'s tooltip}) has a small ✕ after its eye: a click there tells its key with `removed`
-    (the user, 2026-12-06: one preview off the graph, where Hide previews takes them all; an EQ kept to compare
+    (the user: one preview off the graph, where Hide previews takes them all; an EQ kept to compare
     too)."""
     SAMPLE, GAP, SPACE = 20, 6, 18  # (px: the line, from it to the name, between two names)
     EYE, EYE_GAP = 14, 5  # (px, names that take a click: the eye's size, from the name to it)
@@ -594,7 +595,7 @@ class CurveNames(QWidget):
     @staticmethod
     def sample_pen(pen):
         """The pen of a name's short line: the curve's own colour, style and width (at least 1 px). A floor of 2 px
-        made a 1.2 px curve's line look thicker than the curve (2026-11-10)."""
+        made a 1.2 px curve's line look thicker than the curve."""
         from PySide6.QtGui import QPen
         line = QPen(pen)
         line.setWidthF(max(1.0, pen.widthF()))

@@ -1,4 +1,4 @@
-"""Settings boxes, built from a list (AutoEQ Local's [data-path] boxes and limits.js, natively).
+"""Settings boxes, built from a list (AutoEQ Local's [data-path] boxes, natively).
 
 A Field shows and edits one setting (a dotted path in the EQ part's settings: "best_fit.filter_counts",
 "scoring.band_hz.1"). Kinds: num, intlist ("4-10" or "4, 6, 8"), numlist, lines (one per line), check, choice
@@ -7,10 +7,11 @@ A Field shows and edits one setting (a dotted path in the EQ part's settings: "b
 used); leaving a box with a value past a limit moves it to the limit and says so. A box's tooltip is its Help line and
 its limits (help_texts.HELP; a "to" box shares its "from" box's).
 
-The automatic settings: a box they fill in has a tag beside it, "default" ("automatic" until 1.7.14; the user,
-2026-12-03), or "custom ↺" once you've changed it (the tag hands it back). A Form is a list of rows in sections; show(predicate) hides a row when it doesn't apply.
+The automatic settings: a box they fill in has a tag beside it, "default" (the user's word), or "custom ↺"
+once you've changed it (the tag hands it back). A Form is a list of rows in sections; show(predicate) hides a
+row when it doesn't apply.
 
-The layout (the UI audit, 2026-11-08, the user's selections): each setting is a cell with its label above its box
+The layout (the user's selections): each setting is a cell with its label above its box
 (+ its tag), and the cells go side by side in columns of one width (CELL), as many as the width holds (FlowLayout):
 the label is directly above its box, and on a wide window the settings use less height. Two widths of box: a number
 SHORT (110 px), every other box, list and "from … to" pair LONG (360 px; a "from" number and its list of "to" values
@@ -31,7 +32,7 @@ from ui.help_texts import HELP
 from ui.search_combo import SearchCombo
 
 
-# ---------------------------------------------------------------- values as text, and back (settings.js)
+# ---------------------------------------------------------------- values as text, and back
 def fmt_list(a, dash="-"):
     if not isinstance(a, list) or not a:
         return ""
@@ -75,7 +76,7 @@ def _whole(v):
 
 
 class Limits:
-    """The EQ part's limits (eq.settings), as limits.js checks them."""
+    """The EQ part's limits (eq.settings)."""
 
     def __init__(self, limits, pairs):
         self.limits, self.pairs = limits, pairs
@@ -155,7 +156,7 @@ def help_of(path):
 # ---------------------------------------------------------------- one box
 class _Step(QToolButton):
     """One of a number box's two small arrows (up over down at its right, as a Windows number box's: the user,
-    2026-12-02, in place of a − and a + button of 30 px each), drawn in the theme's colours."""
+    in place of a − and a + button of 30 px each), drawn in the theme's colours."""
 
     def __init__(self, up, height):
         super().__init__()
@@ -256,12 +257,12 @@ class Field(QWidget):
             lay.addStretch(1)
         tip = help_of(path)
         allowed = form.limits.text(path)
-        # (the line of Help, then the limits. An empty line in HELP, help_texts.py, means the survey removed the
+        # (the line of Help, then the limits. An empty line in HELP, help_texts.py, means the control has no
         # words: the tooltip is then only the limits, with no empty first line; with no limits either, no tooltip)
         self.base_tip = "\n".join(t for t in (tip, f"Allowed: {allowed}" if allowed else "") if t)
         self.box.setToolTip(self.base_tip)
         # (no description for a screen reader is set: Qt gives the tooltip, with the limits and any message of a bad
-        # value, the owner's rule of 2026-11-24, as help_window.tag)
+        # value, the owner's rule, as help_window.tag)
         self.box.setProperty("help_key", path)  # (F1 on it: its entry in Help)
 
     # the value as the box shows it, and back
@@ -388,18 +389,18 @@ class Field(QWidget):
 
     def set_tag(self, state, why=""):
         """None (no tag), "auto" or "yours". why: how the default value was set, the tooltip of "default" (the
-        user, 2026-12-06: in place of the list About these settings)."""
+        user: in place of the list About these settings)."""
         was, self._state = self._state, state
         # (your value made automatic: the box shows the value in use, also with the caret in it. A click on the tag
         # with the mouse leaves the focus in the box (a tag takes none on a click), so the box kept your value under
-        # "default", and your next key made the whole of it yours again: the critique of feature 4, 2026-11-24)
+        # "default", and your next key made the whole of it yours again)
         if was == "yours" and state != "yours":
             if self.editing():
                 self._focus_from_tag = True  # (it shows the automatic value that comes later too)
             self.show_value(self.form.get(self.path), force=True)
         # (the tag with the focus (Tab, then Space on "custom ↺") goes off or hides: the box beside it gets the
         # focus first. Qt gave it to the next setting in the page's order, and the page scrolled to it: 670 px to 791
-        # px, 2026-11-15. The box still shows each new value until you type in it: the automatic value comes later)
+        # px. The box still shows each new value until you type in it: the automatic value comes later)
         if state != "yours" and self.tag.window().focusWidget() is self.tag and self.box.isEnabled() \
                 and self.box.isVisibleTo(self.tag.window()):
             self._focus_from_tag = True
@@ -673,7 +674,7 @@ class Fold(QFrame):
 
     def add_to_head(self, w):
         """A control in the title's row, after the title and its summary (Revert to defaults: at the left, the
-        user, 2026-12-03; alone at the row's right end it looked out of place)."""
+        user; alone at the row's right end it looked out of place)."""
         self.head.setStretchFactor(self.summary, 0)
         self.head.addSpacing(8)
         self.head.addWidget(w)

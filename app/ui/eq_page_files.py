@@ -48,7 +48,7 @@ class EqFiles:
                  + (f" · measured on {', '.join(sorted(rigs))}" if rigs else ""))
         # (the tracer, when it is there: its "Target of the graph" follows the targets of the app. It read them only
         # when it opened or got a picture: after Add… here or Add as target there, the list stayed off with "No
-        # target in the app", and 3 Save still told to add a target first, 2026-11-16)
+        # target in the app", and 3 Save still told to add a target first)
         tw = getattr(self, "tracer", None)
         if tw is not None:
             tw.follow_targets()
@@ -142,8 +142,8 @@ class EqFiles:
 
     def open_trace(self):
         """The tracer (one window, kept while the screen is open: what's traced stays when it's closed), in front. A
-        minimized tracer comes back as it was (maximized or not): it stayed minimized when a new picture came,
-        2026-11-11. (Trace a graph image…, a picture pasted or dropped on the page and a picture from a website all
+        minimized tracer comes back as it was (maximized or not): it stayed minimized when a new picture came.
+        (Trace a graph image…, a picture pasted or dropped on the page and a picture from a website all
         come here.)"""
         from PySide6.QtCore import Qt
         from ui.trace_window import TraceWindow
@@ -157,7 +157,7 @@ class EqFiles:
         tw.raise_()
         tw.activateWindow()
         if not was_open:  # (with a picture, its keys act on it: Open image… had the focus, and Space opened the file
-            tw.focus_picture()  # window, 2026-11-15. A tracer open behind keeps the focus that the user gave)
+            tw.focus_picture()  # window. A tracer open behind keeps the focus that the user gave)
 
     # ---------------------------------------------------------------- a picture from a website (ui/picture_wait.py)
     def trace_from_website(self, entry_id, over, say, want=None):
@@ -180,7 +180,7 @@ class EqFiles:
         entry = clean_entry(r["entry"])  # (its words come from a website's list: each on one line)
         entry["as"] = want or entry.get("kind") or "measurement"  # (the tracer's note names that add)
         if not entry.get("link"):  # (the lists of this moment have no link: never an empty address. Windows then
-            # said that it cannot open the website, 2026-11-13. Use again downloads it or learns the link)
+            # said that it cannot open the website. Use again downloads it or learns the link)
             say("No website link found for this entry")
             return False
         import net
@@ -308,7 +308,7 @@ class EqFiles:
                     self._undo_use(res) if res.get("before") and res.get("settings") else None)
 
     def _undo_use(self, res):
-        """Undo of a Use or an average (files.js undoUse): the files it made go, and what it chose goes back while
+        """Undo of a Use or an average: the files it made go, and what it chose goes back while
         it's as it left it (a file chosen since stays)."""
         back = "active_target" if res.get("kind") == "target" else "excluded"
         made = json.dumps(res["settings"]["files"][back])

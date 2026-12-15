@@ -1,4 +1,4 @@
-"""Make an EQ's Guide (AutoEQ Local's guide.js STEPS, told for AutoEQ Studio's window; ui/tour.py shows it):
+"""Make an EQ's Guide (AutoEQ Local's Guide, told for AutoEQ Studio's window; ui/tour.py shows it):
 eq_steps(page), every step in order (The parts of AutoEQ Studio, 1 · Select, 2 · Settings, 3 · Calculate and
 check, More) with its words, the controls it lights and its demo, and start_eq(page), the tour that shows them.
 The demos' helpers are in guide_demos.py. Keep the steps in their order: the checks find steps by their titles.
@@ -124,8 +124,7 @@ def eq_steps(page):
                     pk.list.scrollToItem(it)
                     break
         # (Find… draws its rows again while its lists are still loading: a tag kept across a pause may be deleted, so
-        # its words are read first and it's pointed at only while it's there; it reached for a deleted row,
-        # 2026-10-22)
+        # its words are read first and it's pointed at only while it's there)
         if tag is not None:
             tip = tag.toolTip()
             api.say("The rig tag of a result: the rig of the measurement, and how the app found it")
@@ -140,7 +139,7 @@ def eq_steps(page):
         conv = found[1] if found else None
         if conv is not None:
             # (its row scrolled into sight first, as the first rig tag's: further down the list, the pointer and the
-            # words went past the list's end, 2026-10-23)
+            # words went past the list's end)
             pk.list.scrollToItem(found[0])
             tip = conv.toolTip().split("\n")[-1]
             api.say("⇄: a rig change by its database")
@@ -421,7 +420,7 @@ def eq_steps(page):
         rows = ((names or ["Headphones  ·  active"]) + (["Other devices ▸"] if others else [])
                 + ([None, "Update a profile ▸"] if up else []))
         # (only Use on device lit, and the typed name taken away, while its menu shows: where the card's only room is
-        # over File name, the field's light and the typed “New EQ” showed over the card's words and buttons, 2026-11-11)
+        # over File name, the field's light and the typed “New EQ” showed over the card's words and buttons)
         api.spot_to(page.use_btn)
         api.untype(page.name_edit)
         m = yield from mock_menu(api, page.use_btn, rows)

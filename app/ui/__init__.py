@@ -5,17 +5,17 @@ ui.*), this turns off a check PySide6 (6.4 and later) makes on every module impo
 source file to see whether the word "PySide6" is in it, for its optional `from __feature__ import ...` (Qt's names
 written another way). No module of the app uses that (tests\\ui\\test_preload.py checks it), so the answer is always
 "no": given at once, instead of some 800 files read (about half a second, and 18 MB of their text kept in memory) as
-Make an EQ opens (2026-10-24). A module answered "no" is one PySide6 ignores for its features, as it would have been
+Make an EQ opens. A module answered "no" is one PySide6 ignores for its features, as it would have been
 anyway. On a PySide6 without that check, nothing changes.
 
-It also has Python hand its lock to the window's thread at once when that asks (SWITCH, 2026-10-24). Each call from
+It also has Python hand its lock to the window's thread at once when that asks (SWITCH). Each call from
 Qt into Python needs the lock, and a thread of the app's own working meanwhile (the database lists, This PC's search,
 Make an EQ's loading) kept each one waiting: ~2.5 ms at Python's usual 5 ms switch, ~3 ms at 1 ms (on Windows a wait of
 1 ms or more lasts until the clock's next tick; under 1 ms, Python asks for the lock without waiting). A click while
 Make an EQ was made ahead was drawn ~0.1 s late. At 0.5 ms each call waits ~7 µs. The cost is a thread waiting for
 the lock spins on a core of its own meanwhile; two busy threads did their work about 1 % slower.
 
-Layouts (2026-11-15): a layout goes into its place in another layout while it is empty, and gets its items after
+Layouts: a layout goes into its place in another layout while it is empty, and gets its items after
 that (placed()). If a layout that has items goes into a layout on a widget, PySide6 6.11 makes a Python object for
 each of its items and keeps it. Qt deletes such an item itself when its widget goes to another place or is deleted,
 and does not tell PySide6: the old object stays at the address of the deleted item. A new Qt object at the same

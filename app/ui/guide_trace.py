@@ -99,7 +99,7 @@ def trace_steps(tw):
          "text": "Click curve follows a curve that you click, and Draw draws one along your drag. Erase "
                  "removes the part in a box that you drag, and Move drags the image. The keys are T, D, E and "
                  "H.",
-         # (not the tools' tooltips: Click curve, Draw and Erase have none since the text survey, 2026-11-24)
+         # (not the tools' tooltips: Click curve, Draw and Erase have none)
          "demo": lambda: [{"at": (lambda b=b: b), "say": TOOL_DEMO[k]} for k, b in tw.tool_btns.items()]},
         {"chapter": "2 · Trace", "title": "Correct the curve", "target": lambda: list(tw.edit_btns.values()),
          "before": tab(1),
@@ -129,7 +129,7 @@ def trace_steps(tw):
                  "Add the target line as target… saves the target line found next to a measurement from a "
                  "website.",
          # (the card keeps off what the words name under the row: the gray text, the button of the target line and
-         # the note. It covered them with a picture from a website, 2026-11-11)
+         # the note. It covered them with a picture from a website)
          "avoid": lambda: [tw.save_what, tw.save_note, tw.save_line],
          "demo": [{"click": lambda: tw.save_btn,
                    "say": lambda: ("It adds the selected curve to the app as a target" if tw.add_kind() == "target"
@@ -145,7 +145,7 @@ def trace_steps(tw):
 
 def start_trace(tw):
     """The tracer's tour; with no picture open, on the sample graph (closed again at the end, the tracer as it was).
-    The steps show their tabs: the tab that you had comes back at the end (the tracer stayed on 3 Save, 2026-11-10)."""
+    The steps show their tabs: the tab that you had comes back at the end (the tracer stayed on 3 Save)."""
     t = tw.t
     was_tab = tw.pages.currentIndex()
     had = tw.focusWidget()  # (the focus before the sample, which gives it to the picture: the Guide's end gives it

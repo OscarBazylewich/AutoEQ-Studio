@@ -1,5 +1,5 @@
-"""One look for the whole app: Windows 11's (Fluent's colours, type and shapes; the user's choice from pictures,
-2026-10-23), in light and dark following Windows' own setting, with Windows' own accent colour (Settings >
+"""One look for the whole app: Windows 11's (Fluent's colours, type and shapes; the user's choice from pictures),
+in light and dark following Windows' own setting, with Windows' own accent colour (Settings >
 Personalization > Colors), both followed when they change. Every screen uses the same parts, so the EQ screen and the
 device screens match:
 
@@ -20,8 +20,8 @@ followed when it's switched while the app runs.
 The colours themselves are in theme_tokens.py (build(): one theme's, with an accent), the stylesheet's rules in
 theme_sheet.py (in parts, by kind of control; _stylesheet() joins them with the pictures _pictures() draws).
 
-building(*roots): the screen-reader filter off while a screen is built (its events were 43 % of Make an EQ's build,
-2026-10-24). warm_symbols(): the other font for SYMBOLS found ahead (150-250 ms the first time, 2026-10-24).
+building(*roots): the screen-reader filter off while a screen is built (its events were 43 % of Make an EQ's build).
+warm_symbols(): the other font for SYMBOLS found ahead (150-250 ms the first time).
 """
 import re
 from contextlib import contextmanager
@@ -289,8 +289,8 @@ def apply(app, dark=None, contrast=None):
     _state["accent"] = accent_palette()
     _state["tokens"] = theme_tokens.build(_state["dark"], _state["accent"])
     # (the app-wide filter (_Names) off meanwhile, as while a screen is built: restyling every control sends Qt's
-    # events by the hundred thousand, each a call into Python: ~0.25 s of a theme change's 0.9 s with Make an EQ open,
-    # 2026-11-10; none of them is one it looks for: a restyle polishes no control for the first time)
+    # events by the hundred thousand, each a call into Python: ~0.25 s of a theme change's 0.9 s with Make an EQ open;
+    # none of them is one it looks for: a restyle polishes no control for the first time)
     with building():
         if not app.property("fusionStyle"):  # (the same drawing everywhere: Windows' own style ignores parts of the
             app.setStyle("Fusion")            # stylesheet; set once: set again, it restyled every control for nothing)
@@ -300,7 +300,7 @@ def apply(app, dark=None, contrast=None):
         app.setFont(font)
         t = tokens()
         # (a question that is open keeps its default button: the restyle gave the focus, and with it Enter, to
-        # the box's first button, so Yes became the default of “Delete … and its file?”, 2026-11-27)
+        # the box's first button, so Yes became the default of “Delete … and its file?”)
         from PySide6.QtWidgets import QMessageBox
         open_boxes = [(w, w.defaultButton()) for w in app.topLevelWidgets()
                       if isinstance(w, QMessageBox) and w.isVisible() and w.defaultButton() is not None]

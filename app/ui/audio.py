@@ -52,7 +52,7 @@ def sweep(sr):
 
 
 def music_loop(sr, seed=2):
-    """A four-bar loop at 100 bpm (Am F C G), made here (sound.js grooveBuffer's parts)."""
+    """A four-bar loop at 100 bpm (Am F C G), made here."""
     rng = np.random.default_rng(seed)
     beat = 60 / 100
     bar = 4 * beat

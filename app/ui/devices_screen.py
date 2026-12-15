@@ -129,8 +129,8 @@ class ElidedRadio(QRadioButton):
 def check_line(ok, text):
     """The device's one-line answer from Equalizer APO's check (switcher\\check.explain's words; all of it in the
     tooltip): the first sentence up to its ": " and without a closing "(…)" remark. A profile's name in “ ” is kept
-    whole, brackets and all ("Truthear GATe (Diffuse field)" was cut to “Truthear GATe, 2026-10-21). The line is one
-    sentence or fragment, so it has no end period (the text survey, 2026-11-24: style.md's rule 4, as the owner typed
+    whole, brackets and all ("Truthear GATe (Diffuse field)" was cut to “Truthear GATe”). The line is one
+    sentence or fragment, so it has no end period (style.md's rule 4, as the owner typed
     these texts), also when the cut text had a second sentence after it."""
     if ok is None:  # (couldn't ask: "Couldn't ask Equalizer APO: why")
         return text.split(": ")[0]
@@ -225,7 +225,7 @@ class DevicesScreen:
 
     def render_device_panel(self):
         # (the card's control with the focus is made again below: hidden with the old card, it gave the focus to the
-        # window's Make an EQ button, where Space opened Make an EQ, 2026-11-13. The new card gives it to the same
+        # window's Make an EQ button, where Space opened Make an EQ. The new card gives it to the same
         # place: each control that can have the focus has a card_place)
         f = self.focusWidget()
         place = f.property("card_place") if f is not None and self.dev_panel.isAncestorOf(f) else None
@@ -305,7 +305,7 @@ class DevicesScreen:
         group.addButton(off)
         bl.addWidget(off)
         # (Match loudness when EQ is off: "Off" plays a pre-amp alone, at the loudness of the EQ that the device
-        # had on last. Said here, so that Off hides nothing: the user, 2026-12-06)
+        # had on last. Said here, so that Off hides nothing: the user)
         lv = self.sw.off_level(key)
         if lv and (lv["db"] or lv["louder"]):
             how = muted("Level match skipped to avoid clipping" if lv["louder"]
@@ -334,7 +334,7 @@ class DevicesScreen:
             group.addButton(rb)
             two_lines(row, rb, profile_line(p) + ("  (missing from APO folder)" if
                                                   self.sw.profile_missing(pid) else ""))
-            # (Rename… of Profiles, here too: the user, 2026-12-01. Its symbol alone, as the row's ✕ is: a row of
+            # (Rename… of Profiles, here too: the user. Its symbol alone, as the row's ✕ is: a row of
             # each profile with words on its buttons made the card as wide as its longest name and two buttons)
             r = QToolButton()
             theme.mark(r, quiet=True)
@@ -366,8 +366,8 @@ class DevicesScreen:
         if others:
             menu.addSeparator()
         menu.addAction("Import EQ files…", lambda: self.import_files(for_device=key))  # (Profiles' words: one act)
-        # (there, Use on device adds it to a device. The row has no tooltip: it went with the text survey,
-        # 2026-11-24; Help's entry "Use on device (Make an EQ)" tells the steps)
+        # (there, Use on device adds it to a device. The row has no tooltip;
+        # Help's entry "Use on device (Make an EQ)" tells the steps)
         menu.addAction("Make an EQ", lambda: self.show_page("eq"))
         add.setMenu(menu)
         add.setProperty("card_place", "add")
@@ -540,7 +540,7 @@ class DevicesScreen:
             if on_device:
                 return ok, text, None
             # (the card's warning bar above says that APO isn't installed on this device: the line shows the other
-            # findings without that sentence, the owner 2026-11-25; it repeated it as a second warning bar)
+            # findings without that sentence, the owner; it repeated it as a second warning bar)
             return ok, text, check.explain(apo, found, name, pfile, on_device, said_on_card=True)
         return work, explain
 
@@ -574,8 +574,7 @@ class DevicesScreen:
                 self.check_warn_text.setToolTip(lab.toolTip())
                 # (the line and the warning bar take each other's place, each with its own Check again. The part
                 # that comes shows first, and its button takes the focus of the button that goes: hidden with the
-                # focus, Check again gave it to the window's Make an EQ button, where Space opened Make an EQ,
-                # 2026-11-16)
+                # focus, Check again gave it to the window's Make an EQ button, where Space opened Make an EQ)
                 came, gone = (self.check_warn, self.check_row) if bad else (self.check_row, self.check_warn)
                 came.setVisible(True)
                 had = self.focusWidget()
@@ -637,12 +636,12 @@ class DevicesScreen:
             bubble.tell(None, "Device not found in Windows. Connect it first.", near=self)
             return
         # (no message while it waits: the line beside Check again says "Checking Equalizer APO…", and a bubble then
-        # shows all the results; the message went with the text survey, 2026-11-24)
+        # shows all the results)
 
         def said(got):
             """All of the answer, in a bubble at the Check again in sight (the line and the warning bar swap, each
-            with its own), which stays until a click elsewhere, ✕ or Esc. It was a message box that waited for OK
-            (the control audit, 2026-11-27, 1-3). The answer can come up to 60 s later (Benchmark): with this
+            with its own), which stays until a click elsewhere, ✕ or Esc. Not a message box that
+            waits for OK. The answer can come up to 60 s later (Benchmark): with this
             device's card no longer in sight, the window's message says it, with the device's name (UI-RULES 24)."""
             btn = self.examine_button(key)
             if btn is not None:

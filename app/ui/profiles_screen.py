@@ -58,7 +58,7 @@ class ProfilesScreen:
         # (the table's commands above it, near the rows they act on: under a table that fills the screen they were
         # 750 px from its one row)
         # (the general commands first, then a thin line and those for the selected profile, Delete… last and apart: as
-        # File Explorer's command bar, New first; the UI audit, 2026-11-08: they were mixed, on, off, off, on, off)
+        # File Explorer's command bar, New first; they were mixed, on, off, off, on, off)
         row = placed(lay, QHBoxLayout())
         self.prof_needs_one = []
         for text, fn, symbol in (("Import EQ files…", lambda: self.import_files(), "import"),

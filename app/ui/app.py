@@ -3,7 +3,7 @@
 It lives in the tray: the icon's menu switches the playing device's EQ (its profiles, Off, "EQ off, to compare")
 and opens the window or quits; a click on the icon opens the window. Every 1.5 s it reads the devices again (plugged
 in or out, another one playing): the window, the menu and the icon follow, and a notice says the EQ of a device that
-starts playing. The hotkey goes through the playing device's EQs; the on/off hotkey (2026-10-26) switches its EQ off
+starts playing. The hotkey goes through the playing device's EQs; the on/off hotkey switches its EQ off
 for now, to compare, and back (level-matched unless Settings says otherwise: switcher\\core.py's compare_toggle).
 start.py makes one (one copy runs at a time).
 The app lets its window make Make an EQ ahead while it's open, for someone who has used it (preload_worth_it), and
@@ -25,7 +25,7 @@ from switcher.core import shown
 from ui import icons, theme, winsys
 
 POLL_MS = 1500
-# (the notice of either hotkey on a device with no profiles: one text for both, the text survey, 2026-11-24)
+# (the notice of either hotkey on a device with no profiles: one text for both)
 NO_PROFILES = "No profiles for this device. Open Devices to add one."
 
 
@@ -167,7 +167,7 @@ class App:
             head = m.addAction(shown(rec))
             head.setEnabled(False)
             # (one EQ at a time: a group, its selected item with a dot, as File Explorer's Sort by; EQ off, to compare
-            # keeps its check mark: the UI audit, 2026-11-08)
+            # keeps its check mark)
             group = QActionGroup(m)
             group.setExclusive(True)
             choices = [(None, "Off")] + [(pid, self.sw.profile_name(pid)) for pid in rec["profiles"]]
@@ -237,7 +237,7 @@ class App:
             return f"EQ off to compare. {back}"
         # (level-matched: how much lower "off" plays. An EQ louder than none isn't matched (switcher\core.py: "off"
         # never plays louder), so no number then (it read "0.0 dB lower"), only the sentence about clipping: the
-        # owner, 2026-11-25)
+        # owner)
         extra = (" Level match skipped to avoid clipping." if c["louder"] else "") \
             + (" (Approximate level match: some filters couldn't be measured.)" if not c["complete"] else "")
         lower = "" if c["louder"] else f" ({abs(c['db'] or 0):.1f} dB lower)"
@@ -277,7 +277,7 @@ class App:
 
     def set_offline(self, on):
         """Online / Offline (Settings' tick box): saved, and the whole app follows (net.py). No message: the
-        tick box shows the state (the text survey, 2026-11-23)."""
+        tick box shows the state."""
         net.set_offline(on)
         self.sw.set("offline", bool(on))
 

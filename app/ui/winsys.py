@@ -44,7 +44,7 @@ def to_windows(text):
         vk = 0x70 + int(key) - int(Qt.Key_F1)
     elif 0x21 <= int(key) <= 0x7E:
         # (a punctuation key: Qt's code is its character, and Windows tells its key on this keyboard layout. Without
-        # this, Ctrl+Alt+, and every such key was refused, and said as taken by another program: the user, 2026-12-01)
+        # this, Ctrl+Alt+, and every such key was refused, and said as taken by another program: the user)
         scan = _user32.VkKeyScanW(chr(int(key)))  # (the key in the low byte; -1: no key types it here)
         vk = None if scan == -1 else scan & 0xFF
     else:
@@ -230,7 +230,7 @@ def start_program(exe, opener=None):
     """Start another program (APO's Configurator) as from its Start menu shortcut: in its own folder, and without
     this app's folders on PATH. A program started from here inherits both, and Qt programs load their parts from
     them: APO's Configurator (Qt 6.7) then found this app's Qt 6.11 before its own and stopped with "no Qt platform
-    plugin could be initialized" (2026-10-21). opener: os.startfile, or a stand-in for the checks."""
+    plugin could be initialized". opener: os.startfile, or a stand-in for the checks."""
     opener = opener or os.startfile
     mine = os.path.normcase(os.path.abspath(sys.prefix))
     before = os.environ.get("PATH", "")
@@ -302,7 +302,7 @@ def round_corners(hwnd):
 def trim_memory():
     """The app's memory given back to Windows (K32EmptyWorkingSet on this process), for while it waits in the tray:
     Task Manager then shows a few MB instead of a few hundred once Make an EQ was opened; what's used again comes back
-    as it's used (the next showing of the window took 10-15 ms longer, 2026-10-24). Nothing is lost or unloaded.
+    as it's used (the next showing of the window took 10-15 ms longer). Nothing is lost or unloaded.
     Whether Windows did it."""
     try:
         k32 = ctypes.WinDLL("kernel32", use_last_error=True)

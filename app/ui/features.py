@@ -1,18 +1,18 @@
 """Features (Settings): which of the app's less-used parts show. Simple shows the straight way (select files,
 calculate, save or use, listen); Advanced shows every part; Custom is your own selection, a tick for each feature
-(the user, 2026-12-02: "2 versions of the app", and a way to show any part you want). The split is in FEATURES.
+(the user: "2 versions of the app", and a way to show any part you want). The split is in FEATURES.
 
 Kept in the settings as "features": {"mode": "simple" | "advanced" | "custom", "on": [keys], "defaults": bool}
 ("on" is read for Custom only). With no such setting the app shows every part (Advanced): the settings of an
 earlier version, and the tests. The first start of a new install writes Simple (first_start).
 
-"defaults" is the tick box "Hidden features use their default values" of Select features…'s window (the user,
-2026-12-02: a value set in Advanced stayed in use on Simple, with no control to change it). It is one tick for
-Simple and Custom, to use with either (the user, 2026-12-03; a tick for each was not clear, and one for Custom
-only was gray with Simple), and gray with Advanced, which hides nothing. Ticked, as at the start: a hidden feature's own values are put aside
-in the settings' "features_kept" and come back when the feature shows again, or the box is cleared. Not ticked: a
-hidden feature keeps the values it has. 1.7.11 to 1.7.13 kept {"simple": bool, "custom": bool}: read as Custom's
-tick when Custom is the selection, else as ticked.
+"defaults" is the tick box "Hidden features use their default values" of Select features…'s window (the user:
+a value set in Advanced stayed in use on Simple, with no control to change it). It is one tick for Simple and
+Custom, to use with either (the user; a tick for each was not clear, and one for Custom only was gray with
+Simple), and gray with Advanced, which hides nothing. Ticked, as at the start: a hidden feature's own values are
+put aside in the settings' "features_kept" and come back when the feature shows again, or the box is cleared.
+Not ticked: a hidden feature keeps the values it has. Older versions kept {"simple": bool, "custom": bool}:
+read as Custom's tick when Custom is the selection, else as ticked.
 
 - gate(widget, key): the widget shows only while its feature does. Its own showing and hiding go on as before (the
   page shows and hides many of its controls itself): the gate remembers what the page last asked for.
@@ -58,7 +58,7 @@ def read(settings):
     f = f if isinstance(f, dict) else {}
     mode = f.get("mode") if f.get("mode") in ("simple", "advanced", "custom") else "advanced"
     on = f.get("on") if isinstance(f.get("on"), (list, tuple)) else ()
-    # (a key no longer in FEATURES is left out: "sliders" until 2026-12-04, when the sliders became the one view)
+    # (a key no longer in FEATURES is left out, as an older version's "sliders")
     return mode, frozenset(k for k in on if k in KEYS)
 
 
