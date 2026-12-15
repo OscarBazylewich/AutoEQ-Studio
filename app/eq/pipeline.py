@@ -17,8 +17,6 @@ from . import layouts
 from . import rigconv
 from . import settings
 
-MODES = settings.MODES
-
 
 def rig_status(cfg, target_path, meas_paths):
     """The measurement's and the target's rigs, and the conversion between them if there is one (never fails)."""

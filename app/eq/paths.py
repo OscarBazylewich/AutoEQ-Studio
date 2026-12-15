@@ -8,7 +8,6 @@ The program's data is next to these modules (app\\eq\\: rigdata.json, rigmap.jso
     DOWNLOAD_DIR, CACHE      curves downloaded from the online databases; the database lists and other caches
     SAMPLES_DIR              example curves to try (the program's)
     DATA                     the EQ part's own files: settings.json, history.json, listen.json
-    LOG_PATH                 AutoEQ Studio's log (shared with the rest of the app)
 
 Taken when the EQ part loads: a folder chosen later takes effect when the app starts again (ui\\your_files.py's
 change_location restarts it).
@@ -31,7 +30,5 @@ SOURCES_PATH = _studio.SOURCES
 DOWNLOAD_DIR = _studio.DOWNLOADS
 SAMPLES_DIR = _studio.SAMPLES
 SETTINGS_PATH = os.path.join(DATA, "settings.json")
-LOG_PATH = _studio.LOG
-PREVIOUS_LOG_PATH = _studio.LOG + ".old"
 
 os.makedirs(CACHE, exist_ok=True)

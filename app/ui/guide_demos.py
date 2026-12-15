@@ -60,35 +60,6 @@ def way_before_after(page, which, also=None):
     return b, a
 
 
-def _slide(slider, to, say, back=None, label=None):
-    """A demo action: the pointer drags a slider's handle to a value (and back), the slider following; put back."""
-    from PySide6.QtCore import QSignalBlocker
-    lo, hi = slider.minimum(), slider.maximum()
-    span = (hi - lo) or 1
-    was = {}
-    frac = lambda v: 0.04 + 0.92 * (v - lo) / span
-
-    def at(p):
-        a = was["v"] if back is None else back
-        return round(a + (to - a) * p)
-
-    def set_(p):
-        was.setdefault("v", slider.value())
-        with QSignalBlocker(slider):
-            slider.setValue(at(p))
-
-    def undo():
-        if "v" in was:
-            with QSignalBlocker(slider):
-                slider.setValue(was.pop("v"))
-    start = slider.value() if back is None else back
-    a = {"drag": lambda: slider, "from": (frac(start), 0.5), "to": (frac(to), 0.5), "set": set_, "undo": undo,
-         "say": say}
-    if label:
-        a["label"] = lambda p: label(at(p))
-    return a
-
-
 def plot_value(page, fx, fy):
     """A demo's "then": the graph's values at a point of it, as when the pointer is there (put back after)."""
     from PySide6.QtCore import QPoint
@@ -236,7 +207,7 @@ def stage_manual(page):
 
 
 # ---------------------------------------------------------------- the app's own lists, shown by the demos
-def mock_combo(api, combo, to_index, say_rows=None, rows=9):
+def mock_combo(api, combo, to_index, rows=9):
     """A drop-down's list as it opens under its box (the same rows, a part of a long one), the pointer down it to a
     row and a click: the box then shows that row (signals blocked: nothing is chosen). Yields. It looks as the real
     list (tour.Mock): its chosen row marked, the mark following the pointer, and a long list (one that opens with a

@@ -81,8 +81,7 @@ class SettingsScreen:
         w = QWidget()
         # (four cards, in rows of two on a wide window and in one column on a narrow one; a column at most 900 px
         # wide, at the left, as Windows 11's Settings: CardColumns. Lined up with the top bar, as every screen:
-        # .claude/notes/UI-RULES.md 5. Six cards until 2026-12-06: Backup and About had cards of their own, About's
-        # for one line, and the screen was mostly empty room: the user)
+        # .claude/notes/UI-RULES.md 5)
         lay = CardColumns(w)
         lay.setSpacing(12)  # (its cards as far apart as Make an EQ's: Qt's 6 px)
         box = QGroupBox("AutoEQ Studio")
@@ -117,7 +116,7 @@ class SettingsScreen:
         row.addStretch(1)
         features.watch(self._show_features)
         self._show_features()
-        # (the version, the card's last line, at its bottom: it had a card of its own, About AutoEQ Studio)
+        # (the version, the card's last line, at its bottom)
         bl.addStretch(1)
         about = muted(f"Version {paths.VERSION}" + (" · installed" if paths.INSTALLED
                                                      else f" · portable ({paths.PROGRAM})"))
@@ -126,9 +125,8 @@ class SettingsScreen:
         lay.addWidget(box)
 
         # the hotkeys, as a form (UI-RULES 26): their labels in one column, their boxes lined up in the next, each
-        # with its ✕ at its right end (as the search boxes'; the Clear buttons went); a problem with a hotkey is said
-        # in the warning colour under its box. (The labels had an ⓘ each until the text survey, 2026-11-24: the user
-        # removed them, as the boxes' tooltips and their Help entries give the same facts.)
+        # with its ✕ at its right end (as the search boxes'); a problem with a hotkey is said
+        # in the warning colour under its box.
         box = QGroupBox("Hotkeys")
         g = QGridLayout(box)
         g.setHorizontalSpacing(10)  # (as forms.py's: UI-RULES 26)
@@ -210,8 +208,7 @@ class SettingsScreen:
         # (with the other loudness match, though no hotkey is needed for it: the user, 2026-12-01, one tick box here)
         self.chk_profiles, self.profiles_words = tick(
             PROFILES_WORDS, lambda on: self.sw.set_profiles_matched(on), "#profiles-matched", 5)
-        # (the two always show: no feature of Features since 1.7.16 (the user, 2026-12-06). "Off" in Devices follows
-        # the first one, so Simple could not hide it)
+        # (the two always show, in Simple too: "Off" in Devices follows the first one)
         lay.addWidget(box)
 
         # (the condition first, with its symbol and colour, as the line about the EQ on Devices; the folder's path under

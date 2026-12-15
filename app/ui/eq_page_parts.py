@@ -430,7 +430,7 @@ def paste_dialog(parent, title, name_hint, words, verb="OK"):
 class CurveNames(QWidget):
     """The names of a graph's curves in a line next to it, each after a short line in its colour and style (the UI
     audit, 2026-11-08: pyqtgraph's names were in the graph, on the curves at its top left); more lines when they
-    need them. set_items([(name, pen)]); from_legend(legend): the names a pyqtgraph legend has (kept hidden). A name
+    need them. set_items([(name, pen)]). A name
     longer than the whole line ends in "…" (it went past the graph's edge, cut off: a code review, 2026-11-10), its
     whole name in its tooltip (full_name_at).
     With keys (set_items' keys, one for each name), a click on a name tells its key (clicked): the graph then hides
@@ -471,15 +471,6 @@ class CurveNames(QWidget):
         self.setVisible(bool(self.items)) if self.parentWidget() is not None else None
         self.updateGeometry()
         self.update()
-
-    def from_legend(self, legend):
-        import pyqtgraph as pg
-        items = []
-        for sample, lab in getattr(legend, "items", []):
-            item = getattr(sample, "item", None)
-            pen = getattr(item, "opts", {}).get("pen") if item is not None else None
-            items.append((getattr(lab, "text", ""), pg.mkPen(pen) if pen is not None else pg.mkPen("#888888")))
-        self.set_items(items)
 
     def _places(self, width):
         """Each name's place: (x, y, width, the name as drawn, pen, its whole name), and the height of them all. A

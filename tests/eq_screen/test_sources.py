@@ -134,9 +134,9 @@ def test_added_database_off_then_removed(eq_screen, check):
         seen["Off shows it"] = [r.text(0) for r in rows() if r.text(0).endswith("example.org")]
         src.show_box.setCurrentIndex(src.show_box.findData("all"))
         src.render()
-        # (Gemini's UI review, 2026-11-27, finding 17: a database that you added had its ✕ where the others have
+        # (a database that you added had its ✕ where the others have
         # "↗ website", and no way to its website. Now it has both: the website, then the ✕ in a column of its own.
-        # The debate's T46, 2026-11-28: the website is a quiet button in the row, no longer text in a column)
+        # The website is a quiet button in the row, no longer text in a column)
         it = row("second.example.org")
         n = len(qt.OPENED_URLS)
         net.set_offline(False)  # (the browser is stood in: helpers.qt's OPENED_URLS, nothing opens)

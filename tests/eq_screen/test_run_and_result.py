@@ -93,7 +93,7 @@ def test_runs_this_session_chosen_again(eq_screen, chain, check):
 
 
 def test_runs_this_session_newest_first(eq_screen, chain, check):
-    # (Gemini's UI review, 2026-11-27: "EQs that you made" was sorted A to Z, so "#1" came first and an EQ opened from
+    # ("EQs that you made" was sorted A to Z, so "#1" came first and an EQ opened from
     # History went under every run. UI-RULES 22: the list keeps its order, as made, the newest first)
     page = eq_screen.page
     kept = list(page.session_runs)

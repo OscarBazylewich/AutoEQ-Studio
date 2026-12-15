@@ -375,7 +375,7 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
             S["export"][f] = f == file
         self.app_chosen()
         self.changed()
-        if off:  # (said at Your EQ app, the control you used: UI-RULES 24. Gemini's finding 13, 2026-11-27)
+        if off:  # (said at Your EQ app, the control you used: UI-RULES 24)
             names = [FORMAT_NAMES.get(f, f) for f in off]
             words = names[0] if len(names) == 1 else (" and ".join(names) if len(names) == 2
                                                       else ", ".join(names[:-1]) + ", and " + names[-1])
@@ -407,7 +407,7 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         if self.ready and self._picture_to_tracer(e.mimeData()):
             e.acceptProposedAction()
 
-    # ---------------------------------------------------------------- Listen (ui/listen.py)
+    # ------------------------------------------------ the EQ graph's words, then Listen (ui/listen.py)
     def eventFilter(self, obj, e):
         """The EQ graph's words (with no EQ) in its middle, only as large as they are: their background is the graph's
         colour (eq_page_graph._recolour), so the 0 dB line stops at their edges and does not go through them."""

@@ -414,7 +414,7 @@ class Field(QWidget):
 
     def _pair_tags(self):
         """A pair with both values automatic shows one "default" for the two (the second box's), not "default
-        default" (Gemini's finding 7, 2026-11-27). With one value custom, each box keeps its own tag, so "custom ↺"
+        default". With one value custom, each box keeps its own tag, so "custom ↺"
         still resets only its own box."""
         first, second = self._pair
         first.tag.setVisible(bool(first._state) and not (first._state == second._state == "auto"))

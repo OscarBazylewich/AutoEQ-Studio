@@ -164,8 +164,6 @@ def test_online_entry_offline(eq_screen, find, monkeypatch, check):
     from PySide6.QtWidgets import QMessageBox
     page, pk = eq_screen.page, find["pk"]
     db_row = next((r for r in pk.db_rows([]) if not r.get("link") and r["src"] == "db"), None)
-    if not db_row:  # (as the old check, which said "skip" then)
-        check.skipped("no database lists on this PC to try it with", OFFLINE_ENTRY)
     # (one new list for what the page says in its status line and the message boxes, as the old check had: it
     # rebound its `said`, which the page's status line wrote into too)
     said = []
@@ -337,8 +335,6 @@ def test_use_offers_undo(eq_screen, dialogs, check):
     eq_screen.wait_for(lambda: not pk.lib.get("scanning"), 60)
     row = next(iter(pk.pc_rows(["earpods"])), None)
     pk.close()
-    if not row:  # (as the old check, which said "skip" then)
-        check.skipped("no sample measurement found on this PC", USE_UNDO)
     before = list(page.S["files"]["excluded"])
     res = page.svc.call("/api/use", dict(pk.request_body(row), kind="measurement", settings=page.S))
     page.file_used(res)

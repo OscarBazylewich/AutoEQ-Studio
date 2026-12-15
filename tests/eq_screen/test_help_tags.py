@@ -37,7 +37,7 @@ NO_TOOLTIP = {"#opt-view", "#target-save", "#make-way", "#by-hand", "#hand-start
               "#dev-check", "#dev-rename", "#dev-eq-rename", "#prof-edit", "#dev-remove",
               # (2026-12-04: the sliders' gain boxes and sliders, which have a tooltip of their own; F1 opens Sliders)
               "#sliders",
-              # (2026-11-27: the lines that both AIs' text audits call bloat; the owner let the survey's choices go)
+              # (2026-11-27: these lines went as bloat; the owner let the survey's choices go)
               "slot:target", "slot:measurement", "target_adjust.bass_gain", "target_adjust.bass_freq",
               "target_adjust.bass_q", "target_adjust.halftilt_freq", "target_adjust.ear_gain",
               "target_adjust.ear_freq", "target_adjust.ear_q", "target_adjust.treble_gain",
@@ -141,7 +141,7 @@ def test_controls_without_a_tooltip(eq_screen, check):
           (btn.property("help_key"), entry, btn.toolTip(), e.get("title"), e.get("see")))
     own = {"Automatic": page.way_btns["auto"], "Manual": page.way_btns["hand"]}
     got = {n: (w.toolTip(), bool(w.accessibleName()), qt.description(w)) for n, w in own.items()}
-    # (2026-11-27: the tabs' own tooltips removed, both AIs' text audits)
+    # (2026-11-27: the tabs' own tooltips removed)
     check("help: the tabs Automatic and Manual show no tooltip and keep their name",
           got["Automatic"] == ("", True, "") and got["Manual"] == ("", True, ""), got)
     adj = page.settings.adjust()
@@ -196,8 +196,7 @@ def test_find_which_measurement_history_and_sources_lines(eq_screen, check):
             "Source": ("", "", True, "set-pk-filters"),
             "Known rig": ("Hide entries with an unknown, guessed, or mixed rig",
                           "Hide entries with an unknown, guessed, or mixed rig", True, "set-pk-f-sure"),
-            # (2026-11-27: Available to download, Targets and measurements and This measurement only lost their tooltip,
-            # both AIs' text audits)
+            # (2026-11-27: Available to download, Targets and measurements and This measurement only lost their tooltip)
             "Available to download": ("", "", True, "set-pk-f-dl"),
             "Targets and measurements": ("", "", True, "set-pk-anykind"),
             "Model": ("All words must match the measurement name", "All words must match the measurement name", True,
@@ -249,7 +248,7 @@ def test_settings_boxes_without_a_help_line(eq_screen, check):
     check("help: a settings box whose Help line has words shows the line, then its limits",
           [t[0] for t in got.values()] == ["The error is measured only in this range"] * 2
           and all(len(t) == 2 and t[1].startswith("Allowed: ") for t in got.values()), got)
-    # (2026-11-27: the lines of Sliders from … to removed, both AIs' text audits)
+    # (2026-11-27: the lines of Sliders from … to removed)
     got = {p: fields[p].box.toolTip() for p in ("best_fit.bands.gain_min", "best_fit.bands.gain_max")}
     check("help: Sliders from … to show only their limits, on one line",
           all(t.startswith("Allowed: ") and "\n" not in t for t in got.values()), got)
@@ -258,7 +257,7 @@ def test_settings_boxes_without_a_help_line(eq_screen, check):
             if w.text() in ("Tilt", "Bass", "Half-tilt", "Ear gain", "Treble", "Air")}
     boxes = {k: adj.form.fields["target_adjust." + k].box.toolTip().split("\n")
              for k in ("tilt", "bass_freq", "bass_q", "ear_q")}
-    # (2026-11-27: the lines of Bass, Ear gain, Treble and of every Hz and Q box removed, both AIs' text audits)
+    # (2026-11-27: the lines of Bass, Ear gain, Treble and of every Hz and Q box removed)
     check("help: Adjust the target: the name of a row and its value box show the same line and limits",
           rows["Tilt"] == boxes["tilt"] and rows["Tilt"][0] == "Tilts the full target: − gives more bass, + gives "
           "more treble" and [len(rows[n]) for n in ("Tilt", "Half-tilt", "Air")] == [2] * 3
@@ -269,7 +268,7 @@ def test_settings_boxes_without_a_help_line(eq_screen, check):
           and boxes["bass_q"] == [""] and boxes["ear_q"] == [""], boxes)
 
 
-def test_more_settings_without_a_help_line(eq_screen, check):
+def test_limits_and_files_boxes_without_a_help_line(eq_screen, check):
     # (2026-11-24, the text survey, area 14: 22 more lines removed. A number box shows only its limits; a list, a
     # tick box of a file format and Number of filters show no tooltip)
     from ui import help_window
@@ -520,7 +519,7 @@ def test_tracer_help_lines(eq_screen, check):
     check("help: the 3 changed lines of the tracer that stay are the tooltips of their controls, which a screen reader "
           "reads too", got == {n: (line, line) for n, (_w, line) in words.items()}, got)
     # (2026-11-27: the lines of Align with grid lines, Dashed or dotted line, The graph shows and Add the target line
-    # as target… removed, both AIs' text audits; and Add a curve's own tooltip)
+    # as target… removed; and Add a curve's own tooltip)
     bare = {"Align with grid lines": tw.snap, "Dashed or dotted line": tw.dashed, "The graph shows": tw.shows,
             "Add the target line as target…": tw.save_line, "Add a curve": tw.add_btn}
     got = {n: (w.toolTip(), qt.description(w), bool(w.accessibleName() or getattr(w, "text", str)()))

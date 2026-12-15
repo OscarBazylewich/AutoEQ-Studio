@@ -72,7 +72,7 @@ def probe_modules(top):
         c, mt, tt = load_meas(text, target=tp)
         notes = [f"{len(c['f'])} pts, no-EQ {engines.rms_error(c['f'], c['meas'], c['target'], cfg['scoring']['band_hz']):.2f} dB"]
         for m in modes:
-            run_cfg = settings.with_auto({"best_fit": {"filter_counts": [4], "seed_with_site": False}})
+            run_cfg = settings.with_auto({"best_fit": {"filter_counts": [4]}})
             pipeline.check_run(m, run_cfg, c)
             r = pipeline.run_mode(m, run_cfg, c, mt, tt)
             b = r["best"]

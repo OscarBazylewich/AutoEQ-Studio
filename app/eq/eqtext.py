@@ -43,10 +43,6 @@ _PREAMP = re.compile(r"^\s*([-+0-9.eE]+)\s*dB", re.I)
 _PLAIN_TYPES = {"PK": "PK", "PEQ": "PK", "LSQ": "LSQ", "LSC": "LSQ", "LS": "LSQ", "HSQ": "HSQ", "HSC": "HSQ", "HS": "HSQ"}
 
 
-def _number(text):
-    return apoline.number(text)
-
-
 def filter_line(params, fs=FS):
     """One "Filter:" line's text after the colon ("ON PK Fc 100 Hz Gain 3 dB Q 1"), read as Equalizer APO reads it
     (apoline.parse): ("filter", {"type", "freq", "gain", "q", "enabled"}) in the app's terms; ("none", None) for REW's
@@ -88,7 +84,7 @@ def plain_line(s):
     nums = words[1:] if kind else words
     if len(nums) != 3:
         return None
-    vals = [_number(w) for w in nums]
+    vals = [apoline.number(w) for w in nums]
     if any(v is None for v in vals):
         return None
     return {"type": kind or "PK", "freq": vals[0], "gain": vals[1], "q": vals[2]}
@@ -162,8 +158,8 @@ def read(text, fs=FS):
                 continue
             if cmd == "preamp":
                 v = _PREAMP.match(rest.replace(",", "."))
-                if v and _number(v[1]) is not None:
-                    preamp = (preamp or 0.0) + _number(v[1])
+                if v and apoline.number(v[1]) is not None:
+                    preamp = (preamp or 0.0) + apoline.number(v[1])
                 continue
             if cmd in COMMANDS:
                 leave(COMMANDS[cmd])
@@ -208,7 +204,7 @@ def _read_peace(text):
         elif cur is not None and "=" in s:
             k, v = s.split("=", 1)
             sections[cur][k.strip().lower()] = v.strip()
-    num = lambda v: _number(str(v).replace(",", "."))
+    num = lambda v: apoline.number(str(v).replace(",", "."))
     freqs, gains = sections.get("frequencies", {}), sections.get("gains", {})
     qs, kinds = sections.get("qualities", {}), sections.get("filters", {})
     filters, left = [], {}

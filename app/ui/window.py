@@ -210,8 +210,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
             f.setFixedHeight(20)
             return f
         # (Guide is Make an EQ's own: shown on that screen, between two lines; then the app's own, Help: three
-        # groups (the UI audit, 2026-11-08: they looked as two more screens), UI-RULES 28. Online, a green toggle
-        # after Help, went on 2026-12-06 (the user): Settings' tick box Offline is the one control)
+        # groups, UI-RULES 28)
         self.cmd_lines = (line(), line())
         h.addWidget(self.cmd_lines[0])
         h.addSpacing(4)

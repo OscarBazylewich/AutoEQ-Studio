@@ -1253,11 +1253,6 @@ class Tracer:
     def is_your_value(self, k):
         return k in self.ta["manual"]
 
-    def is_custom(self, k):
-        """Whether a setting of the notes and of Active settings is the user's: there the range to save is one setting,
-        under "fmin" (its note, and its row "Save range"), custom when either box, from or to, is the user's."""
-        return self.is_your_value(k) or (k == "fmin" and self.is_your_value("fmax"))
-
     def set_auto_value(self, k, v, why):
         self.ta["notes"][k] = why
         self.ta["auto"][k] = v

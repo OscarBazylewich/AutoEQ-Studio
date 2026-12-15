@@ -28,13 +28,6 @@ def _scroll_area(page):
     return next(a for a in page.findChildren(QScrollArea) if a.widget() and a.widget().isAncestorOf(page.run_btn))
 
 
-def _near(a, b, by=10):
-    """Two colours (#rrggbb) the same but for a little rounding."""
-    if not a or not b:
-        return False
-    return all(abs(int(a[i:i + 2], 16) - int(b[i:i + 2], 16)) <= by for i in (1, 3, 5))
-
-
 def test_database_lists_loaded_on_opening(eq_screen, check):
     from eq import databases
     lists = os.path.exists(os.path.join(os.environ["AUTOEQSTUDIO_DATA"], "eq", "cache", "databases.json"))
@@ -338,7 +331,7 @@ def test_your_eq_app_placeholder(eq_screen, check):
           "Select your EQ app" not in rows and rows[0] == "Other parametric EQ, or not sure  ·  no limits"
           and none == (-1, True, "Select your EQ app") and other == ("other", False, "best_fit")
           and back == (-1, True), (rows[:2], none, other, back))
-    # (2026-11-28, the debate with Gemini: the ⓘ's sentence for no app chosen removed, so the ⓘ hides until a row is
+    # (the ⓘ's sentence for no app chosen removed, so the ⓘ hides until a row is
     # chosen)
     check("Your EQ app: the ⓘ after its label is hidden while no app is chosen, and shows for “Other parametric EQ, "
           "or not sure”", marks == [True, False, True], marks)
@@ -504,7 +497,7 @@ def test_settings_to_try_with_no_curves(eq_screen, check):
 
 
 def test_empty_graph_has_its_axes_and_one_gray_line(eq_screen, check):
-    # (Gemini's finding 10, 2026-11-27: with no target and no measurement the graph was pyqtgraph's bare 0 to 1 axis,
+    # (with no target and no measurement the graph was pyqtgraph's bare 0 to 1 axis,
     # with no words)
     from ui.eq_page_graph import EMPTY_DB, EMPTY_GRAPH
     page = eq_screen.page

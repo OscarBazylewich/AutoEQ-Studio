@@ -134,12 +134,6 @@ def _near(a, b, most=2):
     return bool(a and b) and all(abs(int(a[i:i + 2], 16) - int(b[i:i + 2], 16)) <= most for i in (1, 3, 5))
 
 
-def _read(path):
-    """A file's text (APO's switcher.txt: the app writes it as UTF-8)."""
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
-
-
 def test_banner_asks_to_set_apo_up(devices_window, check):
     win = devices_window.win
     # was selftest.py:373
@@ -1034,7 +1028,7 @@ def test_rename_and_examine_again_without_a_help_line(apo_on, check, monkeypatch
     monkeypatch.undo()
     exam_tip = "Run Equalizer APO's read-only Benchmark again and show full results"
     exam = (exam_tip, "Does Equalizer APO use the EQ? (Check again)", exam_tip, "#dev-check")
-    # (2026-11-27: Rename…'s tooltip removed, both AIs' text audits; its name and F1 tag stay)
+    # (2026-11-27: Rename…'s tooltip removed; its name and F1 tag stay)
     check("devices: Rename… shows no tooltip and keeps its name and F1 tag; Examine again keeps its own tooltip, which "
           "a screen reader reads after its name; the line about Equalizer APO keeps its name and its tag for F1, and a "
           "screen reader reads its tooltip",

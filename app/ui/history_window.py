@@ -95,9 +95,8 @@ class HistoryWindow(QDialog):
         top.addWidget(self.q, 1)
         top.addWidget(self.only)
         self.only.setVisible(bool(page.curves))
-        # (History keeps here, where its effect shows: it was in More settings › History, and a gray line here sent
-        # you there; the control audit, 2026-11-27. A form's cell, as in Settings: its label above it, its Help. The
-        # tick box beside it, in the next cell: More settings had a tab for it alone, Gemini's finding 7)
+        # (History keeps here, where its effect shows. A form's cell, as in Settings: its label above it, its Help.
+        # The tick box beside it, in the next cell)
         from ui.eq_settings import HISTORY_KEEPS, label_checks
         from ui.forms import Form
         st = page.settings

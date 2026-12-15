@@ -14,7 +14,7 @@ COVERS_FILES = ("app/ui/*.py",)  # (st-083 reads every ui file's help_window.tag
 def test_words_name_the_apps_controls(check):
     from ui.help_texts import WIKI
     words = json.dumps(WIKI, ensure_ascii=False)
-    # ("Match loudness" only as the names of Settings' two tick boxes since the debate's T38-2, 2026-11-28: AutoEQ
+    # ("Match loudness" only as the names of Settings' two tick boxes: AutoEQ
     # Local's Listen called its Same level so; the second box is of 2026-12-01)
     gone = [w for w in ("(top bar)", "AutoEQ Local", "Settings › Sources", "Settings › App",
                         "Adjust next to", '"id": "presets"') if w in words]
@@ -208,7 +208,7 @@ def test_f1_on_a_control(qapp, check):
 
 def test_no_text_names_the_f1_key(qapp, check):
     # (the owner, 2026-11-24: the F1 key stays, no text names it. Help's All settings, README.md and README.txt still
-    # did, Gemini's UI review, 2026-11-27)
+    # did)
     from ui import help_window as hw
     w = hw.open_at()
     found = []

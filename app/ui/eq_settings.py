@@ -1,19 +1,16 @@
 """The Make an EQ screen's settings (AutoEQ Local's Settings fold and Settings › Advanced, natively): one row that
-opens in the EQ method card, above Calculate and Start (the UI audit, 2026-11-08: Calculate was above the settings
-that it uses, and the result 2,000 px below it). One row since 2026-12-06 (the user): it was Settings and More
-settings.
+opens in the EQ method card, above Calculate and Start.
 
 Settings, in sections with a heading each:
 - Revert to defaults in the row's head: every setting of the row back to its default (revert_all), gray with
   none changed. A value that the app sets for your files has a tag: "default" (its tooltip: how it was set), or
-  "custom ↺", which makes that one default again (no tick box "Automatic settings" since 1.7.15: the user,
-  2026-12-03)
+  "custom ↺", which makes that one default again
 - Fit: the range the match is judged over, how a result is picked, Best fit's filter counts and shelves
 - Limits: a graphic EQ's bands and sliders, or the filters' frequency, gain and Q ranges (not on Manual; the layout
-  has no row: Your EQ app sets it, 2026-12-05)
+  has no row: Your EQ app sets it)
 - Saved files: the file types
 - Computer: the sample rate, CPU cores (not on Manual)
-Six settings went in 1.7.16 (the user, 2026-12-05): eq.settings.FIXED.
+Six settings are fixed, with no control: eq.settings.FIXED.
 The Target's Adjust… (AutoEQ Local's Adjust): a window with tilt, bass, half-tilt, ear gain, treble and air, each
 with two small arrows (the user, 2026-12-02: less room than − and +), Clear adjustments and Save as a target…
 (the UI audit: in the page, the graph was out of view while you adjusted). The window has no graph of its own (the user, 2026-12-02: it had a small one of the target): the
@@ -22,7 +19,7 @@ page's graph shows each change, and while it is out of sight or under the window
 Measurement card, under the Target's rows: it changes the target on the graph at once.
 
 A value the automatic settings fill in becomes "yours" once you change it (kept through new files
-until made default again); with them off nothing changes by itself. Settings that change the curves (target adjustments,
+until made default again). Settings that change the curves (target adjustments,
 the scored range, the sample rate, the rig conversion) draw the graph again.
 
 EqSettings(page) keeps what the settings need; build_parts(slot, above, target_row, target_under, rig_slot) makes
@@ -30,7 +27,7 @@ them in four parts, one per step of the page's build (ui/eq_page_cards.py: each 
 between): Adjust… (its button on the Target row) with Rig change, the Settings row with Fit, its Limits, its Saved
 files and Computer (Form.add_sections). Each part goes into its place in the step that makes it, on the page and in the Tab sequence
 (tab_order: Qt puts a part made later at the sequence's end). Adjust…'s window is made at its first use (adjust()),
-not in the build: it was most of the build's "adjust" step (34 ms, now under 1 ms, offscreen, 2026-11-10).
+not in the build: it was most of the build's "adjust" step.
 """
 from PySide6.QtCore import QEvent, QObject, QTimer
 from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget)
@@ -42,7 +39,7 @@ from ui.forms import Field, Fold, Form, Limits, help_of
 
 ADJUST_GAINS = ("tilt", "bass_gain", "halftilt_gain", "ear_gain", "treble_gain", "air_gain")  # (eq.service's)
 ADJUST_SIZE = (410, 365)  # (Adjust…'s window as it opens, no wider or taller than its six rows, its two buttons
-#                           and its message line need: the user, 2026-12-02; it was 560 x 380)
+#                           and its message line need: the user, 2026-12-02)
 CURVE_KEYS = ("target_adjust.","site.", "scoring.band_hz", "files.", "rig_convert.")  # (settings.js)
 FORMATS = [("apo", "Equalizer APO / squig.link filters (.txt)"), ("graphic", "GraphicEQ for Wavelet (.txt)"),
            ("poweramp", "Poweramp / Poweramp Equalizer preset (.json)"),
@@ -61,8 +58,8 @@ CHECK_WORDS = {"best_fit.low_shelf": "Low shelf",
                **{"export." + k: n for k, n in FORMATS}}
 
 
-# (the step of ↑ ↓ and of the wheel in each number box of Settings: no − and +, the debate's T44,
-# 2026-11-28. Frequencies: 10 Hz near the bass end, 500 Hz near the treble end; gains whole dB; Q 0.1)
+# (the step of ↑ ↓ and of the wheel in each number box of Settings: no − and +.
+# Frequencies: 10 Hz near the bass end, 500 Hz near the treble end; gains whole dB; Q 0.1)
 KEY_STEPS = {"scoring.band_hz.0": 10, "scoring.band_hz.1": 500, "scoring.ear_db": 0.05,
              "best_fit.bands.q": 0.1, "best_fit.bands.gain_min": 1, "best_fit.bands.gain_max": 1,
              "best_fit.freq_range.0": 10, "best_fit.freq_range.1": 500, "best_fit.gain_min": 1, "best_fit.q_min": 0.1,
@@ -80,12 +77,6 @@ def label_checks(form):
 def _muted_label(text):
     lab = QLabel(text)
     theme.mark(lab, role="muted")
-    return lab
-
-
-def _section_label(text):
-    lab = QLabel(text)
-    theme.mark(lab, role="section")
     return lab
 
 
@@ -115,9 +106,9 @@ class _AdjustWatch(QObject):
 
 
 class EqSettings:
-    # Adjust…'s window and its parts, made at their first use (EqSettings.adjust); adjust_panel is the Guide's name
-    adjust_window = adjust_panel = _adjust_part("dlg")
-    adjust_form, adjust_rows, adjust_footer = _adjust_part("form"), _adjust_part("rows"), _adjust_part("footer")
+    # Adjust…'s window and its parts, made at their first use (EqSettings.adjust)
+    adjust_window = _adjust_part("dlg")
+    adjust_form, adjust_footer = _adjust_part("form"), _adjust_part("footer")
     reset_adjust_btn, save_target_btn = _adjust_part("reset_btn"), _adjust_part("save_btn")
 
     def __init__(self, page):
@@ -151,7 +142,7 @@ class EqSettings:
         # ---------------------------------------------------------------- Adjust…, on the Target row: Tab reaches
         # it after the row's Find… and Add… (made after the cards under the row, it came after Calculate in the Tab
         # sequence: Tab on the last button there gave it the focus, and the page scrolled to its top, 2026-11-16)
-        self._adjust_panel(C, get, changed, make_auto, say, target_row, target_under)
+        self._adjust_panel(target_row, target_under)
         # (Rig change in the Target and Measurement card, as it changes the target on the graph at once: it was
         # Settings › Target, the control audit, 2026-11-27. A form of its own: its box's tooltip, Help and value)
         self.rig_form = Form([("", [("", [("rig_convert.enabled", "check")])])], self.limits, get, changed, make_auto,
@@ -165,9 +156,7 @@ class EqSettings:
         yield "adjust"
 
         # ---------------------------------------------------------------- Settings (the row that opens, in EQ method)
-        # (one row since 2026-12-06, the user: it was Settings and More settings, with Best fit's settings in both
-        # and no reason in sight for the split. Its sections, the ones used most first: Fit, Limits, Saved files,
-        # Computer)
+        # (its sections, the ones used most first: Fit, Limits, Saved files, Computer)
         self.fold = Fold("Settings", sub=True)
         # (Revert to defaults in the Settings row after its summary, in sight while Settings is open: the user,
         # 2026-12-03. It sets every setting of the row back, tagged or not: revert_all)
@@ -184,7 +173,6 @@ class EqSettings:
         self.fixed_note = QLabel()
         self.fixed_note.setWordWrap(True)
         theme.mark(self.fixed_note, role="muted")
-        self.method_title = QLabel()
         self.form = Form([
             ("Fit", [
                 ("Fit range (Hz)", [("scoring.band_hz.0", "num"), ("scoring.band_hz.1", "num")]),
@@ -231,7 +219,7 @@ class EqSettings:
             # (History's two settings, History keeps and its tick box, are at the top of the History window: the
             # control audit, 2026-11-27)
         ]
-        # (adv_form: the form of the sections after Fit, under it in the same row; "More settings" had it)
+        # (adv_form: the form of the sections after Fit, under it in the same row)
         self.adv_form = Form(sections[:1], self.limits, get, changed, make_auto, say, key_steps=KEY_STEPS)  # (Limits)
         # (a tick box's words in the step that makes it: a screen reader's name is its words, and a box without words
         # when Qt first draws it is named by its tooltip, theme._Names)
@@ -247,7 +235,7 @@ class EqSettings:
         yield "settings, files and computer"
 
     # ---------------------------------------------------------------- the Target card's Adjust (AutoEQ Local's)
-    def _adjust_panel(self, C, get, changed, make_auto, say, target_row, target_under):
+    def _adjust_panel(self, target_row, target_under):
         """Adjust… on the Target row (target_row) and its summary under it (target_under): a button after Add… that
         opens the window (the UI audit, 2026-11-08), the target's adjustments as listener800's Custom DF has them. The
         window is made at its first use (adjust(), make_adjust_window)."""
@@ -262,7 +250,6 @@ class EqSettings:
         theme.mark(self.adjust_summary, role="muted")
         self.adjust_summary.hide()
         target_under.addWidget(self.adjust_summary)
-        self.adjust_row = self.adjust_btn  # (the Guide's name for what opens it)
 
     def adjust(self):
         """Adjust…'s window (make_adjust_window's parts), made the first time it is needed (a click on Adjust…, or

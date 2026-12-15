@@ -686,23 +686,14 @@ class EqResult:
         self.keep_run(run)
         self.name_edit.clear()
         self.show_result(1)
-        # (as after a run, with Start in the place of Calculate: _scroll_to centered a card higher than the view, and
-        # Start, with the focus, went out of sight at 768 px and 650 px, the card's top too at 650 px, 2026-11-15)
+        # (as after a run, with Start in the place of Calculate)
         QTimer.singleShot(0, self, self._follow_result)
-
-    def _scroll_to(self, w):
-        from PySide6.QtWidgets import QScrollArea
-        area = next(iter(self.findChildren(QScrollArea)), None)
-        if area is not None and w.isVisible():
-            area.ensureWidgetVisible(w, 0, 40)
 
     def _follow_result(self):
         """A run done (UI-RULES 30) or an EQ by hand begun (start_manual): the result card into sight, as much of it
         as the view holds, but never past its top or past the control with the focus when that control is in sight
-        (Calculate or Manual's Start). _scroll_to put the center of a card higher
-        than the view at the view's center: the card's top (its title and error) and Calculate, with the focus, out of
-        sight in a view of 768 px or less (Calculate at -71 px at 768 px, at -130 px at 650 px; the card 665 to 704 px
-        high: measured by the verifier, 2026-11-15).
+        (Calculate or Manual's Start): a card centered in a view of 768 px or less put its top and Calculate out of
+        sight.
         The page's last layout comes first: Qt had not yet laid out the page again for the new result, and after the
         scroll the graph above Calculate grew 19 px at a page's first result (Calculate at 29 px, not 10 px) and the
         card moved 10 px up at each result (measured, 2026-11-15). Each pass of the posted layouts can post one more,

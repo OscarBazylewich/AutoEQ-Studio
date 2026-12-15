@@ -1,4 +1,4 @@
-"""The guard (helpers.guard, PLAN.md 3.9): a write outside the test folders, a connection to the internet, a registry
+"""The guard (helpers.guard): a write outside the test folders, a connection to the internet, a registry
 write, opening a file or a link with Windows, and starting the project's own app are each blocked before they
 happen and reported, with the test that tried. Each attempt is made so that, even if the guard didn't stop it,
 nothing would reach your PC: a file in TEMP, an address that leads nowhere, a registry handle that's no handle, a

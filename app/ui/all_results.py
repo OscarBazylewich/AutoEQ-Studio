@@ -93,16 +93,13 @@ class AllResults(QDialog):
         run, _r = page.current()
         self.run = run
         self.setWindowTitle(f"All {len(run['results'])} results of #{run.get('n', 1)}")
-        # (940 wide: chosen for a note under the grid, which the text survey removed, 2026-11-24; the size stays as it
-        # was. Smaller than 720 x 560, the grid's numbers were cut. Both within the screen's room: 720 high was under
-        # the taskbar)
+        # (smaller than 720 x 560 cuts the grid's numbers; both within the screen's room)
         fit_to_screen(self, (940, 720), (720, 560))
         v = QVBoxLayout(self)
         v.setContentsMargins(CARD, CARD, CARD, CARD)  # (Windows 11's roomier edges, as a card's)
         lead = QLabel("Click a result to show it in Your result")
         theme.mark(lead, role="muted")
         v.addWidget(lead)
-        # (no note under the grid: the owner removed it in the text survey, 2026-11-24)
         self.grid_title, self.grid = QLabel(), QTableWidget()
         theme.mark(self.grid_title, role="section")
         self.grid.setObjectName("eqwGrid")  # (its corner and its cells' room: ui\theme_sheet.py's eq_windows)

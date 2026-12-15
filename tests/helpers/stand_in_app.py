@@ -1,5 +1,4 @@
-"""The app that a window (ui.window.Window) talks to, stood in, for tests\\ui. Before the test audit of 2026-11-25
-(candidate 59) four Python scripts and tests\\ui\\conftest.py each had their own copy of it.
+"""The app that a window (ui.window.Window) talks to, stood in, for tests\\ui.
 
 StubApp   what the window asks of the app (selftest.py's Stub, lines 340-357): no hotkey problem, never this PC's
           Run key, Online / Offline through net. Each one keeps its own list of the titles it said in the tray (said).

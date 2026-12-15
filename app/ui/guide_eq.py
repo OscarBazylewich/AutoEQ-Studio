@@ -244,7 +244,7 @@ def eq_steps(page):
         api.spot_on(page.app_note)
         api.say("The EQ stays in its limits, and Save filters saves the file that the app imports")
         yield from api.at(page.app_note, 0.5, 0.5, 1700, say="The ⓘ after its label: its limits and their source")
-        # (an EQ that isn't listed: the entries pinned on top, which took the place of More settings' Layout)
+        # (an EQ that isn't listed: the entries pinned on top)
         other = next((k for k in ("other_graphic_10", "other_graphic_15") if k != now and combo.findData(k) >= 0),
                      None)
         if other:

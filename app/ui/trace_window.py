@@ -503,7 +503,7 @@ class Stage(QWidget):
         self.empty.setVisible(self.qimg is None)
         self.zoom_box.setVisible(self.qimg is not None)
         # (the top row's Open image… only beside Remove image, with a picture: with none, the drop zone's Open
-        # image… is the one; two showed: Gemini's finding 15, 2026-11-27)
+        # image… is the one; two showed)
         top = getattr(self.win, "open_btn", None)
         if top is not None:
             top.setVisible(self.qimg is not None)

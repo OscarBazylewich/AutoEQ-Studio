@@ -23,8 +23,6 @@ the app needs was left out: alone, it imports every module of the app; then the 
 with it, pytest lent from .venv for that one run (check_runtime()).
 Python's compiled files are made in advance (the first start is quicker). The version is paths.VERSION. It stops
 before building when the quick self-test fails (--no-test skips it).
-(Until 2026-11-30 make_share_zip.py had the file lists, and made zips of the program for testers; the installer
-replaced those zips.)
 """
 import os
 import re
@@ -116,7 +114,7 @@ def program_files():
 RUNTIME_FILES = ["python.exe", "pythonw.exe", "python3.dll", f"python{sys.version_info[0]}{sys.version_info[1]}.dll",
                  "vcruntime140.dll", "vcruntime140_1.dll", "LICENSE.txt"]
 SKIP_LIB = {"test", "tests", "idlelib", "tkinter", "turtledemo", "ensurepip", "venv", "lib2to3", "__pycache__",
-            "pip", "pip-" , "site-packages"}
+            "pip", "site-packages"}
 # (Qt parts the app never loads: QML and Quick, Designer, its tools' programs, its translations, build files)
 SKIP_QT = ("qml", "translations", "metatypes", "include", "typesystems", "glue", "scripts", "examples", "doc")
 SKIP_QT_FILES = ("Qt6Quick", "Qt6Qml", "Qt6Designer", "Qt6Pdf", "Qt6Labs", "QtQuick", "QtQml", "QtDesigner",

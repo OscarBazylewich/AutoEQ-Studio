@@ -213,7 +213,7 @@ def write_eq_settings(studio, values=None):
 
 
 def prepare():
-    """The session's folders and variables (once per process): PLAN.md 3.9."""
+    """The session's folders and variables (once per process)."""
     global SESSION
     if SESSION is not None:
         return SESSION

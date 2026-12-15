@@ -259,7 +259,7 @@ class FilterEditor(QWidget):
         self.pre_meter = _Meter(top)
         self.pre_meter.set_value(self._read_db(self.preamp_text))
         g.addWidget(self.pre_meter, 2, 1, Qt.AlignHCenter)
-        # (set apart from the filters by a line and room on its sides, so its bar reads as a meter: Gemini's finding 19)
+        # (set apart from the filters by a line and room on its sides, so its bar reads as a meter)
         g.setColumnMinimumWidth(1, max(cap.sizeHint().width(), COLUMN_W) + 2 * PRE_ROOM)
         holder.apart = 1
         self._slider_rows = []  # (per filter: its gain's box, its slider, its frequency and Q boxes: show_values)

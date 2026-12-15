@@ -1,5 +1,4 @@
-"""A window of a test's own on one stand-in device, for tests\\ui. Before the test audit of 2026-11-25 (candidate 59)
-four tests made it each in their own words. The app it talks to: helpers.stand_in_app.StubApp (the stub_app
+"""A window of a test's own on one stand-in device, for tests\\ui. The app it talks to: helpers.stand_in_app.StubApp (the stub_app
 fixture).
 
 headset()                a stand-in device: the headset "{5}", playing, without APO on it (a new Endpoint each time).

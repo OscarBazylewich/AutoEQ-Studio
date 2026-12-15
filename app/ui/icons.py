@@ -8,7 +8,7 @@ from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 
 # Windows 11's symbols by name (their places in Segoe Fluent Icons; most are in Segoe MDL2 Assets too)
 GLYPHS = {"eq": "E9E9", "devices": "E7F6", "profiles": "E8FD", "settings": "E713", "guide": "E82F", "help": "E9CE",
-          "online": "E774", "run": "E768", "play": "E768", "pause": "E769", "stop": "E71A", "find": "E721",
+          "run": "E768", "play": "E768", "pause": "E769", "stop": "E71A", "find": "E721",
           "add": "E710", "save": "E74E", "rename": "E8AC", "folder": "E838", "change_folder": "E8B7",
           "new_folder": "E8F4", "backup": "EDE1", "restore": "E8B5", "remove": "E711", "delete": "E74D",
           "close": "E711", "chrome_close": "E8BB", "cancel": "E711", "ok": "E8FB", "check": "E73E", "refresh": "E72C", "sync": "E895",

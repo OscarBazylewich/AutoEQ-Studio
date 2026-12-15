@@ -1,4 +1,4 @@
-"""The four small app changes the tests rely on (PLAN.md section 4): the tests' cap on worker processes, a window's
+"""The four small app changes the tests rely on: the tests' cap on worker processes, a window's
 Online/Offline listener let go once the window is gone, the checkbox tick picture written whole, and no crash box
 for the tests' copies of the app. Each is invisible to users (the old checks and the snapshot prove that)."""
 import os

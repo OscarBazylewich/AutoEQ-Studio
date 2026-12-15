@@ -10,8 +10,8 @@ deleted when the run ends.
 
 What else happens here, for every test:
 - tests that open Make an EQ (every file in tests\\eq_screen, any test using the eq_screen fixture, any file that
-  imports helpers.eqpage) are marked slow: selftest.py --quick leaves them out, as the old --quick left out the EQ
-  part; the check log names the slow tests --quick left out (relevant_tests.py's quick run says how many);
+  imports helpers.eqpage) are marked slow: selftest.py --quick leaves them out; the check log names the
+  slow tests --quick left out (relevant_tests.py's quick run says how many);
 - a test that used the check fixture fails, after it ran, listing every check that failed;
 - after each test, once its fixtures (and after a file's last test, the file's) are taken down: the Qt objects it left
   for Python's garbage collector are deleted then, and fail it (helpers.qt.free_leftovers: left, one could be deleted
@@ -31,14 +31,14 @@ import pytest
 sys.dont_write_bytecode = True  # (no __pycache__ for the app's copy, the helpers or the tools)
 from helpers import session  # noqa: E402  (tests\ is on the path: pytest.ini)
 
-SESSION = session.prepare()  # the folders, the variables, the app's copy, the studio (PLAN.md 3.9)
+SESSION = session.prepare()  # the folders, the variables, the app's copy, the studio
 from helpers import subproc  # noqa: E402
 
 subproc.contain_this_process()  # (this process in its job object: all it starts ends with it, however it ends)
 import paths  # noqa: E402,F401  (the copy's: loaded before any tool can put the project's app\ first on the path)
 from helpers import guard  # noqa: E402
 
-guard.install(SESSION)  # the audit hook (PLAN.md 3.9)
+guard.install(SESSION)  # the audit hook
 pytest_plugins = ["helpers.fixtures_core", "helpers.fixtures_eq", "helpers.fixtures_screen"]
 
 from helpers import checks, qt  # noqa: E402

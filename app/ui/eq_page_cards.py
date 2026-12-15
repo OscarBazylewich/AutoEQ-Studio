@@ -241,8 +241,7 @@ class EqCards:
             u.setContentsMargins(0, 0, 0, 0)
             u.setSpacing(4)
             g.addWidget(under, 3 * i + 1, 1)
-            if kind == "target":  # (Rig change, under the Target's rows: its tick box goes into rig_slot, eq_settings;
-                # it was Settings › Target, the control audit, 2026-11-27)
+            if kind == "target":  # (Rig change, under the Target's rows: its tick box goes into rig_slot, eq_settings)
                 self.rig_label = label("Rig change", wrap=False)
                 g.addWidget(self.rig_label, 2, 0)
                 self.rig_row = rig = QWidget()
@@ -359,8 +358,8 @@ class EqCards:
         # (what to choose, in gray while nothing is: no row of the list, which had it as a choice that did the same as
         # "Not in the list"; the control audit, 2026-11-27, UI-RULES 38)
         self.app_combo.setPlaceholderText("Select your EQ app")
-        # (the entries for an EQ that isn't listed first, in their order, pinned on top: they took the place of More
-        # settings › Best fit › Layout, the user, 2026-12-05. Then the apps, each with its platforms)
+        # (the entries for an EQ that isn't listed first, in their order, pinned on top.
+        # Then the apps, each with its platforms)
         apps = self.meta.get("eq_apps", [])
         generic = [a for a in apps if a.get("generic")]
         for a in generic:
