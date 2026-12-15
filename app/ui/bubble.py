@@ -1,5 +1,5 @@
 """Bubbles: a few words that point at a control (Windows 11's teaching tip, small), drawn on the window over its
-controls (a child of the window, never a window of its own). The UI audit (2026-11-08, the user's selection): the
+controls (a child of the window, never a window of its own). The
 messages and the "do this first" texts show where you look, not in a line at the window's bottom or in a box that
 stops all work until OK.
 
@@ -12,7 +12,8 @@ stops all work until OK.
 - InfoMark(text): the ⓘ symbol after a label (the gray notes under the boxes, now behind it): its tooltip has the
   words; a click, Space or Enter shows them in a bubble, where links work.
 A screen reader hears a bubble's words as an announcement (not as an alert: for an alert, Qt plays Windows'
-sound "Asterisk" at each bubble, too loud for the user, 2026-12-03). last(kind) gives the bubble shown last of a kind (for the tests).
+sound "Asterisk" at each bubble, too loud for the user). last(kind) gives the bubble shown last of a kind (for the
+tests).
 """
 from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QAccessible, QColor, QKeySequence, QPainter, QPainterPath, QPen, QShortcut

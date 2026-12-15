@@ -2,17 +2,16 @@
 
 - Play / Stop; the sound (music, pink or white noise, a sweep, a tone, your own file); volume; Same level
 - the versions: EQ off, the selected EQ (as edited) and this IEM's EQs to compare; click one or press 1-9
-- Blind test (the user, 2026-12-04; it was the tick box Hide the names, beside an ABX test and Different in each
-  ear, which went: the question is which EQ you like, not whether you hear a difference): the versions in a random
-  sequence as A, B, C…; "This one sounds best" takes the one that plays and shows the names; Try again hides and
-  mixes them again, and a line counts how often you picked each; Stop ends it
+- Blind test (the user: the question is which EQ you like, not whether you hear a difference): the versions in a
+  random sequence as A, B, C…; "This one sounds best" takes the one that plays and shows the names; Try again
+  hides and mixes them again, and a line counts how often you picked each; Stop ends it
 - the tone's frequency slider (and its range); the sweep's and the tone's frequency shown on the graph
 - your EQs to compare (eq.service /api/listen: one list per IEM, kept between sessions, 12 at most): The selected
   EQ, From an EQ file…, Paste filters… (each with Windows 11's add symbol); each renamed in place, on the graph or
   not, ✕ removed
 - the device's own EQ (Devices) plays on top of what you hear here: said, with a button to switch it off
 
-The look is Windows 11's (2026-10-23): Windows' symbols beside Play / Stop, Undo, Select a file…, Interchange and the
+The look is Windows 11's: Windows' symbols beside Play / Stop, Undo, Select a file…, Interchange and the
 three that add an EQ to compare (its add symbol, as every other Add has, where they began with a typed "+"); each
 version marked on its left in its curve's colour on the graph, and the same colour beside each EQ to compare (the
 property listen_mark, matched in ui\\theme_sheet.py's listen part, so light, dark and Windows' accent change them
@@ -33,7 +32,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QFileDialo
 
 import textfile
 from ui import bubble, features, help_window, icons, own_items, placed, tasks, theme, window_parts
-from ui.eq_page_parts import count_words, tab_order
+from ui.eq_page_parts import MODE_SHORT, count_words, tab_order
 from ui.search_combo import SearchCombo
 
 SOUNDS = [("music", "Music (short loop)"), ("pink", "Pink noise"), ("white", "White noise"),
@@ -70,7 +69,7 @@ class _NameBox(QLineEdit):
     """The name box of an EQ to compare. left: each time it loses the keyboard (not to a list or menu that opens
     over it). Qt's own editingFinished comes at a loss of the keyboard only after an edit since it came last, and it
     comes when another program takes the keyboard. Back from that program, Tab or a click with no new letter told
-    nothing, and the box kept text that the name did not have (2026-11-22)."""
+    nothing, and the box kept text that the name did not have."""
     left = Signal()
 
     def focusOutEvent(self, e):
@@ -152,7 +151,7 @@ class Listen(QGroupBox):
         st = page.sw.s.get("listen") or {}
         v = QVBoxLayout(self)
         # (one gray line under the title: the IEM, and with one version only how to get a second, render_versions;
-        # the keys 1-9 are in the version buttons' tooltips. The text survey, 2026-11-24: "Start with a low volume." is in Help only, at
+        # the keys 1-9 are in the version buttons' tooltips. "Start with a low volume." is in Help only, at
         # Volume)
         self.note = QLabel()
         self.note.setWordWrap(True)
@@ -216,8 +215,7 @@ class Listen(QGroupBox):
         self.tone_from = QLineEdit(str(saved[0]))
         self.tone_to = QLineEdit(str(saved[1]))
         # (as the app's other number boxes: red with the reason in its tooltip while it's wrong, and a value past a
-        # limit moved to it on leaving, said; the control audit, 2026-11-27, 4-4: "abc" went back and 5 became 20
-        # with no word)
+        # limit moved to it on leaving, said: "abc" went back and 5 became 20 with no word)
         for b, key in ((self.tone_from, "tone.from"), (self.tone_to, "tone.to")):
             b.setFixedWidth(70)
             b.textEdited.connect(lambda _t, b=b, key=key: self.tone_typed(b, key))
@@ -353,7 +351,7 @@ class Listen(QGroupBox):
         The rows also stay when they show this list already (a new result, an edit: the list is the same). They
         were made again each time: a calculation that ended while a person typed in a name box recorded the name
         as it was, took a space at its end out of the box, put the recorded name into a box with no text, and left
-        Ctrl+Z with no step to undo (2026-11-22)."""
+        Ctrl+Z with no step to undo."""
         vs = self.versions()
         keys = [k for k, *_ in vs]
         if self.engine:
@@ -408,8 +406,9 @@ class Listen(QGroupBox):
     def render_versions(self, chosen=None):
         """The versions' buttons made again. chosen: the version just selected (choose)."""
         # (a version's button with the focus is made again below. Taken out with the focus, it gave the focus to the
-        # next control of the page, and a second arrow key selected no version, 2026-11-16. The focus goes off the old buttons first, then to the new button of the same version,
-        # or of the version just selected: an arrow key selects the next version, and the focus goes with it)
+        # next control of the page, and a second arrow key selected no version. The focus goes off the old buttons
+        # first, then to the new button of the same version, or of the version just selected: an arrow key selects
+        # the next version, and the focus goes with it)
         f = self.window().focusWidget()
         had = f.property("version") if f is not None and self.ab_box.isAncestorOf(f) else None
         if had:
@@ -442,7 +441,7 @@ class Listen(QGroupBox):
             self.version_group.addButton(b)
             self.ab.addWidget(b)
         # (the new buttons in their place in the Tab sequence, after the sound's rows above them: Qt put them
-        # after the card's last button, 2026-11-16)
+        # after the card's last button)
         tab_order(self.file_row, self.ab_box)
         if had and self.ab_box.isVisibleTo(self.window()):
             new = {b.property("version"): b for b in self.version_group.buttons()}
@@ -778,9 +777,9 @@ class Listen(QGroupBox):
         return r.get("eqs", self.pins)
 
     def add(self, name, filters, note="", say=None, near=None, engine=None):
-        """An EQ into this IEM's list (the same filters twice: refused). Returns whether it went in. say: where a window
-        of its own says it's there already (History's line; the page's by itself: UI-RULES 7). near: the window that
-        asked (History), where a refusal's bubble goes (said at this card, it was behind History, 2026-11-10).
+        """An EQ into this IEM's list (the same filters twice: refused). Returns whether it was added. say: where a
+        window of its own says it's there already (History's line; the page's by itself: UI-RULES 7). near: the
+        window that asked (History), where a refusal's bubble goes (said at this card, it was behind History).
         engine: the result's engine; "graphic" is kept with the EQ, so that its row counts "bands" (count_words)."""
         near = near or self
         if not self.pins_for:
@@ -801,7 +800,7 @@ class Listen(QGroupBox):
             bubble.tell(None, f"EQs to compare is full (max {most}). Remove one first.", near=near)
             return False
         import uuid
-        used = {p.get("color", i) % len(COLOURS) for i, p in enumerate(self.pins)}  # (a colour not in use, as eqlist.js)
+        used = {p.get("color", i) % len(COLOURS) for i, p in enumerate(self.pins)}  # (a colour not in use)
         colour = next((i for i in range(len(COLOURS)) if i not in used), len(self.pins))
         self.pins.append({"key": uuid.uuid4().hex[:8], "name": name[:80], "filters": filters, "note": note, "shown": True,
                           "color": colour, **({"engine": "graphic"} if engine == "graphic" else {})})
@@ -817,7 +816,6 @@ class Listen(QGroupBox):
             bubble.tell(None, "No EQ to add. Calculate an EQ or create a manual EQ first.", near=self)
             return
         st = self.page.stats()
-        from ui.eq_page import MODE_SHORT
         self.add(f"#{run.get('n', 1)}: {MODE_SHORT.get(run['mode'], 'EQ')}, "
                  f"{count_words(st['n'], r.get('engine'))}{' (edited)' if self.page.edited() else ''}",
                  [dict(f) for f in self.page.enabled_filters()],
@@ -853,8 +851,7 @@ class Listen(QGroupBox):
         if r.get("error"):
             QMessageBox.warning(self, "EQs to compare", r["error"])
             return
-        if not r.get("filters"):  # (a bubble at the button, as its other refusals: UI-RULES 25; the control audit,
-            # 2026-11-27, 4-3: it was a box that waited for OK)
+        if not r.get("filters"):  # (a bubble at the button, as its other refusals: UI-RULES 25)
             bubble.tell(at, f"Unsupported items: {' · '.join(left)}" if left else "No filters found in this text",
                         near=self)
             return
@@ -868,7 +865,7 @@ class Listen(QGroupBox):
         (edit it to rename it), its filters and where it's from, Graph, ✕."""
         # (a row's control with the focus is made again below: Graph or ✕ after a key or a click on it, or a name box
         # that is this window's focus control while History's window adds an EQ. Hidden with the focus, it gave the
-        # focus to the next control of the page: The selected EQ, where the next Space added an EQ, 2026-11-16. The
+        # focus to the next control of the page: The selected EQ, where the next Space added an EQ. The
         # focus goes off the old rows first, then to the same control of the row now in that place, else of the last
         # row, else to The selected EQ under the empty list: UI-RULES 30. A new name and a new result do not make
         # the rows again: _rename, refresh)
@@ -876,7 +873,7 @@ class Listen(QGroupBox):
         place = f.property("pin_place") if f is not None and self.pins_box.isAncestorOf(f) else None
         # (a name box with the focus: its text, its caret and the other end of its selection, read now, as a box
         # that loses the focus clears its selection. The new box of that row gets them below when it has the same
-        # text: it had its caret at the end of the name, and the next letter typed went there, 2026-11-22)
+        # text: it had its caret at the end of the name, and the next letter typed went there)
         caret = None
         if place and isinstance(f, QLineEdit):
             at = f.cursorPosition()
@@ -918,8 +915,8 @@ class Listen(QGroupBox):
             graph.toggled.connect(lambda on, p=p: (p.__setitem__("shown", on), self.save_pins()))
             grid.addWidget(graph, i, 3)
             x = QPushButton("✕")
-            # (no fill until pointed at, as every ✕; no tooltip: the symbol is the usual one, the text survey,
-            # 2026-11-24. A screen reader reads its name, _name_pins)
+            # (no fill until pointed at, as every ✕; no tooltip: the symbol is the usual one.
+            # A screen reader reads its name, _name_pins)
             theme.mark(x, quiet=True)
             x.clicked.connect(lambda _=False, p=p: self._remove(p))
             grid.addWidget(x, i, 4)
@@ -930,7 +927,7 @@ class Listen(QGroupBox):
         self._rows_of = (bool(self.pins_for), list(self.pins))
         self._name_pins()
         # (the new rows in their place in the Tab sequence, after the row of how you compare above them and before
-        # the buttons that add an EQ: Qt put them after those buttons, 2026-11-16)
+        # the buttons that add an EQ: Qt put them after those buttons)
         tab_order(self.compare_row, table)
         if place:
             kind, _, row = place.partition(":")
@@ -942,7 +939,7 @@ class Listen(QGroupBox):
                 # the name is recorded with no space at its two ends, one space for each group of spaces and 80
                 # characters at most: the box stays as it is made, the caret at the end of the name and nothing
                 # selected. Positions counted again in Python's letters put the caret between the two halves of an
-                # emoji, 2 positions for Qt, and the next letter typed took the emoji out of the name, 2026-11-22)
+                # emoji, 2 positions for Qt, and the next letter typed took the emoji out of the name)
                 at, other = caret[1:]
                 w.setSelection(other, at - other)
 
@@ -971,19 +968,19 @@ class Listen(QGroupBox):
         the card and the graph.
         A mouse press on another control takes the focus from the name box, and the box tells its new name before
         that control gets the press. The rows and the versions' buttons were made again then: the press and its
-        release went to a removed control, and Graph or ✕ of a row did nothing (2026-11-17). So while a mouse button
+        release went to a removed control, and Graph or ✕ of a row did nothing. So while a mouse button
         is down, the name is only recorded, in the list's own EQs (the rows' controls work on them), and put into
         the lists that open at a press. The card shows it when the button is up (_show_new_names): after the
         control did what the click asked, and no control moved under the pointer before that. The rows are not made
         again then either: a click or a drag in the name box of another row put its caret at the end of the name
-        with nothing selected, as the new box of that row had the focus (2026-11-17).
+        with nothing selected, as the new box of that row had the focus.
         With no mouse button down (Enter, Tab, another program's window), the card shows the name at once, and the
         rows stay too. They were made again: after Enter the name box was a new control, where Ctrl+Z did not take
         the typed letters out again and a name wider than the box moved under the caret; a space typed before
-        going to another program was gone from the box (2026-11-22).
+        going to another program was gone from the box.
         After Enter, or when the focus went to another control, the box shows the recorded name. It kept text that
         the name did not have: a space at one end, the letters after 80 characters, or no text at all, which is no
-        name (2026-11-22). While another program has the keyboard, the box is still the focus control of this
+        name. While another program has the keyboard, the box is still the focus control of this
         window and keeps its text: the person may be getting a name there."""
         text = box.text().strip()[:80]
         if text and text != p["name"]:
@@ -1028,7 +1025,7 @@ class Listen(QGroupBox):
             self.page.status(f"Removed “{p['name']}” from EQs to compare", undo=lambda: self._put_back(device, p))
 
     def _put_back(self, device, p):
-        """Undo of ✕ (eqlist.js undoRemove): back in the list it came from, also after another IEM was chosen."""
+        """Undo of ✕: back in the list it came from, also after another IEM was chosen."""
         if device == self.pins_for:
             # (say given: add says only a refusal, so the Undo has one message for both cases, the "Restored" one below)
             if self.add(p["name"], p["filters"], p.get("note", ""), say=self.page.status, engine=p.get("engine")):

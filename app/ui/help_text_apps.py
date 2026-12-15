@@ -1,9 +1,9 @@
 """Help's entry “Load the EQ in your EQ app”: the steps to put a made EQ into each app or device of the Your EQ app
-list (the user, 2026-11-24: the steps left the ⓘ after Your EQ app with the text survey, and belong in Help).
+list (the user: the steps belong in Help, not in the ⓘ after Your EQ app).
 
 LOAD_EQ is the only place that has the steps: [(platform, [(key of eq\\eq_apps.py APPS, the app's name, its
-steps)])]. The names of buttons and menus of the other app in the steps are facts (from eq_apps.py's "how" texts of
-before 2026-11-23, each app's "source" there): do not reword them. An app is in the list of its first platform in
+steps)])]. The names of buttons and menus of the other app in the steps are facts (from each app's "source" in
+eq_apps.py): do not reword them. An app is in the list of its first platform in
 eq_apps.py. The name is a copy of APPS[key]["name"]: this file cannot import the EQ part (nothing of it loads while
 the app is only in the tray, and the Help texts load then), so tests\\eq_screen\\test_help_tags.py compares the
 keys, the names and the platforms with eq_apps.py. An app added there gets its steps here.

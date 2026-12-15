@@ -1,10 +1,10 @@
-"""Select features… (Settings › Features): Features' own list at its top (Simple, Advanced, Custom: the user,
-2026-12-02, to change the selection or see what each shows without leaving the window), a tick box for each feature
+"""Select features… (Settings › Features): Features' own list at its top (Simple, Advanced, Custom: the user's
+choice, to change the selection or see what each shows without leaving the window), a tick box for each feature
 (ui\\features.py's FEATURES) in the parts of the app, and in its last row "Hidden features use their default values"
 (ui\\features.py's "defaults"), then Close. With Custom, a tick shows or hides its feature at once. With Simple or
-Advanced the window shows what that selection does, and no box can be used (the user, 2026-12-02: a tick there
+Advanced the window shows what that selection does, and no box can be used (the user: a tick there
 made the selection Custom, which was not clear): the line after the list says to select Custom. The last row's
-box can be used with Simple and with Custom (the user, 2026-12-03: one tick for the two; some want Simple with
+box can be used with Simple and with Custom (the user: one tick for the two; some want Simple with
 their own values kept). With Advanced it is gray: Advanced hides no feature."""
 from PySide6.QtWidgets import QCheckBox, QDialog, QGroupBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 

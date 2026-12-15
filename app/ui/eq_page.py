@@ -49,9 +49,6 @@ from ui.eq_page_parts import FORMAT_NAMES, Notices, label
 from ui.eq_page_result import EqResult
 from ui.window_parts import not_opened
 
-# (not used here: listen.py imports MODE_SHORT from here, tests\eq_screen\test_run_and_result.py file_base_name)
-from ui.eq_page_parts import MODE_SHORT, file_base_name  # noqa: F401
-
 _FROZEN = set()
 
 
@@ -189,7 +186,7 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
             # new ones every few days. Offline nothing is fetched: net.check in databases. Here, while the window
             # shows "Opening Make an EQ…", and waited for (up to a second) before the page is made: loading their
             # 55,000 entries holds Python's lock most of its ~0.3 s, and the window's drawing of the page or the graph
-            # took ~0.35 s instead of ~0.03 s meanwhile, 2026-10-24. The curves need them too: a target's rig. After
+            # took ~0.35 s instead of ~0.03 s meanwhile. The curves need them too: a target's rig. After
             # the state: by then the window has drawn "Opening Make an EQ…")
             if "settings" in state:
                 import copy
@@ -333,11 +330,10 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         if not a:
             return ""
         import html
-        # (the text survey, 2026-11-23: the app's one line of limits, eq_apps "note", with no steps to load the
-        # EQ. For an app with "approx" the sentence about band shapes follows, in the user's words of area 2 of
-        # the survey. The line and that sentence have no period of their own: each gets one only when more words
-        # follow it. No words about a layout of your own: Your EQ app is the one control of the layout since
-        # 2026-12-05, eq.settings.app_sets_layout)
+        # (the app's one line of limits, eq_apps "note", with no steps to load the EQ. For an app with "approx"
+        # the sentence about band shapes follows, in the user's words. The line and that sentence have no period of
+        # their own: each gets one only when more words follow it. No words about a layout of your own: Your EQ
+        # app is the one control of the layout, eq.settings.app_sets_layout)
         shapes = ("Band shapes for this app aren't published, so the actual EQ may differ slightly from the "
                   "preview") if a.get("approx") else ""
         text = html.escape(f"{a.get('note') or a.get('summary')}" + (f". {shapes}" if shapes else "")).strip()
@@ -357,7 +353,7 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
         return next((a for a in self.meta.get("eq_apps", []) if a["key"] == key), None)
 
     def choose_app(self, key):
-        """Your EQ app: its limits and its file (AutoEQ Local's settings.js applyEqApp): its layout, a graphic EQ's
+        """Your EQ app: its limits and its file : its layout, a graphic EQ's
         slider range and steps, and Save writing exactly its file."""
         S, a = self.S, self.eq_app(key)
         before = self.eq_app()
@@ -382,7 +378,7 @@ class EqPage(EqCards, EqGraph, EqHandles, EqFiles, EqResult, EqHistory, EqLive, 
             self.status(f"Unticked {words} in Settings › Saved files")
 
     def apply_bands(self, a):
-        """A graphic EQ app's sliders: its range and steps, or the defaults when it states none (settings.js)."""
+        """A graphic EQ app's sliders: its range and steps, or the defaults when it states none."""
         self.S["best_fit"]["bands"].update(self.bands_of(a))
 
     def bands_of(self, a):

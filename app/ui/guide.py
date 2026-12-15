@@ -1,4 +1,4 @@
-"""The Guides (AutoEQ Local's guide.js STEPS and the tracer's TOUR, told for AutoEQ Studio's window; ui/tour.py shows
+"""The Guides (AutoEQ Local's Guide and the tracer's tour, told for AutoEQ Studio's window; ui/tour.py shows
 them): eq_steps(page) for Make an EQ, trace_steps(tracer) for Trace a graph image.
 
 Make an EQ's Guide walks through a whole EQ job, as AutoEQ Local's did: choose, check the automatic settings, run,

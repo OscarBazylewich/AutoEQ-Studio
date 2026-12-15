@@ -15,8 +15,8 @@ Offline (Settings' tick box): the app never connects to the internet (net.py). H
 (F1 anywhere: F1Anywhere). Guide: ui\\guide.py, shown by ui\\tour.py; the tracer has its own. Messages: ui\\bubble.py.
 Closing the window leaves the app in the tray; Exit AutoEQ Studio is in the tray icon's menu (ui\\app.py).
 What only this window has is styled in ui\\theme_sheet.py's window_screens(), by the objectNames and properties set
-here. On Windows 11 22H2 or later the background is Mica (ui\\winsys.mica; the user's choice from real pictures,
-2026-10-23): property mica=true tells the stylesheet to leave it clear; never in a contrast theme.
+here. On Windows 11 22H2 or later the background is Mica (ui\\winsys.mica; the user's choice from real pictures):
+property mica=true tells the stylesheet to leave it clear; never in a contrast theme.
 """
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QCursor, QDesktopServices, QGuiApplication, QKeySequence, QShortcut
@@ -27,10 +27,9 @@ import net
 import paths
 from switcher.core import shown
 from ui import features, icons, preload, theme, titlebar, winsys
-from ui.devices_screen import DevicesScreen, check_line  # noqa: F401 - (check_line: still taken from here)
+from ui.devices_screen import DevicesScreen
 from ui.profiles_screen import ProfilesScreen
 from ui.settings_screen import SettingsScreen
-from ui.setup_dialog import SetUpDialog  # noqa: F401 - (still taken from here, as before the screens had files)
 from ui.window_parts import ScreenArea, fit_to_screen, glyph_label, is_not_opened, not_opened, warning_card
 
 
@@ -40,12 +39,12 @@ PAGES = [("eq", "Make an EQ"), ("devices", "Devices"), ("profiles", "Profiles"),
 class F1Anywhere(QObject):
     """F1 in each window of the app, also one that blocks the others (Find…, Which measurement, Sources, History, the
     wait for a picture): the main window's help_here. The main window's F1 is an application shortcut, which Qt does
-    not give while a window blocks it (F1 did nothing in Find…: the review, 2026-11-11). So a window that blocks the
+    not give while a window blocks it (F1 did nothing in Find…). So a window that blocks the
     others gets a shortcut F1 of its own when it becomes the window with the focus (focusWindowChanged): Python runs
-    only then, not on each event (an application event filter made each paint, timer and mouse event slower,
-    2026-11-12). focusWindowChanged alone is enough (measured 2026-11-12: a window that blocks and has no control
-    that takes the focus, a second one over the first, the first again after the second closes); focusChanged, also
-    connected until then, added nothing but calls on each move of the focus in a window that has its F1. A control
+    only then, not on each event (an application event filter made each paint, timer and mouse event slower).
+    focusWindowChanged alone is enough (measured: a window that blocks and has no control that takes the focus, a
+    second one over the first, the first again after the second closes); focusChanged added nothing but calls on
+    each move of the focus in a window that has its F1. A control
     that takes F1 itself (the hotkey box of Settings) still gets it, and every other key goes on to its control.
     Two of these shortcuts that Qt gives at the same time (a menu or a drop-down's list is open: Qt then gives each
     one; Help open again as a window of its own; a window that blocks only a window of its own) are one F1:
@@ -161,8 +160,8 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
         self.stack.setMinimumHeight(360)
         lay.addWidget(self.stack, 1)
         self.setCentralWidget(central)
-        # the messages: in a bubble near the control that you used, with Undo in it when it can be undone (the UI
-        # audit, 2026-11-08: the line at the bottom was far from the button, and kept an empty band there)
+        # the messages: in a bubble near the control that you used, with Undo in it when it can be undone (the
+        # line at the bottom was far from the button, and kept an empty band there)
         from ui.bubble import Messages
         self.message = Messages(self)
         self.status_text = self.message.text
@@ -376,7 +375,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
     def _make_eq_ahead(self, hurry=False):
         """Make an EQ made ahead (its code, then its page, hidden behind the screen shown) at a quiet moment: once
         there has been no key or mouse input for QUIET_MS (tried every 200 ms; the work holds the window now and
-        then, and a click while it ran was answered ~0.4 s late, 2026-10-24), the symbols' font looked up first
+        then, and a click while it ran was answered ~0.4 s late), the symbols' font looked up first
         (theme.warm_symbols: ~0.2 s, once per run, on the window's thread: a thread of its own was no better). At once
         when hurried: its tab pointed at, or reached with Tab (about to be clicked)."""
         if not (self.isVisible() and self.eq_page is None and self._ahead_wanted()):
@@ -605,8 +604,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
                 "folder"
         elif not apo.includes_studio() and not (hasattr(self, "stack") and self.page() == "settings"):
             # (not on Settings: its Equalizer APO card says "Not connected to Equalizer APO", with the same button in
-            # the accent; the control audit, 2026-11-27, 1-2. "Cannot write" above stays there: the card has no word
-            # of it)
+            # the accent. "Cannot write" above stays there: the card has no word of it)
             text, btn, self._banner_do = "Equalizer APO isn't loading AutoEQ Studio. Check config.txt.", \
                 "Add AutoEQ Studio to APO…", "setup"
         else:

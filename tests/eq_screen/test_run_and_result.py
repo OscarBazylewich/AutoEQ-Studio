@@ -11,7 +11,7 @@ import pytest
 from PySide6.QtWidgets import QLineEdit
 
 from helpers import eqpage
-from ui.eq_page import file_base_name
+from ui.eq_page_parts import file_base_name
 
 
 @pytest.fixture(scope="module")

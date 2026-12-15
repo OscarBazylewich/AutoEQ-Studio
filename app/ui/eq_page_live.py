@@ -1,10 +1,9 @@
-"""Make an EQ's graph while you edit the filters (a part of EqPage, ui/eq_page.py; the user's ask, 2026-10-27: changing
+"""Make an EQ's graph while you edit the filters (a part of EqPage, ui/eq_page.py; the user's ask: changing
 a slider or a table's value far below the graph, its result couldn't be seen): a copy of the graph (the target, your
 IEM, with the EQ) floating over the page while the graph itself is out of sight, out of the way of what you're
-changing: at the top of what the page shows, or at its bottom when the control in use is up there. (Until
-2026-12-04 it went beside the filters' table when it fitted there: the table went, the sliders fill that part.)
+changing: at the top of what the page shows, or at its bottom when the control in use is up there.
 
-It shows as soon as the filters are in sight and the graph is not (the user's ask, 2026-11-30: it waited for an edit
+It shows as soon as the filters are in sight and the graph is not (the user's ask: it waited for an edit
 of the filters), and follows each edit (the page's draw, and a handle held on the EQ graph: follow); it goes when the
 graph comes back into sight, when the filters scroll out of it, or with its ✕. While a job runs it makes way for Cancel: hidden while its place is over Cancel, back at the
 job's end. The tick box "Show the graph while you edit" (in the filters' tools row) turns it off and on,
@@ -12,11 +11,11 @@ kept for the next start (the switcher's "live_graph"); its ✕ turns it off too,
 log frequency axis) on a card with Windows 11's flyout border.
 
 It also shows while Adjust…'s window is open and the graph is out of sight or under that window, clear of the window
-when it can be (the user, 2026-12-02: the window had a graph of its own; with no EQ yet the copy has the target and
+when it can be (the user: the window had a graph of its own; with no EQ yet the copy has the target and
 the measurement only). A click on a curve's name hides or shows that curve, here and on the graph (the same names,
 the same choice: the page's toggle_curve).
 
-You can move it (drag it by its head) and give it a size (drag an edge or a corner): the user's ask, 2026-12-02. That
+You can move it (drag it by its head) and give it a size (drag an edge or a corner): the user's ask. That
 place and size are kept (the switcher's "live_graph_place": x, y, width, height in the page's view) and used from
 then on, kept inside the view; a double-click on its head gives it back to the app."""
 import numpy as np
@@ -66,7 +65,7 @@ class LiveGraph(QFrame):
         x.setAccessibleName("Hide the graph while you edit")
         x.clicked.connect(on_close)
         head.addWidget(x)
-        # (its curves' names in their colours, as the page's graph has them: the UI audit, 2026-11-08)
+        # (its curves' names in their colours, as the page's graph has them)
         self.names = CurveNames()
         if on_curve is not None:
             self.names.clicked.connect(on_curve)
@@ -351,7 +350,7 @@ class EqLive:
                      or [p for p in places if held is not None and not p.intersects(held)])
             pick = clear[0] if clear else min(places, key=lambda p: (p.intersected(editor).height(), places.index(p)))
         # (never over Cancel while a job runs: in a window 841 px wide the top place covered all 90 px of Cancel, and
-        # no click could stop the job: measured, 2026-11-16. run() and _poll_job place it again)
+        # no click could stop the job: measured. run() and _poll_job place it again)
         if self.cancel_btn.isVisible() and pick.intersects(rect_of(self.cancel_btn)):
             lg.hide()
             return

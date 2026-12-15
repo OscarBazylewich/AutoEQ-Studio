@@ -303,7 +303,7 @@ def test_add_to_apo_gives_the_focus_to_remove(set_up_window, check, monkeypatch)
     from PySide6.QtWidgets import QApplication, QMessageBox
     from helpers import qt
     from ui import winsys
-    from ui.window import SetUpDialog
+    from ui.setup_dialog import SetUpDialog
     w = set_up_window
     win = w.win
     if win.btn_unset.isVisible():  # (this test alone: APO not set up first)

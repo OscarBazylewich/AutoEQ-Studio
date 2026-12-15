@@ -1,12 +1,12 @@
-"""History: your past EQs, kept between sessions (eq.service /api/history, eq/history.py; AutoEQ Local's history.js,
+"""History: your past EQs, kept between sessions (eq.service /api/history, eq/history.py; AutoEQ Local's History,
 natively). An EQ goes in when it's saved or copied, or after every run if History keeps says so.
 
 The window lists them by day, newest first (a search over IEM, target and method; "This measurement only"), under
 History keeps (which EQs it keeps: the setting itself, in a form's cell). Each row, its
 buttons as every list's (.claude\\notes\\UI-RULES.md 18): Show (the EQ back on the graph and in the result card, with
 its files and curve settings when they're still in the app), then ⋯ (quiet, a menu: Copy, its filters as Equalizer
-APO text; Keep to compare, into Listen's EQs to compare; Remove from History, with Undo in the window's line; the
-UI audit, 2026-11-08). Clear history… removes them all, asked first (saved files stay). The footer is every
+APO text; Keep to compare, into Listen's EQs to compare; Remove from History, with Undo in the window's line).
+Clear history… removes them all, asked first (saved files stay). The footer is every
 window's (window_parts.Footer): Clear history… at the left, the window's own message line, Close.
 Show and ⋯ show Windows 11's symbols; only the first row's Show (the newest of those listed) is in the accent, as
 Windows 11 keeps the accent for one main action (every row's was: a column of them), and Enter presses it.
@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (QMenu, QBoxLayout, QCheckBox, QDialog, QFrame, QH
 from ui import bubble, help_window, icons, placed, theme
 from ui.eq_page_parts import count_words
 from ui.theme_sheet import CARD
-from ui.window_parts import EmptyText, Footer, enter_presses, fit_to_screen
+from ui.window_parts import EmptyText, Footer, enter_presses, esc, fit_to_screen
 
 FIRST_ROWS, ROWS_AT_ONCE = 40, 15  # (rows made at once, then a batch at a time: as Find…)
 WORDS_ROOM = 240  # (the least a row's words get beside its buttons: with less, the buttons go on a line under them)
@@ -90,7 +90,7 @@ class HistoryWindow(QDialog):
         help_window.tag(self.only, "#hist-this")
         self.only.setChecked(this_iem and bool(page.curves))
         self.only.toggled.connect(lambda: self.render())
-        # (the search box goes into the window after the tick box, as before 2026-11-15: the window's first focus
+        # (the search box goes into the window after the tick box, as before: the window's first focus
         # and Tab's order stay as they were)
         top.addWidget(self.q, 1)
         top.addWidget(self.only)
@@ -183,7 +183,7 @@ class HistoryWindow(QDialog):
         theme.mark(row, card=True)
         # (its words, then its buttons beside them, or under them in a narrow window: _fit_row. The card's padding
         # leaves 4 px for this layout's margin, so its words start where a card's do: Qt's own 9 px put them 5 px
-        # further in, 2026-10-23)
+        # further in)
         h = QBoxLayout(QBoxLayout.LeftToRight, row)
         h.setContentsMargins(4, 4, 4, 4)
         text = placed(h, QVBoxLayout(), 1)
@@ -211,8 +211,8 @@ class HistoryWindow(QDialog):
         icons.put(show, "view")  # (after the accent: its symbol is drawn in the accent's text colour then)
         show.setToolTip("Load this EQ, with its target and measurement if found")
         show.clicked.connect(lambda: (self.page.show_history_entry(e), self.accept()))
-        # (Show, then ⋯ with the other commands: Copy, Keep to compare, Remove from History; the UI audit,
-        # 2026-11-08: the 3 buttons with words took half of the row, and an EQ used 5 lines)
+        # (Show, then ⋯ with the other commands: Copy, Keep to compare, Remove from History:
+        # the 3 buttons with words took half of the row, and an EQ used 5 lines)
         more = QPushButton()
         icons.put(more, "more")
         theme.mark(more, quiet=True, nochevron=True)  # (no chevron: its symbol says it is a menu)
@@ -242,7 +242,7 @@ class HistoryWindow(QDialog):
     def _fit_row(row, width):
         """A row's buttons beside its words, or on a line under them when the words would get less than WORDS_ROOM
         beside them (History at its smallest, 520 px, and in the Guide's frame squeezed the words into a column about
-        100 px wide, up to 9 lines tall, 2026-10-23). Back beside them only with 16 px to spare: a scroll bar coming or
+        100 px wide, up to 9 lines tall). Back beside them only with 16 px to spare: a scroll bar coming or
         going (rows with their buttons under the words can be shorter) never flips them to and fro."""
         h, btns = row.layout(), row.btns
         under = h.direction() == QBoxLayout.TopToBottom
@@ -256,7 +256,7 @@ class HistoryWindow(QDialog):
     @staticmethod
     def _head_text(e):
         """A row's first line: the IEM in bold, then the target in the theme's quieter colour (as it is now)."""
-        return (f"<b>{_esc(e.get('device'))}</b> <span style='color:{theme.tokens()['muted']}'>→ {_esc(e.get('target'))}"
+        return (f"<b>{esc(e.get('device'))}</b> <span style='color:{theme.tokens()['muted']}'>→ {esc(e.get('target'))}"
                 "</span>" + ("  · saved/copied" if e.get("saved") else "")
                 + ("  · edited" if str(e.get("label", "")).endswith("(edited)") else ""))
 
@@ -292,7 +292,7 @@ class HistoryWindow(QDialog):
         if r.get("error"):
             QMessageBox.warning(self, "Remove from History", r["error"])
             return
-        mores = self._mores()  # (the row's ⋯ with the focus goes with its row: then no control had it, 2026-11-13)
+        mores = self._mores()  # (the row's ⋯ with the focus goes with its row: then no control had it)
         at = next((i for i, b in enumerate(mores) if b is self.focusWidget()), None)
         self._show_entries(r.get("entries", []), keep=True)
         if at is not None:
@@ -325,8 +325,8 @@ class HistoryWindow(QDialog):
 
     def clear_all(self):
         n = len(self.page.history)
-        if not n:  # (nothing said: the button is off then, and the empty list says "No EQs yet"; the text survey,
-            return  # 2026-11-24, took out "The history is empty.")
+        if not n:  # (nothing said: the button is off then, and the empty list says "No EQs yet")
+            return
         if QMessageBox.question(self, "Clear history",  # (its words the button's: clear, delete, never "remove")
                                 f"Delete {'the EQ' if n == 1 else f'all {n} EQs'} from History? Saved files remain in your "
                                 "Saved EQs folder.", QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
@@ -335,9 +335,4 @@ class HistoryWindow(QDialog):
         if r.get("error"):  # (history.json couldn't be written: nothing is said cleared)
             QMessageBox.warning(self, "Clear history", r["error"])
             return
-        self._show_entries(r.get("entries", []))  # (no message after it: the emptied list shows the result; the text
-        # survey, 2026-11-24, took out "You cleared the history.")
-
-
-def _esc(s):
-    return str(s or "").replace("&", "&amp;").replace("<", "&lt;")
+        self._show_entries(r.get("entries", []))  # (no message after it: the emptied list shows the result)

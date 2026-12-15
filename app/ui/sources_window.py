@@ -1,4 +1,4 @@
-"""Sources (AutoEQ Local's Settings › Sources, natively; sources.js): where Find… looks.
+"""Sources (AutoEQ Local's Settings › Sources, natively): where Find… looks.
 - This PC: the folders searched for curve files, a list with "Add a folder…" (Windows' folder dialog) and a ✕ on each
   row (Undo in the window's line); empty, it says that Downloads, Documents, Desktop and Music are searched; and
   "Search again" (the same folders searched again for new files)
@@ -12,8 +12,8 @@ window's (window_parts.Footer): Update the lists (online only) and Open the down
 message line, Close; a list with nothing to show says so.
 The look: Windows 11's; the folders' and the databases' lists are styled as the lists by theme_sheet's find_windows
 (sourcesTree). Its size kept within the screen's free
-room (window_parts.fit_to_screen). A tab for each part (This PC, Online databases, Add a database: the UI audit,
-2026-11-08), so each list has the full height of the window; its footer stays in sight.
+room (window_parts.fit_to_screen). A tab for each part (This PC, Online databases, Add a database),
+so each list has the full height of the window; its footer stays in sight.
 """
 import os
 
@@ -49,8 +49,8 @@ class Sources(QDialog):
         self.st, self.dir = {"sites": []}, None
         outer = QVBoxLayout(self)
         outer.setContentsMargins(CARD, CARD, CARD, CARD)  # (Windows 11's roomier edges, as every window's)
-        # (a tab for each part, as Find…'s sources: each list gets the full height of the window; the UI audit,
-        # 2026-11-08: the online databases showed approximately 5 rows)
+        # (a tab for each part, as Find…'s sources: each list gets the full height of the window;
+        # in one page the online databases showed approximately 5 rows)
         tabs = placed(outer, QHBoxLayout())
         tabs.setSpacing(20)
         self.pages = QStackedWidget()
@@ -74,7 +74,7 @@ class Sources(QDialog):
             return lay
         v = page_of()
         v.addWidget(QLabel("Folders to search (including subfolders)"))
-        # (a list with Windows' folder dialog, a ✕ on each row: the control audit, 2026-11-27, 4-6; a box of typed
+        # (a list with Windows' folder dialog, a ✕ on each row; a box of typed
         # paths, one on each line, took a wrong path with no word)
         self.folders = QTreeWidget()
         self.folders.setObjectName("sourcesTree")  # (as the databases' list: theme_sheet's find_windows)
@@ -142,7 +142,7 @@ class Sources(QDialog):
         v.addWidget(self.tree, 1)
         v = page_of()
         # (the gray line above the list: only offline, when squig.link's list did not load, and with its count; while
-        # the list loads it is hidden, as the list's own line tells it: the text survey, 2026-11-24)
+        # the list loads it is hidden, as the list's own line tells it)
         self.dir_note = _muted()
         v.addWidget(self.dir_note)
         self.dir_q = QLineEdit()
@@ -560,7 +560,7 @@ class Sources(QDialog):
             return False
         self.page.S["databases"]["extra"].append(u)
         self.changed()
-        # (offline, the app loads no list: only "Database added". The survey's option for this message had the two)
+        # (offline, the app loads no list: only "Database added")
         self.footer.say("Database added" if net.offline() else "Database added. Loading list…")
         self.render()
         self.render_squiglink_list()

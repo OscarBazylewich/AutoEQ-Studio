@@ -1,4 +1,4 @@
-"""Other measurements of this model ("Which measurement" in the code; AutoEQ Local's compare.js, natively): every
+"""Other measurements of this model ("Which measurement" in the code): every
 measurement of a model from the online databases, this PC and the app, ranked for the current target by
 eq\\compare.py (the rig's match first, then how they agree, the seal, averaging and the data), with the reasons for
 each.
@@ -40,12 +40,11 @@ from ui.eq_page_parts import CurveNames
 from ui.forms import Fold
 from ui.search_combo import SearchCombo
 from ui.theme_sheet import CARD
-from ui.window_parts import Footer, fit_to_screen, warning_card
+from ui.window_parts import Footer, esc, fit_to_screen, warning_card
 
 TICKS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]
 # (a measurement's or an average's box is a card frame, whose padding leaves 4 px for its layout's own margin: with Qt's
-# 9 its words started 5 px further in than a card's, 16 px inside its border as Make an EQ's cards. The recheck,
-# 2026-10-23)
+# 9 its words started 5 px further in than a card's, 16 px inside its border as Make an EQ's cards)
 CARD_MARGINS = (4, 4, 4, 4)
 ENTRY_HREF = "entry:"  # (a link of the links line: the id of its entry after it, _open_site)
 
@@ -78,8 +77,8 @@ def _not_loaded(errors):
         names.append(name + (")" if _sep else ""))
         causes.append(cause)
     one = len(set(causes)) == 1 and causes[0]
-    text = "<br>".join(_esc(n) if one else _esc(e) for n, e in zip(names, errors)) + \
-        (f"<br><br>{_esc(causes[0])}" if one else "")
+    text = "<br>".join(esc(n) if one else esc(e) for n, e in zip(names, errors)) + \
+        (f"<br><br>{esc(causes[0])}" if one else "")
     lab = QLabel(text)
     lab.setTextFormat(Qt.RichText)
     lab.setWordWrap(True)
@@ -97,7 +96,7 @@ class CompareWindow(QDialog):
         self.setWindowTitle("Other measurements of this model")  # (its button's words, UI-RULES 17)
         # (Qt's own minimum counts each wrapped line of text once, and then squeezed the chart's card, cutting off its
         # scale: room here for the note and the legend on two lines each (690: at 660 the legend's second line was
-        # cut, and with the legend above the chart, its scale, 2026-11-27). Both kept within the screen's free room: on
+        # cut, and with the legend above the chart, its scale). Both kept within the screen's free room: on
         # a short screen the chart and the measurements' list give up what its smallest size is lower, each keeping
         # some, so Close stays in the window)
         short = fit_to_screen(self, (940, 860), (700, 690))
@@ -108,8 +107,7 @@ class CompareWindow(QDialog):
         v = QVBoxLayout(self)
         v.setContentsMargins(CARD, CARD, CARD, CARD)  # (Windows 11's roomier edges, as every window's)
         # (the labels in one column, each beside its control, as a form's label column (UI-RULES 26): the rig's list
-        # was at the window's far right, its label far at the left, out of line with the model's box. The code's
-        # review, 2026-11-10)
+        # was at the window's far right, its label far at the left, out of line with the model's box)
         top = placed(v, QGridLayout())
         top.addWidget(QLabel("Model"), 0, 0)
         self.q = QLineEdit()
@@ -125,7 +123,7 @@ class CompareWindow(QDialog):
         top.addWidget(self.go, 0, 2)
         # (the target's rig on a line of its own: beside the model, a long target name left the model's box a few
         # letters wide at 10.5 pt. Its label in the usual colour, the target's name in gray under it, as a row of
-        # Windows 11's Settings: the UI audit, 2026-11-08; its label was gray words, "Target … is made for")
+        # Windows 11's Settings; its label was gray words, "Target … is made for")
         top.addWidget(QLabel("Rig of your target"), 1, 0)
         self.rig = SearchCombo()
         self.rig.setAccessibleName("Rig of your target")
@@ -160,8 +158,7 @@ class CompareWindow(QDialog):
         cc = QVBoxLayout(chart_card)
         cc.setContentsMargins(6, 6, 6, 4)
         # (the lines' names in a line above the chart, each after a short line in its colour and style, as the other
-        # graphs of the app (UI-RULES 32; under it until 2026-11-27): the UI audit, 2026-11-08; 2 lines of words told
-        # them)
+        # graphs of the app (UI-RULES 32); 2 lines of words told them)
         self.names = CurveNames()
         cc.addWidget(self.names)
         cc.addWidget(self.chart)
@@ -270,7 +267,7 @@ class CompareWindow(QDialog):
 
     def _open_site(self, url):
         # ("entry:<id>": an entry of the links line. Its link is not its key: the entries of a database whose link is
-        # the page of the database all have the same link, and each one opened the last of them, 2026-11-13)
+        # the page of the database all have the same link, and each one opened the last of them)
         entry_id = url[len(ENTRY_HREF):] if url.startswith(ENTRY_HREF) else None
         if entry_id:  # (an entry that the app cannot download: the browser, then a wait for a picture of its graph)
             self.page.trace_from_website(entry_id, over=self, say=self.footer.say)
@@ -309,7 +306,7 @@ class CompareWindow(QDialog):
             none.setWordWrap(True)
             theme.mark(none, role="muted")
             lay.addWidget(none)
-        if d.get("errors"):  # (a fold, as How they're ranked: the UI audit, 2026-11-08)
+        if d.get("errors"):  # (a fold, as How they're ranked)
             lay.addWidget(_not_loaded(d["errors"]))
         self.links_line = None
         if d.get("links"):
@@ -325,11 +322,11 @@ class CompareWindow(QDialog):
     def _links_text(self):
         """The links line's words, its links in the theme's link colour of this moment. A label's rich text keeps the
         colour that its links had when it was set: made in light and then changed to dark, they were dark blue on the
-        dark background (the review, 2026-11-11). Thus each theme change sets the words again (recolour)."""
+        dark background. Thus each theme change sets the words again (recolour)."""
         colour = theme.tokens()["accent_text"]
-        links = " · ".join(f"<a href='{_esc(ENTRY_HREF + l['id'] if l.get('id') else l['link'])}' "
-                           f"style='color: {colour}'>{_esc(l['name'])}</a> ({_esc(l['site'])}"
-                           f"{', ' + _esc(l['rig']) if l.get('rig') else ''})" for l in self.data["links"])
+        links = " · ".join(f"<a href='{esc(ENTRY_HREF + l['id'] if l.get('id') else l['link'])}' "
+                           f"style='color: {colour}'>{esc(l['name'])}</a> ({esc(l['site'])}"
+                           f"{', ' + esc(l['rig']) if l.get('rig') else ''})" for l in self.data["links"])
         # (its website: the entry itself, or only the page of its database, eq.databases.entry_link)
         return "No direct download (click to open and trace a screenshot): " + links
 
@@ -396,7 +393,7 @@ class CompareWindow(QDialog):
         bar.setValue(max(3, int(round(c["score"]))))
         bar.setTextVisible(False)
         bar.setFixedWidth(110)
-        # (no tooltip: the line under the bar gives the value and the maximum, "57 / 100". The text survey, 2026-11-24)
+        # (no tooltip: the line under the bar gives the value and the maximum, "57 / 100")
         side.addWidget(bar)
         score = QLabel(f"<b>{round(c['score'])}</b> / 100")
         score.setTextFormat(Qt.RichText)
@@ -428,8 +425,7 @@ class CompareWindow(QDialog):
                         copy_of[c["hash"]] = p
                         break
             # (copies of one measurement only, e.g. the same files in two folders of this PC: nothing to average. Their
-            # box offered only "Tick at least 2", the copy left out, once your own files' rigs were known: the recheck,
-            # 2026-10-23)
+            # box offered only "Tick at least 2", the copy left out, once your own files' rigs were known)
             if len(lst) - len(copy_of) < 2:
                 continue
             if rig not in self.picked:
@@ -445,7 +441,7 @@ class CompareWindow(QDialog):
             title.setObjectName("whichName")  # (semibold)
             title.setTextFormat(Qt.PlainText)
             title.setWordWrap(True)
-            # (no gray line under the title any more, why an average of one rig is better: the text survey, 2026-11-24)
+            # (no gray line under the title saying why an average of one rig is better)
             words = placed(head, QVBoxLayout(), 1)
             words.addWidget(title)
             btn = QPushButton()  # (under the ticks it depends on, at the right as a measurement's Use: added below)
@@ -463,7 +459,7 @@ class CompareWindow(QDialog):
                 far = [c["source"] for c in lst if c.get("dev") is not None and c["dev"] >= 2]
                 via = lambda c: c["source"] + (" through AutoEq" if str(c.get("site", "")).startswith("AutoEq") else "")
                 dup = [f"{via(c)} (same as {via(copy_of[c['hash']])})" for c in lst if c["hash"] in copy_of]
-                # (each note on a line of its own: the texts of the survey (2026-11-24) end with no period, so a
+                # (each note on a line of its own: the texts end with no period, so a
                 # space between them would run them into one sentence)
                 note.setText("\n".join(
                     ["Measurement names differ: verify they're the same model before averaging"] * (len(names) > 1)
@@ -558,7 +554,7 @@ class CompareWindow(QDialog):
     def _off_for_job(self, btn):
         """btn off while its job runs. With the focus, it gives the focus to Close first (in sight, under the list): Qt
         gave it to the next control in the window's order, the next measurement's Use, and the list scrolled to it (79
-        to 136 px, 2026-11-13). Returns what turns btn on again, with the focus back when it had it (a refusal)."""
+        to 136 px). Returns what turns btn on again, with the focus back when it had it (a refusal)."""
         had = self.footer.close_btn is not None and self.focusWidget() is btn
         if had:
             self.footer.close_btn.setFocus(Qt.OtherFocusReason)
@@ -637,7 +633,3 @@ def _colour(hex_, alpha):
     c = QColor(hex_)
     c.setAlpha(alpha)
     return c
-
-
-def _esc(s):
-    return str(s or "").replace("&", "&amp;").replace("<", "&lt;")

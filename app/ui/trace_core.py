@@ -1,4 +1,4 @@
-"""The tracer's workings, without its window (AutoEQ Local's trace.js, natively; the window is ui/trace_window.py):
+"""The tracer's workings, without its window (AutoEQ Local's tracer, natively; the window is ui/trace_window.py):
 a picture of a frequency-response graph becomes a curve file.
 
 1. The picture's gridlines are found and the frequencies of the vertical ones worked out from the spacing of a log
@@ -70,7 +70,7 @@ def _js_round(v):
 def longest_runs(b):
     """The longest run of True in each row of a 2-D boolean array. (The edges of the runs in each row come in pairs,
     a start and then its end; the longest of each row by reduceat: np.maximum.at took 2 times as long on a large
-    picture, 2026-11-11.)"""
+    picture.)"""
     n, length = b.shape
     p = np.zeros((n, length + 2), np.bool_)
     p[:, 1:-1] = b
@@ -253,10 +253,10 @@ def _num(v):
 
 def sentences(parts):
     """The tracer's messages joined with one space, by the rule of eq_page_result.sentences (not imported from there:
-    that module is a part of Make an EQ, and the tracer must not load it). Many of the text survey's words have no
+    that module is a part of Make an EQ, and the tracer must not load it). Many of the app's texts have no
     period at their end (the owner's words, kept as typed): such a part gets one here when another sentence comes
     after it ("No graph grid found. Copy a new graph image …"); the last part stays as it is. Empty parts (a check
-    whose text the survey removed) are left out."""
+    with no text) are left out."""
     parts = [p for p in parts if p]
     return " ".join(p if i == len(parts) - 1 or p.endswith((".", "!", "?", "…")) else p + "."
                     for i, p in enumerate(parts))
@@ -390,10 +390,9 @@ class Tracer:
 
     def squared_colour_distance(self, ys, xs, c):
         """Squared colour distance of pixels (arrays of rows and columns, or slices) from colour c. (A table of the 256
-        squares for each channel: the same values in a third of the time of the sum of the squares, 2026-11-11.)
+        squares for each channel: the same values in a third of the time of the sum of the squares.)
         A large area goes in strips of DISTANCE_ROWS rows: NumPy keeps Python's lock while it looks up a table, and
-        one look-up of a picture of 16 MP stopped the window's thread for 16 ms while a load ran in a thread,
-        2026-11-12."""
+        one look-up of a picture of 16 MP stopped the window's thread for 16 ms while a load ran in a thread."""
         p = self.px[ys, xs]
         sq = (np.arange(256, dtype=np.int32)[:, None] - np.asarray(c, np.int32)) ** 2
         if p.ndim != 3 or p.shape[0] <= DISTANCE_ROWS:
@@ -412,7 +411,7 @@ class Tracer:
         if not len(s):
             return (255, 255, 255)
         # (the bin of each pixel, 4 bits of each channel, from the channels one after the other and in place: the same
-        # keys in half the time of the int32 form, 9 to 5 ms at 1200 x 720, 2026-11-12)
+        # keys in half the time of the int32 form, 9 to 5 ms at 1200 x 720)
         ch = np.ascontiguousarray(s.T)
         keys = (ch[0] >> 4).astype(np.uint16)
         keys <<= 4
@@ -591,7 +590,7 @@ class Tracer:
             if grey:
                 # a grey curve (most targets): only greyish pixels are it. The soft edge of an orange or green curve,
                 # or a JPEG's smeared colour around one, is close to grey in levels and still tinted; where a curve
-                # crossed or neared a dashed grey target, the trace went off along it (7 dB at a dip; 2026-10-13)
+                # crossed or neared a dashed grey target, the trace went off along it (7 dB at a dip)
                 p = self.px[ys, xs].astype(np.int16)
                 ok &= (p.max(-1) - p.min(-1)) < GREY
             m = {"ok": ok, "cols": {}}
@@ -657,8 +656,8 @@ class Tracer:
     def accuracy_settings(self):
         """How carefully it works: labels read at 4× size with a second try, the trace between pixels, a trace that
         stops early tried again as dashed and then with more colour tolerance; up to 48 points per octave (the app's
-        own curves are on squiglink's 1/48-octave grid: more would add nothing once loaded). Until 1.0.13
-        a speed-accuracy slider chose; tested on the sample graph clean and degraded (benchmarks: trace_test.py) every
+        own curves are on squiglink's 1/48-octave grid: more would add nothing once loaded). A speed-accuracy
+        slider chose once; tested on the sample graph clean and degraded (benchmarks: trace_test.py) every
         way took under about a second, the middle and this the same but for one picture, and the quick end missed
         dashed targets: the slider went (the user's ask)."""
         return {"ocr_scale": 4, "ocr_retry": True, "subpixel": True, "retries": 2}
@@ -1296,7 +1295,7 @@ class Tracer:
 
     def mark_your_value(self, k):
         """A control the user changed: theirs (with the automatic settings on: no control turns them off). Set
-        back to the value that the automatic settings give it, it is default again (the user, 2026-12-06, as Make an
+        back to the value that the automatic settings give it, it is default again (the user, as Make an
         EQ's settings; a box holds its value as text)."""
         if not self.ta["enabled"]:
             return

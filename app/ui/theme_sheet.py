@@ -6,7 +6,7 @@ pictures a stylesheet needs as files (theme.py draws them in t's colours: "tick"
 screen's name, "pill_v" beside a row). Each part styles one kind of control, so a new look for one kind changes one
 part. Nothing is imported here.
 
-The look is Windows 11's (Fluent, 2026-10-23, the user's choice from pictures): its type sizes (10.5 pt text),
+The look is Windows 11's (Fluent, the user's choice from pictures): its type sizes (10.5 pt text),
 4 px corners on controls and 8 px on cards, thin borders with a slightly darker bottom edge, fills that change when
 pointed at, the accent (Windows' own colour) on the main action, ticks and what's chosen.
 """
@@ -42,8 +42,8 @@ def cards_and_group_boxes(t, img):
     the labels on them. A QGroupBox's title and content start CARD inside its border (its padding is CARD less the
     margin Qt's layout adds; Qt centres the title in a place a space wider than its words: half a space less); its
     title is drawn in the box's own font (Qt doesn't size ::title), 12 pt (16 px) as a fold's title and the graph's,
-    while what's on it keeps 10.5 pt (the QWidget rule): one height for each type of title (the UI audit, 2026-11-08:
-    a card's title, then the titles in a card, 14 px bold). A card frame's padding leaves 4 px for its code's own
+    while what's on it keeps 10.5 pt (the QWidget rule): one height for each type of title (a
+    card's title, then the titles in a card, 14 px bold). A card frame's padding leaves 4 px for its code's own
     layout margin (the compare bar's, a fold's)."""
     return f"""
     QGroupBox, QFrame[card="true"] {{ background: {t['card']}; border: 1px solid {t['line']}; border-radius: 8px; }}
@@ -118,7 +118,7 @@ def buttons(t, img):
 
 def top_bar(t, img):
     """The top bar: its screens' buttons (nav=true: the one shown has the accent's bar under it; the same look for the
-    tabs in a card, flush=true: their words start at the left edge of the labels under them, the UI audit),
+    tabs in a card, flush=true: their words start at the left edge of the labels under them),
     the bar itself (clear, on the window's background or its Mica, as Windows 11's
     own), the lines between its groups (vline=true), and Minimize, Maximize and Close at its right end (it is the title bar:
     ui\\titlebar.py; Close red when the pointer is on it, as Windows 11's; Maximize's look set by the native part
@@ -185,7 +185,7 @@ def inputs(t, img):
 def lists_and_tables(t, img):
     """Lists and tables, their rows (pointed at, chosen: in lists a quiet fill and the accent's bar beside the chosen
     row, as Windows 11's; in tables, which have no bar, File Explorer's accent-tinted fill: the quiet one was hard to
-    see in dark, 2026-10-27), and a table's column headings. A list whose rows hold controls of their own (setItemWidget:
+    see in dark), and a table's column headings. A list whose rows hold controls of their own (setItemWidget:
     Find…'s) sets its rows' padding itself: Qt puts those controls inside this 7 px padding, which cuts them."""
     return f"""
     QListWidget, QTableWidget {{ background: {t['card']}; border: 1px solid {t['line']}; border-radius: 8px;
@@ -317,7 +317,7 @@ def check_boxes(t, img):
 
 def focus_frame(t, img):
     """Push buttons, tick boxes and round buttons without Fusion's own focus box (a faint box in the control, drawn
-    only after a key moved the focus; tool buttons, drop-down lists and sliders had none: measured, 2026-11-16). The
+    only after a key moved the focus; tool buttons, drop-down lists and sliders had none: measured). The
     app's focus frame shows round the control instead (ui\\focus_frame.py): one look. Without the focus a control is
     drawn as before."""
     return """

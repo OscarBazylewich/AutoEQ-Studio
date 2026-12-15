@@ -1,9 +1,9 @@
-"""Editing filters: sliders over the list (AutoEQ Local's result card, natively; its table went on 2026-12-04, the user:
+"""Editing filters: sliders over the list (AutoEQ Local's result card, natively; the user:
 Sliders is the one view).
 
-One column per filter, as a graphic EQ (2026-10-27): its number, its gain in a box, its slider (drag, arrow keys or
+One column per filter, as a graphic EQ: its number, its gain in a box, its slider (drag, arrow keys or
 the wheel: 0.1 dB steps; double-click for 0 dB), under it a knob for its frequency and one for its Q (the user,
-2026-12-02: after three ways drawn), each with its box, then its type, On and ✕. Every box is checked as typed
+after three ways drawn), each with its box, then its type, On and ✕. Every box is checked as typed
 against the EQ part's limits for edits (edit.freq, edit.gain, edit.q): red and not used when wrong, moved to the limit
 on leaving. A box and its slider or knob follow each other at once. The pre-amp in its own column (set for you).
 changed is emitted after every edit (the caller works out the error, pre-amp and graph again); the caller calls
@@ -79,7 +79,7 @@ class FilterEditor(QWidget):
 
     def _focus_name(self):
         """The name of the row's or column's control that has the focus ("Remove filter 2", "Filter 2 on"), or None.
-        A rebuild deletes it, and the focus went to no control (a keyboard user's place lost, 2026-11-13)."""
+        A rebuild deletes it, and the focus went to no control (a keyboard user's place lost)."""
         w = self.window().focusWidget()
         if w is None or not self.isAncestorOf(w):
             return None
@@ -155,7 +155,7 @@ class FilterEditor(QWidget):
     def _mark(self, box, msg):
         """A box red with the problem as its tooltip (msg), or as usual again (None). The usual tooltip (the filter
         and the limits) is kept on the box while the problem shows, and put back with the next
-        correct value: before 2026-11-24 the problem stayed as the tooltip of a correct value."""
+        correct value."""
         box.setProperty("bad", True if msg else None)
         box.style().unpolish(box)
         box.style().polish(box)
@@ -225,7 +225,7 @@ class FilterEditor(QWidget):
 
     # ---------------------------------------------------------------- the sliders
     def _build_sliders(self):
-        """The columns, as a graphic EQ (the user's ask, 2026-10-27: more polished): the dB at the left and a line
+        """The columns, as a graphic EQ (the user's ask: more polished): the dB at the left and a line
         across at each, every filter a column (its number as on the EQ graph, its gain's box, its slider filled from
         0 dB, a knob and a box for its frequency and for its Q, its type, on and ✕), the pre-amp's column first (set
         for you)."""
@@ -350,7 +350,7 @@ class FilterEditor(QWidget):
                 typ.addItem(name, k)
             typ.sort_items(pinned=1)
             typ.setCurrentIndex(max(0, typ.findData(f.get("type", "PK"))))
-            # (the type, the tick box and the ✕ of a column have no tooltip: the text survey, 2026-11-24. The labels
+            # (the type, the tick box and the ✕ of a column have no tooltip. The labels
             # at the left end of the rows name them. Their accessible names stay)
             typ.setAccessibleName(f"Filter {i + 1} type")
             typ.activated.connect(lambda _x, f=f, typ=typ: (f.__setitem__("type", typ.currentData()), self._edited()))
@@ -364,7 +364,7 @@ class FilterEditor(QWidget):
             tick.setChecked(on)
             tick.setAccessibleName(f"Filter {i + 1} on")
             # (as wide as its square: a tick box keeps room for words at its right also when it has none, and the
-            # tick and the ✕ were 9 px left of the slider's line; the user, 2026-12-02)
+            # tick and the ✕ were 9 px left of the slider's line; the user)
             tick.ensurePolished()
             opt = QStyleOptionButton()
             opt.initFrom(tick)
@@ -384,7 +384,7 @@ class FilterEditor(QWidget):
             fl.insertSpacing(0, max(0, x.sizeHint().width() - tick.width()) // 2)
             g.addWidget(foot, 5, col, Qt.AlignHCenter)
         # (the columns start at the left, each as wide as its parts, and the room left over is after the last: the
-        # user, 2026-12-02. They shared the card's width before: one filter was in the middle, far from its dB scale)
+        # user. They shared the card's width before: one filter was in the middle, far from its dB scale)
         g.setColumnStretch(len(self.filters) + 2, 1)
         self.sliders_empty = None
         if not self.filters:  # (the gray line, in the room right of the pre-amp: it was blank there)
@@ -400,7 +400,7 @@ class FilterEditor(QWidget):
         self._fit_sliders()
 
     def _fit_sliders(self):
-        """The view as high as its rows, and its sideways scroll bar when it shows (the UI audit, 2026-11-08: an empty
+        """The view as high as its rows, and its sideways scroll bar when it shows (an empty
         band was under them)."""
         holder = self.sliders_scroll.widget()
         if holder is None:

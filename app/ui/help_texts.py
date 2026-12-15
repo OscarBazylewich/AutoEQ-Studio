@@ -1,10 +1,10 @@
 """What every setting does, in a line (HELP: the tooltips), and the Help page's words (WIKI: questions, terms and
-every setting in full). Brought from AutoEQ Local's gui\\help.js and gui\\wiki.js (2026-10-05), then told in
-AutoEQ Studio's controls (2026-10-06: where things are, what they're called; no browser or presets here):
+every setting in full). Brought from AutoEQ Local's Help and wiki, then told in
+AutoEQ Studio's controls (where things are, what they're called; no browser or presets here):
 HELP[key] is the text, or [text, ...ids of WIKI entries]; a key is a setting's path ("best_fit.filter_counts"; a
 "to" field shares its "from" field's: ".1" -> ".0"), or a name for a part of the window ("slot:target", "sa").
-A control with NO tooltip keeps its key with an empty text ("" or ["", ...ids]): the text survey of 2026-11-24
-removed the tooltip, but the key must stay, because F1 on the control, its name for a screen reader and the "See
+A control with NO tooltip keeps its key with an empty text ("" or ["", ...ids]): the control has no
+tooltip, but the key must stay, because F1 on the control, its name for a screen reader and the "See
 also" links of its Help entry are all found through the key. Never delete the key to remove a tooltip.
 tests\\eq_screen\\test_help_tags.py lists these keys (NO_TOOLTIP). A settings box (forms.Field) adds its
 "Allowed: …" line to the text: with an empty text, the tooltip of the box is only that line (a box without

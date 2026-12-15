@@ -1,4 +1,4 @@
-"""Guided tours with demonstrations (AutoEQ Local's tour.js, natively), shared by Make an EQ's Guide and the tracer's.
+"""Guided tours with demonstrations (AutoEQ Local's tour, natively), shared by Make an EQ's Guide and the tracer's.
 
 A tour is a list of steps. Each step lights one or more real controls (the rest of the window dimmed), explains them
 in a card, and can carry a demo: actions played by a drawn pointer on a layer above the window. Clicks never reach
@@ -201,7 +201,7 @@ def _joined(rects):
 def _animations_on():
     """Windows' "Animation effects" (Accessibility › Visual effects): off, a demo is numbered markers.
     AUTOEQSTUDIO_ANIMATIONS answers first, "1" for on and "0" for off: the tests set it (tests\\helpers\\session.py),
-    so a demo plays the same on every machine (2026-11-22: 2 tests that play a demo failed on GitHub's machine, and
+    so a demo plays the same on every machine (2 tests that play a demo failed on GitHub's machine, and
     on this PC with the effects taken as off)."""
     asked = os.environ.get("AUTOEQSTUDIO_ANIMATIONS")
     if asked in ("0", "1"):
@@ -443,7 +443,7 @@ class _Note(QLabel):
         self.setMaximumWidth(320)
         self.setAttribute(Qt.WA_TransparentForMouseEvents)
         # (measured in its own look: before it's styled, its font is smaller and its padding none, and a message came
-        # out 16 px tall, its words hidden, 2026-10-23)
+        # out 16 px tall, its words hidden)
         self.ensurePolished()
         if key:
             self.adjustSize()
@@ -565,7 +565,7 @@ class Api:
 
     def key(self, text, hold=900):
         """A key cap beside the pointer's "demo" tag (under it, the tag hid the key's name), taken away with the demo
-        if it stops meanwhile (it stayed on the window for the rest of the tour, 2026-10-23)."""
+        if it stops meanwhile (it stayed on the window for the rest of the tour)."""
         n = _Note(self.t, text, key=True)
         tag = self.t.tag_rect() if self.t.cur is not None else None
         if tag is not None:
@@ -645,7 +645,7 @@ class Api:
         room kept at the right, so the card is never over it. Its own smallest size doesn't hold here: it's as wide
         as its frame, its parts shrinking into it (its lists scroll), and the frame is as tall as its parts need when
         the tour has the room; else (Other measurements of this model at the window's smallest size) the window keeps
-        its height and scrolls inside its frame, what a demo points at scrolled into sight (2026-10-23: at Windows
+        its height and scrolls inside its frame, what a demo points at scrolled into sight (at Windows
         11's sizes Other measurements of this model was cut off at the right and the bottom, and at the window's
         smallest size the card covered Find… and History; squeezed into the frame, its words overlapped and its graph
         was a sliver). Parts that need more room later grow the frame, or the window scrolls in it (_refit). Closed
@@ -781,7 +781,7 @@ class _Steps(QFrame):
         self.list.itemClicked.connect(self._chosen)
         v.addWidget(self.list)
         # (Play all steps and the demos' speed at the list's foot: they change the step, as the list does, and the card
-        # has one row less on each step with a demo. The UI audit, 2026-11-08)
+        # has one row less on each step with a demo)
         tour.play_opts.setParent(self)
         v.addWidget(tour.play_opts)
         self.hide()
@@ -822,7 +822,7 @@ class _Steps(QFrame):
         foot = tr.play_opts.sizeHint().height() + self.layout().spacing()
         want = rows + 12 + foot
         # (under the step button; above it when the card is low and there is more room there. Always inside the
-        # window, its rows scrolling: with the card low in a 600 px window, its foot was cut off, 2026-11-10)
+        # window, its rows scrolling: with the card low in a 600 px window, its foot was cut off)
         below_top = b.top() + btn.bottom() + 16
         room_below = tr.height() - 8 - below_top
         above_bottom = b.top() + btn.top() - 4
@@ -946,7 +946,7 @@ class Tour(QWidget):
         self.count_btn.clicked.connect(self._toggle_list)
         top.addWidget(self.count_btn)
         top.addStretch(1)
-        # (✕ at the top right closes the Guide, as Windows 11's teaching tips (Esc too): the UI audit, 2026-11-08)
+        # (✕ at the top right closes the Guide, as Windows 11's teaching tips (Esc too))
         self.end_btn = QToolButton()
         self.end_btn.setText("✕")
         self.end_btn.setToolTip("Close the Guide (Esc)")
@@ -974,7 +974,7 @@ class Tour(QWidget):
         b.addWidget(self.acts_lab)
         # (the demo's controls in one box, hidden on a step without a demo: the row of buttons was put in the card
         # first, so Qt kept it out of the box, and Play demo showed on the tracer's steps that have none, doing
-        # nothing, 2026-10-23; the rows as far apart as they were)
+        # nothing; the rows as far apart as they were)
         self.demo_box = QWidget()
         dv = QVBoxLayout(self.demo_box)
         dv.setContentsMargins(0, 0, 0, 0)
@@ -1077,7 +1077,7 @@ class Tour(QWidget):
             st["before"]()
         # (a fold opened or closed, by this step or the one before, a list filled: the page laid out again before it's
         # measured and scrolled. Not yet settled, at the window's smallest size a step scrolled the page past a card
-        # that wasn't in sight, 2026-10-23)
+        # that wasn't in sight)
         _settle()
         ws = _shown(st.get("target") and st["target"]())
         alt = False
@@ -1174,7 +1174,7 @@ class Tour(QWidget):
     def say(self):
         """The words of the demo's present moment: in the card, as the line of the action that plays now (a drag's
         label, or the words of a demo's own moves, in place of the action's own). They were also in a box that
-        followed the pointer: words that moved, hard to read (the user, 2026-12-02), so the card alone has them."""
+        followed the pointer: words that moved, hard to read (the user), so the card alone has them."""
         return self._say
 
     @say.setter
@@ -1217,7 +1217,7 @@ class Tour(QWidget):
         """The lit rectangles (padded, in the window); ones that overlap are drawn as one shape (paintEvent), not as
         the box around both, and two that touch or overlap edge to edge (one over the other, as wide as each other; or
         side by side, as tall) are one rectangle: drawn as two, their round corners met in a notch on both sides
-        (step 1's Target and Measurement cards, 2026-10-23)."""
+        (step 1's Target and Measurement cards)."""
         out = []
         for w in _shown(self.spots):
             r = self._w_rect(w).toRect().adjusted(-PAD, -PAD, PAD, PAD).intersected(self.rect().adjusted(2, 2, -2, -2))
@@ -1309,7 +1309,7 @@ class Tour(QWidget):
         others ×1) and the pointer (×4): beside, under or over each lit part, then around the window's edges; it stays
         where it is while that's as good. While markers show, the card first covers as few of them as it can, then
         least of the rest (a marker under the card isn't drawn: marker_points), and it also tries the places beside,
-        under and over each marker (2026-11-22: the card kept off the lit part only, and markers were drawn on
+        under and over each marker (the card kept off the lit part only, and markers were drawn on
         it)."""
         if not hasattr(self, "bubble"):
             return
@@ -1544,9 +1544,9 @@ class Tour(QWidget):
         off). A marker keeps its control and where on it, and is drawn where the control is now (marker_points). The
         page moves once at most, before anything is drawn: back to what the step lights (you scrolled away, then
         Show the steps), then to where the most markers show (_page_to_markers); the card then goes off the markers.
-        (2026-11-22. Each marker was a point, measured after the page scrolled to its control: the page ended at the
+        (Each marker was a point, measured after the page scrolled to its control: the page ended at the
         last control, what was lit could be out of sight, and the markers before the last were where their controls
-        had been. A page that never moved was tried first and taken out the same day: "Custom values" then had no
+        had been. A page that never moved was tried first and taken out: "Custom values" then had no
         marker in a window 1000 px wide and 670 px or less high, where it had one before.)"""
         scroll_all_into_view(self.target or [])
         self.markers = []
@@ -2066,7 +2066,7 @@ class Tour(QWidget):
     def _key_scroll_area(self):
         """What Page Up, Page Down, Up and Down scroll: the scrolling part under the first lit rectangle. When that
         gives none (nothing lit is in sight: you scrolled it away), a scrolling part that holds the step's control:
-        the outermost one that has it out of its view, else the nearest. (2026-11-22: with nothing lit in sight the
+        the outermost one that has it out of its view, else the nearest. (with nothing lit in sight the
         keys did nothing, so the keys alone could not bring the lit part back.)"""
         a = self._scroll_area_at(self.holes[0].center()) if self.holes else None
         w = next(iter(_shown(self.target)), None)
@@ -2159,8 +2159,8 @@ class Tour(QWidget):
         """The focus when the Guide ends: back on the control that had it before the Guide, when that control is
         there, on and all in sight; else on the first such control in the host's Tab order (the page's, the
         tracer's), else in the window's. Hidden with the focus, the Guide kept it (Tab stays in the Guide:
-        focusNextPrevChild), and the keys of the page did nothing (measured after the demo of Calculate,
-        2026-11-15). No scroll: the page stays where the last step left it."""
+        focusNextPrevChild), and the keys of the page did nothing (measured after the demo of
+        Calculate). No scroll: the page stays where the last step left it."""
         win = self.win
         if not _alive(win):
             return
@@ -2195,7 +2195,7 @@ def problems(host, steps):
     [(n, title, why)]. Each step's before and after are run, as the tour does; a step with a stand-in ("alt") is
     checked with whichever is on screen. Each control is measured once the page has settled: straight after a step
     that closed a fold the page wasn't laid out again yet, and at the window's smallest size a card scrolled to went
-    out of sight (2026-10-23)."""
+    out of sight."""
     from PySide6.QtWidgets import QApplication
     out = []
     win = host.window()

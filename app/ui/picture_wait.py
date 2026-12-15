@@ -45,15 +45,14 @@ JPEG_SUFFIXES = (".jpg", ".jpeg", ".jfif")
 NAME_MAX = 80  # (the characters of an entry's name in the heading: then "…", the whole name in its tooltip)
 WIDTH, PAD = 520, 24  # (the words' width at least, and the dialog's padding: Windows 11's)
 # (the first sentence of step 1, steps(): a large browser window, and no window of the website in front of the
-# graph. The owner's words for the whole step 1 (the text survey, 2026-11-24); the survey also gave "Close any popups
-# covering the graph" for this part alone, but the step is one text, so the words of the whole step are used)
+# graph. The owner's words for the whole step 1: the step is one text)
 FRONT_WINDOW = "Maximize your browser for better accuracy, and close any popups over the graph."
 # (step 1 too: the share link of an entry is not verified on each website, and a page link shows no entry. The
 # period ends the step, as in the owner's words for the whole step 1)
 NOT_SHOWN = "If this entry isn't shown, select it from the site's list."
 SELECT = "Select this entry from the site's list."
 # (a target entry: the website changes a target with its settings, "(Tilt: -0.4dB/Oct, Bass: 8dB)" in its legend,
-# seen by the owner on graph.hangout.audio, 2026-11-12; the app does not read or change them)
+# seen by the owner on graph.hangout.audio; the app does not read or change them)
 TARGET_SETTINGS = "Site target adjustments (like tilt or bass) are captured in the screenshot"
 _CONTROL = re.compile(r"[\s\x00-\x1f\x7f-\x9f]+")
 
@@ -61,7 +60,7 @@ _CONTROL = re.compile(r"[\s\x00-\x1f\x7f-\x9f]+")
 def one_line(text):
     """text with no format character (Unicode's category Cf: the zero-width spaces and joiners, the direction marks
     and overrides, the word joiner and the isolates, the byte order mark, the soft hyphen …: removed with no space,
-    as they have no width; a space showed in a word, "Ga te", 2026-11-11), and each run of line ends, control
+    as they have no width; a space showed in a word, "Ga te"), and each run of line ends, control
     characters and spaces as one space (an entry's words come from a website's list: a line end in a name made data
     lines in a traced file's first line, and a right-to-left override showed the name and the words after it in
     reverse)."""
@@ -130,7 +129,7 @@ def folder_pictures(folder):
     """{name: (st_mtime_ns, st_size)} of the picture files in the folder; None with no folder, a folder that is not
     there or an error of the look (not known: not "no files", which would make each old file new). Read only. A
     symbolic link is not a file of the folder (follow_symlinks=False: a link with a picture's name let the wait read
-    a file outside the folder, and the window says that it only reads the files of this folder, 2026-11-11)."""
+    a file outside the folder, and the window says that it only reads the files of this folder)."""
     from ui.trace_window import IMAGE_SUFFIXES
     if not folder:
         return None
@@ -313,10 +312,10 @@ class PictureWait(QDialog):
         head.setText(f"Waiting for a graph screenshot of “{shown}”…")
         if shown != name:
             head.setToolTip(plain_tip(name))
-        # (the site by the same rule: a site of 600 words made the window higher than the screen, 2026-11-11)
+        # (the site by the same rule: a site of 600 words made the window higher than the screen)
         site = entry.get("site") or ""
         self.intro.ensurePolished()
-        # (the site in quotation marks: a cut site ended in "…" and then the period of the sentence, 2026-11-12)
+        # (the site in quotation marks: a cut site ended in "…" and then the period of the sentence)
         shown_site = (f"“{heading_name(site, self.intro.fontMetrics(), WIDTH - 2 * PAD)}”" if site
                       else "the website")
         # (a link to the page of the database, not to the entry: eq.service's site_page. The steps follow the ":")
@@ -327,14 +326,14 @@ class PictureWait(QDialog):
         if site and shown_site != f"“{site}”":
             self.intro.setToolTip(plain_tip(site))
         band, self.paste_btn = dialog_band(self, "Paste the image", self.paste)
-        # (no tooltip: the owner removed the button's own tooltip and the first line of its Help entry, the text
-        # survey, 2026-11-24; the tag stays for F1 and the button's name for a screen reader. F1 opens Help in a window that blocks the others, as this one does, since such
-        # a window gets an F1 shortcut of its own (ui\window.py's F1Anywhere), 2026-11-12)
+        # (no tooltip and no first line of its Help entry: the owner's choice; the tag stays for F1 and the button's
+        # name for a screen reader. F1 opens Help in a window that blocks the others, as this one does, since such a
+        # window gets an F1 shortcut of its own (ui\window.py's F1Anywhere))
         help_window.tag(self.paste_btn, "#pw-paste")
         outer.addWidget(band)
         # (a screen reader: the focus is on Paste the image when the window opens, and the words are labels only)
         self.setAccessibleName(self.windowTitle())
-        # (the owner's words of the text survey, 2026-11-24, have no period at the end of some lines (step 2, the
+        # (the owner's words have no period at the end of some lines (step 2, the
         # target note): on the screen each is a line of its own, but in one description they ran together, "drag
         # over the graph Or click …", so each line ends with a period there. The path gets none: it is a file name)
         self.setAccessibleDescription(" ".join(
@@ -357,7 +356,7 @@ class PictureWait(QDialog):
         """The procedure, one step for each line."""
         copy = "Press Win+Shift+S and drag over the graph"
         # (a website can show a window in front of its graph at the first visit, "Welcome to Squiglink": the screen
-        # copy then had no graph, 2026-11-11)
+        # copy then had no graph)
         find = SELECT if (self.entry or {}).get("site_page") else NOT_SHOWN
         return [" ".join(s for s in (FRONT_WINDOW, find) if s),
                 copy + "\nOr click Screenshot on the site to save it to Downloads" if self.folder else copy]

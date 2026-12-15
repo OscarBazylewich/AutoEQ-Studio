@@ -26,7 +26,7 @@ GLYPHS = {"eq": "E9E9", "devices": "E7F6", "profiles": "E8FD", "settings": "E713
           "tools": "E90F", "swap": "E8AB", "power": "E7E8"}
 # {id(button): (weak reference to the button, name)}: the symbols shown, one per button, drawn again when the theme
 # changes. A dict, not a list scanned at each put() (that cost grew with the square of the buttons: 150 buttons took
-# ~12 ms, now <1 ms, 2026-11-10); a button's entry goes as Qt deletes the button (its destroyed signal)
+# ~12 ms, now <1 ms); a button's entry goes as Qt deletes the button (its destroyed signal)
 _shown = {}
 _told = []
 

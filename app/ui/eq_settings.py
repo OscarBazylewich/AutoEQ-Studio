@@ -12,11 +12,11 @@ Settings, in sections with a heading each:
 - Computer: the sample rate, CPU cores (not on Manual)
 Six settings are fixed, with no control: eq.settings.FIXED.
 The Target's Adjust… (AutoEQ Local's Adjust): a window with tilt, bass, half-tilt, ear gain, treble and air, each
-with two small arrows (the user, 2026-12-02: less room than − and +), Clear adjustments and Save as a target…
-(the UI audit: in the page, the graph was out of view while you adjusted). The window has no graph of its own (the user, 2026-12-02: it had a small one of the target): the
-page's graph shows each change, and while it is out of sight or under the window, its floating copy
-(ui/eq_page_live.py; _AdjustWatch tells the page when the window shows, goes or moves). Rig change (the rig conversion) is a row of the Target and
-Measurement card, under the Target's rows: it changes the target on the graph at once.
+with two small arrows (the user: less room than − and +), Clear adjustments and Save as a target… (in the page,
+the graph was out of view while you adjusted). The window has no graph of its own (the user's choice): the page's
+graph shows each change, and while it is out of sight or under the window, its floating copy (ui/eq_page_live.py;
+_AdjustWatch tells the page when the window shows, goes or moves). Rig change (the rig conversion) is a row of the
+Target and Measurement card, under the Target's rows: it changes the target on the graph at once.
 
 A value the automatic settings fill in becomes "yours" once you change it (kept through new files
 until made default again). Settings that change the curves (target adjustments,
@@ -25,9 +25,9 @@ the scored range, the sample rate, the rig conversion) draw the graph again.
 EqSettings(page) keeps what the settings need; build_parts(slot, above, target_row, target_under, rig_slot) makes
 them in four parts, one per step of the page's build (ui/eq_page_cards.py: each a few ms, so the window answers in
 between): Adjust… (its button on the Target row) with Rig change, the Settings row with Fit, its Limits, its Saved
-files and Computer (Form.add_sections). Each part goes into its place in the step that makes it, on the page and in the Tab sequence
-(tab_order: Qt puts a part made later at the sequence's end). Adjust…'s window is made at its first use (adjust()),
-not in the build: it was most of the build's "adjust" step.
+files and Computer (Form.add_sections). Each part goes into its place in the step that makes it, on the page and in
+the Tab sequence (tab_order: Qt puts a part made later at the sequence's end). Adjust…'s window is made at its
+first use (adjust()), not in the build: it was most of the build's "adjust" step.
 """
 from PySide6.QtCore import QEvent, QObject, QTimer
 from PySide6.QtWidgets import (QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget)
@@ -39,8 +39,8 @@ from ui.forms import Field, Fold, Form, Limits, help_of
 
 ADJUST_GAINS = ("tilt", "bass_gain", "halftilt_gain", "ear_gain", "treble_gain", "air_gain")  # (eq.service's)
 ADJUST_SIZE = (410, 365)  # (Adjust…'s window as it opens, no wider or taller than its six rows, its two buttons
-#                           and its message line need: the user, 2026-12-02)
-CURVE_KEYS = ("target_adjust.","site.", "scoring.band_hz", "files.", "rig_convert.")  # (settings.js)
+#                           and its message line need: the user)
+CURVE_KEYS = ("target_adjust.","site.", "scoring.band_hz", "files.", "rig_convert.")
 FORMATS = [("apo", "Equalizer APO / squig.link filters (.txt)"), ("graphic", "GraphicEQ for Wavelet (.txt)"),
            ("poweramp", "Poweramp / Poweramp Equalizer preset (.json)"),
            ("uapp", "USB Audio Player PRO parametric EQ preset (.xml)"),
@@ -141,10 +141,10 @@ class EqSettings:
 
         # ---------------------------------------------------------------- Adjust…, on the Target row: Tab reaches
         # it after the row's Find… and Add… (made after the cards under the row, it came after Calculate in the Tab
-        # sequence: Tab on the last button there gave it the focus, and the page scrolled to its top, 2026-11-16)
+        # sequence: Tab on the last button there gave it the focus, and the page scrolled to its top)
         self._adjust_panel(target_row, target_under)
-        # (Rig change in the Target and Measurement card, as it changes the target on the graph at once: it was
-        # Settings › Target, the control audit, 2026-11-27. A form of its own: its box's tooltip, Help and value)
+        # (Rig change in the Target and Measurement card, as it changes the target on the graph at once.
+        # A form of its own: its box's tooltip, Help and value)
         self.rig_form = Form([("", [("", [("rig_convert.enabled", "check")])])], self.limits, get, changed, make_auto,
                              say)
         self._label_checks(self.rig_form)
@@ -158,16 +158,16 @@ class EqSettings:
         # ---------------------------------------------------------------- Settings (the row that opens, in EQ method)
         # (its sections, the ones used most first: Fit, Limits, Saved files, Computer)
         self.fold = Fold("Settings", sub=True)
-        # (Revert to defaults in the Settings row after its summary, in sight while Settings is open: the user,
-        # 2026-12-03. It sets every setting of the row back, tagged or not: revert_all)
+        # (Revert to defaults in the Settings row after its summary, in sight while Settings is open: the user's
+        # choice. It sets every setting of the row back, tagged or not: revert_all)
         self.revert_btn = QPushButton("Revert to defaults")
         self.revert_btn.clicked.connect(lambda: self.revert_all())
         help_window.tag(self.revert_btn, "#auto-on")
         self.fold.add_to_head(self.revert_btn)
         self.revert_btn.setVisible(self.fold.btn.isChecked())
         self.fold.toggled.connect(self.revert_btn.setVisible)
-        # (the row's fit range only while Settings is closed: open, the Fit range boxes under it say it (the user,
-        # 2026-12-03))
+        # (the row's fit range only while Settings is closed: open, the Fit range boxes under it say it (the user's
+        # choice))
         self.fold.summary.setVisible(not self.fold.btn.isChecked())
         self.fold.toggled.connect(lambda on: self.fold.summary.setVisible(not on))
         self.fixed_note = QLabel()
@@ -198,14 +198,14 @@ class EqSettings:
         # ---------------------------------------------------------------- its other sections, in two more steps
         bands = lambda: fixed() and S()["best_fit"]["layout"] == "bands"
         sections = [
-            # (no Layout row since 2026-12-05, the user: Your EQ app sets the layout, and the rows below follow it)
+            # (no Layout row, the user's choice: Your EQ app sets the layout, and the rows below follow it)
             ("Limits", [
                 ("Band frequencies (Hz)", [("best_fit.bands.freqs", "numlist", None, "e.g. 31, 62, 125, 250…")], bands),
                 ("Q of each band", [("best_fit.bands.q", "num")], bands),
                 ("Sliders from (dB)", [("best_fit.bands.gain_min", "num"), ("best_fit.bands.gain_max", "num")], fixed),
                 ("Slider step (dB)", [("best_fit.bands.step", "choice", _opts(C["best_fit.bands.step"]))], fixed),
                 ("Filters from (Hz)", [("best_fit.freq_range.0", "num"), ("best_fit.freq_range.1", "num")], free),
-                # (a "from" and its list of "to" values in one cell, as every range: the control audit, 2026-11-27)
+                # (a "from" and its list of "to" values in one cell, as every range)
                 ("Gain from (dB)", [("best_fit.gain_min", "num"), ("best_fit.gain_max", "numlist")], free),
                 ("Q from", [("best_fit.q_min", "num"), ("best_fit.q_max", "numlist")], free)]),
             # (the file types; made in the last step, which places it)
@@ -213,11 +213,10 @@ class EqSettings:
                                      for k, name in FORMATS]),
             ("Computer", lambda: [
                 # (the rate of the device that plays the EQ: a narrow filter near 10 kHz has another shape at another
-                # rate, BENCHMARKS.md, the curve values, 2026-12-04)
+                # rate, BENCHMARKS.md, the curve values)
                 ("Sample rate", [("site.sample_rate", "choice", _opts(C["site.sample_rate"]))], best),
                 ("CPU cores (0 = all but 1)", [("performance.cores", "num")], best)]),
-            # (History's two settings, History keeps and its tick box, are at the top of the History window: the
-            # control audit, 2026-11-27)
+            # (History's two settings, History keeps and its tick box, are at the top of the History window)
         ]
         # (adv_form: the form of the sections after Fit, under it in the same row)
         self.adv_form = Form(sections[:1], self.limits, get, changed, make_auto, say, key_steps=KEY_STEPS)  # (Limits)
@@ -231,13 +230,13 @@ class EqSettings:
         self._label_checks(self.adv_form)
         tab_order(self.adv_form)  # (the new boxes after Limits', before Calculate and Start)
         # (no refresh() here: the page's next step, the result card's, shows the settings (show_settings), which
-        # refreshes all of them: the same work done twice, a few ms, 2026-11-10)
+        # refreshes all of them: the same work done twice, a few ms)
         yield "settings, files and computer"
 
     # ---------------------------------------------------------------- the Target card's Adjust (AutoEQ Local's)
     def _adjust_panel(self, target_row, target_under):
         """Adjust… on the Target row (target_row) and its summary under it (target_under): a button after Add… that
-        opens the window (the UI audit, 2026-11-08), the target's adjustments as listener800's Custom DF has them. The
+        opens the window, the target's adjustments as listener800's Custom DF has them. The
         window is made at its first use (adjust(), make_adjust_window)."""
         self.adjust_btn = QPushButton("Adjust…")
         icons.put(self.adjust_btn, "eq")  # (every button in the row with its symbol, UI-RULES 9)
@@ -289,7 +288,7 @@ class EqSettings:
         g.setContentsMargins(0, 0, 0, 0)
         g.setHorizontalSpacing(10)
         g.setVerticalSpacing(6)
-        # (Value has no tooltip of its own: the ⓘ after it has the words about the values, the text survey 2026-11-23)
+        # (Value has no tooltip of its own: the ⓘ after it has the words about the values)
         for col, (text, tip) in enumerate((("Value", ""),
                                            ("Hz", "Shelf start frequency, or center frequency for half-tilt and ear gain"),
                                            ("Q", "Shelf slope, or ear gain width")), 1):
@@ -297,7 +296,7 @@ class EqSettings:
             if tip:
                 h.setToolTip(tip)
             theme.mark(h, role="muted")
-            if col == 1:  # (the words about the values: behind the ⓘ after Value, the UI audit)
+            if col == 1:  # (the words about the values: behind the ⓘ after Value)
                 head = QWidget()
                 hh = QHBoxLayout(head)
                 hh.setContentsMargins(0, 0, 0, 0)
@@ -358,7 +357,7 @@ class EqSettings:
         out.save_btn.clicked.connect(self.page.save_adjusted_target)
         help_window.tag(out.save_btn, "#target-save")
         # (their own row: in the last row with Close, the message between them had room for a few letters; the
-        # user chose two rows, 2026-12-02)
+        # user chose two rows)
         b = placed(v, QHBoxLayout())
         b.addWidget(out.reset_btn)
         b.addWidget(out.save_btn)
@@ -423,7 +422,7 @@ class EqSettings:
     def plain_froms(self):
         """The "from" boxes that the automatic settings do not fill, of a range whose "to" they do (Fit range,
         Filters from, Q from): the range has one "default" for its two boxes, so a changed "from" says "custom ↺"
-        too, and ↺ gives it its default value (the user, 2026-12-06: "default" stayed after 20 Hz became 60 Hz)."""
+        too, and ↺ gives it its default value (the user: "default" stayed after 20 Hz became 60 Hz)."""
         return [a for form in self.forms() for a, b in form.pairs().items()
                 if not self.is_auto_path(a) and self.is_auto_path(b)]
 
@@ -435,14 +434,14 @@ class EqSettings:
 
     def changed(self, path, value):
         """A valid value set in a box: into the settings, yours (when the automatic settings fill it), its side
-        effects (settings.js onSettingSideEffects), then saved, and the curves or the automatic settings again."""
+        effects then saved, and the curves or the automatic settings again."""
         S = self.page.S
         if self.get(path) == value:
             return
         self.eq_settings.set_path(S, path, value)
         if self.is_auto_path(path):
             # (a value set back to the one the automatic settings give it is default again, not "custom ↺": the
-            # user, 2026-12-06. With no files selected they give none: the setting's own default then)
+            # user. With no files selected they give none: the setting's own default then)
             auto = ((self.page.auto or {}).get("values") or {}).get(path, self.default_of(path))
             S["auto"]["manual"] = [p for p in self.your_values() if p != path] + ([] if value == auto else [path])
         self.page.changed(curves=any(path.startswith(k) for k in CURVE_KEYS))
@@ -481,7 +480,7 @@ class EqSettings:
         return [p for p, v in self.plain_defaults().items() if self.get(p) != v and any(f.applies(p) for f in forms)]
 
     def revert_all(self):
-        """Revert to defaults: every setting of the Settings row back to its default (the user, 2026-12-06: one
+        """Revert to defaults: every setting of the Settings row back to its default (the user: one
         button; "Reset all settings…" went, which also emptied Your EQ app and the target's adjustments). The
         tagged ones as make_auto(None), the others as plain_defaults. Undo in the message line puts all back."""
         import json
@@ -503,8 +502,8 @@ class EqSettings:
         page.status("Settings reverted to defaults", undo=lambda: page.put_settings(before))
 
     def auto_switched(self, on):
-        """The automatic settings on or off. No control does this since 1.7.15 (the tick box went: the user,
-        2026-12-03), and settings that you load have them on: for the code and the tests."""
+        """The automatic settings on or off, for the tests: no control does this (the user decided so), and
+        settings that you load have them on."""
         self.page.S["auto"]["enabled"] = bool(on)
         # (the curves and their analysis again: its end of the fit range depends on the automatic settings)
         self.page.changed(curves=True)
@@ -552,8 +551,7 @@ class EqSettings:
     def method(self):
         """The method whose settings show: the one chosen on Automatic; on Manual "manual", no method: only
         the settings that an EQ made by hand uses show there (the fit range of its error, Saved files). Best fit's
-        rows showed there (the control audit's item E, 2026-11-27): settings of a calculation beside an EQ that
-        you edit yourself (the user, 2026-12-02)."""
+        rows do not show there: settings of a calculation beside an EQ that you edit yourself (the user)."""
         return "manual" if getattr(self.page, "way", "auto") == "hand" else self.page.S["mode"]
 
     def way_changed(self):

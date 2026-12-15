@@ -1,5 +1,5 @@
-"""Make an EQ's EQ graph (under the graph) as a place to edit the filters (a part of EqPage, ui/eq_page.py,
-2026-10-26): a handle for each filter of the EQ shown, on its own curve at its frequency (a peak's top, a shelf's
+"""Make an EQ's EQ graph (under the graph) as a place to edit the filters (a part of EqPage, ui/eq_page.py):
+a handle for each filter of the EQ shown, on its own curve at its frequency (a peak's top, a shelf's
 middle: half its gain), with its number (over it; under it at the graph's top). Drag one: left and right its
 frequency, up and down its gain; the mouse wheel over it: its Q; right-click it: its type, Remove.
 Double-click the graph where there's no handle: a new peak there (with no EQ shown, it starts one by hand). While a
@@ -206,7 +206,7 @@ class EqHandles:
 
     def handle_menu(self, i, screen_pos):
         """Right-click on a handle: Peak, Low shelf, High shelf (its type with the check mark), then Remove. No On (the
-        user's answer, 2026-11-08: the On tick box under each slider turns a filter off)."""
+        user's answer: the On tick box under each slider turns a filter off)."""
         if i >= len(self.EDIT):
             return
         import shiboken6

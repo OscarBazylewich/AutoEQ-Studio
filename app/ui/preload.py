@@ -1,4 +1,4 @@
-"""Make an EQ's code loaded ahead, off the window's thread (2026-10-24: the click imported it on the window's thread
+"""Make an EQ's code loaded ahead, off the window's thread (the click imported it on the window's thread
 and froze the window for 0.5-2 s). The window's thread is the only one that calls these.
 
 start(delay_ms)   begin, after delay_ms (again: nothing more, except that a start still waiting is hurried by a
@@ -15,7 +15,7 @@ How, in order:
 1. On the window's thread, a few at a time (40 names a turn of the event loop, a few ms each): every class of the Qt
    modules loaded (QtCore, QtGui, QtWidgets, and any other the app has loaded already) is made. PySide6 (6.11) makes
    each class the first time it's asked for, and two threads making the same one at once corrupted memory (a crash in
-   5 of 5 stress runs, 2026-10-24); pyqtgraph's import asks for every one of them.
+   5 of 5 stress runs); pyqtgraph's import asks for every one of them.
 2. A thread of its own (a daemon: quitting never waits for it) imports (Python hands its lock to the window's thread
    at once when that asks: ui\\__init__.py), then as before:
    - the screen's code: numpy, pyqtgraph, ui.eq_page and the parts its page loads;
@@ -170,7 +170,7 @@ def _load():
         if not _tell(err) or err is not None:
             return
         # (what's next waits for the window's thread to have made the page, which holds it while it opens: going on at
-        # once, V8 and asyncio were imported meanwhile, and a click then was answered ~0.1 s later, 2026-10-24)
+        # once, V8 and asyncio were imported meanwhile, and a click then was answered ~0.1 s later)
         _handled.wait()
         for name in LATER:
             _go.wait()

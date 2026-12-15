@@ -100,7 +100,7 @@ def test_demos(s, check):
     with pytest.MonkeyPatch.context() as m:  # (page.svc is eq.service: its call watched until the tour ends)
         m.setattr(page.svc, "call", watched)
         kept = (page.view_combo.currentIndex(), page.yrange_combo.currentIndex(), page.channels_chk.isChecked(),
-                page.sa_what.text(), page.name_edit.text(), page.settings.fold.btn.isChecked())
+                page.estimate.text(), page.name_edit.text(), page.settings.fold.btn.isChecked())
         t = guide.start_eq(page)
         t.all_chk.setChecked(False)
         played, stuck = 0, []
@@ -156,7 +156,7 @@ def test_demos(s, check):
     after = json.dumps(page.sw.s, sort_keys=True, default=str)
     after_S = json.dumps(page.S, sort_keys=True, default=str)
     now = (page.view_combo.currentIndex(), page.yrange_combo.currentIndex(), page.channels_chk.isChecked(),
-           page.sa_what.text(), page.name_edit.text(), page.settings.fold.btn.isChecked())
+           page.estimate.text(), page.name_edit.text(), page.settings.fold.btn.isChecked())
     # was eq_checks.py:2725
     # (made firm 2026-10-22: a demo that fails ends as if it had finished, its error only in the log, so "played to
     # its end" counted it too; the tour's demo_errors names each one)

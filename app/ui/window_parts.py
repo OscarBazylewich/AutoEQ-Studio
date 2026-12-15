@@ -1,7 +1,7 @@
 """Small helpers the window's screens share (ui\\window.py and its parts), and the parts every window of the app uses,
 so each kind of thing is done one way everywhere (.claude\\notes\\UI-RULES.md): fit_to_screen, MessageLine, Footer,
 dialog_band, ask_text, focused_button, enter_presses, EmptyText, scroll_bar_in_margin, ScreenArea; and glyph_label,
-warning_card, muted, profile_line, not_opened (the message in the place of Make an EQ when it could not open)."""
+warning_card, muted, esc, profile_line, not_opened (the message in the place of Make an EQ when it could not open)."""
 from PySide6.QtCore import QEvent, QObject, QRect, QSize, Qt, QTimer
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QLayout, QPushButton, QScrollArea, QSizePolicy,
                                QWidget)
@@ -17,8 +17,8 @@ NOT_OPENED = "Couldn't open Make an EQ"
 
 
 def not_opened(error):
-    """The message in the place of Make an EQ when it could not open, the same 2 lines in every case (the user,
-    2026-11-24: one wording): the error, then the full path of the app's log (paths.LOG, read at the time of the
+    """The message in the place of Make an EQ when it could not open, the same 2 lines in every case (the user:
+    one wording): the error, then the full path of the app's log (paths.LOG, read at the time of the
     message: AppData for the installed app, the data folder of a copy that runs from its folder). The error is
     shown as it is: no period is added after it, so an error that ends with one does not get 2."""
     return f"{NOT_OPENED}: {error}\nCheck {paths.LOG} for details."
@@ -239,6 +239,11 @@ def enter_presses(window, button=None):
     return watch
 
 
+def esc(s):
+    """s as text for a rich-text label: & and < escaped; None as an empty text."""
+    return str(s or "").replace("&", "&amp;").replace("<", "&lt;")
+
+
 def muted(text=""):
     lab = QLabel(text)
     lab.setWordWrap(True)
@@ -248,7 +253,7 @@ def muted(text=""):
 
 def profile_line(p, preamp_last=False):
     """A profile's EQ in a few words ("5 filters, pre-amp -3.2 dB", or "GraphicEQ, …"); empty for no profile.
-    preamp_last: "5 filters, -3.2 dB pre-amp" (the words of the text survey for the tooltip of an Update row in Use on
+    preamp_last: "5 filters, -3.2 dB pre-amp" (the owner's words for the tooltip of an Update row in Use on
     device; Devices and Profiles keep "pre-amp -3.2 dB")."""
     if not p:
         return ""
@@ -292,7 +297,7 @@ def warning_card(text, button=None):
 
 
 class EmptyText(QObject):
-    """One gray line in the middle of an empty list or table (the UI audit, 2026-11-08: every empty list the same, and
+    """One gray line in the middle of an empty list or table (every empty list the same, and
     it tells the next step: "No filters. Click Add filter."). view: a QAbstractItemView (its model's rows are counted)
     or any widget with count() (rows), then refresh() after each change; text: the words, set_text() to change them.
     The line is drawn on the view's area (a child of it, never a window of its own)."""
@@ -329,7 +334,7 @@ class EmptyText(QObject):
             if area is None:
                 return
             # (the whole height: the line in the list's middle, UI-RULES 21; it was in the top 120 px, near the top of a
-            # tall list: faults-seen.md, 2026-11-27)
+            # tall list: faults-seen.md)
             self.label.setGeometry(16, 0, max(0, area.width() - 32), area.height())
             self.label.setVisible(self.rows() == 0 and bool(self.label.text()))
         except RuntimeError:  # (its list was deleted with its window, and its model said so last)
@@ -343,7 +348,7 @@ class EmptyText(QObject):
 
 def scroll_bar_in_margin(area, layout, side=14):
     """A screen that scrolls keeps its cards' right edge where it is when its scroll bar shows: the 12 px bar goes in
-    the screen's right space, and 2 px stay between it and the cards (the UI audit, 2026-11-08: the cards stopped 12
+    the screen's right space, and 2 px stay between it and the cards (the cards stopped 12
     px farther from the window's edge than on the other screens, and the bars above them). area: the QScrollArea;
     layout: the layout of its content (its right margin follows the bar)."""
     bar = area.verticalScrollBar()
@@ -359,11 +364,11 @@ def scroll_bar_in_margin(area, layout, side=14):
 
 class CardColumns(QLayout):
     """A screen's cards in two columns while the width holds them, else in one (the Settings screen: in one column
-    of 900 px its cards left the right half of a wide window empty; the user, 2026-12-06). In two columns the cards
+    of 900 px its cards left the right half of a wide window empty; the user). In two columns the cards
     go in rows of two, left then right, and the two of a row are equally high (two columns of their own heights
     ended far apart and did not look good: the user). So the cards keep their sequence, and the Tab sequence with it.
-    Each column is at most WIDE px wide, at the left (a card's buttons far from its words on a very wide window: the
-    UI audit, 2026-11-08). Its smallest width is one column's, so the window's smallest width stays; it says how high
+    Each column is at most WIDE px wide, at the left (a card's buttons far from its words on a very wide window).
+    Its smallest width is one column's, so the window's smallest width stays; it says how high
     it is at a width (height for width)."""
     WIDE, TWO = 900, 440  # (a column's most; two columns from 2 × TWO px and the gap: a card's rows fit in 440 px)
 

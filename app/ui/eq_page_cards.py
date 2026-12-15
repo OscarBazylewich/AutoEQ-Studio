@@ -1,18 +1,18 @@
 """Make an EQ's cards (a part of EqPage, ui/eq_page.py): the page laid out once the EQ part has opened, top to
-bottom (the UI audit, 2026-11-08): Target and Measurement in one card (a row each, Find…, Add…, the Target's
+bottom: Target and Measurement in one card (a row each, Find…, Add…, the Target's
 Adjust…), the graph (its title, History…, View, Y range, Channels, Hide previews), EQ method
 (Your EQ app, then the tabs Automatic and Manual: Settings to try, or Start from, with Name and
 Filters for Pasted filters; then the row that opens, Settings (ui/eq_settings.py); then Calculate,
 or Start (Import an EQ file… for An EQ file) and, for An empty EQ, Add filter), Your result (its numbers, the
 filters, File name, Save filters, Use on device) and Listen (ui/listen.py). This is the file to restyle Make an EQ in.
-The look is Windows 11's (the restyle, 2026-10-23): Windows 11's symbols beside the main actions' words
+The look is Windows 11's: Windows 11's symbols beside the main actions' words
 (ui/icons.py), and every card as wide as the window and no wider (a long
 title wraps, a long name ends in "…"; Target and Measurement one above the other, so their names fit). Its own
 style rules are theme_sheet.py's eq_screen part (the property eqtitle).
 EqCards is a plain class (no __init__, no signals); EqPage (ui/eq_page.py) joins it with the other parts. What it
 makes is the page's (self.run_btn, self.plot …), and the other parts use it.
 
-The page is made in steps (_build_steps, 2026-10-24: made in one go it froze the window for ~0.45 s), one per turn of
+The page is made in steps (_build_steps: made in one go it froze the window for ~0.45 s), one per turn of
 the window's event loop, so the window answers in between (each step a few ms; EqPage runs them): the page's frame
 first (its scroll area and column, in the page, hidden), then Target and Measurement, the graph, Make
 the EQ, the settings in four parts (ui/eq_settings.py), the result, Listen, the files in their lists, and last the
@@ -40,7 +40,7 @@ from ui.search_combo import SearchCombo
 
 # Number of filters' longest line (eq_page_result.show_result: a count, its error, the pick's words), for its width.
 # "bands" (a graphic EQ's result, eq_page_parts.count_words), not "filters": in Segoe UI 9 pt "00 bands" is 47 px
-# and "00 filters" 44 px (measured with QFontMetrics, 2026-11-24)
+# and "00 filters" 44 px (measured with QFontMetrics)
 COUNT_LONGEST = "00 bands  ·  00.00 dB  ✓ recommended"
 # (px: the height of Manual's Filters box)
 BLOCK_H = 110
@@ -66,7 +66,7 @@ class EqCards:
         self.layout().addWidget(scroll)  # (in its place first: the cards then go straight into it, never moved)
         yield "the page's frame"
         # (Target and Measurement first, above the graph: the first screen has the lists, and the graph is directly
-        # under them as you select; the UI audit, 2026-11-08)
+        # under them as you select)
         col.addWidget(self._select_card())
         yield "Target, Measurement"
         col.addWidget(self._graph_card())
@@ -83,7 +83,7 @@ class EqCards:
         self.measurement_pad.follow(settings.adjust_btn)  # (the two drop-downs end at one x: Adjust… is the Target's)
         col.addWidget(self._result_card())
         # (the settings shown again now the result card is there: its line under File name, "Will save: …",
-        # was made after EQ method first showed them, and stayed empty until a setting changed, 2026-10-23)
+        # was made after EQ method first showed them, and stayed empty until a setting changed)
         self.show_settings()
         yield "the result"
         from ui.listen import Listen
@@ -102,7 +102,7 @@ class EqCards:
         theme.mark(card, card=True)
         v = QVBoxLayout(card)
         # (a card frame's padding leaves 4 px for this: its title then starts where the cards' titles below it do;
-        # Qt's own 9 px put it 5 px further in, 2026-10-23)
+        # Qt's own 9 px put it 5 px further in)
         v.setContentsMargins(4, 4, 4, 4)
         head = placed(v, QHBoxLayout())
         self.graph_title = PairTitle()  # (the target under the measurement on a narrow window: on one line it made
@@ -141,8 +141,8 @@ class EqCards:
         self.channels_chk.toggled.connect(lambda on: self.set_graph_option(channels=on))
         help_window.tag(self.channels_chk, "#opt-ch")
         opts.addWidget(self.channels_chk)
-        # (which of the files Channels shows: only while Channels is ticked, with more than one file; the user,
-        # 2026-12-02. A menu of the files, each with a tick, filled when it opens)
+        # (which of the files Channels shows: only while Channels is ticked, with more than one file: the user's
+        # choice. A menu of the files, each with a tick, filled when it opens)
         self.files_btn = QPushButton("Files")
         self.files_menu = QMenu(self.files_btn)
         self.files_menu.aboutToShow.connect(self.fill_files_menu)
@@ -162,7 +162,7 @@ class EqCards:
         self.hover_lab = Elided("")
         theme.mark(self.hover_lab, role="muted")
         opts.addWidget(self.hover_lab)
-        # (the curves' names in a line between the views and the graph, not on the curves: the UI audit, 2026-11-08;
+        # (the curves' names in a line between the views and the graph, not on the curves;
         # pyqtgraph's legend still gathers them, hidden)
         self.curve_names = CurveNames()
         self.curve_names.clicked.connect(self.toggle_curve)  # (a click on a name: that curve hidden, or shown)
@@ -190,7 +190,7 @@ class EqCards:
         # (the EQ graph is where the filters are dragged: ui/eq_page_handles.py; a double-click adds one)
         self.eqplot.scene().sigMouseClicked.connect(self.eq_graph_clicked)
         self.eqplot.setAccessibleName("EQ graph")
-        # (with no EQ: words in its middle that tell what a double-click there does; the UI audit, 2026-11-08)
+        # (with no EQ: words in its middle that tell what a double-click there does)
         self.eq_empty = QLabel("Double-click here to add a filter and start a manual EQ", self.eqplot)
         self.eq_empty.setAlignment(Qt.AlignCenter)
         self.eq_empty.setWordWrap(True)  # (on a narrow graph: two lines, never cut)
@@ -204,7 +204,7 @@ class EqCards:
         # (both graphs' value axes one width: the width of "-188" + 1 px, room for their labels ("-12", "100") in the
         # font pyqtgraph draws them in: left to themselves, each took the width of the first numbers it drew, so a page
         # made ahead, first drawn with its curves, had a narrower one than the EQ graph under it (their edges 4 px
-        # apart), and each jumped wider once its curves came, 2026-10-24)
+        # apart), and each jumped wider once its curves came)
         room = QFontMetrics(QApplication.font()).horizontalAdvance("-188") + 1
         for p in (self.plot, self.eqplot):
             p.getAxis("left").setStyle(autoExpandTextSpace=False, tickTextWidth=room)
@@ -223,7 +223,7 @@ class EqCards:
         self.status(text, undo=undo)
 
     def _select_card(self):
-        """Target and Measurement, the 2 inputs of the EQ, in one card (the UI audit, 2026-11-08: two cards used
+        """Target and Measurement, the 2 inputs of the EQ, in one card (two cards used
         approximately 90 px more): a row each, their labels in a column at the left, as EQ method's. Under a row, its
         information (a note; the Target's adjustments; Other measurements of this model… and History's line)."""
         card = QFrame()
@@ -253,7 +253,7 @@ class EqCards:
                 self.measurement_note = note = label("", "muted")
                 note.hide()  # (shown when it has words: eq_page_files.show_inputs)
                 u.addWidget(note)
-                other = QPushButton("Other measurements of this model…")  # (no tooltip: the text survey)
+                other = QPushButton("Other measurements of this model…")  # (no tooltip)
                 other.clicked.connect(self.open_other_measurements)
                 u.addWidget(other, 0, Qt.AlignLeft)
                 features.gate(other, "other_meas")
@@ -279,7 +279,7 @@ class EqCards:
         combo.setMinimumContentsLength(20)
         combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         combo.setAccessibleName("Target" if kind == "target" else "Measurement")
-        # (empty, the box says what to do, in gray: the owner, 2026-11-29; the gray line under it went)
+        # (empty, the box says what to do, in gray: the owner's choice)
         combo.setPlaceholderText("No targets: click Find… or Add…" if kind == "target" else
                                  "No measurements: click Find… or Add…")
         combo.activated.connect(lambda _i, k=kind: self._file_chosen(k))
@@ -296,7 +296,7 @@ class EqCards:
         icons.put(add, "add")
         add.clicked.connect(lambda _=False, k=kind, b=add: b.menu() is None and self.add_files(k))
         row.addWidget(add)
-        # (the user, 2026-12-05: a trace makes a target or a measurement, so its command is here, not at the graph's
+        # (the user: a trace makes a target or a measurement, so its command is here, not at the graph's
         # title. The menu is on the button only while the feature Trace shows: with it hidden, Add… opens the files)
         menu = QMenu(add)
         menu.addAction("From this PC…").triggered.connect(lambda _=False, k=kind: self.add_files(k))
@@ -306,7 +306,7 @@ class EqCards:
         self.set_add_menus()
         if kind == "measurement":
             # (room as wide as the Target's Adjust… after Add…, so that the two drop-downs end at one x at every
-            # width: the Measurement's went on 105 px further; a code review, 2026-11-10)
+            # width: the Measurement's went on 105 px further)
             self.measurement_pad = SameWidth()
             row.addWidget(self.measurement_pad)
         setattr(self, f"{kind}_combo", combo)
@@ -316,7 +316,7 @@ class EqCards:
         return box
 
     def _eq_card(self):
-        """EQ method (the UI audit, 2026-11-08): Your EQ app first, as it is for the 2 ways; then the tabs
+        """EQ method: Your EQ app first, as it is for the 2 ways; then the tabs
         Automatic and Manual (their words lined up with the labels; the card as high with either tab: nothing
         under it moves, but for Manual with Pasted filters, whose Name and Filters boxes are in the card); then only
         that way's steps (Settings to try, or Start from); then the row that opens, Settings
@@ -356,7 +356,7 @@ class EqCards:
         g.addWidget(name("Your EQ app", self.app_note), 0, 0)
         self.app_combo = SearchCombo()
         # (what to choose, in gray while nothing is: no row of the list, which had it as a choice that did the same as
-        # "Not in the list"; the control audit, 2026-11-27, UI-RULES 38)
+        # "Not in the list"; UI-RULES 38)
         self.app_combo.setPlaceholderText("Select your EQ app")
         # (the entries for an EQ that isn't listed first, in their order, pinned on top.
         # Then the apps, each with its platforms)
@@ -378,7 +378,7 @@ class EqCards:
         for key, words in (("auto", "Automatic"), ("hand", "Manual")):
             b = QPushButton(words)
             b.setCheckable(True)
-            theme.mark(b, nav=True, flush=True)  # (its words start at the labels' left edge: the UI audit)
+            theme.mark(b, nav=True, flush=True)  # (its words start at the labels' left edge)
             b.clicked.connect(lambda _=False, key=key: self.set_way(key))
             help_window.tag(b, "#make-way" if key == "auto" else "#by-hand")  # (F1: the entry named as it reads)
             tabs.addWidget(b)
@@ -391,17 +391,16 @@ class EqCards:
         self.way_stack = QStackedWidget()
         self.auto_w = QWidget()
         g = grid(self.auto_w)
-        # (no Method row: Best fit is the one method since the Website AutoEQ methods went, 1.7.16)
+        # (no Method row: Best fit is the one method)
         g.addWidget(name("Settings to try"), 0, 0)
         # what a run tries and how long it takes, in one short line ("36 EQs, 1 to 32 filters · ~20 s");
-        # the whole text in its tooltip and in Help (the UI audit, 2026-11-08: 2 lines, 5 numbers, 3 settings)
+        # the whole text in its tooltip and in Help (2 lines, 5 numbers, 3 settings)
         self.sa = QWidget()
         sa = QVBoxLayout(self.sa)
         sa.setContentsMargins(0, 0, 0, 0)
         self.estimate = label("", wrap=False)
         theme.mark(self.estimate, role="section")
         sa.addWidget(self.estimate)
-        self.sa_what = self.estimate  # (the name tests\eq_screen\test_guide.py reads)
         self.sa.setAccessibleName("Settings to try")
         help_window.tag(self.sa, "sa")
         g.addWidget(self.sa, 0, 1, 1, 3)
@@ -423,7 +422,7 @@ class EqCards:
         name_lab = name("Name")
         g.addWidget(name_lab, 1, 0)
         # (no gray example: a screen reader reads a box's gray text as its description, and the line a screen reader
-        # reads is the tooltip, which this box has none of: the owner, 2026-11-24. Empty, the EQ is "Pasted EQ": Help)
+        # reads is the tooltip, which this box has none of: the owner. Empty, the EQ is "Pasted EQ": Help)
         self.hand_paste_name = QLineEdit(self.hand_w)
         self.hand_paste_name.setAccessibleName("Name")
         self.hand_paste_name.setFixedWidth(LONG)
@@ -502,7 +501,7 @@ class EqCards:
         self.go_stack.addWidget(go_hand)
         v.addWidget(self.go_stack)
         # (the calculation's progress under either way's buttons: under Calculate alone, it went out of sight when a
-        # manual EQ was begun meanwhile, and the calculation looked cancelled: the user, 2026-12-02. Hidden, they
+        # manual EQ was begun meanwhile, and the calculation looked cancelled: the user. Hidden, they
         # take no room)
         self.progress = QProgressBar()  # (Windows 11's thin line: its height is the theme's)
         self.progress.setTextVisible(False)
@@ -545,7 +544,7 @@ class EqCards:
         self.res_sub = label("", "muted")
         v.addWidget(self.res_sub)
         # (the error first, as a large number, the error without EQ under it, then the other numbers as tags; no
-        # Filters tag: the number of filters is in the line above and in Number of filters. The UI audit, 2026-11-08)
+        # Filters tag: the number of filters is in the line above and in Number of filters)
         chips = placed(v, QHBoxLayout())
         chips.setSpacing(8)
         err = QWidget()
@@ -595,8 +594,7 @@ class EqCards:
         help_window.tag(self.count_combo, "fcounts")
         self.count_combo.activated.connect(lambda _i: self.show_result(self.count_combo.currentData()))
         # (one width, as wide as its longest line can be: All results… directly after it, UI-RULES 33.
-        # As wide as the lines of each result, it changed width from one result to the next and moved them; a code
-        # review, 2026-11-10)
+        # As wide as the lines of each result, it changed width from one result to the next and moved them)
         self.count_combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.count_combo.setFixedWidth(min(CHOICE_MOST, combo_width(self.count_combo, COUNT_LONGEST)))
         pick.addWidget(self.count_combo)
@@ -609,7 +607,7 @@ class EqCards:
         # (the filters' tools, the card's widest row: in a narrower window the tick box on a second line; in a plain
         # row they made the page scroll sideways)
         tools = placed(v, WrapRow())
-        # (Add filter and Undo all have no tooltip: their names tell what they do; the text survey, 2026-11-24)
+        # (Add filter and Undo all have no tooltip: their names tell what they do)
         for text, symbol, fn, tip in (("Add filter", "add", self.add_filter, ""),
                                       ("Sort", "sort", self.sort_filters, "Sort filters by frequency"),
                                       ("Undo all", "undo", self.undo_all, "")):
@@ -686,7 +684,7 @@ class EqCards:
         icons.put(copy, "copy")
         copy.setToolTip("Copy as Equalizer APO text (kept in History)")
         copy.clicked.connect(lambda: self.copy_filters(self.enabled_filters(), self.stats()["preamp_raw"]))
-        # (two rows by function, the user's answer, 2026-11-08: they were 6 buttons in one row for different jobs. Row
+        # (two rows by function, the user's answer: they were 6 buttons in one row for different jobs. Row
         # 1, under File name: the files (Save filters, the accent; Copy; Open the Saved EQs folder). Row 2: this EQ on a
         # device, in Listen)
         for b in (save, copy, folder):

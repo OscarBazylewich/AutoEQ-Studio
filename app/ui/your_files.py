@@ -12,8 +12,8 @@ import paths
 import userfiles
 
 TITLE = "Your AutoEQ Studio files"
-# (the messages below: the user's words of the text survey, 2026-11-24, with "file" or "files" and "was" or "were"
-# chosen by the count, and "(2), (3) …" when a copy got (3) or more: the user, 2026-11-25)
+# (the messages below: the user's words, with "file" or "files" and "was" or "were"
+# chosen by the count, and "(2), (3) …" when a copy got (3) or more: the user)
 
 
 def files(n):

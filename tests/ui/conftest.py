@@ -216,7 +216,7 @@ def devices_window(qapp, tmp_path_factory):
 def set_up_window(devices_window, qapp):
     from PySide6.QtWidgets import QMessageBox
     from ui import winsys
-    from ui.window import SetUpDialog
+    from ui.setup_dialog import SetUpDialog
     w = devices_window
     done_es, warnings = [], []
     with pytest.MonkeyPatch.context() as mp:

@@ -18,8 +18,8 @@ from ui.window_parts import CardColumns, glyph_label, muted
 
 
 def _count(n, word):
-    """"1 file", "2 files", "0 profiles": the backup messages' counts. The owner's words (the text survey,
-    2026-11-24) are "{n} files" and "{n} profiles"; a count of 1 takes the word without its "s"."""
+    """"1 file", "2 files", "0 profiles": the backup messages' counts. The owner's words are
+    "{n} files" and "{n} profiles"; a count of 1 takes the word without its "s"."""
     return f"{n} {word}" if n == 1 else f"{n} {word}s"
 
 
@@ -96,7 +96,7 @@ class SettingsScreen:
         bl.addWidget(self.chk_autostart)
         bl.addWidget(self.chk_notify)
         bl.addWidget(self.chk_offline)
-        # (the user, 2026-12-02: a simple app and an advanced one, and any part shown or hidden: ui\features.py)
+        # (the user: a simple app and an advanced one, and any part shown or hidden: ui\features.py)
         row = placed(bl, QHBoxLayout())
         row.addWidget(QLabel("Features"))
         from ui.search_combo import SearchCombo
@@ -181,7 +181,7 @@ class SettingsScreen:
         g.addWidget(self.onoff_edit, 2, 1)
         help_window.tag(self.onoff_edit, "#onoff-hotkey")
         # (the tick box's words wrap: a tick box's words stay on one line, and in one line they made the card about
-        # 777 px wide, so the window's smallest width went from 788 to 805 px once Settings showed; 2026-11-10. The
+        # 777 px wide, so the window's smallest width went from 788 to 805 px once Settings showed. The
         # tick box's words are a label of their own beside it that wraps, each line under the first, as Windows wraps
         # a tick box's words; a click on them ticks the box, as on its own words)
         def tick(words, changed, tag, row):
@@ -205,14 +205,14 @@ class SettingsScreen:
         self.onoff_note.setWordWrap(True)
         theme.mark(self.onoff_note, role="warn")
         g.addWidget(self.onoff_note, 4, 1, 1, 2)
-        # (with the other loudness match, though no hotkey is needed for it: the user, 2026-12-01, one tick box here)
+        # (with the other loudness match, though no hotkey is needed for it: the user, one tick box here)
         self.chk_profiles, self.profiles_words = tick(
             PROFILES_WORDS, lambda on: self.sw.set_profiles_matched(on), "#profiles-matched", 5)
         # (the two always show, in Simple too: "Off" in Devices follows the first one)
         lay.addWidget(box)
 
         # (the condition first, with its symbol and colour, as the line about the EQ on Devices; the folder's path under
-        # it in gray: the UI audit, 2026-11-08, the condition came second, after a long path)
+        # it in gray)
         box = QGroupBox("Equalizer APO")
         bl = QVBoxLayout(box)
         state = placed(bl, QHBoxLayout())
@@ -261,7 +261,7 @@ class SettingsScreen:
         self.btn_files_open.clicked.connect(self.open_files_folder)
         self.btn_files_change = QPushButton("Change…")
         icons.put(self.btn_files_change, "change_folder")
-        # (no tooltip of its own: the text survey, 2026-11-24. Its tooltip is the Help line of Your files, as Open
+        # (no tooltip of its own. Its tooltip is the Help line of Your files, as Open
         # the folder's, from help_window.tag below)
         self.btn_files_change.clicked.connect(self.change_files_folder)
         for b in (self.btn_files_open, self.btn_files_change):
@@ -395,7 +395,7 @@ class SettingsScreen:
         setup_on, unset_on = apo.found and not apo.includes_studio(), good  # (never both)
         # (the button that comes shows first, and takes the focus of the one that goes: hidden with the focus, Remove
         # AutoEQ Studio from APO… gave it to the next control in the window's order, Your files' Open the folder, and
-        # the screen scrolled to it, 2026-11-13)
+        # the screen scrolled to it)
         focus = self.window().focusWidget()
         for came, came_on, gone in ((self.btn_setup, setup_on, self.btn_unset),
                                     (self.btn_unset, unset_on, self.btn_setup)):
