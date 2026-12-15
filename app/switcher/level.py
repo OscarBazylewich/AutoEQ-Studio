@@ -1,4 +1,4 @@
-"""How loud an EQ plays next to no EQ, for the on/off hotkey's level matching (2026-10-26): the measure Listen matches
+"""How loud an EQ plays next to no EQ, for the on/off hotkey's level matching: the measure Listen matches
 by (ui\\audio.py's levels: pink noise, A-weighted, its power averaged over 241 frequencies from 20 Hz to 20 kHz),
 worked out here in plain Python from the EQ's own file as Equalizer APO plays it (apoline.py): its pre-amps, its
 filters of every type, a graphic EQ's points. Nothing heavy is imported: it runs in the tray, where the EQ part never
@@ -9,7 +9,6 @@ when it has parts this can't measure (a convolution, a plug-in, Include …: tho
 Only what plays on every channel and device counts (Channel: and Device: other than "all" are passed over).
 """
 import math
-import re
 
 import apoline
 
@@ -24,8 +23,6 @@ def _a_weight(f):
 
 AW = [_a_weight(f) for f in GRID]
 _AW_SUM = sum(AW)
-_CMD = re.compile(r"^\s*([A-Za-z]+)(?:\s*\d+)?\s*:\s*(.*)$")
-_PREAMP = re.compile(r"^\s*([-+0-9.eE]+)\s*dB", re.I)
 _UNMEASURED = {"convolution", "include", "copy", "delay", "stage", "if", "elseif", "else", "endif", "eval",
                "vstplugin"}
 
@@ -63,7 +60,7 @@ def level(text, fs=48000):
         s = line.strip()
         if not s or s.startswith("#"):
             continue
-        m = _CMD.match(s)
+        m = apoline.COMMAND.match(s)
         if not m:
             continue
         cmd, rest = m[1].lower(), m[2]
@@ -73,7 +70,7 @@ def level(text, fs=48000):
         if not all(scope.values()):
             continue
         if cmd == "preamp":
-            p = _PREAMP.match(rest.replace(",", "."))
+            p = apoline.DB.match(rest.replace(",", "."))
             v = apoline.number(p[1]) if p else None
             if v is not None:
                 gains = [g + v for g in gains]

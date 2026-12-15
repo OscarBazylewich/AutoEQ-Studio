@@ -7,7 +7,7 @@ past the switch; a link you click to a website (e.g. Equalizer APO's) is turned 
 """
 _state = {"offline": False}
 # (a link to a website clicked while offline. Every offline message says what to do: untick Offline in Settings,
-# the one control since 2026-12-06, when the top bar's Online went)
+# the one control)
 OFFLINE_WEBSITES = "Offline: untick Offline in Settings to open websites"
 _listeners = []
 

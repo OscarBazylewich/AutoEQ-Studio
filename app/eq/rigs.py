@@ -150,8 +150,8 @@ def file_rig(name, folder=None, recorded=None):
                 return source_rig(it)
         else:
             # (as a recorded file's: the rig worked out from the database's measurements first, rigmap.py. The
-            # database's rig in the list alone gave "711?" where a record gave "711", and no rig for the headphone
-            # databases that the list has none for, 2026-12-02)
+            # database's rig in the list alone would give "711?" where a record gives "711", and no rig for the
+            # headphone databases that the list has none for)
             rig = source_rig({"site_url": site["url"], "name": base[:m.start()].strip() if tag else base})
             if rig[0]:
                 return rig
@@ -182,7 +182,7 @@ def file_unit(name, folder=None, recorded=None):
 
 # ---------------------------------------------------------------- targets
 # (over-ear words before the 711 ones, whole words: "Crinacle OE", "IEF OE" and "Harman OE 2018 Linear", whose
-# "l-inear" read as in-ear, are 43AG targets: review 2)
+# "l-inear" would read as in-ear, are 43AG targets)
 _TARGET_NAME_RIGS = [(r"5128|hcom|hpdc|^(iem|headphone) - ", "5128"),
                      (r"\b(oe|over-?ear)\b|43ag", "43AG"),
                      (r"\b711\b|harman.*\b(ie|in-?ear)\b|\bief\b|crinacle|\bin-ear 20(17|19)", "711"),

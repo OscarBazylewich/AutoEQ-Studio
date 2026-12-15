@@ -79,7 +79,7 @@ def test_installed_copy_places(installed, check):
     code = ("import os, sys, json; sys.path.insert(0, sys.argv[1]); import paths, eq.paths as e, eq.bring_over as b\n"
             "paths.first_start()\n"
             "print(json.dumps({'installed': paths.INSTALLED, 'root': paths.ROOT, 'data': paths.DATA, 'log': paths.LOG,"
-            " 'cache': e.CACHE, 'downloads': e.DOWNLOAD_DIR, 'samples': e.SAMPLES_DIR, 'targets': e.TARGET_DIR,"
+            " 'cache': e.CACHE, 'downloads': e.DOWNLOAD_DIR, 'samples': paths.SAMPLES, 'targets': e.TARGET_DIR,"
             " 'eqdata': e.DATA, 'docs': paths._documents(), 'bring': b.default_source(), 'old': paths.old_app('EQ Switcher'),"
             " 'seeded': sorted(os.path.relpath(os.path.join(d, n), paths.ROOT) for d, _s, ns in os.walk(paths.ROOT) for n in ns),"
             " 'lists': os.path.isfile(os.path.join(e.CACHE, 'databases.json'))}))")

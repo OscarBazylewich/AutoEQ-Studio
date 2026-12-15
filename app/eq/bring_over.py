@@ -24,7 +24,7 @@ def default_source():
     fresh: the user's choice, 2026-10-11)."""
     if studio_paths.INSTALLED:
         return None
-    p = studio_paths.old_app("AutoEQ Local")  # (beside the program, not your files' folder: review 2)
+    p = studio_paths.old_app("AutoEQ Local")  # (beside the program, not your files' folder)
     return p if os.path.isfile(os.path.join(p, "data", "settings.json")) else None
 
 

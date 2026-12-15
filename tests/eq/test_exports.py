@@ -1,6 +1,6 @@
 """The EQ files (eq\\exports.py): the text of each EQ app's file (Equalizer APO, SoundSource, Poweramp, USB Audio
 Player PRO, Voicemeeter, Rockbox, the convolution WAV), what each app can't hold refused and said, the notes on how
-much an app's limits change the EQ, your filters read from pasted text, filters that can't be used named, file names,
+much an app's limits change the EQ, filters that can't be used named, file names,
 and every file written in one step. Moved from eq_checks.py's module_checks and review2_maths_checks (the names and
 the conditions as they were)."""
 import os
@@ -108,16 +108,6 @@ def test_small_preamp_by_hand_not_blamed(eq_cfg, check):
     exports.apo_text(cfg, [{"type": "PK", "freq": 1000, "gain": 6, "q": 1}], -3, notes)
     # was eq_checks.py:189
     check("formats: a pre-amp set too small by hand isn't blamed on the app", notes == [], notes)
-
-
-def test_your_filters_read(check):
-    got = exports.parse_filters("Preamp: -6 dB\nFilter 1: ON LSC Fc 105 Hz Gain 5,5 dB Q 0.70\nFilter 2: OFF PK Fc 2000 Hz "
-                                "Gain 3 dB Q 2\nFilter: ON HS Fc 8000 Hz Gain -3 dB\n# mine\n200 3 1\nLSQ 50 2 0.6")
-    # was eq_checks.py:192 (a shelf with no Q: Equalizer APO's own steepness, S 0.9, as its Q at that gain, 0.670, since
-    # 2026-10-26: it was read as Q 0.71; eqtext's tests check every form against APO's maths)
-    check("formats: your filters read from Equalizer APO lines and frequency-gain-Q lines (off ones skipped)",
-          [(f["type"], f["freq"], f["gain"], round(f["q"], 3)) for f in got]
-          == [("LSQ", 105, 5.5, 0.7), ("HSQ", 8000, -3, 0.67), ("PK", 200, 3, 1), ("LSQ", 50, 2, 0.6)], got)
 
 
 def test_rockbox_fills_ten_bands(check):
@@ -274,36 +264,27 @@ def test_many_filters_note_names_each_limit(eq_cfg, tmp_path, check):
                    33: ["Note: this EQ has 33 filters (some apps limit imports to 20 or 32)."]}, said)
 
 
-def test_pasted_filter_outside_limits_plain_number_and_filter(check):
-    # (2026-11-24: a shelf with a slope of 1 dB and a gain of 90 dB is read as a shelf at 3.16e15 Hz. The message gave
-    # that number as "3.16228e+15".) The filter is named by its number after "Your filters: ", the words the owner
-    # kept in the text survey (answers-area-10.json, eq-errors-2-filters-other-error-filters: "keep"; the form with
-    # the line was its option a, not selected). Line 1 is empty, line 2 a comment, line 3 a good filter.
-    said = [raises(exports.parse_filters, text) for text in (
-        "\n# mine\n100 3 1\nFilter 2: ON LS 1 dB Fc 100 Hz Gain 90 dB", "100 3 0.00001", "100 3 1\n\n200 50 1")]
-    check("your filters: a value outside the limits shows as a plain number (no exponent), after “Your filters: ” "
-          "and the number of its filter",
-          said == ["Your filters: Filter 2: frequency (3162280000000000) must be between 20 and 20000 Hz",
-                   "Your filters: Filter 1: Q (0.00001) must be between 0.03 and 27",
-                   "Your filters: Filter 2: gain (50) must be between -36 and 35 dB"], said)
+def test_card_filter_outside_limits_plain_number(check):
+    # (a shelf with a slope of 1 dB and a gain of 90 dB is read as a shelf at 3.16e15 Hz: no exponent form)
     check("formats: a filter of a card outside the limits is still named by its number, the value a plain number",
           raises(exports.clean_filters, [{"freq": 100, "gain": 1, "q": 1}, {"freq": 3.16228e15, "gain": 1, "q": 1}])
           == "Filter 2: frequency (3162280000000000) must be between 20 and 20000 Hz")
 
 
 def test_value_outside_limits_is_short_and_as_typed(check):
-    # (2026-11-24: with no exponent form at all, a Q of 1e-320 was a message of more than 320 zeros in a message
-    # box, and 1e300 Hz one of 301 digits; a Q of 123456789 showed as "123457000", not the number typed)
-    said = [raises(exports.parse_filters, text) for text in (
-        "100 3 1e-320", "1e30 3 1", "1e300 3 1", "100 3 123456789", "100 3 0.000000002", "100 123.4567891 1")]
-    check("your filters: a value too small or too large to write out keeps its exponent form (a short message), and "
-          "a typed value outside the limits shows with the digits typed",
-          said == ["Your filters: Filter 1: Q (1e-320) must be between 0.03 and 27",
-                   "Your filters: Filter 1: frequency (1e+30) must be between 20 and 20000 Hz",
-                   "Your filters: Filter 1: frequency (1e+300) must be between 20 and 20000 Hz",
-                   "Your filters: Filter 1: Q (123456789) must be between 0.03 and 27",
-                   "Your filters: Filter 1: Q (0.000000002) must be between 0.03 and 27",
-                   "Your filters: Filter 1: gain (123.4567891) must be between -36 and 35 dB"], said)
+    # (with no exponent form at all, a Q of 1e-320 is a message of more than 320 zeros, 1e300 Hz one of 301
+    # digits; a typed value shows with the digits typed)
+    said = [raises(exports.clean_filters, [dict(zip(("freq", "gain", "q"), v))]) for v in (
+        (100, 3, 1e-320), (1e30, 3, 1), (1e300, 3, 1), (100, 3, 123456789), (100, 3, 0.000000002),
+        (100, 123.4567891, 1))]
+    check("formats: a value too small or too large to write out keeps its exponent form (a short message), and a "
+          "value outside the limits shows with the digits typed",
+          said == ["Filter 1: Q (1e-320) must be between 0.03 and 27",
+                   "Filter 1: frequency (1e+30) must be between 20 and 20000 Hz",
+                   "Filter 1: frequency (1e+300) must be between 20 and 20000 Hz",
+                   "Filter 1: Q (123456789) must be between 0.03 and 27",
+                   "Filter 1: Q (0.000000002) must be between 0.03 and 27",
+                   "Filter 1: gain (123.4567891) must be between -36 and 35 dB"], said)
     card = [raises(exports.clean_filters, [{"freq": f, "gain": 1, "q": 1}]) for f in (3162277660168379, 5e-324, 105000)]
     check("formats: a whole number of a card shows digit for digit, the smallest number there is in exponent form",
           card == ["Filter 1: frequency (3162277660168379) must be between 20 and 20000 Hz",

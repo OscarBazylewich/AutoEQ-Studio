@@ -32,7 +32,7 @@ TEST_BUILD = os.path.isfile(os.path.join(APP, "test-build.txt"))
 NAME = "AutoEQ Studio (test)" if TEST_BUILD else "AutoEQ Studio"
 VERSION = "1.7.17"  # (the one place it's set: the installer, Windows' list of apps and Settings read it from here)
 FILES_KEY = "files_folder"
-# (a Presets folder went with the presets in 1.7.16: one that is there stays where it is, and nothing reads it)
+# (a Presets folder of older versions stays where it is, and nothing reads it)
 TARGETS_NAME, MEASUREMENTS_NAME, SAVED_EQS_NAME = "Targets", "Measurements", "Saved EQs"
 
 

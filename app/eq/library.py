@@ -175,7 +175,7 @@ def _group(files):
         g["files"].sort()
         g["in_app"] = any(textfile.inside(g["folder"], d) for d in IN_APP)
         items.append(g)
-    items.sort(key=lambda g: (g["name"].lower(), g["folder"].lower()))
+    _sort(items)
     for g in items:  # (by folder and name: a position changed with every rescan, and an old id got another group)
         g["id"] = hashlib.sha1(f"{os.path.normcase(g['folder'])}|{g['name']}|{g['kind']}".encode("utf-8", "replace")).hexdigest()[:12]
     return items

@@ -1,7 +1,6 @@
 """Reading EQ text made elsewhere, as Equalizer APO plays it: its config lines (AutoEq's ParametricEQ.txt, squig.link's
 export, Equalizer APO's Editor, Peace's peace.txt), Room EQ Wizard's filter export ("Export filter settings as text")
-and Peace's own presets (.peace). Make an EQ's "By hand" starts from them; the filters you paste or load elsewhere
-(Best fit's own filters, Listen's EQs to compare) are read by filter_line too (exports.parse_filters).
+and Peace's own presets (.peace). Make an EQ's "By hand" and Listen's EQs to compare start from them.
 
 The app's EQs have peaking filters and shelves ("PK", "LSQ", "HSQ": a shelf's frequency is its centre, its steepness a
 Q, as Equalizer APO's "LSC … Q" plays it). A line in another form is turned into that exactly, by Equalizer APO's own
@@ -38,8 +37,6 @@ COMMANDS = {"graphiceq": "a graphic EQ (GraphicEQ)", "convolution": "convolution
             "else": "conditions (If, Eval)", "endif": "conditions (If, Eval)", "eval": "conditions (If, Eval)",
             "vstplugin": "a VST plug-in (VSTPlugin)"}
 
-_CMD = re.compile(r"^\s*([A-Za-z]+)(?:\s*\d+)?\s*:\s*(.*)$")
-_PREAMP = re.compile(r"^\s*([-+0-9.eE]+)\s*dB", re.I)
 _PLAIN_TYPES = {"PK": "PK", "PEQ": "PK", "LSQ": "LSQ", "LSC": "LSQ", "LS": "LSQ", "HSQ": "HSQ", "HSC": "HSQ", "HS": "HSQ"}
 
 
@@ -145,7 +142,7 @@ def read(text, fs=FS):
         s = line.strip()
         if not s or s.startswith(("#", ";", "//")):
             continue
-        m = _CMD.match(s)
+        m = apoline.COMMAND.match(s)
         if m:
             cmd, rest = m[1].lower(), m[2]
             if cmd in ("channel", "device"):
@@ -157,7 +154,7 @@ def read(text, fs=FS):
                 leave("per-channel or per-device filters (Channel:, Device:)")
                 continue
             if cmd == "preamp":
-                v = _PREAMP.match(rest.replace(",", "."))
+                v = apoline.DB.match(rest.replace(",", "."))
                 if v and apoline.number(v[1]) is not None:
                     preamp = (preamp or 0.0) + apoline.number(v[1])
                 continue

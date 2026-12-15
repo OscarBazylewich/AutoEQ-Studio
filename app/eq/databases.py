@@ -86,8 +86,8 @@ RETRY_AFTER_DAYS = 7
 
 _lock = threading.Lock()
 # (a refusal (_learn_refusal, _keep_refusal) and the end of a refresh (refresh_now) one at a time: each reads the
-# items and the marks, then writes them. At the same time, one of them lost the links or the mark of the other: a
-# refusal while the lists loaded, or two refusals of two databases, 2026-11-13. The network part stays outside it)
+# items and the marks, then writes them. At the same time, one of them would lose the links or the mark of the other:
+# a refusal while the lists load, or two refusals of two databases. The network part stays outside it)
 _lists_lock = threading.RLock()
 _state = {"loading": False, "sites": [], "items": [], "updated": None, "changes": 0}
 _by_id = {}
@@ -249,7 +249,7 @@ def directory(refresh=False):
 
 def saved_directory():
     """squig.link's list as last saved, never fetched: for lookups the window may wait on (fetching, up to 20 s, is
-    left to the background refresh: review 2)."""
+    left to the background refresh)."""
     c = textfile.read_json(DIRECTORY_PATH)
     return _web_only(c["items"]) if isinstance(c, dict) and isinstance(c.get("items"), list) else []
 
@@ -303,9 +303,9 @@ def directory_sites():
         mtime = os.path.getmtime(DIRECTORY_PATH)
     except OSError:
         mtime = None
-    # (built the first time too: without squig.link's saved list, a first start offline, its time stayed "none", as
-    # at the start, so the index, the built-in databases' included, was never built: no device type or rig for
-    # AutoEq's entries; fixed 2026-10-22)
+    # (built the first time too: without squig.link's saved list, a first start offline, its time stays "none", as
+    # at the start, and the index, the built-in databases' included, must still be built: else no device type or rig
+    # for AutoEq's entries)
     if mtime != _dir_sites["mtime"] or not _dir_sites["by_url"]:
         items = saved_directory() if mtime else []
         have = {norm_url(s["url"]) for s in SITES}
@@ -395,7 +395,7 @@ def _keep_refusal(site_url, on):
     with _lists_lock, _marks_lock:
         mine = dict(_marks["sites"]) if _marks["path"] == LIST_ONLY_PATH else {}
         # (the file again before a write: a second process (download_all.py) can have kept a mark since the app read
-        # it, and a write from the memory alone removed that mark, 2026-11-13. A mark in both: the later time)
+        # it, and a write from the memory alone would remove that mark. A mark in both: the later time)
         _read_marks()
         d = dict(mine)
         for k, v in _marks["sites"].items():
@@ -428,7 +428,7 @@ def entry_link(site_url, it, conf):
 
 def _site_targets(site, entries, conf):
     """The targets of a list-only database's graph tool (its config) that its list does not have as entries yet
-    (a list made before 1.6.2 left them out), as entries."""
+    (an older list can leave them out), as entries."""
     have = {it["name"] for it in entries if it.get("kind") == "target"}
     out = []
     for group in (conf or {}).get("targets") or []:
@@ -516,11 +516,10 @@ def _index_autoeq(site):
     return items, {}
 
 
-def _fetch_page(url, get=None, timeout=20, redirects=3):
+def _fetch_page(url, timeout=20, redirects=3):
     """A page's HTML and its final address, also after a <meta http-equiv="refresh"> redirect (DHRME's headphones
-    page moved to its own domain that way). get: the download function (_get)."""
-    get = get or _get
-    html, final = get(url, timeout=timeout)
+    page moved to its own domain that way)."""
+    html, final = _get(url, timeout=timeout)
     for _ in range(redirects):
         if re.search(r'<script[^>]+src=["\'][^"\']*config[^/"\']*\.js', html):
             break
@@ -528,7 +527,7 @@ def _fetch_page(url, get=None, timeout=20, redirects=3):
         to = re.search(r"content=[\"']?\s*\d*\s*;?\s*url=([^\"'>\s]+)", meta[0], re.I) if meta else None
         if not to:
             break
-        html, final = get(urllib.parse.urljoin(final, to.group(1)), timeout=timeout)
+        html, final = _get(urllib.parse.urljoin(final, to.group(1)), timeout=timeout)
     return html, final
 
 

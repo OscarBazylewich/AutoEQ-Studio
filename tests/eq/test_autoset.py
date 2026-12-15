@@ -277,7 +277,7 @@ def test_whole_text_of_each_kind_of_run(check):
                              "stopping once it matches the target, within Moondrop Free DSP limits",
                     "lowest": "2 EQs (1 gain × 1 Q × 2 opposite-filter penalties): adds up to 3 filters one by one, "
                               "within Moondrop Free DSP limits",
-                    "alone": f"{engines.fit_count(autoset.device_settings(alone['best_fit']))} EQs (2 filter counts "
+                    "alone": f"{engines.fit_count(layouts.device_settings(alone['best_fit']))} EQs (2 filter counts "
                              f"× 1 gain × 1 Q), {engines.RANDOM_STARTS} random starts each, within Moondrop Free DSP "
                              "limits",
                     "fixed": f"10-band graphic EQ: 10 band gains, {lo:g} to {hi:g} dB ({step:g} dB steps)"}, found)

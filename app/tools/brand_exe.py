@@ -5,7 +5,7 @@ names a program by its description (Task Manager's Startup apps and Processes, t
 the copy's signature (the Python Software Foundation's) is taken off, as the rest of the unsigned installer.
 
     launcher_bytes(pythonw, ico, version)  the branded copy, as bytes (make_installer.runtime_entries uses it)
-    write_icon_file(dest)                        the app's icon (ui\\icons.app_icon) as a Windows .ico
+    write_icon_file(dest)                  the app's icon (ui\\icons.app_icon) as a Windows .ico
     describe(path)                         a program's {FileDescription, ProductName, …}, for checks
 """
 import ctypes
@@ -73,7 +73,7 @@ def _node(key, value=b"", wtype=0, children=(), value_len=None):
     return struct.pack("<HHH", length, vlen, wtype) + k + body
 
 
-def version_resource(version, description=NAME, product=NAME, company=NAME, original="AutoEQ Studio.exe"):
+def version_resource(version):
     nums = [int(x) for x in (version.split(".") + ["0", "0", "0"])[:4]]
     ms, ls = (nums[0] << 16) | nums[1], (nums[2] << 16) | nums[3]
     fixed = struct.pack("<13I", 0xFEEF04BD, 0x00010000, ms, ls, ms, ls, 0x3F, 0, 0x4, 0x1, 0, 0, 0)
@@ -81,9 +81,9 @@ def version_resource(version, description=NAME, product=NAME, company=NAME, orig
     def string(k, v):
         s = (v + "\0").encode("utf-16-le")
         return _node(k, s, 1, value_len=len(s) // 2)
-    strings = [string(k, v) for k, v in (("CompanyName", company), ("FileDescription", description),
+    strings = [string(k, v) for k, v in (("CompanyName", NAME), ("FileDescription", NAME),
                                          ("FileVersion", version), ("InternalName", NAME),
-                                         ("OriginalFilename", original), ("ProductName", product),
+                                         ("OriginalFilename", "AutoEQ Studio.exe"), ("ProductName", NAME),
                                          ("ProductVersion", version))]
     table = _node("040904B0", wtype=1, children=strings)
     sfi = _node("StringFileInfo", wtype=1, children=[table])

@@ -20,8 +20,7 @@ import textfile
 
 PATH = paths.SETTINGS_PATH
 
-# (one method since 1.7.16: the two Website AutoEQ methods went, the user, 2026-12-04. A run of History made with
-# one keeps its "mode", "site_sweep" or "site_single")
+# (a History run made with an earlier method keeps its "mode", "site_sweep" or "site_single")
 MODES = {"best_fit": "Best fit"}
 
 DEFAULTS = {
@@ -45,12 +44,12 @@ DEFAULTS = {
                  "gain_max": [6, 9], "q_min": 0.5, "q_max": [1, 2, 3, 5], "low_shelf": False, "high_shelf": False,
                  # (where the low shelf's corner can go: fixed, FIXED)
                  "low_shelf_freq": [20, 400], "high_shelf_freq": [1000, 16000],
-                 # (gain_penalty, treble_guard, high_shelf and scoring.priority: kept, not on the screens since 1.0.9:
-                 # the tests never found better values)
+                 # (gain_penalty, treble_guard, high_shelf and scoring.priority: not on the screens; the tests
+                 # never found better values)
                  "gain_penalty": 0.00005, "treble_guard": 0.02,
-                 # each value is tried with every boost and Q limit (2026-10-13: the two penalties found the fewest
-                 # filters for different IEMs: BENCHMARKS.md, the combined search). No box since 1.7.16: the automatic
-                 # settings set it for each run (autoset), FIXED
+                 # each value is tried with every boost and Q limit (the two penalties found the fewest filters for
+                 # different IEMs: BENCHMARKS.md, the combined search). The automatic settings set it for each run
+                 # (autoset), FIXED
                  "fight_penalty": [0.003, 0.01],
                  # what the filters are for (layouts.py): "any" (a parametric EQ), fixed bands (a graphic EQ: only the
                  # gains are fitted, within its sliders' range and step; "bands": your own frequencies and Q) or a
@@ -89,9 +88,9 @@ AUTO_PATHS = {
 }
 ALL_AUTO_PATHS = list(dict.fromkeys(p for ps in AUTO_PATHS.values() for p in ps))
 
-# Settings whose boxes went in 1.7.16 (the user, 2026-12-05): each has its default value, whatever a settings file or
-# a backup has (clamp), and none is yours (with_auto). The penalties stay automatic: the automatic settings set them
-# for each run, as before. (Values put aside by Features come back only into boxes there are: ui\eq_page_kept.py)
+# Settings with no box (the user decided, 2026-12-05): each has its default value, whatever a settings file or a backup
+# has (clamp), and none is yours (with_auto). The penalties stay automatic: the automatic settings set them for each
+# run. (Values put aside by Features come back only into boxes there are: ui\eq_page_kept.py)
 FIXED = ("best_fit.low_shelf_freq", "best_fit.fight_penalty", "export.convolution_rate", "export.preamp_rounding",
          "export.extra_headroom", "export.q_decimals")
 
@@ -238,19 +237,19 @@ def clamp(cfg):
     """Keep every numeric setting within LIMITS (e.g. after hand-editing settings.json).
     Values that aren't numbers or aren't one of the choices, and from/to pairs in the wrong order, go back to the
     defaults. Changes cfg and returns it."""
-    cfg.pop("autoeq", None)  # (the AutoEq method's settings: Best fit's layouts replaced it)
-    if isinstance(cfg.get("auto"), dict):  # (the search's level: one search since 1.0.8)
+    # (these drop the keys of settings that older versions saved)
+    cfg.pop("autoeq", None)
+    if isinstance(cfg.get("auto"), dict):
         cfg["auto"].pop("level", None)
-    cfg.pop("app", None)  # (AutoEQ Local's browser and window: not used here; settings taken out in 1.0.9)
-    for k in ("site_single", "site_sweep", "panel"):  # (the two Website AutoEQ methods' settings: out in 1.7.16)
+    cfg.pop("app", None)
+    for k in ("site_single", "site_sweep", "panel"):
         cfg.pop(k, None)
-    # (start_filters, start_keep, start_add: "Start from your filters", out in 1.7.16)
     own = ("start_filters", "start_keep", "start_add")
     for sec, keys in (("best_fit", ("build", "random_starts", "seed_with_site", *own)), ("scoring", ("tolerance_db",))):
         if isinstance(cfg.get(sec), dict):
             for k in keys:
                 cfg[sec].pop(k, None)
-    if isinstance(cfg.get("export"), dict):  # (Send to Equalizer APO's settings: the button was taken out)
+    if isinstance(cfg.get("export"), dict):
         for k in ("apo_folder", "apo_on_save", "apo_enable"):
             cfg["export"].pop(k, None)
     _conform(cfg, DEFAULTS)
@@ -264,9 +263,9 @@ def clamp(cfg):
             v = get_path(cfg, parent)
             if not (isinstance(v, list) and len(v) == 2):
                 set_path(cfg, parent, copy.deepcopy(get_path(DEFAULTS, parent)))
-    if get_path(cfg, "best_fit.layout") in layouts.OLD_KEYS:  # (a device from before the EQ apps: now the app's)
+    if get_path(cfg, "best_fit.layout") in layouts.OLD_KEYS:  # (a device of older settings: now its EQ app's)
         set_path(cfg, "best_fit.layout", layouts.OLD_KEYS[get_path(cfg, "best_fit.layout")])
-    # (the curves' values are the app's own, whatever a file saved before 1.7.16 has: only the sample rate is yours)
+    # (the curves' values are the app's own, whatever a settings file has: only the sample rate is yours)
     cfg["site"] = dict(copy.deepcopy(DEFAULTS["site"]), sample_rate=cfg["site"].get("sample_rate"))
     for path, options in CHOICES.items():
         v = get_path(cfg, path)
@@ -295,8 +294,8 @@ def clamp(cfg):
 
 
 def app_sets_layout(cfg):
-    """Your EQ app is the one control of the layout since the Layout setting went (the user, 2026-12-05). Settings
-    saved before, with no app or "other" and a layout chosen in Layout, get the entry that sets that layout (an
+    """Your EQ app is the one control of the layout (the user decided, 2026-12-05). Older settings, with no app or
+    "other" and a layout chosen in the former Layout setting, get the entry that sets that layout (an
     "Other graphic EQ" entry, or the listed app whose layout it was), so a run gives the same EQ. Any other entry
     gets its own layout. Changes cfg and returns it."""
     key = cfg.get("eq_app")
@@ -341,8 +340,8 @@ def with_auto(user):
 
 # ---------------------------------------------------------------- settings.json
 def _always_automatic(cfg):
-    """Settings that are loaded have the automatic settings on: the tick box that turned them off went
-    in 1.7.15 (the user, 2026-12-03), so a file that had them off would have no control to turn them on. A file
+    """Settings that are loaded have the automatic settings on: no control turns them off (the user decided,
+    2026-12-03), so a file that had them off would have no control to turn them on. A file
     whose "auto" has "fixed": true keeps them as it has them (the tests' starting settings: no screen writes it)."""
     if not cfg["auto"].get("fixed"):
         cfg["auto"]["enabled"] = True

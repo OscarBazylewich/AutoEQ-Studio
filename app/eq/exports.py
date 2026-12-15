@@ -8,10 +8,8 @@ import decimal
 import json
 import math
 import os
-import re
 from xml.sax.saxutils import quoteattr
 
-from . import eqtext
 from . import paths
 from . import settings
 import textfile
@@ -83,50 +81,6 @@ def clean_filters(filters):
     return out
 
 
-# "Filter 1: ON PK Fc 100 Hz Gain 3.0 dB Q 1.41" (Equalizer APO, Peace, squiglink, AutoEq's ParametricEQ.txt, Room
-# EQ Wizard, this app's files): read as Equalizer APO plays it (eqtext.filter_line: its shelves at a corner moved to
-# their centre, a slope or a width in octaves as the Q that draws the same curve)
-_FILTER_LINE = re.compile(r"^\s*filter\s*\d*\s*:\s*(.*)$", re.I)
-_TYPE_WORD = re.compile(r"^\s*(?:on|off)\s+([a-z]+)", re.I)
-_FORMATS_HINT = ("Use Equalizer APO format (Filter 1: ON PK Fc 100 Hz Gain 3 dB Q 1) or frequency, gain, Q per line "
-                 "(100 3 1).")
-
-
-def parse_filters(text, fs=eqtext.FS):
-    """Filters from text a person pastes: Equalizer APO lines, or one filter per line as "frequency gain Q" (with the
-    type first if it isn't a peaking filter: "LSQ 105 4 0.7"). Pre-amp lines, comments and switched-off filters are
-    skipped. Raises ValueError naming the line it can't read, or the filter outside the filter editor's limits
-    ("Your filters: Filter 2: …": the filter's number, not its line. The owner kept these words in the text survey
-    of 2026-11-24 and did not select the form with the line, so the limits are checked after all lines are read).
-    (Make an EQ's "By hand" reads whole files with eqtext.read, which names what it leaves out instead.)"""
-    out = []
-    for i, line in enumerate(str(text or "").splitlines(), 1):
-        s = line.strip()
-        if not s or s.startswith(("#", ";", "//")) or s.lower().startswith("preamp"):
-            continue
-        m = _FILTER_LINE.match(s)
-        if m:
-            kind, value = eqtext.filter_line(m[1], fs)
-            if kind == "none" or (kind == "filter" and not value["enabled"]):
-                continue
-            if kind == "other":
-                word = _TYPE_WORD.match(m[1].replace(",", "."))
-                raise ValueError(f"Your filters, line {i}: “{(word[1] if word else value).upper()}” filters aren't "
-                                 f"supported (only peaking, low-shelf, and high-shelf)")
-            if kind == "bad":
-                raise ValueError(f"Your filters, line {i}: couldn't read “{s[:60]}” ({value}). {_FORMATS_HINT}")
-            out.append({k: value[k] for k in ("type", "freq", "gain", "q")})
-            continue
-        f = eqtext.plain_line(s)
-        if f is None:
-            raise ValueError(f"Your filters, line {i}: couldn't read “{s[:60]}”. {_FORMATS_HINT}")
-        out.append(f)
-    try:
-        return clean_filters(out)
-    except ValueError as e:
-        raise ValueError(f"Your filters: {e}") from None
-
-
 def clean_preamp(preamp):
     try:
         p = float(preamp)
@@ -137,15 +91,10 @@ def clean_preamp(preamp):
     return p
 
 
-def preamp_value(cfg, preamp, rounding=None):
-    """The pre-amp to write: the EQ's own (minus its highest boost) less any extra headroom, rounded to 0.1 dB
-    ("safe": always down, so it never under-attenuates; "site": as squiglink rounds it)."""
-    e = cfg["export"]
-    rounding = rounding or e["preamp_rounding"]
-    p = preamp - float(e.get("extra_headroom", 0) or 0)
-    if rounding == "site":
-        return round(p, 1) + 0.0  # squiglink's toFixed(1)
-    return math.floor(p * 10 + 1e-9) / 10
+def preamp_value(cfg, preamp):
+    """The pre-amp to write: the EQ's own (minus its highest boost), rounded down to 0.1 dB so it never
+    under-attenuates (export.preamp_rounding "safe" and export.extra_headroom 0 are fixed: settings.FIXED)."""
+    return math.floor(preamp * 10 + 1e-9) / 10
 
 
 # ---------------------------------------------------------------- what each app does with the filters
@@ -407,7 +356,7 @@ def impulse_response(filters, preamp, fs, notes=None):
     too_high = [f for f in on if float(f["freq"]) >= 0.49 * fs]
     if too_high:
         if notes is not None:
-            # (no setting changes the rate since 1.7.16: 48000, eq.settings.FIXED)
+            # (no setting changes the rate: 48000, eq.settings.FIXED)
             notes.append(f"Skipped convolution file: filter at {float(too_high[0]['freq']):g} Hz is too high for "
                          f"{fs} Hz")
         return None
