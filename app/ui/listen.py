@@ -33,7 +33,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QFileDialo
 
 import textfile
 from ui import bubble, features, help_window, icons, own_items, placed, tasks, theme, window_parts
-from ui.eq_page_parts import count_words, tab_order
+from ui.eq_page_parts import MODE_SHORT, count_words, tab_order
 from ui.search_combo import SearchCombo
 
 SOUNDS = [("music", "Music (short loop)"), ("pink", "Pink noise"), ("white", "White noise"),
@@ -817,7 +817,6 @@ class Listen(QGroupBox):
             bubble.tell(None, "No EQ to add. Calculate an EQ or create a manual EQ first.", near=self)
             return
         st = self.page.stats()
-        from ui.eq_page import MODE_SHORT
         self.add(f"#{run.get('n', 1)}: {MODE_SHORT.get(run['mode'], 'EQ')}, "
                  f"{count_words(st['n'], r.get('engine'))}{' (edited)' if self.page.edited() else ''}",
                  [dict(f) for f in self.page.enabled_filters()],

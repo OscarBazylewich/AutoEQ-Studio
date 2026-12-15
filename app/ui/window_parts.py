@@ -1,7 +1,7 @@
 """Small helpers the window's screens share (ui\\window.py and its parts), and the parts every window of the app uses,
 so each kind of thing is done one way everywhere (.claude\\notes\\UI-RULES.md): fit_to_screen, MessageLine, Footer,
 dialog_band, ask_text, focused_button, enter_presses, EmptyText, scroll_bar_in_margin, ScreenArea; and glyph_label,
-warning_card, muted, profile_line, not_opened (the message in the place of Make an EQ when it could not open)."""
+warning_card, muted, esc, profile_line, not_opened (the message in the place of Make an EQ when it could not open)."""
 from PySide6.QtCore import QEvent, QObject, QRect, QSize, Qt, QTimer
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QLayout, QPushButton, QScrollArea, QSizePolicy,
                                QWidget)
@@ -237,6 +237,11 @@ def enter_presses(window, button=None):
     watch = _EnterOnly(window, button)
     window.installEventFilter(watch)
     return watch
+
+
+def esc(s):
+    """s as text for a rich-text label: & and < escaped; None as an empty text."""
+    return str(s or "").replace("&", "&amp;").replace("<", "&lt;")
 
 
 def muted(text=""):

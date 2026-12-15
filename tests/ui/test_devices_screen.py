@@ -357,7 +357,7 @@ def test_line_asked_once_per_change(apo_on, check, monkeypatch, qapp):
 
 def test_line_keeps_a_profiles_name_whole(check):
     # (the one-line answer kept a profile's name whole: "Truthear GATe (Diffuse field)" was cut at its bracket)
-    from ui.window import check_line
+    from ui.devices_screen import check_line
     lines = [check_line(True, "APO is using “Truthear GATe (Diffuse field)”: device section found and EQ file "
                               "loaded. config.txt also loads these files for this device: x.txt"),
              check_line(False, "“A. B (C)” is selected, but APO isn't loading it (file missing from APO folder)"),

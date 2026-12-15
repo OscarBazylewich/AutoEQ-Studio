@@ -503,8 +503,8 @@ class EqSettings:
         page.status("Settings reverted to defaults", undo=lambda: page.put_settings(before))
 
     def auto_switched(self, on):
-        """The automatic settings on or off. No control does this since 1.7.15 (the tick box went: the user,
-        2026-12-03), and settings that you load have them on: for the code and the tests."""
+        """The automatic settings on or off, for the tests: no control does this (the user decided so), and
+        settings that you load have them on."""
         self.page.S["auto"]["enabled"] = bool(on)
         # (the curves and their analysis again: its end of the fit range depends on the automatic settings)
         self.page.changed(curves=True)

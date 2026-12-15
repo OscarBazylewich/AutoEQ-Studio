@@ -401,7 +401,6 @@ class EqCards:
         self.estimate = label("", wrap=False)
         theme.mark(self.estimate, role="section")
         sa.addWidget(self.estimate)
-        self.sa_what = self.estimate  # (the name tests\eq_screen\test_guide.py reads)
         self.sa.setAccessibleName("Settings to try")
         help_window.tag(self.sa, "sa")
         g.addWidget(self.sa, 0, 1, 1, 3)

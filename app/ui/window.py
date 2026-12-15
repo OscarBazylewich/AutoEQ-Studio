@@ -27,10 +27,9 @@ import net
 import paths
 from switcher.core import shown
 from ui import features, icons, preload, theme, titlebar, winsys
-from ui.devices_screen import DevicesScreen, check_line  # noqa: F401 - (check_line: still taken from here)
+from ui.devices_screen import DevicesScreen
 from ui.profiles_screen import ProfilesScreen
 from ui.settings_screen import SettingsScreen
-from ui.setup_dialog import SetUpDialog  # noqa: F401 - (still taken from here, as before the screens had files)
 from ui.window_parts import ScreenArea, fit_to_screen, glyph_label, is_not_opened, not_opened, warning_card
 
 

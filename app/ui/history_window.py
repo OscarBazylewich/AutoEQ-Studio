@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (QMenu, QBoxLayout, QCheckBox, QDialog, QFrame, QH
 from ui import bubble, help_window, icons, placed, theme
 from ui.eq_page_parts import count_words
 from ui.theme_sheet import CARD
-from ui.window_parts import EmptyText, Footer, enter_presses, fit_to_screen
+from ui.window_parts import EmptyText, Footer, enter_presses, esc, fit_to_screen
 
 FIRST_ROWS, ROWS_AT_ONCE = 40, 15  # (rows made at once, then a batch at a time: as Find…)
 WORDS_ROOM = 240  # (the least a row's words get beside its buttons: with less, the buttons go on a line under them)
@@ -256,7 +256,7 @@ class HistoryWindow(QDialog):
     @staticmethod
     def _head_text(e):
         """A row's first line: the IEM in bold, then the target in the theme's quieter colour (as it is now)."""
-        return (f"<b>{_esc(e.get('device'))}</b> <span style='color:{theme.tokens()['muted']}'>→ {_esc(e.get('target'))}"
+        return (f"<b>{esc(e.get('device'))}</b> <span style='color:{theme.tokens()['muted']}'>→ {esc(e.get('target'))}"
                 "</span>" + ("  · saved/copied" if e.get("saved") else "")
                 + ("  · edited" if str(e.get("label", "")).endswith("(edited)") else ""))
 
@@ -337,7 +337,3 @@ class HistoryWindow(QDialog):
             return
         self._show_entries(r.get("entries", []))  # (no message after it: the emptied list shows the result; the text
         # survey, 2026-11-24, took out "You cleared the history.")
-
-
-def _esc(s):
-    return str(s or "").replace("&", "&amp;").replace("<", "&lt;")

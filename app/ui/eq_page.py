@@ -49,9 +49,6 @@ from ui.eq_page_parts import FORMAT_NAMES, Notices, label
 from ui.eq_page_result import EqResult
 from ui.window_parts import not_opened
 
-# (not used here: listen.py imports MODE_SHORT from here, tests\eq_screen\test_run_and_result.py file_base_name)
-from ui.eq_page_parts import MODE_SHORT, file_base_name  # noqa: F401
-
 _FROZEN = set()
 
 

@@ -40,7 +40,7 @@ from ui.eq_page_parts import CurveNames
 from ui.forms import Fold
 from ui.search_combo import SearchCombo
 from ui.theme_sheet import CARD
-from ui.window_parts import Footer, fit_to_screen, warning_card
+from ui.window_parts import Footer, esc, fit_to_screen, warning_card
 
 TICKS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]
 # (a measurement's or an average's box is a card frame, whose padding leaves 4 px for its layout's own margin: with Qt's
@@ -78,8 +78,8 @@ def _not_loaded(errors):
         names.append(name + (")" if _sep else ""))
         causes.append(cause)
     one = len(set(causes)) == 1 and causes[0]
-    text = "<br>".join(_esc(n) if one else _esc(e) for n, e in zip(names, errors)) + \
-        (f"<br><br>{_esc(causes[0])}" if one else "")
+    text = "<br>".join(esc(n) if one else esc(e) for n, e in zip(names, errors)) + \
+        (f"<br><br>{esc(causes[0])}" if one else "")
     lab = QLabel(text)
     lab.setTextFormat(Qt.RichText)
     lab.setWordWrap(True)
@@ -327,9 +327,9 @@ class CompareWindow(QDialog):
         colour that its links had when it was set: made in light and then changed to dark, they were dark blue on the
         dark background (the review, 2026-11-11). Thus each theme change sets the words again (recolour)."""
         colour = theme.tokens()["accent_text"]
-        links = " · ".join(f"<a href='{_esc(ENTRY_HREF + l['id'] if l.get('id') else l['link'])}' "
-                           f"style='color: {colour}'>{_esc(l['name'])}</a> ({_esc(l['site'])}"
-                           f"{', ' + _esc(l['rig']) if l.get('rig') else ''})" for l in self.data["links"])
+        links = " · ".join(f"<a href='{esc(ENTRY_HREF + l['id'] if l.get('id') else l['link'])}' "
+                           f"style='color: {colour}'>{esc(l['name'])}</a> ({esc(l['site'])}"
+                           f"{', ' + esc(l['rig']) if l.get('rig') else ''})" for l in self.data["links"])
         # (its website: the entry itself, or only the page of its database, eq.databases.entry_link)
         return "No direct download (click to open and trace a screenshot): " + links
 
@@ -637,7 +637,3 @@ def _colour(hex_, alpha):
     c = QColor(hex_)
     c.setAlpha(alpha)
     return c
-
-
-def _esc(s):
-    return str(s or "").replace("&", "&amp;").replace("<", "&lt;")

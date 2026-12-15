@@ -1,6 +1,4 @@
-"""Make an EQ's shared names and small helpers: ui/eq_page.py and its parts use them (listen.py's MODE_SHORT and
-tests/eq_screen/test_run_and_result.py's file_base_name are imported through ui/eq_page.py).
-"""
+"""Make an EQ's shared names and small helpers: ui/eq_page.py and its parts use them, and listen.py."""
 from PySide6.QtCore import QObject, QRect, QSize, Qt, Signal
 from PySide6.QtWidgets import QLabel, QLayout, QStyle, QStyleOptionComboBox, QStylePainter, QWidget
 
