@@ -155,20 +155,24 @@ TERMS = [{'title': 'Curves and sound',
                     {'id': 'rig-conversion',
                      'title': 'Rig change',
                      'body': ['Your measurement and target can come from different rigs. Then the app changes the '
-                              'target for the rig of the measurement. It adds the average difference between the two '
-                              'rigs to the target. This average comes from models in the online databases with '
-                              'measurements on the two rigs. If the app does not do this, the EQ also tries to '
-                              '“correct” the difference between the rigs.',
-                              'It makes the difference smaller, but it does not remove it. A test used 265 models that '
-                              'were not in the average (IEMs, between a 711 and a 5128). It gave these differences:',
-                              ['1-3 kHz: 2.4 → 1.0 dB.',
-                               '3-6 kHz: 3.2 → 1.5 dB.',
-                               '6-10 kHz: 3.5 → 2.6 dB.'],
+                              'target for the rig of the measurement. It calculates the difference between the two '
+                              'rigs from the curve of your measurement. The data for this comes from models in the '
+                              'online databases with measurements on the two rigs. If the app does not do this, the '
+                              'EQ also tries to “correct” the difference between the rigs.',
+                              'It makes the difference smaller, but it does not remove it. A test used 231 models that '
+                              'were not in the data (IEMs on a 5128, with a target for a 711). It gave these '
+                              'differences:',
+                              ['1-3 kHz: 2.6 → 1.2 dB.',
+                               '3-6 kHz: 3.3 → 1.8 dB.',
+                               '6-10 kHz: 3.7 → 2.7 dB.'],
                               'Above 10 kHz, much of the difference stays. So, you must adjust the treble while '
                               'you listen.',
                               'The app does not change the target for pairs of rigs without enough data. An example is '
                               'IEMs between a 5128 and an HMS. The message tells you this. Rig change '
-                              '(below the Target row) disables it.'],
+                              '(below the Target row) disables it.',
+                              'Some pairs have few models, such as IEMs between a 711 and an HMS. A measurement file '
+                              'can also stop before 40 Hz or 15 kHz. Then the app adds an average difference: that of '
+                              'its database, or that of the two rigs.'],
                      'see': ['rig', 'unit-conversion', 'treble-limit']},
                     {'id': 'unit-conversion',
                      'title': 'Rig change by a database',
@@ -178,6 +182,9 @@ TERMS = [{'title': 'Curves and sound',
                               'the same. Then the app compares their curves. Then it calculates a rig change for that '
                               'database. The app keeps it only if it is always better than the rig average. This is '
                               'tested on models that it did not use. 92 were kept, for 64 databases.',
+                              'The app uses it when the rig of the database is the rig of the target, or is not '
+                              'known. Between two known rigs, the app uses the curve of your measurement, and adds '
+                              'what is different in that database.',
                               'If your measurement comes from such a database, the message below the graph gives '
                               'its name. The search list shows ⇄.'],
                      'see': ['rig-conversion', 'rig-tags']},

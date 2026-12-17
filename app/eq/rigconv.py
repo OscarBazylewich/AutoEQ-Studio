@@ -2,17 +2,21 @@
 
 A target is made for one kind of ear simulator (B&K 5128, 711-type coupler, GRAS 43AG, HMS); a measurement from
 another rig differs from it in a systematic way, mostly above ~2 kHz, so EQing it to that target would also "correct"
-the difference between the rigs. rigdata.json (made by AutoEQ Local's app\\tools\\build_rig_conversions.py from models
-measured on both rigs in the online databases) holds, per pair of rigs and kind of device, the average difference
-and how well it predicts a device it wasn't made from (the uncertainty). When the measurement and the target come
-from different rigs and there's data for that pair, the target is converted to the measurement's rig: the target's
-text gets the difference added, so every EQ method, the graph and the scores use the converted target.
+the difference between the rigs. rigdata.json (its pairs made by tools\\build_rig_conversions.py from models measured
+on both rigs in the online databases) holds, per pair of rigs and kind of device, the average difference, a
+conversion by the measurement's own curve ("shape": the difference that models with such a curve had, which is
+closer than the average) and how well each predicts a device it wasn't made from (the uncertainty). When the
+measurement and the target come from different rigs and there's data for that pair, the target is converted to the
+measurement's rig: the target's text gets the difference added, so every EQ method, the graph and the scores use
+the converted target.
 """
 import json
 import os
 import re
 
 import numpy as np
+
+import textfile
 
 from . import rigs
 
@@ -52,6 +56,82 @@ def find(device, frm, to):
                 "conversion": (sign * np.array(p["conversion"])).tolist(), "uncertainty": p["uncertainty"],
                 "mismatch": p["mismatch"], "via": p.get("via")}  # (via: through a middle rig, too few models for its own)
     return None
+
+
+# ---------------------------------------------------------------- the conversion by the measurement's own curve
+ALIGN_HZ = (300.0, 1000.0)  # (where two curves are set level, as rigdata.json's align_hz)
+_NUMBERS = re.compile(r"^\s*([0-9.]+(?:e[+-]?\d+)?)[\s,;]+(-?[0-9.]+(?:e[+-]?\d+)?)", re.I)
+
+
+def smooth(curve, grid=None):
+    """A curve on the data's grid, averaged over a third of an octave around each frequency."""
+    grid = data()["grid"] if grid is None else grid
+    lo = np.searchsorted(grid, grid * 2 ** (-1 / 6))
+    hi = np.searchsorted(grid, grid * 2 ** (1 / 6), side="right")
+    total = np.concatenate([[0.0], np.cumsum(curve)])
+    return (total[hi] - total[lo]) / np.maximum(1, hi - lo)
+
+
+def curve_of(texts, grid=None):
+    """The files' curves averaged on the data's grid, level 0 from 300 Hz to 1 kHz; None when a file has no curve
+    from 40 Hz to 15 kHz (the conversion by the curve needs the whole of it)."""
+    grid = data()["grid"] if grid is None else grid
+    curves = []
+    for text in texts:
+        pairs = [(float(m.group(1)), float(m.group(2))) for m in map(_NUMBERS.match, text.splitlines()) if m]
+        f, v = np.array([p[0] for p in pairs]), np.array([p[1] for p in pairs])
+        keep = (f > 0) & np.isfinite(v)
+        f, v = f[keep], v[keep]
+        if len(f) < 20 or f.min() > 40 or f.max() < 15000:
+            return None
+        order = np.argsort(f)
+        curves.append(np.interp(np.log(grid), np.log(f[order]), v[order]))
+    if not curves:
+        return None
+    mean = np.mean(curves, axis=0)
+    return mean - mean[(grid >= ALIGN_HZ[0]) & (grid <= ALIGN_HZ[1])].mean()
+
+
+def _shape_side(device, frm, to):
+    """(the pair, "from" or "to": the side the measurement is on, +1 or -1) for a target of rig `frm` and a
+    measurement of rig `to`, or None without a conversion by the curve for them."""
+    for p in data()["pairs"]:
+        if p["device"] != device or not p.get("shape"):
+            continue
+        for side, sign, key in (("to", 1, (frm, to)), ("from", -1, (to, frm))):
+            if (p["from"], p["to"]) == key and error_of((p["shape"].get(side) or {}).get("bands")) is not None:
+                return p, side, sign
+    return None
+
+
+def find_by_curve(device, frm, to, curve, unit=None):
+    """find()'s conversion made for one measurement, from its own curve (curve_of's), with its database's own part
+    when the data has one for `unit`. None when the data has no such conversion for the rigs."""
+    got = _shape_side(device, frm, to)
+    if got is None or curve is None:
+        return None
+    p, side, sign = got
+    m = p["shape"][side]
+    if "arrays" not in m:  # (made once: the lists are long)
+        m["arrays"] = {k: np.asarray(m[k], dtype=float) for k in ("mx", "md", "p", "q")}
+    a = m["arrays"]
+    if len(curve) != len(a["mx"]):
+        return None
+    diff = a["md"] + ((smooth(np.asarray(curve, dtype=float)) - a["mx"]) @ a["p"]) @ a["q"]
+    own = (m.get("own") or {}).get(unit)
+    if own is not None and len(own) == len(diff):
+        diff = diff + np.asarray(own, dtype=float)
+    return {"device": device, "from": frm, "to": to, "models": m["models"], "bands": m["bands"],
+            "conversion": (sign * diff).tolist(), "uncertainty": m["uncertainty"], "mismatch": p["mismatch"],
+            "via": None, "by_curve": True}
+
+
+def _measured_curve(meas_paths):
+    """curve_of the measurement's files, or None when one can't be read."""
+    try:
+        return curve_of([textfile.read_fr(p) for p in meas_paths])
+    except (OSError, ValueError):
+        return None
 
 
 def find_unit(unit, frm):
@@ -110,8 +190,14 @@ def status(cfg, target_path, meas_paths):
     unit = units.pop() if len(units) == 1 else None
     uc = find_unit(unit, trig) if unit and trig else None
     if uc and len(found) == 1:
-        out.update(meas_rig=next(iter(found)), state="available", applied=out["enabled"], device=uc["device"], unit=uc["name"],
-                   **{k: uc[k] for k in ("models", "bands", "conversion", "uncertainty", "mismatch")})
+        mrig = next(iter(found))
+        # (on another rig than the target's: by the measurement's curve with the database's own part, which is
+        # closer than the database's own average: the builder's notes)
+        by_curve = find_by_curve(uc["device"], trig, mrig, _measured_curve(meas_paths), unit) \
+            if mrig and mrig != trig and _shape_side(uc["device"], trig, mrig) else None
+        c = by_curve or uc
+        out.update(meas_rig=mrig, state="available", applied=out["enabled"], device=uc["device"], unit=uc["name"],
+                   by_curve=bool(by_curve), **{k: c[k] for k in ("models", "bands", "conversion", "uncertainty", "mismatch")})
         return out
     if len(found) != 1 or None in found:
         out["state"] = "mixed" if len(found - {None}) > 1 else "unknown"
@@ -125,12 +211,16 @@ def status(cfg, target_path, meas_paths):
         out["state"] = "same"
         return out
     dev = device_kind(mrig, trig, tname, hint)
-    conv = find(dev, trig, mrig)  # (the target, made for its rig, converted to the measurement's)
+    # (the target, made for its rig, converted to the measurement's: by the measurement's curve when the data and
+    # the files allow, else the rigs' average)
+    by_curve = find_by_curve(dev, trig, mrig, _measured_curve(meas_paths), unit) if _shape_side(dev, trig, mrig) else None
+    conv = by_curve or find(dev, trig, mrig)
     out["device"] = dev
     if not conv:
         out["state"] = "nodata"
         return out
-    out.update(state="available", applied=out["enabled"], **{k: conv[k] for k in ("models", "bands", "conversion", "uncertainty", "mismatch", "via")})
+    out.update(state="available", applied=out["enabled"], by_curve=bool(by_curve),
+               **{k: conv[k] for k in ("models", "bands", "conversion", "uncertainty", "mismatch", "via")})
     return out
 
 
@@ -160,14 +250,18 @@ def expected_rig_error(device, target_rig, meas_rig, unit, enabled=True):
     the typical error left after converting (without, when converting is off), "rig_part": what the rig adds on top of
     the usual units-and-seating spread, "models"}. "own": its database's own conversion; "rigs": the rigs' average."""
     own = find_unit(unit, target_rig) if unit and target_rig else None
+    # (status() converts by the measurement's curve when it can: its error figures, for a measurement of any curve)
+    shape = _shape_side((own or {}).get("device") or device, target_rig, meas_rig) \
+        if meas_rig and target_rig and meas_rig != target_rig else None
+    by_curve = dict(shape[0]["shape"][shape[1]], device=shape[0]["device"]) if shape else None
     if own:
-        c, how = own, "own"
+        c, how = by_curve or own, "own"
     elif meas_rig and meas_rig == target_rig:
         return {"how": "same"}
     elif not meas_rig:
         return {"how": "unknown"}
     else:
-        c, how = find(device, target_rig, meas_rig), "rigs"
+        c, how = by_curve or find(device, target_rig, meas_rig), "rigs"
         if not c:
             return {"how": "nodata"}
     e = error_of(c["bands"], after=enabled)
