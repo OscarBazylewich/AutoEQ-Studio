@@ -13,3 +13,15 @@ from helpers import eq
 @pytest.fixture(scope="module", autouse=True)
 def reset_before_file():
     eq.file_reset()
+
+
+@pytest.fixture(autouse=True)
+def text_reader_alone(monkeypatch):
+    """The tests' stand-ins for the text reader say which labels are read. The look-alikes' labels are drawn sharply,
+    so trace_auto.drawn_labels would read each one the stand-in leaves out: it is off here. Returns its real limits
+    (DRAWN) for the test that turns it on."""
+    from ui import trace_auto
+    real = trace_auto.DRAWN
+    monkeypatch.setattr(trace_auto, "DRAWN", None)
+    return real
+

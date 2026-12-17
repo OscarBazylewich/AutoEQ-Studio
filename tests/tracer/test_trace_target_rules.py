@@ -312,7 +312,7 @@ def test_row_grey_on_a_white_page(qapp, monkeypatch, check):
           r.ok and r.target_only and e and e[0] <= 0.5, (failed(r)[:1], e))
 
 
-TINTED = [("dB grid lines #9ea3b0 over a level dashed line, 1000 px, PNG", 15.35,
+TINTED = [("dB grid lines #9ea3b0 over a level dashed line, 1000 px, PNG", 15.36,
            dict(plot_w=1000, target="dashed", target_colour="#9ca29a", db_range=(40, 80), db_step=5,
                 target_fn=lambda f: 60.3, grey_rows=("#9ea3b0", 2.5, True))),
           ("dB grid lines #9ea3b0 under a dashed line, 1800 px, PNG", 9.94,

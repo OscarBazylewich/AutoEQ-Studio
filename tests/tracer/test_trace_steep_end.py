@@ -303,9 +303,16 @@ def test_target_when_the_curve_is_out(qapp, monkeypatch, check):
                   f"the curve on 94 % of the grid, out only at its ends): the target line, less than 0.5 dB from the "
                   f"true target at each point (measured: 0.03 to 0.11 dB)", r.ok and r.target is not None and te
                   and max(te) < 0.5, (failed(r), reason(r, "trace_curve"), max(te) if te else None))
+    # (50 to 90 dB: the curve on 91 % of the grid. With 48 to 88 dB it is on 97 %, MIN_TRACED, and keeps its target)
+    truth, r = read(monkeypatch, 1000, chan_fns=None, clip_db=True, top_logo=False, colours=("#1a48a0", "#0d357d"),
+                    target="solid", db_range=(48, 88), db_step=5)
+    te = [abs(v - truth["tgt"](f)) for f, v in r.target_points or []]
+    check("the same curve on a dB axis of 48 to 88 dB: no target line, or one less than 0.5 dB from the true target "
+          "at each point (measured: 0.04 dB)", r.target is None or (te and max(te) < 0.5),
+          (failed(r), max(te) if te else None))
     _truth, r = read(monkeypatch, 1000, chan_fns=None, clip_db=True, top_logo=False, colours=("#1a48a0", "#0d357d"),
-                     target="solid", db_range=(48, 88), db_step=5)
-    check("a target where one curve goes out of the grid in the middle (1000 px, a dB axis of 48 to 88 dB): no target "
+                     target="solid", db_range=(50, 90), db_step=5)
+    check("a target where one curve goes out of the grid in the middle (1000 px, a dB axis of 50 to 90 dB): no target "
           "line", r.target is None and "trace_gaps" in failed(r), (failed(r), r.target is None))
 
 

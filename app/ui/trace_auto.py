@@ -4,8 +4,9 @@ this module the first time it is used (the app's start and the tray stay light).
 
 auto_read(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None) does it all:
 1. find_plot: the grid of the graph in the picture (the whole page or the graph only). The website's 25 frequency
-   grid lines (2, 3, 4, 5, 6, 8, 10, 15 in each decade, and 20 kHz) are found by their pattern; the dB grid lines by
-   their constant distance.
+   grid lines (2, 3, 4, 5, 6, 8, 10, 15 in each decade, and 20 kHz) are found by their pattern, also when the grid
+   has none at 20 Hz and 20 kHz or only FEW_TICKS or more of them (few_lines); the dB grid lines by their constant
+   distance. The background is the color inside the grid (plot_with, other_backgrounds).
 2. The labels are read with Windows' text reader (ocr_words: ui.ocr.words), each part enlarged a few ways. The labels
    vote: they give the values (the power of ten of the frequency axis, the dB of each grid line), the grid gives the
    positions.
@@ -99,8 +100,8 @@ largest difference from the true average, and the count of points (of about 470)
 17. STEEP_END in a JPEG of quality 60 or less: the JPEG breaks the lines where the steep right curve crosses the dip
    of the left curve at 15 kHz: 1.11 dB at 3 points (1396 px, JPEG 30), 0.77 dB at 4 points (2234 px, JPEG 60), 0.65
    dB at 1 point (1396 px, JPEG 60).
-18. A part with no curve of up to 1 % of the width (MAX_GAP) is a straight line in the points: where the curve bends
-   there, the line is off. The real screen copy has such a part of 7 columns at 15 kHz: a parabola through 3 columns
+18. A part with no curve of up to 1 % of the width (MAX_GAP; 2 % where band() left the columns out and the curve
+   goes on evenly across them, straight_gap) is a straight line in the points: where the curve bends there, the line is off. The real screen copy has such a part of 7 columns at 15 kHz: a parabola through 3 columns
    on each side is 0.34 dB from the straight line (the true error is not known). The look-alike where the website
    draws the curves past the bottom dB grid line (no cut), a dB axis of 45.5 to 85.5 dB with the right channel 3 dB
    lower, or of 48.5 to 88.5 dB: ok=True, 0.57 to 0.66 dB at 2 to 4 points (800 and 1000 px; at 1396 px trace_gaps
@@ -176,7 +177,7 @@ import re
 import time
 
 import numpy as np
-from scipy import ndimage
+from scipy import fft, ndimage
 
 from ui import ocr
 from ui.trace_core import INK, Tracer, db_num, fmt_hz, hz_num, join_words, sentences
@@ -187,12 +188,32 @@ TICKS = [20, 30, 40, 50, 60, 80, 100, 150, 200, 300, 400, 500, 600, 800, 1000, 1
 LOGT = np.log10(np.array(TICKS, float) / 20.0)  # 0 .. 3
 MIN_TRACED = 0.97   # of the grid's width: the curve must be on this much of it
 MAX_GAP = 0.01      # of the grid's width: the longest part with no curve
+# trace_gaps: a part with no curve of up to GAP_STRAIGHT of the width is no gap when the picture has the curve there
+# (columns that band() left out; a part that the picture does not have stays a gap from MAX_GAP: the test of 1.2 %
+# of the curve not in the picture) and the curve goes on evenly across it (straight_gap: one parabola through GAP_SIDE columns on each side, GAP_OFF dB). Measured on 1,500 look-alikes:
+# GAP_OFF 0.25: 2 more read within 0.5 dB (7 and 13 columns where a channel was lost, 500 and 700 px); 0.4: 4 more;
+# 0.6: one good picture 0.72 dB off; 1.0: 4 pictures 1.38 to 2.13 dB off (a steep peak in the part). GAP_STRAIGHT
+# 0.03: as 0.02. With no such test, MAX_GAP 0.015 or 0.02: 3 and 5 pictures over 1 dB off. A straight line through
+# the columns of each side in place of the parabola: none more (the parts are where the curve bends).
+GAP_STRAIGHT, GAP_SIDE, GAP_OFF = 0.02, 5, 0.25
 # of the grid's width: the curve must have values on this much of it, also where it goes out of the grid (approved
 # by the user: real forms have 93 to 98 %, a curve to 7.6 kHz only passed before; BENCHMARKS.md; see
 # trace_curve in auto_read)
 MIN_IN_GRID = 0.9
 MAX_BAND_DB = 6.0   # the difference between the two channels that 9 of 10 columns must stay under
 STEP_TEXT = 4.0     # a short rise of the band's height, in line widths (height_steps; real pictures: under 3)
+# and in pixels: a letter is higher than this, and a steep pair of thin lines (0.7 to 2.4 pixels) rises by less (on
+# 1500 look-alikes 9 more were read with none wrong; with 12, one came out 0.84 dB off)
+STEP_TEXT_PX = 8
+# height_steps: a short rise of the band's height is no text when the height rises before it and falls after it by
+# STEP_HUMP of the rise's own step or more (a narrow peak of one channel); text is where the middle of the first or
+# the last line jumps LINE_JUMP line widths (and LINE_JUMP_PX pixels) in one column and is level in the next
+# LINE_LEVEL columns, also across the columns left out at a crossing (the legend's words touch a channel: the curve 1.12 and 1.51 dB off for 5 to 8 points at 5 kHz,
+# 500 px, and only the rise at 16 kHz refused those pictures). Measured on 1,500 look-alikes: 9 more read within
+# 0.5 dB, 2 that passed 0.71 and 0.85 dB off refused, none wrong; LINE_JUMP 4: 14 good pictures refused; 8: both
+# text pictures passed; STEP_HUMP with no LINE_JUMP: 2 wrong. Text as 4 lines for 2 to 4 columns, or 3 for 5: 27
+# to 102 good pictures refused.
+STEP_HUMP, LINE_JUMP, LINE_JUMP_PX, LINE_LEVEL = 0.5, 6.0, 6, 3
 STEP_LINE = 2.5     # two lines this far apart, in line widths, that become one line suddenly (height_steps)
 # A near piece of the band's color that band() keeps (the other channel, cut from the band by a JPEG break): at least
 # this many pixels wide, one run of rows in this share of its columns (under NEAR_LONG_PX wide, and from there), and
@@ -202,12 +223,24 @@ STEP_LINE = 2.5     # two lines this far apart, in line widths, that become one 
 # were 22 pixels or more with 83 to 100 % at 1000 px, but 46 to 84 % for pieces of 97 to 244 pixels at 1000 and
 # 1400 px, JPEG 60 and 75 (a JPEG breaks a line of 4 pixels into two runs); the widest piece had one run in 94 to
 # 100 % of their columns (a second measurement in a near color: 0 to 68 % for most of its pieces). Measured on the
-# look-alike, JPEG 8 to PNG (the piece of 22 pixels, JPEG 8, is left out)
-NEAR_PIECE_PX = 24
+# look-alike, JPEG 8 to PNG. (On 1500 look-alikes: 20 reads 3 more than 24 with none wrong, among them a
+# channel's piece of 23 pixels at the grid's end, 800 px, JPEG 30; 14 gave a curve 4.6 dB off with all checks passed)
+NEAR_PIECE_PX = 20
 NEAR_LONG_PX = 72
+# (a piece this wide or wider that starts 1 or 2 columns after a kept piece's last column, or ends that near before
+# its first, 2 rows from it at most, is the same line after a JPEG break: on 1500 look-alikes 4 more were read, none
+# wrong; from 4 pixels: the same)
+JOIN_PIECE_PX = 8
 NEAR_ONE_RUN = (0.85, 0.4)
 NEAR_THICK = 4.0
+# (a piece at least this many times as high as it is wide is a steep line, with NEAR_ONE_RUN's second share at any
+# width: a JPEG broke a piece of 48 columns and 60 rows into two runs in 44 % of its columns, 1800 px, JPEG 50; a
+# word is wider than it is high)
+NEAR_STEEP = 1.0
 NEAR_ALONE = 0.8
+# A piece with under this share of the widest piece's hue (how far its pixels are from a gray, the median) is no
+# piece of the curve (band())
+PALE_PIECE = 0.4
 # Two lines of the band this far apart, in dB, that become one line: lost_channel() leaves those columns out (nearer
 # lines: the error of the middle is under half of that); with no dB axis, this share of the grid's width (about
 # 0.8 dB on a website's usual 40 dB axis). And at least 1.5 line widths (two lines, not one line's edge)
@@ -230,6 +263,10 @@ ALONE_GAP = 0.02
 # JPEG, 500 to 800 px, JPEG 20 to 50, read with no strong color: 5 to 45; 3 of them, 40 to 45, passed all checks as a
 # target line: green 550 px, JPEG 40, 2.58 dB from the average of the channels)
 ALONE_GREY = 25
+# find_target(), a picture with no measurement: the line's pixels may be tinted this much more than
+# trace_core's GREY (a dashed gray line on a dB grid line of a cream background, 1200 px, JPEG 50: its pixels'
+# channels differ by 20, the background's own tint, and follow() found no line; 10 and 20 find the same lines)
+ALONE_TINT = 10
 # dB grid lines are gray when the difference of their color's channels is under this, or under the background's less
 # 3 (rows_are_grey). On the website's cream page (21 levels) the second limit, 18, applies; on a white or a neutral
 # gray page, this one. 600 look-alikes with dB grid lines of 0 to 20 levels on a white, a gray and the cream page:
@@ -241,13 +278,96 @@ ROW_GREY = 8
 # target line (second_line)
 SECOND_SHARE = 0.3
 SECOND_TENTHS = 7
+# measurement_colour(): a pixel has a strong color when its channels differ by this much or more
+STRONG_COLOUR = 50
+# then these limits, for a hue that is not the background's or one beside it (a white or gray background counts as
+# red there: a pale red or orange curve on it is not found): a JPEG's thin line (600 px, JPEG 50:
+# a green curve had 50 on 42 % of the columns, 36 on 83 %). Not for the background's hue: the dB grid lines of a cream
+# background have 36 on all columns. (A picture with a target line alone has another hue at 36 on 8 % of the columns
+# at most, its logo; at 30 on 80 %, 1396 px, JPEG 85.)
+PALE_COLOUR = (42, 36)
+# then PALE_LAST for such a hue, in the pixels whose tint (the pixel less its own mean) is PALE_TINT levels or more from
+# the background's tint (a single pale curve, 500 to 600 px, JPEG 30 to 70: on 55 to 85 % of the columns; a picture
+# with a target line alone, 500 to 2234 px, JPEG 50 to 85: its JPEG marks are 26 levels from the background's tint at
+# most, on no column in 100)
+PALE_LAST, PALE_TINT = 24, 25
+# band(): a pixel is a gray, not the curve, when its distance from the grays is under GREY_NEARER of its distance
+# from the line of the curve's colors; only for a curve color GREY_APART levels or more from the grays
+GREY_NEARER = 0.4   # (0.3 to 0.5 trace the same number of the look-alikes; 0.7 loses pieces of a JPEG's curve)
+GREY_APART = 30
+# flat_beside_steep(): where the band has under TEXT_RUNS lines, the flat edge is text only when it is flat for
+# TEXT_FLAT columns (a JPEG makes a steep line's edge level for 3 columns, and a channel at its dip beside a steep one
+# is level for 3 to 4: on 1500 look-alikes 20 more were read with none wrong; with TEXT_FLAT for all columns, a
+# letter's edge of 4 columns on the steep peaks was not found, 0.8 dB off, 1396 px)
+TEXT_FLAT, TEXT_RUNS = 5, 3
+# pale_lines(): a line of the band with under this share of the other line's hue, for PALE_LINE_COLS columns or more,
+# is no channel (measured, 1500 look-alikes: pieces of the target line had 0.26 to 0.31, a lighter channel 0.33 and
+# more; 0.35 took a channel's part out of one picture, 2400 px, JPEG 70; single columns are a JPEG's specks)
+PALE_LINE, PALE_LINE_COLS = 0.32, 3
+# lost_channel_run(): a line of the band is level when its middle moves this many rows or less from one column to the
+# next (over up to LEVEL_BACK columns), and the other line moves this much more
+LEVEL_MOVE = 0.5
+# (and a line that was there for under NEAR_PIECE_PX columns and is lost for this many times as many is no channel,
+# level or not: a piece of a grid line or of the target line. Measured on 1500 look-alikes: 3 gave one curve 1.16 dB
+# off with all checks passed, 10 read 2 fewer than 5)
+LONG_LOST = 5
+LOST_CLOSING = 2.0
+LEVEL_BACK = 12
+# band(): how far a pixel can be beside the line of colors from the background to the curve's color, as a part of
+# that line's length (and 10 levels). WIDE: for auto_read's reads of a picture whose curve failed its checks (a
+# JPEG moves the pixels of a thin or pale line off that line of colors, and a channel had breaks or was not
+# seen: of 1,500 look-alikes 35 more read with 0.2, 16 more with 0.32 after it, 3 more with 0.45; one of them
+# alone read fewer: a picture that 0.2 reads failed with 0.25 or 0.32. As the limit of every picture's first
+# read, 0.15 to 0.23 passed one or two pictures over 1 dB off, a channel lost at a steep part, and 3 or 4 of
+# the pictures that 0.14 reads failed)
+COVER_OFF, COVER_OFF_WIDE = 0.14, (0.2, 0.32, 0.45)
+# measurement_colour's limit and tint for auto_read's second read of a picture read as a target line alone with a
+# second line (trace_single fails): a curve that a small JPEG made paler than PALE_LAST (600 px, JPEG 30, a green
+# curve: read with 18, 18; as the last limit of every picture's first read, the grid's lines were a measurement.
+# A second step of 14, 14 read one more picture 0.9 dB off, 500 px, JPEG 30: not kept)
+PALE_AGAIN = ((18, 18),)
+# auto_read()'s last reads of a picture that failed a check of the curve: one limit looser in each, first with
+# COVER_OFF, then with COVER_OFF_WIDE's first value; a read counts only with all checks passed and no channel lost.
+# Measured on 1,500 look-alikes: 7 more read within 0.5 dB, none wrong. Each of these values for every first read
+# passed 1 or 2 pictures over 1 dB off. Not in the list, wrong also as a last read: STEP_TEXT_PX 9 (1.12 dB off,
+# 500 px, PNG), LOST_DB 1.5 (1.97 dB off, 500 px, JPEG 30); no more read: STEP_TEXT 5 (4 before STEP_HUMP, then
+# none), NEAR_THICK 6, ENDS_ZONE 0.04, LOST_APART 0.012, NEAR_PIECE_PX 30, JOIN_PIECE_PX 12.
+LOOSE_READS = (("STEP_LINE", 5.0), ("ENDS_ZONE", 0.02), ("TEXT_RUNS", 9))
+# faded_ends: the end zone, of the width (0.02: 3 more look-alikes read, 5 fewer, one over 1 dB off; 0.04: 1 more,
+# 2 fewer)
+ENDS_ZONE = 0.03
+WEAK_TICK = 0.1     # (weak_ticks)
+LABELS_UP = 0.02    # (read_hz)
+K_LOST = 2          # (votes; 0: not used)
+SAME_ONCE = True    # (db_fit)
+SMALL_GRID = 400.0  # (read_hz, read_db: a grid narrower than 600 px has its labels enlarged more, down to this
+                    # width; a real page at 75 % size, 540 px: "100" was read as "tee")
+HEAVY_LINES, HEAVY_ERR = 6, 1.0  # (heavy_fit; 0 lines: not used)
+NARROW = True       # (narrow_err)
+ROWS_KEPT = True    # (plot_with)
+WEAK_ROWS = 2       # (uniform_rows; 0: not used)
+FEW_TICKS = 10      # (plot_with: the fewest lines of a grid that has a line at some of the ticks only)
+ALL_ENDS = ((0, 24),)  # (tick_fit: the grid from 20 Hz to 20 kHz; the places in TICKS)
+FAINT_ENDS = ((0, 24), (1, 24), (0, 23), (1, 23))  # (plot_with: from 20 or 30 Hz to 15 or 20 kHz)
+OWN_BG = 2.0        # (plot_with: levels between the picture's most common color and the color inside the grid)
+OTHER_BGS, OTHER_BG_SHARE = 2, 0.05  # (other_backgrounds)
 MAX_PEAKS = 150     # (more line positions than this: not a graph; the fit's time grows with the cube of the count)
 # The ways a part of the picture is given to the text reader, in turn: (enlarged so many times, as dark text on white)
 TREATMENTS = [(4, False), (6, True), (8, False), (3, True), (5, False), (8, True)]
 # The same for each dB label by itself, when the strip of all dB labels did not give sufficient labels: 3 copies of
 # the label side by side (measured on the real pictures: the most labels read, and no label read wrongly)
 LABEL_TREATMENTS = [(10, True), (8, True), (7, True), (4, False)]
+SHARP = "sharp"     # (read_strip's gray: in color, edges made stronger)
+SHARP_TREATMENTS = [(4, SHARP), (6, SHARP), (8, SHARP)]  # (read_db's last reads; []: not used)
 LABEL_COPIES = 3
+# drawn_labels: the lowest score of the best dB axis and its lowest lead over the next one (None: not used; measured
+# on 49 real pages as JPEG 60 and at 75 % size: the right axis was best 90 times of 97; the one wrong best axis had
+# a score of 0.37 and a lead of 0.006)
+DRAWN = (0.5, 0.03)
+DRAWN_FONTS = ("Arial", "Segoe UI", "Verdana", "Tahoma")
+DRAWN_ONE_LOOK = True  # (drawn_labels: all labels of an axis in one font and size; False: each label in its best.
+# Measured as DRAWN: the lowest lead of a right axis that passes 0.034 -> 0.04, of the wrong one 0.006 -> 0.001)
+draw_number = None  # (ui.trace_digits.number, put here by trace_core.auto_read; None: drawn_labels is not used)
 MIN_LABELS = 3      # labels that agree, for each axis (and at most one against for each 3 that agree)
 DB_STEPS = (-5, -10, -2.5, -2, -1)  # dB between grid lines (the first one wins when two fit equally)
 # A usual dB axis of a graph of an IEM or headphone (SPL): its smallest span, and the lowest and highest values on it
@@ -274,6 +394,23 @@ def background(rgb):
     keys = (s[:, 0] >> 4) << 8 | (s[:, 1] >> 4) << 4 | s[:, 2] >> 4
     k = np.bincount(keys).argmax()
     return s[keys == k].mean(0)
+
+
+def other_backgrounds(rgb, bg):
+    """The next most common colors of a picture (4 levels on each channel, every second pixel; at most OTHER_BGS of
+    them, each on OTHER_BG_SHARE of the pixels or more and over OWN_BG levels from bg and from each other), the most
+    common first."""
+    s = rgb[::2, ::2].reshape(-1, 3).astype(np.int64)
+    keys = (s[:, 0] >> 2) << 12 | (s[:, 1] >> 2) << 6 | s[:, 2] >> 2
+    count = np.bincount(keys)
+    out = []
+    for k in np.argsort(count)[::-1][:8]:
+        if count[k] < OTHER_BG_SHARE * len(keys) or len(out) >= OTHER_BGS:
+            break
+        c = s[keys == k].mean(0)
+        if all(np.abs(c - o).max() > OWN_BG for o in [bg] + out):
+            out.append(c)
+    return out
 
 
 def distance(rgb, c):
@@ -316,28 +453,34 @@ def strong_peaks(p, floor):
     return px, noise
 
 
-def tick_fit(xs, min_span):
-    """The frequency ticks of a CrinGraph graph among line positions xs: x = a + b * log10(f / 20). Returns
-    {"a", "b", "hits", "extra", "err", "resid"} or None (fewer than 15 ticks)."""
+def tick_fit(xs, min_span, ends=ALL_ENDS, least=15, extra=None):
+    """The frequency ticks of a CrinGraph graph among line positions xs: x = a + b * log10(f / 20). ends: the ticks
+    (their places in TICKS) that the first and the last line of the grid may be. extra: the most lines between the
+    ends that are no tick (None: any number, each takes half a tick from the score). Returns {"a", "b", "hits",
+    "extra", "err", "resid"} or None (fewer than least ticks, or under 2 of them when the fit is made finer)."""
     xs = np.asarray(sorted(xs), float)
     best = None
-    for i in range(len(xs)):
-        for j in range(len(xs) - 1, i, -1):
-            span = xs[j] - xs[i]
-            if span < min_span:
-                break
-            tol = max(1.5, span * 0.004)
-            pred = xs[i] + span / 3 * LOGT
-            dist = np.abs(pred[:, None] - xs[None, :]).min(1)
-            hits = int((dist <= tol).sum())
-            inside = int(((xs > xs[i] + tol) & (xs < xs[j] - tol)).sum())
-            extra = inside - (hits - 2)  # lines between the ends that are no tick
-            score = hits - 0.5 * max(0, extra)
-            if best is None or score > best["score"]:
-                best = {"score": score, "i": i, "j": j, "hits": hits, "extra": extra}
-    if not best or best["hits"] < 15:
+    for m, n in ends:
+        part = (LOGT[n] - LOGT[m]) / 3
+        for i in range(len(xs)):
+            for j in range(len(xs) - 1, i, -1):
+                span = (xs[j] - xs[i]) / part  # (from 20 Hz to 20 kHz)
+                if span < min_span:
+                    break
+                tol = max(1.5, span * 0.004)
+                pred = xs[i] + span / 3 * (LOGT - LOGT[m])
+                dist = np.abs(pred[:, None] - xs[None, :]).min(1)
+                hits = int((dist <= tol).sum())
+                inside = int(((xs > xs[i] + tol) & (xs < xs[j] - tol)).sum())
+                gone = inside - (hits - 2)  # lines between the ends that are no tick
+                if extra is not None and gone > extra:
+                    continue
+                score = hits - 0.5 * max(0, gone)
+                if best is None or score > best["score"]:
+                    best = {"score": score, "hits": hits, "extra": gone, "a": pred[0], "b": span / 3}
+    if not best or best["hits"] < least:
         return None
-    a, b = xs[best["i"]], (xs[best["j"]] - xs[best["i"]]) / 3
+    a, b = best["a"], best["b"]
     for _ in range(2):
         pred = a + b * LOGT
         k = np.abs(pred[:, None] - xs[None, :]).argmin(1)
@@ -351,14 +494,106 @@ def tick_fit(xs, min_span):
             "resid": [float(v) for v in resid]}
 
 
+def few_lines(fit, xs):
+    """A grid with a line at some of the ticks only (under 22): FEW_TICKS or more of the line positions xs are at
+    ticks of the fit, and no other line is between the first and the last of those. (The website draws 11 to 16 of
+    the 25 lines in a graph about 700 px wide, and one website draws 12 at every size.)"""
+    xs = np.asarray(sorted(xs), float)
+    if fit["hits"] >= 22 or not len(xs):
+        return False
+    tol = max(1.5, 3 * fit["b"] * 0.004)
+    off = np.abs(xs[:, None] - (fit["a"] + fit["b"] * LOGT)[None, :])
+    at = off.min(1) <= tol
+    if len(set(off.argmin(1)[at])) < FEW_TICKS:
+        return False
+    lo, hi = xs[at][0], xs[at][-1]
+    return not (~at & (xs > lo) & (xs < hi)).any()
+
+
+def heavy_fit(fit, px):
+    """fit with a and b from its lines once more, each line weighted by its height (px: [(position, height)]). (In
+    a JPEG of a real page the grid's light lines were found 1.5 to 3 px from their places and its heavy lines within
+    0.5 px; with all lines alike the grid's 20 kHz was 2.7 px off, and a steep dip was read 1.7 dB off: 1600 px
+    wide, JPEG 60.) Only when a line is over HEAVY_ERR pixels from its place: with every fit, 3 of 492 target lines
+    of the look-alikes were not found. "err" and "resid" stay those of the lines alike; under HEAVY_LINES lines
+    or 2 decades: fit."""
+    if HEAVY_LINES <= 0 or len(px) < 2 or fit["err"] <= HEAVY_ERR:
+        return fit
+    xs, hs = np.array([q[0] for q in px]), np.array([q[1] for q in px])
+    pred = fit["a"] + fit["b"] * LOGT
+    k = np.abs(pred[:, None] - xs[None, :]).argmin(1)
+    ok = np.abs(pred - xs[k]) <= max(1.5, fit["b"] * 0.012)
+    if ok.sum() < HEAVY_LINES or np.ptp(LOGT[ok]) < 2:
+        return fit
+    b, a = np.polyfit(LOGT[ok], xs[k][ok], 1, w=hs[k][ok] / hs[k][ok].max())
+    return dict(fit, a=float(a), b=float(b))
+
+
+def narrow_err(fit, p, thr):
+    """fit with "err" and "resid" from each line's three columns when a line is off by more than auto_read's
+    limit and they are smaller so (peaks measures five columns: in a JPEG of a dark page a light line beside a
+    noise peak was found 2.9 px from its place, by its three columns 0.4 px; 1400 px wide, JPEG 60). The lines
+    are those within the fit's reach of a tick; with fewer of them than the fit has: fit."""
+    if not NARROW or fit["err"] <= max(1.0, 0.002 * 3 * fit["b"]):
+        return fit
+    xs = np.array([q[0] for q in peaks(p, thr, 1)])
+    if not len(xs):
+        return fit
+    pred = fit["a"] + fit["b"] * LOGT
+    d = np.abs(pred[:, None] - xs[None, :]).min(1)
+    d = d[d <= max(1.5, 3 * fit["b"] * 0.004)]
+    if len(d) < fit["hits"] or d.max() >= fit["err"]:
+        return fit
+    return dict(fit, err=float(d.max()), resid=[float(v) for v in d])
+
+
+def weak_ticks(p, px, noise, fit, min_span, ends=ALL_ENDS):
+    """tick_fit once more with the weak peaks of the profile p at the fit's ticks: a peak over the noise and
+    WEAK_TICK of the 8th highest of the strong peaks px, 1 pixel or 0.2 % of the grid's width or nearer to a tick
+    that has no strong peak. (strong_peaks takes a quarter of the 8th highest, one of the 10 heavy lines of the
+    website's grid: in a small JPEG its light lines were 18 to 25 % as high as those, 16 to 21 of the 25 lines were
+    found, and the read failed at the grid, 500 to 700 px, JPEG 30 and 50.) Returns the new fit when it has more
+    ticks and its error is within that distance, else fit."""
+    hs = sorted((q[1] for q in px), reverse=True)
+    if fit["hits"] >= len(LOGT) or len(hs) < 8:
+        return fit
+    tol = max(1.0, 0.002 * 3 * fit["b"])
+    ticks, have = fit["a"] + fit["b"] * LOGT, np.array([q[0] for q in px])
+    more = [x for x, _h in peaks(p, max(1.0, 4 * noise, WEAK_TICK * hs[7]))
+            if np.abs(ticks - x).min() <= tol and np.abs(have - x).min() > tol]
+    new = tick_fit(list(have) + more, min_span, ends) if more else None
+    return new if new and new["hits"] > fit["hits"] and new["err"] <= max(tol, fit["err"]) else fit
+
+
 def uniform_rows(py):
     """The dB grid lines among row peaks: the strong ones at one constant distance. Returns [(row, height)] with the
     rows from a straight-line fit (fitted again with the peaks near the median distance from the first fit only), or
-    [] when there is no such set."""
+    [] when there is no such set. Peaks under 3 rows from the first of them are one line (a line of 3 rows in a JPEG gave 2 or 3 peaks
+    of nearly one height, the median distance was 1 row and no dB grid line was found: 2400 px, JPEG 50)."""
+    one = []
+    for q in sorted(py):
+        if one and q[0] - one[-1][0][0] < 3:
+            one[-1].append(q)
+        else:
+            one.append([q])
+    py = [(sum(q[0] * q[1] for q in g) / sum(q[1] for q in g), max(q[1] for q in g)) for g in one]
     hs = sorted((q[1] for q in py), reverse=True)
     if len(hs) < 3:
         return []
     st = sorted(q for q in py if q[1] >= 0.4 * hs[2])
+    # (a weak line between two grid lines that is just strong enough: a JPEG 60 of a real page made one of the light
+    # lines between its dB lines 4.2 high where 3.8 passed, its place put two peaks at one step, and no dB grid line
+    # was found. So with no set: once more without the weakest peak, WEAK_ROWS times at most)
+    for _ in range(WEAK_ROWS + 1):
+        out = _one_distance(st)
+        if out or len(st) <= 3:
+            return out
+        st.remove(min(st, key=lambda q: q[1]))
+    return []
+
+
+def _one_distance(st):
+    """uniform_rows for the peaks st, sorted by row."""
     gap = float(np.median(np.diff([q[0] for q in st])))
     if gap < 4:
         return []
@@ -389,11 +624,27 @@ def uniform_rows(py):
 
 # ---------------------------------------------------------------- the graph in the picture
 def find_plot(rgb):
+    """plot_with, and when that finds no grid, plot_with for each of the picture's next most common colors as the
+    background (a small graph in a page of the website: the page was 249 and the graph 255, background() gave
+    their mix, 248.8, the grid's light lines, 240 to 252, were as near to it as the graph's white, and no grid was
+    found: a real page 1100 px wide, the graph 716 px, 2026-12-16)."""
+    plot = plot_with(rgb)
+    if plot["ok"] or getattr(rgb, "ndim", 0) != 3 or rgb.shape[2] < 3 or min(rgb.shape[:2]) < 40:
+        return plot
+    for c in other_backgrounds(rgb[..., :3], background(rgb[..., :3])):
+        again = plot_with(rgb, c)
+        if again["ok"]:
+            return again
+    return plot
+
+
+def plot_with(rgb, bg=None):
     """The grid of a CrinGraph graph in a picture (the whole page, or the graph only). Returns {"ok": True, "x0",
     "x1" (the columns of 20 Hz and 20 kHz), "y0", "y1" (the rows where the frequency grid lines start and end),
     "fit" {"a", "b", "hits", "err", ...}, "vx" (the column peaks), "hy" [(row, height)] (the dB grid lines), "bg",
     "noise", "d" (each pixel's distance from the background)}, or {"ok": False, "why": "grid" | "ticks"}. It never
-    raises, for a picture of any size."""
+    raises, for a picture of any size. bg: the background's color when it is known (plot_with calls itself with the
+    color inside the grid when that is not the picture's most common color)."""
     if getattr(rgb, "ndim", 0) != 3 or rgb.shape[2] < 3:  # (also None, or a list: not an array)
         return {"ok": False, "why": "grid", "n": 0}
     H, W = rgb.shape[:2]
@@ -401,7 +652,8 @@ def find_plot(rgb):
     if H < min_len or W < 40:
         return {"ok": False, "why": "grid", "n": 0}
     rgb = rgb[..., :3]
-    bg = background(rgb)
+    own = bg is not None
+    bg = bg if own else background(rgb)
     d = distance(rgb, bg)
     rv = ridge(d, 1)
     smooth = 21
@@ -430,9 +682,34 @@ def find_plot(rgb):
     if len(px) > MAX_PEAKS:
         px = sorted(sorted(px, key=lambda q: -q[1])[:MAX_PEAKS])
     fit = tick_fit([q[0] for q in px], W * 0.3)
+    hs = sorted((q[1] for q in px), reverse=True)
+    if not fit and len(hs) >= 8:
+        # (fewer than 15 ticks among the strong peaks: with the weak peaks too, as weak_ticks takes them. 13 or 14
+        # of the grid's lines were strong peaks and the read failed at the grid, 500 px in a page, JPEG 30)
+        weak = peaks(p, max(1.0, 4 * noise, WEAK_TICK * hs[7]))
+        if len(weak) <= MAX_PEAKS:
+            fit = tick_fit([q[0] for q in weak], W * 0.3)
+    ends = ALL_ENDS
+    if not fit:
+        # (a page of the website: its own lines beside the graph were 6 to 60 times as high as the grid's light
+        # lines, 2 to 13 against 70 to 137, so those were no strong and no weak peak; and two of six websites draw
+        # no line at 20 Hz and at 20 kHz. Real pages 1100 to 1920 px wide, 2026-12-16)
+        faint = peaks(p, max(1.0, 4 * noise))
+        if len(faint) <= MAX_PEAKS:
+            ends = FAINT_ENDS
+            fit = tick_fit([q[0] for q in faint], W * 0.3, ends)
+            if not fit:  # (few_lines)
+                fit = tick_fit([q[0] for q in faint], W * 0.3, ends, FEW_TICKS, 0)
+            px = faint if fit else px
+            if fit and not 0 <= fit["a"] <= fit["a"] + 3 * fit["b"] <= W - 1:
+                fit = None  # (its 20 Hz or 20 kHz is not in the picture: a screen copy cut into the grid)
     if not fit:
         return {"ok": False, "why": "ticks", "n": len(px), "y0": ya, "y1": yb}
-    # the lines' ends: row by row, the share of the 25 tick columns where the line is there (a break of a few rows
+    fit = weak_ticks(p, px, noise, fit, W * 0.3, ends)
+    faint = peaks(p, max(1.0, 4 * noise))
+    fit["few"] = len(faint) <= MAX_PEAKS and few_lines(fit, [q[0] for q in faint])
+    fit = narrow_err(heavy_fit(fit, faint), p, max(1.0, 4 * noise))
+    # the lines' ends: row by row, the share of the tick columns with a line where the line is there (a break of a few rows
     # allowed: a dB grid line or large text across the lines hides them)
     tc = np.clip(np.round(fit["a"] + fit["b"] * LOGT).astype(int), 2, W - 3)
     r = np.maximum(rv[:, tc], np.maximum(rv[:, tc - 1], rv[:, tc + 1]))
@@ -461,8 +738,26 @@ def find_plot(rgb):
     r = rp - ndimage.median_filter(rp, 31, mode="nearest")
     py, _ = strong_peaks(r, 1.0)
     py = uniform_rows([(q[0] + y0, q[1]) for q in py])
-    return {"ok": True, "bg": bg, "d": d, "x0": x0, "x1": x1, "y0": y0, "y1": y1, "fit": fit, "vx": px, "hy": py,
+    plot = {"ok": True, "bg": bg, "d": d, "x0": x0, "x1": x1, "y0": y0, "y1": y1, "fit": fit, "vx": px, "hy": py,
             "noise": noise}
+    if not own:
+        # (a page of the website: the page was 250 and the graph 255, the most common color was their mix, 249.6,
+        # and the dB grid lines, 245 to 247 at their middle, were nearer to it than the graph's white: no dB grid
+        # line was found, and the light frequency lines were 2 to 5 high. Real pages 1100 to 1400 px, 2026-12-16)
+        inner = background(rgb[y0:y1 + 1, xa:xb])
+        if np.abs(inner - bg).max() > OWN_BG:
+            again = plot_with(rgb, inner)
+            full = lambda f: f["hits"] >= 22 or f["few"]  # noqa: E731  (auto_read's axes_grid)
+            if again["ok"] and len(again["hy"]) >= len(py) and (full(again["fit"]) or not full(fit)) and \
+                    (again["fit"]["hits"] >= fit["hits"] or not full(fit)):
+                return again
+            # (a JPEG of a dark page, 1100 px: from the graph's own color its light dB lines were lost in the noise
+            # and its frequency lines were found, 22; from the page's color the dB lines, and 17 frequency lines)
+            # (fewer rows from the graph's color, not only none: uniform_rows' WEAK_ROWS finds a few in that noise)
+            if ROWS_KEPT and again["ok"] and full(again["fit"]) and not full(fit) and len(again["hy"]) < len(py) \
+                    and len(py) >= 3 and abs(again["y0"] - y0) + abs(again["y1"] - y1) <= 0.05 * (y1 - y0):
+                return dict(again, hy=py)
+    return plot
 
 
 # ---------------------------------------------------------------- the labels
@@ -500,7 +795,14 @@ def read_strip(rgb, ocr_words, x0, y0, x1, y1, k, gray, copies=1):
     k = max(1.0, min(k, 6000 / max(x1 - x0, y1 - y0) / max(1, copies)))
     bgc = np.median(a.reshape(-1, 3), axis=0)
     # one 2-D zoom for each channel (a 3-D zoom with the factor 1 on the colors was 7 times slower)
-    if gray:
+    if gray == SHARP:
+        # (the enlarged part with its edges made stronger: the dB labels of a real page at 75 % size, 6 px high,
+        # were read so and in no other way)
+        big = np.stack([ndimage.zoom(a[..., c], k, order=3) for c in range(3)], axis=2)
+        soft = np.stack([ndimage.gaussian_filter(big[..., c], 3) for c in range(3)], axis=2)
+        big = np.clip(big + 1.5 * (big - soft), 0, 255).astype(np.uint8)
+        fill = np.clip(np.round(bgc), 0, 255).astype(np.uint8)
+    elif gray:
         dd = np.sqrt(((a - bgc) ** 2).sum(2))
         dd = np.clip(dd / max(40.0, float(np.percentile(dd, 99.5))), 0, 1)
         one = np.clip(ndimage.zoom(255 * (1 - dd), k, order=3), 0, 255).astype(np.uint8)
@@ -558,6 +860,14 @@ def votes(seen, a, b):
             other.append(s)
     if not agree:
         return {"shift": None, "agree": [], "against": 0, "words": [], "other": other}
+    # (the "k" of a label not read: "1k" to "20k" were read as "1" to "20" and voted for a thousandth, 10 ticks
+    # against the 9 under 1 kHz, a real dark page as JPEG 60; so also at 75 % size. They are labels of the vote
+    # three powers higher when that has K_LOST ticks or more and they are all at 1 kHz or higher)
+    for k in sorted(agree, reverse=True):
+        low = agree.get(k - 3)
+        if K_LOST and low and k in agree and len({q["tick"] for q in agree[k]}) >= K_LOST and \
+                all(q["tick"] >= 1000 for q in low):
+            agree[k] += agree.pop(k - 3)
     n = max(agree, key=lambda k: len({q["tick"] for q in agree[k]}))
     return {"shift": n, "agree": sorted({q["tick"] for q in agree[n]}), "other": other,
             "against": sum(len({q["tick"] for q in v}) for k, v in agree.items() if k != n), "words": agree[n]}
@@ -569,18 +879,25 @@ def read_hz(rgb, ocr_words, plot):
     h = max(16, 0.07 * 3 * b)
     seen = {}
     good = votes(seen, a, b)
-    for tries, (k, gray) in enumerate(TREATMENTS, 1):
-        k = k * 600.0 / max(600.0, 3 * b)  # (a large picture needs less enlargement)
-        for w in join_words(read_strip(rgb, ocr_words, a - 0.12 * b, plot["y1"] + 1, a + 3.12 * b, plot["y1"] + h,
-                                       max(1.0, k), gray)):
-            v, strict = hz_loose(w["text"])
-            if not v:
-                continue
-            xc = (w["x0"] + w["x1"]) / 2
-            seen.setdefault((round(xc / 4), v), {"v": v, "x": xc, "n": 0, "w": w, "strict": strict})["n"] += 1
-        good = votes(seen, a, b)
-        good["tries"] = tries
-        if len(good["agree"]) >= 4:
+    tries = 0
+    # (the second time from LABELS_UP of the grid's width higher: light gray labels 4 rows under light lines were
+    # taken for the lines' ends, the part began in the middle of the labels and no label was read, a real page)
+    for up in (0, LABELS_UP * 3 * b):
+        for k, gray in TREATMENTS:
+            tries += 1
+            k = k * 600.0 / max(SMALL_GRID, 3 * b)  # (a large picture needs less enlargement)
+            for w in join_words(read_strip(rgb, ocr_words, a - 0.12 * b, plot["y1"] + 1 - up, a + 3.12 * b,
+                                           plot["y1"] + h - up, max(1.0, k), gray)):
+                v, strict = hz_loose(w["text"])
+                if not v:
+                    continue
+                xc = (w["x0"] + w["x1"]) / 2
+                seen.setdefault((round(xc / 4), v), {"v": v, "x": xc, "n": 0, "w": w, "strict": strict})["n"] += 1
+            good = votes(seen, a, b)
+            good["tries"] = tries
+            if len(good["agree"]) >= 4:
+                return good
+        if good["shift"] is not None:
             break
     return good
 
@@ -609,7 +926,9 @@ def db_fit(cands, gap):
     """dB = v0 + step * (rows from a label): the step (DB_STEPS: always falling downwards, a label read wrongly must
     not make a rising axis) and start that the most grid rows agree with. Each row has one vote (row_votes): it
     agrees when all of its vote agrees, it is against when its vote has a strict reading that does not agree (a
-    reading that only the loose letters make a number is never against: the reader gave "oos" for "65"). Returns
+    reading that only the loose letters make a number is never against: the reader gave "oos" for "65"; rows
+    against with one and the same value count once: an axis has each value at one row, and the reader gave "64" at
+    two rows under four right labels, a real page at 75 % size). Returns
     {"pairs" (one reading for each row that agrees), "against", "rows", "step", "k", "v0", "wrong"}; with fewer than
     2 rows that agree, "pairs" is [] and "single" is the reading of the one row that was read (None for 0 rows or
     for rows that do not agree with each other)."""
@@ -619,13 +938,14 @@ def db_fit(cands, gap):
         for c in win:
             for step in DB_STEPS:
                 f = lambda p, c=c, step=step: c["v"] + step * (p - c["p"]) / gap
-                agree, against = [], 0
+                agree, wrong = [], []
                 for qs in rows.values():
                     ok = [q for q in qs if abs(f(q["p"]) - q["v"]) < 0.26 * abs(step)]
                     if len(ok) == len(qs):
                         agree.append(max(ok, key=lambda q: q["n"]))
                     elif any(q["strict"] for q in qs if q not in ok):
-                        against += 1
+                        wrong.append(min(q["v"] for q in qs if q["strict"] and q not in ok))
+                against = len(set(wrong)) if SAME_ONCE else len(wrong)
                 if best is None or (len(agree), -against) > (len(best["pairs"]), -best["against"]):
                     best = {"pairs": sorted(agree, key=lambda q: q["p"]), "step": step, "against": against}
     if not best or len(best["pairs"]) < 2:
@@ -636,6 +956,106 @@ def db_fit(cands, gap):
     k, v0 = np.polyfit(np.array([q["p"] for q in pr]), np.array([q["v"] for q in pr]), 1)
     best.update(k=float(k), v0=float(v0), rows=len(rows), wrong=[q for q in cands if q not in pr])
     return best
+
+
+def drawn_labels(rgb, plot, lines, gap):
+    """The dB axis read with no text reader, for labels too small for it (6 px high on a real page at 75 % size: the
+    reader gave "EPZ" and "ss"): numbers drawn in DRAWN_FONTS (draw_number) are compared with the part above each
+    grid line (the largest normalized correlation at any place in the part), and each possible axis has the mean of
+    its labels' scores. The axes: 5 or 10 dB for each grid line, the top line at 10 to 140 dB, a label at each line
+    or at each second one, nothing under -40 dB (no axis of 1 or 2 dB for each line: on a blurred picture its
+    one-digit numbers fit anywhere and scored highest on 8 of 9 pages; the axes around 0 dB are there so that a
+    graph of differences gets its own axis, which axes_db_range refuses). The best axis is taken when DRAWN allows
+    it.
+    Returns a result like db_fit's with "drawn": (score, lead), or None."""
+    if not (DRAWN and draw_number) or len(lines) < 3:
+        return None
+    x0, x1 = plot["x0"], plot["x1"]
+    high = max(5, round(0.011 * (x1 - x0)))  # (about the height of the labels' font)
+    up = 3 if high <= 10 else 2 if high <= 16 else 1
+    px0, ph, pw = int(x0) + 2, int(1.25 * gap), int(x0 + 0.07 * (x1 - x0)) - int(x0) - 2
+    if ph < 6 or pw < 8:
+        return None
+    d = distance(rgb, plot["bg"])
+    tops = [int(r - 0.75 * gap) for r in lines]
+    stack = []
+    for t in tops:
+        a = np.zeros((ph, pw), np.float32)
+        got = d[max(0, t):max(0, t + ph), px0:px0 + pw]
+        a[max(0, -t):max(0, -t) + got.shape[0], :got.shape[1]] = got
+        a = np.clip(a / max(30.0, float(np.percentile(a, 99.5))), 0, 1)
+        stack.append(ndimage.zoom(a, up, order=3).clip(0, 1))
+    parts = np.array(stack, np.float32)
+    R, H, W = parts.shape
+    shape = (fft.next_fast_len(H, True), fft.next_fast_len(W, True))
+    fp = fft.rfft2(parts, shape)
+    i1 = np.pad(parts, ((0, 0), (1, 0), (1, 0))).astype(np.float64).cumsum(1).cumsum(2)
+    i2 = np.pad(parts * parts, ((0, 0), (1, 0), (1, 0))).astype(np.float64).cumsum(1).cumsum(2)
+
+    def match(t):
+        """The correlation of one drawn number at each place of each part: (rows, places down, places across)."""
+        h, w = t.shape
+        t0 = t - t.mean()
+        num = fft.irfft2(fp * np.conj(fft.rfft2(t0, shape)), shape)[:, :H - h + 1, :W - w + 1]
+        box = lambda i: i[:, h:, w:] - i[:, :-h, w:] - i[:, h:, :-w] + i[:, :-h, :-w]
+        var = box(i2) - box(i1) ** 2 / t.size
+        # (a place with next to no ink has no label: there the division made a high score of rounding errors, and
+        # a graph with no dB labels got an axis)
+        flat = var < 0.0025 * t.size
+        return np.where(flat, 0.0, num / np.sqrt(np.where(flat, 1.0, var) * (t0 ** 2).sum()))
+
+    at = [round((r - lines[0]) / gap) for r in lines]
+    if max(abs((r - lines[0]) / gap - k) for r, k in zip(lines, at)) > 0.15 or len(set(at)) < len(at):
+        return None  # (a line between two grid lines: the parts of two lines would hold the same label)
+    axes = []
+    for step in (5, 10):
+        for top in range(10, 141, 5):
+            vals = [top - step * k for k in at]
+            if min(vals) < -40:
+                continue
+            for every, first in ((1, 0), (2, 0), (2, 1)):
+                rows = [i for i in range(R) if at[i] % every == first]
+                if len(rows) >= 3:
+                    axes.append((top, step, rows, vals))
+    values = sorted({v for _, _, rows, vals in axes for v in (vals[i] for i in rows)})
+    col = {v: j for j, v in enumerate(values)}
+    sizes = [up * n for n in range(max(6, high - 2), high + 9)]
+    looks = [(font, px) for font in DRAWN_FONTS for px in sizes]
+    score = np.zeros((R, len(values), len(looks)))
+    for v in values:
+        for n, (font, px) in enumerate(looks):
+            t = draw_number(str(v), font, px)
+            if t is not None and t.shape[0] <= H and t.shape[1] <= W:
+                score[:, col[v], n] = match(np.asarray(t, np.float32)).reshape(R, -1).max(1)
+    if not score.any():
+        return None
+    marks = []
+    for top, step, rows, vals in axes:
+        each = score[rows, [col[vals[i]] for i in rows]]  # (labels, looks)
+        if DRAWN_ONE_LOOK:
+            by = each.mean(0)
+            marks.append((float(by.max()), top, step, rows, vals, [int(by.argmax())] * len(rows)))
+        else:
+            marks.append((float(each.max(1).mean()), top, step, rows, vals, [int(n) for n in each.argmax(1)]))
+    marks.sort(key=lambda q: -q[0])
+    best = marks[0]
+    drawn = {(i, best[4][i]): draw_number(str(best[4][i]), *looks[n]) for i, n in zip(best[3], best[5])}
+    lead = best[0] - next((q[0] for q in marks if (q[1], q[2]) != (best[1], best[2])), 0.0)
+    if best[0] < DRAWN[0] or lead < DRAWN[1]:
+        return None
+    pairs = []
+    for i in best[3]:
+        v, t = best[4][i], drawn.get((i, best[4][i]))
+        if t is None:
+            return None
+        m = match(np.asarray(t, np.float32))[i]
+        y, x = np.unravel_index(int(m.argmax()), m.shape)
+        w = {"text": str(v), "x0": px0 + x / up, "x1": px0 + (x + t.shape[1]) / up,
+             "y0": tops[i] + y / up, "y1": tops[i] + (y + t.shape[0]) / up}
+        pairs.append({"p": lines[i], "v": float(v), "w": w, "strict": True, "n": 1})
+    k, v0 = np.polyfit(np.array([q["p"] for q in pairs]), np.array([q["v"] for q in pairs]), 1)
+    return {"pairs": pairs, "step": -best[2], "against": 0, "k": float(k), "v0": float(v0), "rows": len(lines),
+            "wrong": [], "drawn": (best[0], lead)}
 
 
 def read_db(rgb, ocr_words, plot):
@@ -676,51 +1096,77 @@ def read_db(rgb, ocr_words, plot):
     best, tries = None, 0
     for k, gray in TREATMENTS:
         tries += 1
-        k = k * 600.0 / max(600.0, x1 - x0)
+        k = k * 600.0 / max(SMALL_GRID, x1 - x0)
         take(read_strip(rgb, ocr_words, x0 + 1, plot["y0"], xb, plot["y1"], max(1.0, k), gray))
         best = db_fit(list(seen.values()), gap)
         if done(best):
             break
     else:
-        # (each label by itself: the reader reads more of the small labels so, measured on the real pictures)
-        for k, gray in LABEL_TREATMENTS:
-            tries += 1
-            k = k * 600.0 / max(600.0, x1 - x0)
-            for r in lines:
-                take(read_strip(rgb, ocr_words, x0 + 1, r - 0.7 * gap, xb, r, max(1.0, k), gray, LABEL_COPIES))
-            best = db_fit(list(seen.values()), gap)
+        # (each label by itself: the reader reads more of the small labels so, measured on the real pictures.
+        # Then each label's part with the grid line in its middle: some websites write the label on its line, and
+        # of six light gray labels 7 px high only two were read above their lines, a real page 1100 px wide)
+        for lo, hi, ways in ((0.7, 0.0, LABEL_TREATMENTS), (0.5, 0.5, LABEL_TREATMENTS), (0.7, 0.0, SHARP_TREATMENTS),
+                             (0.5, 0.5, SHARP_TREATMENTS)):
+            for k, gray in ways:
+                tries += 1
+                k = k * 600.0 / max(SMALL_GRID, x1 - x0)
+                for r in lines:
+                    take(read_strip(rgb, ocr_words, x0 + 1, r - lo * gap, xb, r + hi * gap, max(1.0, k), gray,
+                                    LABEL_COPIES))
+                best = db_fit(list(seen.values()), gap)
+                if done(best):
+                    break
             if done(best):
                 break
+    if not done(best):
+        drawn = drawn_labels(rgb, plot, lines, gap)
+        # (one number of the reader that differs from the drawn axis: the drawn axis is not taken. Its own labels
+        # are no second opinion, so labels_ok's one against for each three would let it win against the reader)
+        if drawn and not any(q["strict"] and abs(drawn["v0"] + drawn["k"] * q["p"] - q["v"]) >= 0.26 * abs(drawn["step"])
+                             for q in seen.values()):
+            best = drawn
     best["tries"] = tries
     return best
 
 
 # ---------------------------------------------------------------- the curves
-def measurement_colour(rgb, plot):
+def measurement_colour(rgb, plot, pale=None):
     """The color of the measurement: the hue (twelve bins, with the two beside it) with a strong color in the most
-    pixels of the grid, when that is on half of its columns or more. Returns {"colour", "share", "hue", "second"}
+    pixels of the grid, when that is on half of its columns or more; with the limit STRONG_COLOUR, then with each
+    limit of PALE_COLOUR for the hues away from the background's, then PALE_LAST with PALE_TINT, then pale (a limit
+    and a tint, or None), until one finds it.
+    Returns {"colour", "share", "hue", "second"}
     (second: the share of the columns of the strongest other hue, far from the first) or None."""
     x0, x1, y0, y1 = int(plot["x0"]) + 2, int(plot["x1"]) - 1, int(plot["y0"]) + 2, int(plot["y1"]) - 1
     if x1 - x0 < 8 or y1 - y0 < 8:
         return None
     p = rgb[y0:y1, x0:x1].astype(np.int32)
     chroma = p.max(-1) - p.min(-1)
-    strong = (chroma >= 50) & (plot["d"][y0:y1, x0:x1] >= INK)
-    if strong.sum() < 20:
-        return None
     hb = Tracer.hue_bins(p)
-    # (a hue with the two beside it: two near colors, and a JPEG moves a thin line's hue across a bin's edge)
-    near = lambda h: strong & ((hb == h) | (hb == (h + 1) % 12) | (hb == (h - 1) % 12))
-    own = [int((strong & (hb == h)).sum()) for h in range(12)]
-    h = int(np.argmax(own))
-    m = near(h)
-    share = int(m.any(0).sum()) / (x1 - x0)
-    if share < 0.5:
+    bg_hue = int(Tracer.hue_bins(np.asarray(plot["bg"], np.int32).reshape(1, 1, 3))[0, 0])
+    bg = np.asarray(plot["bg"], np.float32)
+    tint = np.sqrt((((p - p.mean(-1, keepdims=True)) - (bg - bg.mean())) ** 2).sum(-1))
+    for least, others, apart in ([(STRONG_COLOUR, False, 0)] + [(v, True, 0) for v in PALE_COLOUR]
+                                 + [(PALE_LAST, True, PALE_TINT)] + ([(pale[0], True, pale[1])] if pale else [])):
+        strong = (chroma >= least) & (plot["d"][y0:y1, x0:x1] >= INK) & (tint >= apart)
+        # (a hue with the two beside it: two near colors, and a JPEG moves a thin line's hue across a bin's edge)
+        near = lambda h, strong=strong: strong & ((hb == h) | (hb == (h + 1) % 12) | (hb == (h - 1) % 12))
+        every = [int((strong & (hb == h)).sum()) for h in range(12)]
+        own = list(every)
+        if others:
+            for k in (bg_hue - 1, bg_hue, bg_hue + 1):
+                own[k % 12] = -1
+        h = int(np.argmax(own))
+        m = near(h)
+        share = int(m.any(0).sum()) / (x1 - x0)
+        if strong.sum() >= 20 and share >= 0.5:
+            break
+    else:
         return None
     # a second measurement: the strongest hue that shares no bin with the first hue's group, and its own group
     far = lambda k: min((k - h) % 12, (h - k) % 12)
     rest = [k for k in range(12) if far(k) >= 3]
-    h2 = max(rest, key=lambda k: own[k])
+    h2 = max(rest, key=lambda k: every[k])  # (also a hue of the background's: a second measurement can have it)
     m2 = strong & np.isin(hb, [k for k in ((h2 - 1) % 12, h2, (h2 + 1) % 12) if far(k) >= 2])
     second = int(m2.any(0).sum()) / (x1 - x0)
     dd = plot["d"][y0:y1, x0:x1][m]
@@ -854,14 +1300,21 @@ def _continued(solid, memory, long, edges=None):
 
 def comes_in(track, edges):
     """For _continued: a track [(column, first row, end row)] of 3 or more columns whose first run touches the top or
-    bottom edge row (edges: (top, bottom), 2 rows or nearer, or past it) and whose middle moves away from that edge
+    bottom edge row (edges: (top, bottom), 2.5 rows or nearer, or past it) and whose middle moves away from that edge
     by 1 row or more for each column (a line that comes into the grid there; a piece of a grid line in the curve's
-    color is level)."""
-    if len(track) < 3:
-        return False
-    (_, a, b), (_, p, q) = track[0], track[-1]
-    move = ((p + q) - (a + b)) / 2 / (len(track) - 1)
-    return (a <= edges[0] + 2 and move >= 1) or (b - 1 >= edges[1] - 2 and move <= -1)
+    color is level). The track can start one column before that run: the tip of a steep line in a JPEG was 3.4 rows
+    from the edge in its first column and at the edge in the next 6 (the line went from the band, no line touched
+    the edge, and the result passed all checks 5.7 dB off at 5 points, 2400 px, JPEG 85). (2.5 rows: the edge is a
+    dB grid line's fitted row, between pixels; a tip 2.05 rows from it was not seen, 6.3 dB off at 5 points with
+    all checks passed, 2400 px, JPEG 70.)"""
+    for tr in (track, track[1:]):
+        if len(tr) < 3:
+            return False
+        (_, a, b), (_, p, q) = tr[0], tr[-1]
+        move = ((p + q) - (a + b)) / 2 / (len(tr) - 1)
+        if (a <= edges[0] + 2.5 and move >= 1) or (b - 1 >= edges[1] - 2.5 and move <= -1):
+            return True
+    return False
 
 
 def edge_slope(last, k, x):
@@ -881,11 +1334,12 @@ def edge_slope(last, k, x):
     return c[k - 1] + m2 * (x - x3), 2 + 0.5 * abs(m2)
 
 
-def lost_channel(top, bot, nruns, c1, c2, lw, px_db=None):
+def lost_channel(top, bot, nruns, c1, c2, lw, px_db=None, level=None):
     """The columns where the band lost one of its two channels (a JPEG break at a steep part): lost_channel_run on
     each part of the columns with a curve, the parts cut at the gaps longer than MAX_GAP of the width (a shorter gap
     is closed: a channel lost after a short gap, or after the columns that the text rule left out, is found). Returns
-    a bool array (band() leaves these columns out: a gap is better than the middle of one channel)."""
+    a bool array (band() leaves these columns out: a gap is better than the middle of one channel).
+    level: lost_channel_run's."""
     n = len(nruns)
     fin = np.isfinite(c1) & np.isfinite(top) & np.isfinite(bot)
     out = np.zeros(n, bool)
@@ -895,12 +1349,12 @@ def lost_channel(top, bot, nruns, c1, c2, lw, px_db=None):
     for a, b in zip(cuts, cuts[1:]):
         part = idx[a:b]
         if len(part) >= 4:
-            got = lost_channel_run(top[part], bot[part], nruns[part], c1[part], c2[part], lw, px_db, n, part)
+            got = lost_channel_run(top[part], bot[part], nruns[part], c1[part], c2[part], lw, px_db, n, part, level)
             out[part[got]] = True
     return out
 
 
-def lost_channel_run(top, bot, nruns, c1, c2, lw, px_db=None, full=None, cols=None):
+def lost_channel_run(top, bot, nruns, c1, c2, lw, px_db=None, full=None, cols=None, level=None):
     """lost_channel on one part with no long gap (cols: the columns of the part in the band; full: the band's width):
     the band was two lines apart for 3 columns (1.5 line widths, and LOST_DB with px_db pixels for each dB, else
     LOST_APART of the width, or more: nearer lines give a small error), and in the next column the two lines are not
@@ -908,7 +1362,12 @@ def lost_channel_run(top, bot, nruns, c1, c2, lw, px_db=None, full=None, cols=No
     middle of the two lines (two lines that join at a steep part make one high run with its middle between them) and
     the band only as high as one line; from there until the two lines are there again (in 3 columns, two runs 1.5
     line widths or 0.6 times as far apart: a text or a junk run can start it, with lines that are nearer after it), or
-    to the end of the part. Done from the left and from the right. Returns a bool array over the part."""
+    to the end of the part. Done from the left and from the right. Returns a bool array over the part.
+    level, a dict: a line that is lost for more columns than it was there (4 or more), and that was level while the
+    other one moved (LEVEL_MOVE), or that was there for 3 columns to under NEAR_PIECE_PX (a channel's piece that
+    band() keeps is that wide or wider) and is lost for LONG_LOST times as many, was no channel: its columns go to
+    level, {column: 0 or 1 (the first or the last line)}, and nothing is left out for it (band() takes that line out
+    of the band)."""
     n = len(nruns)
     cols = np.arange(n) if cols is None else np.asarray(cols)
     fin = np.isfinite(c1) & np.isfinite(top) & np.isfinite(bot)
@@ -937,23 +1396,64 @@ def lost_channel_run(top, bot, nruns, c1, c2, lw, px_db=None, full=None, cols=No
             if back(i) or abs((top[x] + bot[x]) / 2 - middle) < 0.3 * sep or bot[x] - top[x] >= one_line + 0.5 * sep:
                 i += 1
                 continue
+            # (the two lines were closing by LOST_CLOSING line widths or more for each column, and at x they are one
+            # line's height apart or nearer by that rate: they meet there, no channel is lost. The middle's slope
+            # does not say where they meet when one line is level and the other steep: 7 columns of a crossing left
+            # out, 600 px, PNG, in 6 look-alikes. Lines that close by 1.2 line widths for each column: a channel
+            # lost, 1.25 dB off with all checks passed without this limit, 500 px, JPEG 30)
+            closing = ((c2 - c1)[p[0]] - (c2 - c1)[p[2]]) / abs(cols[p[2]] - cols[p[0]])
+            if closing >= LOST_CLOSING * lw and \
+                    (c2 - c1)[p[2]] - closing * abs(cols[x] - cols[p[2]]) <= max(1.5 * lw, one_line):
+                i += 1
+                continue
             e = i
             while e < n and fin[order[e]] and not (back(e) and back(e + 1) and back(e + 2)):
                 e += 1  # (until 3 columns with both lines: a fading line comes and goes)
+            # not a channel: the line that is not there any more was level while the other one moved, and it is
+            # lost for more columns than it was there (a dB grid line in the curve's hue or the top of the legend's
+            # letters, beside a single curve for 14 and 6 columns: the curve was left out from there to the end of
+            # the part, 126 of 600 columns, JPEG 85, and 230 of 1400, PNG)
+            k = i - 1
+            while k > 0 and two[order[k - 1]] and abs(cols[order[k - 1]] - cols[order[k]]) == 1:
+                k -= 1
+            long_lost = 3 <= i - k < NEAR_PIECE_PX and e - i >= LONG_LOST * (i - k)
+            if level is not None and (4 <= i - k < e - i or long_lost):
+                q = [order[j] for j in range(max(k, i - LEVEL_BACK), i)]
+                # (rows for each column on this way: the fitted slope, and for the line that may be level also the
+                # median of its steps, the nearer to 0 of the two: a JPEG moves a level line's middle up and down by
+                # 2 rows, and a letter's first columns are not level)
+                fit = [float(np.polyfit(np.arange(len(q)), a_[q], 1)[0]) for a_ in (c1, c2)]
+                gone = 0 if abs(top[x] - top[q[-1]]) > abs(bot[x] - bot[q[-1]]) else 1
+                flat = min(abs(fit[gone]), abs(float(np.median(np.diff([c1, c2][gone][q])))))
+                at = [c1, c2][1 - gone][q[-1]] + fit[1 - gone]  # (where the line that stays is at x)
+                if ((flat <= LEVEL_MOVE and abs(fit[1 - gone]) - flat >= LEVEL_MOVE and i - k >= 4) or long_lost) \
+                        and top[x] - lw <= at <= bot[x] + lw:
+                    # (and the columns before, where that line is nearer to the other one than `two` asks for: the
+                    # band's height had a step there, and trace_steps failed)
+                    row = float(np.median([c1, c2][gone][q]))
+                    while k > 0 and nruns[order[k - 1]] >= 2 and abs(cols[order[k - 1]] - cols[order[k]]) == 1 \
+                            and abs([c1, c2][gone][order[k - 1]] - row) <= max(2.0, lw):
+                        k -= 1
+                    for j in range(k, i):
+                        level[int(cols[order[j]])] = gone
+                    i += 1
+                    continue
             for j in range(i, e):
                 out[order[j]] = True
             i = e + 1
     return out
 
 
-def flat_beside_steep(top, bot, lw, line=None):
+def flat_beside_steep(top, bot, lw, line=None, text_runs=None):
     """The columns where one edge of the band is flat (it moves 1 row or less in 3 columns) and the other moves 2 line
-    widths or more for each column (in the 9 columns around them): the flat edge is a line of text (the legend's
+    widths or more for each column (in the 9 columns around them), and the band is TEXT_RUNS lines or more there or
+    the edge is flat for TEXT_FLAT columns: the flat edge is a line of text (the legend's
     words are level) that touches the curve at a steep part; the two channels of a measurement are almost parallel,
     so both of their edges move. With 3 columns on each side (where the text's end touches the line). Returns a bool
     array (band() leaves these columns out). (The slope of 9 columns: a JPEG break can make an edge flat for 3
     columns where the curve moves 1.2 line widths for each column.)
-    With line (band()'s runs, first, c1, c2): not where the flat edge is a channel at its peak or dip (line_edge)."""
+    With line (band()'s runs, first, c1, c2): not where the flat edge is a channel at its peak or dip (line_edge).
+    text_runs: in place of TEXT_RUNS."""
     n = len(top)
     out = np.zeros(n, bool)
     for x in range(4, n - 4):
@@ -962,6 +1462,10 @@ def flat_beside_steep(top, bot, lw, line=None):
             continue
         kt, kb = abs(top[x + 4] - top[x - 4]) / 8, abs(bot[x + 4] - bot[x - 4]) / 8  # (NaN: not compared)
         flat_top, flat_bot = np.ptp(t) <= 1 and kb >= 2 * lw, np.ptp(b) <= 1 and kt >= 2 * lw
+        if line is not None and line[0][x - 1:x + 2].max() < (text_runs or TEXT_RUNS):
+            h = int(TEXT_FLAT) // 2
+            flat_top = flat_top and np.ptp(top[x - h:x + h + 1]) <= 1  # (NaN: not flat)
+            flat_bot = flat_bot and np.ptp(bot[x - h:x + h + 1]) <= 1
         if line is not None and ((flat_top and line_edge(x, top, line, lw, True)) or
                                  (flat_bot and line_edge(x, bot, line, lw, False))):
             continue
@@ -988,28 +1492,49 @@ def line_edge(x, edge, line, lw, at_top):
     return bool(np.abs(np.diff(edge[a:b], 2)).max() < 1.5 * lw and 0.75 * lw <= high.min() <= 2 * lw)
 
 
-def faded_ends(top, nruns, c1, c2, lw, px_db=None):
+def faded_ends(top, nruns, c1, c2, lw, px_db=None, bot=None, zone=None):
     """The columns at the faded ends of the band that are one line: where the two channels are apart and one is faded
     more than the other, the band there is one line. Where the band just inside the end zone (3 % of the width) is two
     lines apart (2 line widths; with px_db pixels for each dB, LOST_DB as lost_channel if that is nearer, and at least
     1.5 line widths), from the end to the first column with both lines (their middles at least half as far apart as
-    there). Returns a bool array (band() leaves these columns out)."""
+    there). With bot (the band's bottom edge), of those columns only the ones from where a line is lost to the end:
+    two channels that come together in the end zone are one line too, with no line lost (5 of 525 PNG look-alikes
+    failed with a correct curve on 96 % of the width). A line is lost at a column where the two lines of the column
+    before are not there (one line, or two runs under 0.6 times as far apart), and the band is lower than in the 3
+    columns before by half their distance or more, and 1 row (two lines that come together, or join at a steep part,
+    keep the band's height). zone: in place of ENDS_ZONE. Returns a bool array (band() leaves these columns out)."""
     n = len(top)
     fin = np.isfinite(top)
     out = np.zeros(n, bool)
-    n_end = max(3, int(0.03 * n))
+    n_end = max(3, int((zone or ENDS_ZONE) * n))
     for direction in (1, -1):
         idx = np.flatnonzero(fin)[::direction]
         ref = idx[n_end:n_end + 10]
         if len(ref) < 4 or np.median(nruns[ref]) < 2:
             continue
         sep = float(np.median((c2 - c1)[ref]))
-        if sep < (min(2 * lw, max(1.5 * lw, LOST_DB * px_db)) if px_db else 2 * lw):
+        least = min(2 * lw, max(1.5 * lw, LOST_DB * px_db)) if px_db else 2 * lw
+        if sep < least:
             continue
+        gone = []
         for x in idx[:n_end]:
             if nruns[x] >= 2 and c2[x] - c1[x] >= 0.5 * sep:
                 break
-            out[x], fin[x] = True, False
+            gone.append(int(x))
+        if bot is not None and gone:
+            apart, high = sep, [float(np.median((bot - top)[ref]))]  # (of the columns before, towards the end)
+            lost = None
+            for k, x in enumerate([int(q) for q in idx[len(gone):n_end][::-1]] + gone[::-1]):
+                h = float(bot[x] - top[x])
+                now = float(c2[x] - c1[x]) if nruns[x] >= 2 else 0.0
+                if apart > 0 and now < 0.6 * apart and max(high[-3:]) - h >= max(1.0, 0.5 * apart):
+                    lost = k
+                    break
+                apart = now
+                high.append(h)
+            first = n_end - len(gone)  # (the count of the zone's columns that stay with the old rule)
+            gone = [] if lost is None else gone[:len(gone) - max(0, lost - first)]
+        out[gone] = True
     return out
 
 
@@ -1031,7 +1556,8 @@ def steep_exit(solid, top, bot, edges, y0, lw):
     line's run of rows (the first or the last run), and in the columns beside it, on both sides, the run nearest that
     edge that touches it, while the run is more than 4 line widths high; and that column at the edge, when a column
     beside it is so (a line that goes out of the grid slowly stays). Not where the line is near the edge (3 line
-    widths) in the columns on both sides of the columns that touch it: a peak or a dip that touches the edge and
+    widths) in the columns on both sides of the columns that touch it, and goes on for 2 line widths there: a peak or
+    a dip that touches the edge and
     comes back (a dip 0.5 dB under the bottom dB grid line lost 41 columns, 1000 px). (A steep line's rows in a column
     reach far past its middle, and the edge cuts them: a real picture of the website, a channel that fell out of the
     grid at 18.7 kHz, and the look-alike: 1.5 dB off at 18.2 kHz with ok=True.) top, bot: the band's edges in the
@@ -1057,9 +1583,25 @@ def steep_exit(solid, top, bot, edges, y0, lw):
             """Column j has a run of rows 3 line widths or nearer to the edge (the line is there)."""
             rs = runs(solid[:, j]) if 0 <= j < n else []
             return bool(rs) and (rs[0][0] <= edges[0] + 3 * lw if at_top else rs[-1][1] - 1 >= edges[1] - 3 * lw)
+        far = max(3, int(math.ceil(2 * lw)))
+
+        def goes_on(j, way, at_top=at_top, far=far):
+            """The run nearest the edge at column j continues for `far` columns on that way (each run touches the
+            rows of the one before): the line itself, not the tip of a line that went out."""
+            rs = col_runs(j) if 0 <= j < n else []
+            for _ in range(far - 1):
+                if not rs:
+                    return False
+                a_, b_ = rs[0] if at_top else rs[-1]
+                j += way
+                rs = [r for r in (col_runs(j) if 0 <= j < n else []) if r[0] <= b_ and a_ <= r[1]]
+            return bool(rs)
         for a, b in runs(hit):
-            if at_edge(a - 1) and at_edge(b):
-                hit[a:b] = False  # (the line is at the edge on both sides: its peak or dip touches it and comes back)
+            # (the line is at the edge on both sides: its peak or dip touches it and comes back. And it goes on there
+            # for 2 line widths: beside a steep line that goes out, the tip of the line's own width is at the edge on
+            # both sides, and no exit was found: 5.3 dB off at 3 points with all checks passed, 2400 px, JPEG 50)
+            if at_edge(a - 1) and at_edge(b) and goes_on(a - 1, -1) and goes_on(b, 1):
+                hit[a:b] = False
         for x in np.flatnonzero(hit):
             rs = col_runs(x)
             if not rs:
@@ -1097,7 +1639,7 @@ def grid_edges(plot, y0, y1, solid=None):
     return top, bot
 
 
-def band(rgb, plot, bg, colour, px_db=None):
+def band(rgb, plot, bg, colour, px_db=None, beside=None, loose=None):
     """The measurement curve(s) of one color as a band: at each column its top and bottom edge (between pixels: a
     pixel's center is its index) and the middle. Returns {"x0", "top", "bot", "mid", "first", "c1", "c2", "m1",
     "m2", "mruns", "touch", "runs", "lw", "cut", "clip", "full_top", "full_bot", "cover", "pieces", "apart"} or None:
@@ -1119,9 +1661,12 @@ def band(rgb, plot, bg, colour, px_db=None):
     edge; the edge: grid_edges), where a steep line goes out of the grid (steep_exit: exit), at the faded ends until
     both lines are there (faded_ends: ends), where text touches the curve at a steep
     part (flat_beside_steep: text), where one channel is lost on a stretch (lost_channel: lost), and each part of 1 or
-    2 columns between columns with no curve (alone). px_db: the pixels for each dB (from the dB labels), or None."""
+    2 columns between columns with no curve (alone). A second line that was no channel (lost_channel's level) is
+    taken out of the band in its columns. px_db: the pixels for each dB (from the dB labels), or None. beside: in place
+    of COVER_OFF. loose: {"ENDS_ZONE" or "TEXT_RUNS": the value in its place} (auto_read's LOOSE_READS)."""
     x0, x1, y0, y1 = int(math.floor(plot["x0"])), int(math.ceil(plot["x1"])) + 1, int(plot["y0"]), int(plot["y1"]) + 1
     x0, x1 = max(0, x0), min(rgb.shape[1], x1)
+    loose = loose or {}
     part = rgb[y0:y1, x0:x1].astype(np.float32)
     v = np.asarray(colour, np.float32) - np.asarray(bg, np.float32)
     vv = float((v * v).sum())
@@ -1130,8 +1675,17 @@ def band(rgb, plot, bg, colour, px_db=None):
     rel = part - np.asarray(bg, np.float32)
     alpha = (rel * v).sum(2) / vv  # how far from the background towards the color (0 .. 1)
     off = np.sqrt(((rel - alpha[..., None] * v) ** 2).sum(2))  # and how far beside that line of colors
-    lim = 10 + 0.14 * math.sqrt(vv) * np.clip(alpha, 0, 1.3)
+    lim = 10 + (COVER_OFF if beside is None else beside) * math.sqrt(vv) * np.clip(alpha, 0, 1.3)
     cover = np.where(off <= lim, np.clip(alpha, 0, 1), 0.0)
+    # not the pixels that are nearer to a gray than to the curve's color (a gray differs from the background by the
+    # same amount in each channel: the target line, the grid lines, the labels). For a green or an olive curve a gray
+    # is inside `lim`: pieces of the target line were a second line of the band that came and went (lost_channel left
+    # out 985 of 1400 columns of a single curve, JPEG 70), and the vertical grid lines made the band higher where the
+    # curve crossed them (trace_steps failed, 2400 px PNG)
+    hue = None  # (how far each pixel is from a gray, for a curve with a hue)
+    if float(np.linalg.norm(v - v.mean())) >= GREY_APART:
+        hue = np.sqrt(((rel - rel.mean(2, keepdims=True)) ** 2).sum(2))
+        cover[hue < GREY_NEARER * off] = 0.0
     solid = cover > 0.5
     lab, n = ndimage.label(solid, structure=np.ones((3, 3), int))
     if not n:
@@ -1151,13 +1705,35 @@ def band(rgb, plot, bg, colour, px_db=None):
     near = 0.15 * (y1 - y0)
     mcols = lw_main = None
     wide_rows = []  # (the rows of each wide piece kept)
+    waits = []  # (the near pieces that the test below looks at)
+    # a piece with under PALE_PIECE of the widest piece's hue is no piece of the curve: where the gray target line
+    # is near a green curve, a JPEG gives 30 to 55 columns of it a little of the curve's hue (0.23 to 0.28 of it;
+    # the pieces of a curve: 0.55 and more), and they were a second line of the band that came and went (lost_channel
+    # left out 476 and 928 of 1400 columns of a single curve, JPEG 70)
+    pale = set()
+    hue_main = float(np.median(hue[sl[main]][lab[sl[main]] == main + 1])) if hue is not None else 0.0
     for i in order[1:]:
         if spans[i] < 0.02 * wide:
             break
+        if hue_main and float(np.median(hue[sl[i]][lab[sl[i]] == i + 1])) < PALE_PIECE * hue_main:
+            pale.add(i)
+            continue
         if spans[i] >= 0.25 * wide:
             keep[i + 1] = True
             wide_rows.append(_piece_rows(lab, sl, i))
             continue
+        # (or with half of its columns or more beside it, and near it in the others: the widest piece ended at a
+        # JPEG break 36 columns before the grid's end as one channel, and the piece from 5 columns before that had
+        # both channels, joined: not kept as a near piece, which is one line, and the curve ended there, on 91 % of
+        # the grid, 500 px, JPEG 70)
+        past = max(0, sl[i][1].stop - sl[main][1].stop) + max(0, sl[main][1].start - sl[i][1].start)
+        if not (sl[i][1].start >= sl[main][1].stop - 2 or sl[i][1].stop <= sl[main][1].start + 2) \
+                and past >= 0.5 * spans[i]:
+            gaps = _gap_to(_piece_rows(lab, sl, i), mrows)
+            if gaps and float(np.median(gaps)) <= near:
+                keep[i + 1] = True
+                wide_rows.append(_piece_rows(lab, sl, i))
+                continue
         if sl[i][1].start >= sl[main][1].stop - 2 or sl[i][1].stop <= sl[main][1].start + 2:
             # beside the widest piece, but in the columns of a wide piece: only near that piece (a JPEG cuts the
             # lighter channel into pieces, and a word of the legend far below the curve was a part of the band:
@@ -1170,6 +1746,7 @@ def band(rgb, plot, bg, colour, px_db=None):
             continue
         if spans[i] < NEAR_PIECE_PX:
             continue
+        waits.append(i)
         gaps = _gap_to(_piece_rows(lab, sl, i), mrows)
         if not (len(gaps) >= 0.5 * spans[i] and float(np.median(gaps)) <= near):
             continue
@@ -1182,9 +1759,72 @@ def band(rgb, plot, bg, colour, px_db=None):
         # line near them is a second measurement in a near color, not a channel; the columns of both are never none:
         # the test of the gaps above needs them)
         alone = [mcols[x][0] == 1 for x in cols if x in mcols]
-        least = NEAR_ONE_RUN[0] if spans[i] < NEAR_LONG_PX else NEAR_ONE_RUN[1]
+        least = NEAR_ONE_RUN[0] if spans[i] < NEAR_LONG_PX and \
+            sl[i][0].stop - sl[i][0].start < NEAR_STEEP * spans[i] else NEAR_ONE_RUN[1]
         if one >= least and thick <= NEAR_THICK * lw_main and np.mean(alone) >= NEAR_ALONE:
             keep[i + 1] = True
+    # once more for the near pieces not kept, against the widest piece and the pieces kept beside it as one line (the
+    # widest piece ended at a JPEG break 41 columns before the grid's end, and the rest of its channel was a kept
+    # piece beside it; the lighter channel's piece of 59 columns had 19 of them at the widest piece, under half, and
+    # was not kept: the curve was the darker channel alone there, 1.2 dB off at 36 points with all checks passed,
+    # 700 px, JPEG 70)
+    if wide_rows and any(not keep[i + 1] for i in waits):
+        if mcols is None:
+            mcols = _piece_cols(lab, sl, main)
+            lw_main = max(1.0, _piece_form(mcols)[2])
+        line = dict(mrows)
+        for wr in wide_rows:
+            for x, rows in wr.items():
+                line.setdefault(x, rows)
+        for i in waits:
+            if keep[i + 1]:
+                continue
+            gaps = _gap_to(_piece_rows(lab, sl, i), line)
+            if not (len(gaps) >= 0.5 * spans[i] and float(np.median(gaps)) <= near):
+                continue
+            cols = _piece_cols(lab, sl, i)
+            one, thick, _first = _piece_form(cols)
+            alone = [mcols[x][0] == 1 for x in cols if x in mcols]
+            least = NEAR_ONE_RUN[0] if spans[i] < NEAR_LONG_PX and \
+                sl[i][0].stop - sl[i][0].start < NEAR_STEEP * spans[i] else NEAR_ONE_RUN[1]
+            if alone and one >= least and thick <= NEAR_THICK * lw_main and np.mean(alone) >= NEAR_ALONE:
+                keep[i + 1] = True
+    # a piece that goes on from the end of a kept piece, column to column and row to row (a JPEG break in a line):
+    # a part of that line, at any width from JOIN_PIECE_PX, with NEAR_ONE_RUN's second share
+    if JOIN_PIECE_PX:
+        ends_of = {}
+
+        def ends(j):
+            if j not in ends_of:
+                r = _piece_rows(lab, sl, j)
+                xa, xb = min(r), max(r)
+                ends_of[j] = (xa, r[xa], xb, r[xb])
+            return ends_of[j]
+        changed = True
+        while changed:
+            changed = False
+            kept = [j for j in range(len(sl)) if keep[j + 1]]
+            for i in order[1:]:
+                if spans[i] < JOIN_PIECE_PX:
+                    break
+                if keep[i + 1] or i in pale:
+                    continue
+                xa, ra, xb, rb = ends(i)
+                met = False
+                for j in kept:
+                    ja, rja, jb, rjb = ends(j)
+                    for dx, (p0, p1), (q0, q1) in ((ja - xb, rb, rja), (xa - jb, ra, rjb)):
+                        if 1 <= dx <= 2 and max(0, q0 - p1, p0 - q1) <= 2:
+                            met = True
+                if not met:
+                    continue
+                if mcols is None:
+                    mcols = _piece_cols(lab, sl, main)
+                    lw_main = max(1.0, _piece_form(mcols)[2])
+                one, thick, _first = _piece_form(_piece_cols(lab, sl, i))
+                if one >= NEAR_ONE_RUN[1] and thick <= NEAR_THICK * lw_main:
+                    keep[i + 1] = True
+                    changed = True
     # the pieces of 2 % of the width or more that are not kept and have the form of a line: a channel (or one more
     # measurement) apart from the band. Their share of the grid's columns goes to auto_read: trace_single fails at
     # 0.2 or more (the second channel 5.5 dB from the first on a dB axis of 30 dB, cut into pieces by a JPEG, was
@@ -1193,7 +1833,7 @@ def band(rgb, plot, bg, colour, px_db=None):
     for i in order[1:]:
         if spans[i] < 0.02 * wide:
             break
-        if keep[i + 1]:
+        if keep[i + 1] or i in pale:
             continue
         # (not a piece on a dB grid row: a JPEG gives the grid line next to a light curve the curve's color)
         ra, rb = sl[i][0].start + y0, sl[i][0].stop - 1 + y0
@@ -1223,11 +1863,14 @@ def band(rgb, plot, bg, colour, px_db=None):
     top, bot, first, c1, c2 = nan(), nan(), nan(), nan(), nan()
     nruns = np.zeros(c.shape[1], int)
     rows = np.arange(c.shape[0], dtype=float)
-    for x in range(c.shape[1]):
+
+    def measure(x):
         col = c[:, x]
         nz = np.flatnonzero(col > 0.5)
+        top[x] = bot[x] = first[x] = c1[x] = c2[x] = np.nan
+        nruns[x] = 0
         if not len(nz):
-            continue
+            return
         a, b = nz[0], nz[-1]
         # the edge between pixels: from the first solid pixel and the two outside it, by how much of each is covered
         top[x] = a + 0.5 - float(col[max(0, a - 2):a + 1].sum()) + y0
@@ -1246,8 +1889,32 @@ def band(rgb, plot, bg, colour, px_db=None):
             c2[x] = float((col[s0:s1] * rows[s0:s1]).sum() / col[s0:s1].sum()) + y0
         else:
             c2[x] = c1[x]
+    for x in range(c.shape[1]):
+        measure(x)
     traced = np.isfinite(top)
     lw = float(np.percentile((first - top)[traced], 10)) if traced.any() else 1.0
+    # a level line beside the curve that is no channel (lost_channel_run's level), or a line with little of the
+    # curve's hue (pale_lines): out of the band in its columns
+    no_channel = pale_lines(c, hue, nruns) if hue is not None else {}
+    for x, gone in no_channel.items():
+        nz = np.flatnonzero(c[:, x] > 0.5)
+        brk = np.flatnonzero(np.diff(nz) > 1)
+        if gone:
+            c[nz[brk[0] + 1]:, x] = 0.0
+        else:
+            c[:nz[brk[-1]] + 1, x] = 0.0
+        measure(x)
+    no_channel = {}
+    lost_channel(top, bot, nruns, c1, c2, lw, px_db, no_channel)
+    for x, gone in no_channel.items():
+        nz = np.flatnonzero(c[:, x] > 0.5)
+        brk = np.flatnonzero(np.diff(nz) > 1)
+        if len(brk):
+            if gone:
+                c[nz[brk[0] + 1]:, x] = 0.0
+            else:
+                c[:nz[brk[-1]] + 1, x] = 0.0
+            measure(x)
     # (the line's width where the band's top is level: a JPEG breaks steep lines into short runs, and lw, from the
     # 10th percentile, was 2.8 rows for a line of 6.7, 2234 px, JPEG 60; measured the median here: 6.8)
     level = np.zeros_like(traced)
@@ -1288,11 +1955,11 @@ def band(rgb, plot, bg, colour, px_db=None):
             out[x] = room < sep + lw
         drop(out, "edge")
     drop(steep_exit(c > 0.5, full_top, full_bot, (ea - y0, eb - y0), y0, lw_line), "exit")
-    drop(faded_ends(top, nruns, c1, c2, lw, px_db), "ends")
+    drop(faded_ends(top, nruns, c1, c2, lw, px_db, bot, loose.get("ENDS_ZONE")), "ends")
     # lost_channel before and after the text rule's cut, both: before it, it finds a channel lost in the text's
     # columns (orange, 1000 px, JPEG 30: 2.02 dB at 29 points with the second only); after it, a channel lost after
     # those columns where they were one high run (cyan, 1800 px, JPEG 20: 1.87 dB at 16 points with the first only)
-    text = flat_beside_steep(top, bot, lw, (nruns, first, c1, c2))
+    text = flat_beside_steep(top, bot, lw, (nruns, first, c1, c2), loose.get("TEXT_RUNS"))
     lost = lost_channel(top, bot, nruns, c1, c2, lw, px_db)
     drop(text, "text")
     drop(lost | lost_channel(top, bot, nruns, c1, c2, lw, px_db), "lost")
@@ -1303,6 +1970,34 @@ def band(rgb, plot, bg, colour, px_db=None):
             "touch": np.where(full_top <= ea + 1.5, -1, np.where(full_bot >= eb - 1.5, 1, 0)),
             "runs": nruns, "lw": lw, "cut": cut, "clip": clip, "full_top": full_top, "full_bot": full_bot, "cover": c,
             "pieces": int(keep.sum()), "apart": float(far.mean())}
+
+
+def pale_lines(c, hue, nruns, least=None):
+    """The columns where the band (its cover c, hue: how far each pixel is from a gray) is two lines or more and
+    the first or the last line has under PALE_LINE of the other's hue (the median of each line's solid pixels over
+    the columns of the stretch with two lines): {column: 0 or 1 (the first or the last line is the pale one)}. A
+    JPEG gives the gray target line the curve's hue where the curve is near it, and that part of it joins the curve's
+    piece where the curve crosses it (600 px, JPEG 50: the target line under a narrow peak was a second line of the
+    band for 6 columns, and the peak was 1.3 dB lower at 4 points with all checks passed)."""
+    least = PALE_LINE if least is None else least
+    out = {}
+    for a, b in runs(nruns >= 2):
+        if b - a < PALE_LINE_COLS:
+            continue
+        h = ([], [])
+        for x in range(a, b):
+            nz = np.flatnonzero(c[:, x] > 0.5)
+            brk = np.flatnonzero(np.diff(nz) > 1)
+            if not len(brk):
+                continue
+            h[0].extend(hue[nz[:brk[0] + 1], x])
+            h[1].extend(hue[nz[brk[-1] + 1:], x])
+        if not (h[0] and h[1]):
+            continue
+        m = float(np.median(h[0])), float(np.median(h[1]))
+        if min(m) < least * max(m):
+            out.update(dict.fromkeys(range(a, b), int(m[1] < m[0])))
+    return out
 
 
 def line_middles(c, lw, y0, grid_rows=()):
@@ -1418,20 +2113,23 @@ def out_parts(inside, touch, clip=()):
     return ends, middle
 
 
-def height_steps(b):
+def height_steps(b, loose=None):
     """Sudden steps of the band's height that are left after band() (b: its result): [(column of the picture,
     kind)]. "text": a run of 2 to L columns (L: 1.2 % of the width) higher than the columns on both sides of it by
-    STEP_TEXT line widths or more (text that touches the curve; the curves of the real pictures stay under 3 line
+    STEP_TEXT line widths or more, and STEP_TEXT_PX pixels or more (text that touches the curve; the curves of the real pictures stay under 3 line
     widths). "line": where the band was two lines STEP_LINE line widths or more apart, one line only from the next
     column or the one after it, for L columns or more, in the place of one of the two lines, and the band's height
     falls (a channel that is lost; two lines that meet come nearer to each other first, two lines that join at a steep
-    part keep the height)."""
+    part keep the height). Also "text": see STEP_HUMP's comment (the rise that is no text, the line that jumps).
+    loose: {"STEP_TEXT" or "STEP_LINE": the value in its place} (auto_read's LOOSE_READS)."""
     top, bot, runs, c1, c2, lw = b["top"], b["bot"], b["runs"], b["c1"], b["c2"], b["lw"]
     h = bot - top
     n = len(h)
     L = max(3, int(0.012 * n))
     ok = np.isfinite(h)
     out = []
+    loose = loose or {}
+    step_text, step_line = loose.get("STEP_TEXT", STEP_TEXT), loose.get("STEP_LINE", STEP_LINE)
     for a in range(1, n - 2):
         if not (ok[a - 1] and ok[a]):
             continue
@@ -1439,12 +2137,36 @@ def height_steps(b):
             e = a + k
             if e >= n or not (ok[e - 1] and ok[e]):
                 break
-            if h[a:e].min() - max(h[a - 1], h[e]) >= STEP_TEXT * lw:
+            if h[a:e].min() - max(h[a - 1], h[e]) >= max(step_text * lw, STEP_TEXT_PX):
+                # (a rise with a slope on both sides is the two lines' distance at a narrow peak of one of them, no
+                # text: the band's height 37, 45, 54, 59, 60, 59, 54, 45, 35 rows at 16 kHz, 500 px)
+                if a >= 2 and e + 1 < n and ok[a - 2] and ok[e + 1] and \
+                        h[a - 1] - h[a - 2] >= STEP_HUMP * (h[a] - h[a - 1]) and \
+                        h[e] - h[e + 1] >= STEP_HUMP * (h[e - 1] - h[e]):
+                    continue
                 out.append((a + b["x0"], "text"))
+                break
+    jump = max(LINE_JUMP * lw, LINE_JUMP_PX)
+    for x in range(1, n - LINE_LEVEL):
+        if not all(ok[j] and runs[j] >= 2 for j in range(x, x + LINE_LEVEL + 1)):
+            continue
+        # (the column before: also across the few columns that lost_channel left out at a crossing)
+        p = next((j for j in range(x - 1, max(-1, x - 2 - LINE_LEVEL), -1) if ok[j]), None)
+        if p is None or runs[p] < 2:
+            continue
+        for c, other in ((c1, c2), (c2, c1)):
+            level = max(abs(c[j + 1] - c[j]) for j in range(x, x + LINE_LEVEL))
+            if p == x - 1:
+                found = abs(c[x] - c[p]) >= jump and level <= lw
+            else:
+                found = min(abs(c[x] - c1[p]), abs(c[x] - c2[p])) >= jump and level <= 1.5 * lw and \
+                    min(abs(other[x] - c1[p]), abs(other[x] - c2[p])) <= 1.5 * lw
+            if found:
+                out.append((x + b["x0"], "text"))
                 break
     for x in range(3, n - L):
         before = range(x - 3, x)
-        if not all(ok[j] and runs[j] >= 2 and c2[j] - c1[j] >= STEP_LINE * lw for j in before):
+        if not all(ok[j] and runs[j] >= 2 and c2[j] - c1[j] >= step_line * lw for j in before):
             continue
         for s in (x, x + 1):
             after = range(s, s + L)
@@ -1457,6 +2179,28 @@ def height_steps(b):
                 out.append((s + b["x0"], "line"))
                 break
     return out
+
+
+def straight_gap(ys, a, e, lw, px_db=None):
+    """The curve (ys: its row at each column, NaN with no curve) goes on evenly across the columns between a and e
+    (the last column before a part with no curve and the first one after it), and the straight line that the points
+    have there is the curve: one parabola fits the GAP_SIDE columns before the part and the GAP_SIDE columns after it
+    within GAP_OFF dB (px_db pixels for each dB; with None, one line width lw), and in the part it is that near to
+    the straight line from a to e."""
+    k = GAP_SIDE
+    if a - k + 1 < 0 or e + k > len(ys):
+        return False
+    x = np.r_[np.arange(a - k + 1, a + 1), np.arange(e, e + k)].astype(float)
+    y = ys[x.astype(int)]
+    if not np.isfinite(y).all():
+        return False
+    tol = GAP_OFF * px_db if px_db else lw
+    fit = np.polyfit(x - a, y, 2)
+    if float(np.abs(np.polyval(fit, x - a) - y).max()) > tol:
+        return False
+    g = np.arange(a + 1, e, dtype=float)
+    line = ys[a] + (ys[e] - ys[a]) * (g - a) / (e - a)
+    return float(np.abs(np.polyval(fit, g - a) - line).max()) <= tol
 
 
 def meet(b, x, s):
@@ -1572,6 +2316,18 @@ def target_ends(ys, width, apart=0.01):
 
 
 def find_target(t, top, bot, lw, alone=False):
+    """target_line()'s result; in a picture with no measurement, the result with the line's pixels tinted up to
+    ALONE_TINT more when that has more points by a tenth or more (or the only line)."""
+    tg = target_line(t, top, bot, lw, alone)
+    if alone and not np.isfinite(top).any():
+        # (no measurement in the picture: no colored curve's soft edge can pass for the gray line)
+        more = target_line(t, top, bot, lw, alone, ALONE_TINT)
+        if more and (tg is None or len(more["ys"]) >= 1.1 * len(tg["ys"])):
+            return more
+    return tg
+
+
+def target_line(t, top, bot, lw, alone=False, tint=0):
     """A second line: followed with the Tracer's own follow() (as a dashed line: it continues where the measurement
     hides it), with a color tolerance under its distance from the grid's color. Returns {"ys": {column: y},
     "hidden" (the columns with no point: where the band hides the line, 1.5 line widths beside those, the grid's
@@ -1586,7 +2342,9 @@ def find_target(t, top, bot, lw, alone=False):
     line; the look-alike's target near the 60 dB grid line lost 11 % of the width there, and 6 % at the faded ends:
     on 84 %, 1000 px, PNG), except the parts on a row when the dB grid lines are gray (rows_are_grey); a seed in the
     color of the dB grid lines is not used; the result is the line with the most points, and its "second" is True
-    when a second target line is apart from it (second_line).
+    when a second target line is apart from it (second_line) or a long line with a hue was followed (a pale
+    measurement that measurement_colour did not find).
+    tint: follow()'s, for the line's pixels.
     (Tracer.trace_at is not usable here: it took the color of the measurement near the target line.)"""
     box = t.box
     width = box["x1"] - box["x0"]
@@ -1603,6 +2361,7 @@ def find_target(t, top, bot, lw, alone=False):
         hc = np.median(np.concatenate([t.px[int(round(r)), xs] for r in rows if 0 <= round(r) < t.H]), axis=0)
         grey_rows = rows_are_grey(t, rows, xs)
     tried, lines, cands = [], [], []
+    pale_line = False
     for x, y in target_seeds(t, top, bot, lw)[:80]:
         if any(x in g and abs(g[x] - y) <= 3 for g in tried):
             continue
@@ -1623,7 +2382,7 @@ def find_target(t, top, bot, lw, alone=False):
                 continue
             dg = max(25.0, min(dg, dh))
         tol = max(20.0, min(float(t.v["tol"]), 0.6 * dg))
-        g = t.follow(x, round(y), tuple(int(v) for v in c), dashed=True, tol=tol)
+        g = t.follow(x, round(y), tuple(int(v) for v in c), dashed=True, tol=tol, tint=tint)
         if not g or len(g) < 3:
             continue
         tried.append(g)
@@ -1639,7 +2398,11 @@ def find_target(t, top, bot, lw, alone=False):
                 continue  # (the background's color: JPEG marks beside a grid line or the band, not a line)
             strong = float(colour.max() - colour.min()) >= 50
             if alone and float(colour.max() - colour.min()) >= ALONE_GREY:
-                continue  # (alone: a gray line only, not a measurement that a poor JPEG made pale)
+                # (alone: a gray line only, not a measurement that a poor JPEG made pale. Such a line is a second
+                # curve of the picture: with a target line beside it, the picture was read as a target line alone,
+                # 600 px, JPEG 30, a green curve that measurement_colour did not find)
+                pale_line = True
+                continue
             # the columns where the line is: its color (the median) within follow()'s tolerance in the pixel or the one
             # above or below; then the parts of the line between its jumps: the longest one, and the ones that
             # continue it (follow() can go onto the labels' or the grid's soft pixels, or onto the measurement where
@@ -1725,7 +2488,7 @@ def find_target(t, top, bot, lw, alone=False):
     # (alone: the line with the most points, not the first one: the watermark's large gray text, in the gray of the
     # line and nearer the middle, was found first, 23.6 dB off, 1000 px, JPEG 85)
     best = max(lines, key=lambda g: len(g["ys"]))
-    best["second"] = second_line(best, [g for g in lines + cands if g is not best], lw, box)
+    best["second"] = pale_line or second_line(best, [g for g in lines + cands if g is not best], lw, box)
     return best
 
 
@@ -1948,6 +2711,40 @@ def _read_labels(fn, rgb, ocr_words, plot):
 
 # ---------------------------------------------------------------- all of it
 def auto_read(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None):
+    """read_once, and more reads until one passes all checks, has a measurement, and its band lost no channel
+    (band()'s cut "lost" 0: with a wide limit a channel lost at a steep part was not seen as lost, 1.4 dB off at 2
+    points with all checks passed, 1200 px, JPEG 30): that read is the result, else the first one. When only the
+    curve's checks fail (trace_curve, trace_gaps, trace_steps; not after a target line alone): with each of
+    COVER_OFF_WIDE in place of COVER_OFF, then with each limit of LOOSE_READS, then with each of those and
+    COVER_OFF_WIDE's first value. When it is a target line alone and only trace_single fails (a second line: a pale
+    measurement): with each of PALE_AGAIN. The text reader reads each part of the picture once for all reads. (A
+    picture that fails is read up to 10 times: 2400 px took 10 s for 4 reads in place of 4 s for one.)"""
+    memo = {}
+
+    def words(a):
+        key = (a.shape, hash(a.tobytes()))
+        if key not in memo:
+            memo[key] = ocr_words(a)
+        return memo[key]
+    first = read_once(rgb, ocr_words and words, jpeg, name, want)
+    failed = {c.name for c in first.checks if not c.ok}
+    if first.target_only and failed == {"trace_single"}:
+        ways = [{"pale": v} for v in PALE_AGAIN]
+    elif first.ok or first.target_only or failed - {"trace_curve", "trace_gaps", "trace_steps"}:
+        return first
+    else:
+        ways = [{"beside": v} for v in COVER_OFF_WIDE] + [{"loose": {k: v}} for k, v in LOOSE_READS] + \
+            [{"loose": {k: v}, "beside": COVER_OFF_WIDE[0]} for k, v in LOOSE_READS if COVER_OFF_WIDE]
+    for way in ways:
+        seen = dict(way)
+        second = read_once(rgb, ocr_words and words, jpeg, name, want, seen)
+        b = seen.get("band")
+        if second.ok and not second.target_only and b and not b["cut"]["lost"]:
+            return second
+    return first
+
+
+def read_once(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None, wide=None):
     """A picture of a graph from a CrinGraph website (the whole page or the graph only; H x W x 3 uint8, already
     scaled to trace_core.MAX_PIXELS) read with no help: see the module's docstring. ocr_words: ui.ocr.words, or None
     (no label is read); an error from it (ocr.Unavailable) becomes a reason. The caller's array is not changed.
@@ -1965,6 +2762,9 @@ def auto_read(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None):
     when the line does not reach an end of the frequency axis. target_only: the curve is the target line alone (item
     7 of the module's docstring): its label is "Target" and it has the mark "target"; target and target_points are
     None.
+    wide: None, or a dict for auto_read's other reads: "beside" is band()'s limit in place of COVER_OFF, "loose"
+    is band()'s and height_steps' (one of LOOSE_READS), "pale" is measurement_colour's; the band goes to "band"
+    (None with no measurement; not there when the grid was not found).
     Runs in the caller's thread and touches no window."""
     t0 = time.perf_counter()
     try:
@@ -2002,7 +2802,7 @@ def auto_read(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None):
     add("axes_plot", True, f"The app found the graph in the image. Its grid is {round(pw)} pixels wide.")
     lim = max(1.0, 0.002 * pw)
     good_lines = sum(1 for e in fit["resid"] if e <= lim)
-    grid_ok = fit["hits"] >= 22 and fit["err"] <= lim
+    grid_ok = (fit["hits"] >= 22 or fit.get("few")) and fit["err"] <= lim
     add("axes_grid", grid_ok,
         f"{fit['hits']} of 25 frequency grid lines are in the positions of a graph from the website." if grid_ok
         else f"Found only {good_lines} of 25 expected frequency grid lines")
@@ -2139,8 +2939,11 @@ def auto_read(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None):
                         time.perf_counter() - t0, words, True)
 
     # the measurement: the band of its color, and the middle of the band
-    mc = measurement_colour(rgb, plot)
-    b = band(rgb, plot, plot["bg"], mc["colour"], 1 / abs(db_slope) if d_at and db_slope else None) if mc else None
+    mc = measurement_colour(rgb, plot, wide and wide.get("pale"))
+    b = band(rgb, plot, plot["bg"], mc["colour"], 1 / abs(db_slope) if d_at and db_slope else None,
+             wide and wide.get("beside"), wide and wide.get("loose")) if mc else None
+    if wide is not None:
+        wide["band"] = b
     if not b or not np.isfinite(b["top"]).any():
         # no measurement: a picture with only a target line (a target of the website), or no curve
         nan = np.full(t.W, np.nan)
@@ -2197,7 +3000,16 @@ def auto_read(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None):
     add("trace_curve", curve_ok, sentences([f"The curve is on {pct} % of the width of the grid." if curve_ok else
                                             f"Curve covers only {pct}% of the grid width", out_words]))
     cols = np.flatnonzero(inside)
-    gap = int(np.diff(cols).max()) - 1 if len(cols) > 1 else 0
+    ys = curve["ys"][lo_c:hi_c]
+    px_db = 1 / abs(db_slope) if d_at and db_slope else None
+    drawn = np.isfinite(crop_cols(b["full_top"])[lo_c:hi_c])  # (a band there before band()'s cuts)
+    gap = 0
+    for i in range(len(cols) - 1):
+        g = int(cols[i + 1] - cols[i]) - 1
+        if MAX_GAP * pw < g <= GAP_STRAIGHT * pw and drawn[cols[i] + 1:cols[i + 1]].all() and \
+                straight_gap(ys, int(cols[i]), int(cols[i + 1]), lw, px_db):
+            continue
+        gap = max(gap, g)
     if middle:
         a, e, side, _t0, _t1 = middle[0]
         add("trace_gaps", False, f"Between {hz_at(a - 1)} and {hz_at(e)}, a channel curve goes {out_of(side)} the "
@@ -2222,7 +3034,7 @@ def auto_read(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None):
         # (no words: with no dB axis, axes_db_labels failed before this check and gives
         # the cause)
         add("trace_band", False, "")
-    steps = height_steps(b)
+    steps = height_steps(b, wide and wide.get("loose"))
     if steps:
         at = fmt_hz(20 * k10 * 10 ** ((steps[0][0] - fit["a"]) / fit["b"]))
         add("trace_steps", False, f"Sudden left/right jump at {at}. Colored text or a missed channel curve may cause "

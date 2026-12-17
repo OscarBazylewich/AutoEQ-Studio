@@ -92,7 +92,8 @@ def website_graph(plot_w=1000, target=None, page=False, decade=0, labels=True, o
                   colours=("#1a48a0", "#0d357d"), db_range=(40, 80), db_step=5, legend_xy=(500, 285), extra=(),
                   target_fn=None, db_words=None, target_dash=None, chan_fns=None, clip_db=False, top_logo=False,
                   curves=True, target_colour="#9e9ea3", target_width=2.3, target_look=False, bands=None,
-                  target_gaps=(), grey_rows=None, background=CREAM):
+                  target_gaps=(), grey_rows=None, background=CREAM, graph_fill=None, lines=None, grid=None,
+                  hz_labels=None, db_label_dy=-2.0):
     """plot_w: the grid's width in pixels. target: None, "solid" or "dashed". page: a page around the graph.
     decade: the labels' power of ten against 20 Hz .. 20 kHz (0: correct labels; 1: every label ten times too high).
     labels False: no labels at all. one_curve: only the left channel. offset_db: added to the right channel (two
@@ -116,7 +117,14 @@ def website_graph(plot_w=1000, target=None, page=False, decade=0, labels=True, o
     [(Hz, Hz)] parts with no target line (not drawn there). grey_rows: (color, width in the graph's units[, over]) of
     a line drawn on each dB grid line over the grid (a website with dB grid lines in the gray of a target), and with
     over True, also over the curves; or None. background: the color of the page under the graph (CREAM, the
-    website's; for example "#ffffff", a white page, or a neutral gray)."""
+    website's; for example "#ffffff", a white page, or a neutral gray). graph_fill: the color of the graph's own
+    area when it is not the page's (a real page: the page #fafafa, the graph white). lines: the frequencies that
+    have a grid line (None: all 25; a real graph about 700 px wide has 11 to 16, two websites have none at 20 Hz
+    and 20 kHz). grid: (the frequency lines' color, the dB lines' color, both in one width of 1 unit) in place of
+    the brown lines of three widths (a real page: light gray lines). hz_labels: (color, baseline in the graph's
+    units) of all frequency labels (None: dark and faint ones at 340). db_label_dy: each dB label's baseline against
+    its grid line, in the graph's units (-2: just above the line; 3.3: the label's middle on the line, as some
+    websites write it)."""
     if QGuiApplication.instance() is None:  # (with no application, Qt's fonts stop the process with no error)
         raise RuntimeError("website_graph draws with Qt: make a QGuiApplication first (in a test: the qapp fixture).")
     s = plot_w / 770.0  # (a CrinGraph graph is 800 x 346 units: the plot from 15 to 785, the grid lines from 10 to 327)
@@ -128,6 +136,8 @@ def website_graph(plot_w=1000, target=None, page=False, decade=0, labels=True, o
     g = QPainter(img)
     g.setRenderHint(QPainter.Antialiasing)
     g.setRenderHint(QPainter.TextAntialiasing)
+    if graph_fill:
+        g.fillRect(QRectF(ox, oy, gw, gh), QColor(graph_fill))
     words = []
     vb, vt = db_range
 
@@ -184,8 +194,9 @@ def website_graph(plot_w=1000, target=None, page=False, decade=0, labels=True, o
         return 1.5 if abs(m - 2) < 1e-6 else 0.9 if m in (1, 5) else 0.4
 
     def vlines():  # (target_look: the brown of a real picture, #b6987c)
-        for f in TICKS:
-            g.setPen(QPen(QColor("#b6987c" if target_look else "#9a8f7c"), vwidth(f) * s))
+        for f in TICKS if lines is None else lines:
+            g.setPen(QPen(QColor(grid[0]), s) if grid else
+                     QPen(QColor("#b6987c" if target_look else "#9a8f7c"), vwidth(f) * s))
             g.drawLine(QPointF(X(f), top), QPointF(X(f), bot))
     if not target_look:
         vlines()
@@ -196,7 +207,7 @@ def website_graph(plot_w=1000, target=None, page=False, decade=0, labels=True, o
                 g.setPen(QPen(QColor(col), wd * s))
                 g.drawLine(QPointF(X(20), Y(v)), QPointF(X(20000), Y(v)))
             continue
-        g.setPen(QPen(QColor("#cdbfa6"), 1.6 * s))
+        g.setPen(QPen(QColor(grid[1]), s) if grid else QPen(QColor("#cdbfa6"), 1.6 * s))
         g.drawLine(QPointF(X(20), Y(v)), QPointF(X(20000), Y(v)))
     if target_look:  # (the frequency grid lines over the bands, as on the real picture)
         vlines()
@@ -251,7 +262,7 @@ def website_graph(plot_w=1000, target=None, page=False, decade=0, labels=True, o
         k = 10 ** decade
         f9 = font(9.5)
         for v in db_values:
-            text(X(20) + 3 * s, Y(v) - 2 * s, f"{v:g}", "#3a332b", f9, keep=True)
+            text(X(20) + 3 * s, Y(v) + db_label_dy * s, f"{v:g}", "#3a332b", f9, keep=True)
             if db_words and v in db_words:
                 if db_words[v]:
                     words[-1]["text"] = db_words[v]
@@ -262,7 +273,8 @@ def website_graph(plot_w=1000, target=None, page=False, decade=0, labels=True, o
             t = label_of(f * k, i == 0, i == len(TICKS) - 1)
             al = "left" if i == 0 else "right" if i == len(TICKS) - 1 else "mid"
             xx = X(f) + (-8 * s if i == 0 else 9 * s if al == "right" else 0)
-            text(xx, oy + 340 * s, t, "#a59d90" if f in faint else "#3a332b", f9, al, keep=True)
+            text(xx, oy + (hz_labels[1] if hz_labels else 340) * s, t,
+                 hz_labels[0] if hz_labels else "#a59d90" if f in faint else "#3a332b", f9, al, keep=True)
 
     # the curves: the target under the two channels; both channels in near blues, their ends faded
     fq = [20 * 1000 ** (i / 1199) for i in range(1200)]

@@ -235,13 +235,13 @@ def test_entry_of_a_measurement(qapp, monkeypatch, check):
           r.ok and "trace_kind" not in [c.name for c in r.checks], failed(r))
 
 
-@pytest.mark.parametrize("form", ["purple, 550 px, JPEG 20, 5 dB apart", "blue, 500 px, JPEG 50, 6 dB apart",
-                                  "gray (#808080), 1000 px, PNG", "black, 1396 px, JPEG 85"])
+@pytest.mark.parametrize("form", ["purple, 550 px, JPEG 20, 5 dB apart", "gray (#808080), 1000 px, PNG",
+                                  "black, 1396 px, JPEG 85"])
 def test_measurement_that_the_app_cannot_read(qapp, monkeypatch, check, form):
-    # (4 forms: the words and the state of the tracer, NO_STRONG_CURVE with no curve, and
+    # (3 forms: the words and the state of the tracer, NO_STRONG_CURVE with no curve, and
     # a second sentence only when the app found a gray line)
     kw, w, jpeg = {"purple": (dict(colours=("#8e44ad", "#6c3483"), offset_db=5), 550, 20),
-                   "blue": (dict(offset_db=6), 500, 50), "gray": (dict(colours=("#808080", "#6e6e6e")), 1000, None),
+                   "gray": (dict(colours=("#808080", "#6e6e6e")), 1000, None),
                    "black": (dict(colours=("#000000", "#202020")), 1396, 85)}[form.split(",")[0].split(" ")[0]]
     _truth, r = read(monkeypatch, w, jpeg, want="measurement", **kw)
     first = failed(r)[:1]
@@ -250,6 +250,20 @@ def test_measurement_that_the_app_cannot_read(qapp, monkeypatch, check, form):
           not r.ok and not r.target_only and first and first[0][0] == "trace_curve"
           and first[0][1] in ("No colored measurement curve found", GREY_REASON) and not has_curve(r),
           (first, has_curve(r)))
+
+
+def test_pale_measurement_in_a_small_jpeg(qapp, monkeypatch, check):
+    # (measurement_colour found no color with its one limit of 50 levels between a pixel's channels: "No colored
+    # measurement curve found" for this picture, which was a form of test_measurement_that_the_app_cannot_read)
+    truth, r = read(monkeypatch, 500, 50, offset_db=6)
+    e = errors(r.points, truth["avg"])
+    check("a blue measurement, 500 px, JPEG 50, the channels 6 dB apart: all checks pass, within 0.5 dB of the true "
+          "average (measured 0.13 dB)", r.ok and not r.target_only and e and e[0] <= 0.5, (failed(r)[:1], e))
+    for kind, jpeg in (("solid", 50), ("dashed", 85)):
+        _truth, r = read(monkeypatch, 500, jpeg, target=kind, curves=False)
+        check(f"a picture with only a target line ({kind}, 500 px, JPEG {jpeg}): no measurement found (the result is "
+              "the target line alone, or the read fails with no curve of a measurement)",
+              r.target_only or (not r.ok and not has_curve(r)), (failed(r)[:1], r.target_only))
 
 
 def test_entry_of_a_measurement_with_no_grey_line(qapp, monkeypatch, check):

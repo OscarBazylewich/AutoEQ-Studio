@@ -576,9 +576,10 @@ class Tracer:
         yy, xx = divmod(i, x1 - x0)
         return tuple(int(c) for c in self.px[y0 + yy, x0 + xx])
 
-    def _matcher(self, c, tol2):
-        """For colour c: each column's runs of matching pixels inside the plot (worked out once per colour)."""
-        key = (tuple(c), tol2)
+    def _matcher(self, c, tol2, tint=0):
+        """For colour c: each column's runs of matching pixels inside the plot (worked out once per colour).
+        tint: a grey curve's pixels may be tinted this much more than GREY (follow())."""
+        key = (tuple(c), tol2, tint)
         m = self._match.get(key)
         if m is None:
             b = self.box
@@ -592,7 +593,7 @@ class Tracer:
                 # or a JPEG's smeared colour around one, is close to grey in levels and still tinted; where a curve
                 # crossed or neared a dashed grey target, the trace went off along it (7 dB at a dip)
                 p = self.px[ys, xs].astype(np.int16)
-                ok &= (p.max(-1) - p.min(-1)) < GREY
+                ok &= (p.max(-1) - p.min(-1)) < GREY + tint
             m = {"ok": ok, "cols": {}}
             if len(self._match) > 60:
                 self._match.clear()
@@ -609,13 +610,13 @@ class Tracer:
             m["cols"][x] = r
         return r
 
-    def runs(self, x, lo, hi, c, tol2):
+    def runs(self, x, lo, hi, c, tol2, tint=0):
         """Runs of matching pixels in column x that reach into [lo, hi], each to its full length."""
         b = self.box
         lo, hi = max(b["y0"], math.floor(lo)), min(b["y1"], math.ceil(hi))
         if lo > hi:
             return []
-        a, e = self._col_runs(self._matcher(c, tol2), x)
+        a, e = self._col_runs(self._matcher(c, tol2, tint), x)
         i, j = np.searchsorted(e, lo), np.searchsorted(a, hi, side="right")
         return [(int(a[k]), int(e[k])) for k in range(i, j)]
 
@@ -662,14 +663,16 @@ class Tracer:
         dashed targets: the slider went (the user's ask)."""
         return {"ocr_scale": 4, "ocr_retry": True, "subpixel": True, "retries": 2}
 
-    def follow(self, x0, y0, c, dashed=None, subpixel=None, tol=None):
-        """The curve of colour c through (x0, y0), followed both ways: {column: y}."""
+    def follow(self, x0, y0, c, dashed=None, subpixel=None, tol=None, tint=0):
+        """The curve of colour c through (x0, y0), followed both ways: {column: y}.
+        tint: for a grey curve in a picture with no coloured curve, its pixels may be tinted this much more than
+        GREY (a JPEG tints a grey line on a cream background's grid line by the background's own tint)."""
         dashed = self.v["dashed"] if dashed is None else dashed
         sub = self.accuracy_settings()["subpixel"] if subpixel is None else subpixel
         tol2 = (self.v["tol"] if tol is None else tol) ** 2
         box = self.box
         box_h = box["y1"] - box["y0"]
-        start = [r for r in self.runs(x0, y0 - 6, y0 + 6, c, tol2) if r[1] - r[0] < box_h * 0.5]
+        start = [r for r in self.runs(x0, y0 - 6, y0 + 6, c, tol2, tint) if r[1] - r[0] < box_h * 0.5]
         if not start:
             return None
         start.sort(key=lambda r: abs((r[0] + r[1]) / 2 - y0))
@@ -709,7 +712,7 @@ class Tracer:
                     gap += 1
                     x += direction
                     continue
-                cand = self.runs(x, pred - win, pred + win, c, tol2)
+                cand = self.runs(x, pred - win, pred + win, c, tol2, tint)
                 if any(r[1] - r[0] > box_h * 0.5 for r in cand):  # (one not found as a gridline)
                     gap += 1
                     x += direction
@@ -1319,5 +1322,6 @@ def auto_read(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None):
     """A picture of a graph from a CrinGraph website read with no help (ui/trace_auto.py: its docstring says how, and
     what comes back; want: the kind of the website's entry, "target" or "measurement", or None). Imported here at its
     first use: the app's start stays light."""
-    from ui import trace_auto
+    from ui import trace_auto, trace_digits
+    trace_auto.draw_number = trace_digits.number
     return trace_auto.auto_read(rgb, ocr_words, jpeg, name, want)

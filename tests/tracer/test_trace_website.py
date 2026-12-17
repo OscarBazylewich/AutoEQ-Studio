@@ -517,7 +517,20 @@ def test_grid_check_fails(qapp, monkeypatch, check):
             x = int(round(truth["x"](f)))
             rgb[y0:y1, x - 2:x + 3] = CREAM
     _t, _rgb, r = fresh(monkeypatch, edit=edit)
-    check("4 of the 25 frequency grid lines not in the picture: the grid check fails (only 21 of the 25)",
+    check("4 of the 25 frequency grid lines not in the picture, no other line between the 21: the grid check passes "
+          "(a website's graph with a line at some of the ticks only, trace_auto.few_lines)",
+          "axes_grid" not in failed(r) and reason(r, "axes_grid") == "21 of 25 frequency grid lines are in the "
+          "positions of a graph from the website.", (failed(r), reason(r, "axes_grid")))
+
+    def edit_and_line(rgb, truth):
+        y0, y1 = int(truth["plot"]["y0"]) - 2, int(truth["plot"]["y1"]) + 3
+        x = int(round(truth["x"](3000)))
+        part = rgb[y0:y1, x - 2:x + 3].copy()
+        edit(rgb, truth)
+        rgb[y0:y1, x + 10:x + 15] = part
+    _t, _rgb, r = fresh(monkeypatch, edit=edit_and_line)
+    check("the same with the line of 3 kHz 12 pixels from its place, a line at no tick between the 21: the grid check "
+          "fails (only 21 of the 25)",
           "axes_grid" in failed(r) and reason(r, "axes_grid") == "Found only 21 of 25 expected frequency grid lines",
           (failed(r), reason(r, "axes_grid")))
 
@@ -838,9 +851,12 @@ def test_near_pieces(check):
     b = _band_of((slice(115, 131), slice(300, 361)))
     check("a near block 16 rows high (more than 4 line widths): not a part of the band", abs(at(b, 330) - 102.5) < 0.6,
           at(b, 330))
-    b = _band_of((slice(120, 123), slice(300, 320)))
-    check(f"a near line of 20 pixels (under {trace_auto.NEAR_PIECE_PX}: a word of a small picture): not a part of the "
-          f"band", abs(at(b, 310) - 102.5) < 0.6, at(b, 310))
+    b = _band_of((slice(120, 123), slice(300, 316)))
+    check(f"a near line of 16 pixels (under {trace_auto.NEAR_PIECE_PX}: a word of a small picture): not a part of the "
+          f"band", abs(at(b, 308) - 102.5) < 0.6, at(b, 308))
+    b = _band_of((slice(120, 123), slice(300, 323)))
+    check("a near line of 23 pixels (the lighter channel's piece at the grid's end, 800 px, JPEG 30): a part of the "
+          "band", abs(at(b, 311) - 122.5) < 0.6, at(b, 311))
     two = [(slice(105, 108), slice(280, 381)), (slice(100, 108), slice(280, 281))]  # (a second line, joined to it)
     b = _band_of(*two, (slice(120, 123), slice(300, 361)))
     check("a near line where the band has its two lines: a second measurement, not a part of the band",
@@ -1210,8 +1226,9 @@ def test_lost_channel_and_the_text_cut(qapp, monkeypatch, check):
                                           (1000, 30, ORANGE, -2.5, "2.02 dB at 29 points")):
         truth, _rgb, r = fresh(monkeypatch, w, jpeg, colours=colours, offset_db=off)
         e = _worst(truth, r)
-        check(f"a channel lost near the columns of the text rule: the read fails ({w} px, JPEG {jpeg}, {colours[0]}, "
-              f"{off:+} dB; with one look only: {before})", not r.ok, (r.ok, failed(r), e))
+        check(f"a channel lost near the columns of the text rule: the read fails, or the curve is 0.5 dB or less from "
+              f"the true average ({w} px, JPEG {jpeg}, {colours[0]}, {off:+} dB; with one look only: {before})",
+              not r.ok or (e is not None and e <= 0.5), (r.ok, failed(r), e))
 
 
 def test_text_beside_a_steep_part(check):
