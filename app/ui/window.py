@@ -528,10 +528,9 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
 
     def render_online(self):
         """Online or offline shown: Settings' tick box Offline, and the banner."""
-        if hasattr(self, "chk_offline"):
-            self.chk_offline.blockSignals(True)
-            self.chk_offline.setChecked(net.offline())
-            self.chk_offline.blockSignals(False)
+        self.chk_offline.blockSignals(True)
+        self.chk_offline.setChecked(net.offline())
+        self.chk_offline.blockSignals(False)
         self.render_banner()
 
     # ---------------------------------------------------------------- closing: the app stays in the tray

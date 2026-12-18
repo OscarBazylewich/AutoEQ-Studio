@@ -2444,7 +2444,7 @@ def target_line(t, top, bot, lw, alone=False, tint=0):
                 # (no points on a label that the app read, and a line width around it: follow() went from the line's
                 # end onto the label "40" next to it, 1.22 dB off at 3 points, 1000 px, PNG; the real picture's line
                 # starts on its label "10")
-                for w in getattr(t, "label_words", []):
+                for w in t.label_words:
                     for x in [x for x, y in ys.items() if w["x0"] - lw <= x <= w["x1"] + lw
                               and w["y0"] - lw <= y <= w["y1"] + lw]:
                         del ys[x]
