@@ -1,0 +1,13 @@
+[package]
+name = "curves"
+version = "0.1.0"
+edition = "2021"
+description = "AutoEQ Studio's curves: measurement and target files read, levelled, smoothed and averaged"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+# (float_roundtrip: the fixtures' numbers read exactly; without it some come back a step off)
+serde_json = { version = "1", features = ["float_roundtrip"] }

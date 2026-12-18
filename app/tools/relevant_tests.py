@@ -28,7 +28,7 @@ How a test is chosen:
 - What a test reaches: everything its roots load when imported, plus one lazy import from any of those, and what
   that loads in turn. (Following every lazy import would reach the whole app from almost anywhere.)
 - From a changed file to tests: pytest.ini, tests\conftest.py, tests\helpers, tests\fixtures\db, the requirements
-  files, and a .py deleted or renamed choose everything; .github and docs choose none; else a test file chooses
+  files, and a .py deleted or renamed choose everything; .github, docs and rust choose none; else a test file chooses
   itself, a folder's conftest.py every test under it, an app or tools .py every test that reaches it, rigdata.json,
   rigmap.json and app\eq\vendor count as eq.rigconv, eq.rigmap and eq.engines, and any file chooses the tests whose
   COVERS_FILES (their own, or of the helpers and fixtures they use) match it. A .py of the app no test reaches is
@@ -57,7 +57,8 @@ EVERYTHING = (
     ("app/requirements-dev.txt", "the packages the tests run on"),
     ("app/requirements-any.txt", "the packages the app runs on"),
 )
-NO_TESTS = ((".github/**", "a file for GitHub (its CI)"), ("docs/**", "the GitHub page's words and pictures"))
+NO_TESTS = ((".github/**", "a file for GitHub (its CI)"), ("docs/**", "the GitHub page's words and pictures"),
+            ("rust/**", "the Rust code (it has its own tests: cargo test in rust\\)"))
 BUILT_IN = (("app/eq/rigdata.json", "eq.rigconv"), ("app/eq/rigmap.json", "eq.rigmap"),
             ("app/eq/vendor/**", "eq.engines"))
 

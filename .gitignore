@@ -24,3 +24,6 @@ NOTES.md
 GIT-GUIDE.md
 .backups/
 reports/
+
+# Rust's build output, made by cargo
+rust/target/

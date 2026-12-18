@@ -567,11 +567,14 @@ def test_demo_window_frame_grows(s, check):
         measure("as it opened")
         for i in range(3, 14):  # (its parts come to need more: the Guide has room for them)
             lay.addWidget(QLabel(f"Line {i + 1}"))
-        qt.pump(150)
+        # (until the frame has followed, not a fixed wait: under a loaded PC 150 ms wasn't always enough)
+        qt.wait_for(lambda: frame.geometry().height() > seen["as it opened"]["frame"][3]
+                    and dlg.size().height() >= dlg.minimumSizeHint().height(), sec=5)
         measure("grown")
         for i in range(14, 90):  # (more than the Guide has room for)
             lay.addWidget(QLabel(f"Line {i + 1}"))
-        qt.pump(150)
+        qt.wait_for(lambda: frame.findChild(QScrollArea, "tourWinScroll") is not None, sec=5)
+        qt.pump(50)
         measure("more than the room")
     finally:
         t.end()
