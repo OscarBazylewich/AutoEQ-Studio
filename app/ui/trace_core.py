@@ -319,8 +319,6 @@ class Tracer:
                    "px_oct": 0.0, "dashed_found": False}
         self.v = {"d1": "", "d2": "", "f1": "", "f2": "", "tol": 64, "ppo": 48, "fmin": 20, "fmax": 20000,
                   "dashed": False, "snap": True, "every": True, "name": ""}
-        self.typed = {"d": False, "f": False}  # values typed by hand aren't overwritten by the label reader
-        self.moved = {"d": False, "f": False}  # nor lines dragged while it was reading
         self.unload()
 
     # ---------------------------------------------------------------- the picture
@@ -336,7 +334,8 @@ class Tracer:
         self.dbg = None
         self.axis_note = self.detect_note = ""  # (detect() sets them; take() copies them, also from a tracer with no picture)
         self._match = {}
-        # (the user's typed values and moved lines were for the picture before: they go with it)
+        # (the user's typed values and moved lines were for the picture before: they go with it. Values typed by
+        # hand aren't overwritten by the label reader, nor lines dragged while it was reading)
         self.typed = {"d": False, "f": False}
         self.moved = {"d": False, "f": False}
         self.label_token = getattr(self, "label_token", 0) + 1  # (a label reading still running is ignored)

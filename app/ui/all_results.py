@@ -8,7 +8,7 @@
   filter rows), sorted by a click on a heading; a click on a row shows it
 The shading is the theme's colour for "good" (its "pill"), taken as each cell is drawn: it follows light and dark
 (in Windows' contrast themes: Windows' highlight).
-Both in Windows 11's table look, as Profiles and Run several: no grid lines, each heading over its
+Both in Windows 11's table look, as Profiles: no grid lines, each heading over its
 words at the left (the cells' room at the left: ui\\theme_sheet.py's eq_windows, #eqwGrid and #eqwResults); the
 grid's rows told apart by a thin line under each (drawn in the theme's colour for lines, as each cell is: shading
 there means "sounds the same"), the table's by their shade. The window opens wide enough for its whole grid when
@@ -116,7 +116,7 @@ class AllResults(QDialog):
         self.table = QTableWidget(0, len(HEAD))
         self.table.setObjectName("eqwResults")  # (its cells' room at the left: ui\theme_sheet.py's eq_windows)
         _table_look(self.table)
-        self.table.setAlternatingRowColors(True)  # (rows told apart by their shade, as Run several's)
+        self.table.setAlternatingRowColors(True)  # (rows told apart by their shade)
         self.table.setAccessibleName("All results")
         self.grid.setAccessibleName("Error by filter count and maximum Q")
         self.table.setHorizontalHeaderLabels([h for h, _k in HEAD])

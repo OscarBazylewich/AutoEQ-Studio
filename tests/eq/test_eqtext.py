@@ -220,7 +220,7 @@ def test_nothing_readable(check):
 
 
 def test_apo_width_and_slopes_read(check):
-    # (from test_exports.py::test_apo_width_and_slopes_read) Equalizer APO reads the width at 48 kHz: Q 1.377 at
+    # Equalizer APO reads the width at 48 kHz: Q 1.377 at
     # 3 kHz, where the analog formula gives 1.414. The slope wins over the Q written after it (S 1 = Q 0.707).
     read_apo = eqtext.read("Filter 1: ON PK Fc 3000 Hz Gain -2 dB BW Oct 1\n"
                            "Filter 2: ON LSC 12 dB Fc 100 Hz Gain 4 dB Q 0.7\nFilter 3: OFF LP Fc 18000 Hz")["filters"]

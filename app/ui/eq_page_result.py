@@ -203,7 +203,7 @@ class EqResult:
             if not had or x["id"] == run["pick"] or (had["id"] != run["pick"] and x["rms"] < had["rms"]):
                 by_n[x["n_filters"]] = x
         shown = next((x for x in run["results"] if x["id"] == rid), None)
-        if shown and not manual:  # (one chosen in All results… or Compare: its own count's entry, so the list says what's shown)
+        if shown and not manual:  # (one chosen in All results…: its own count's entry, so the list says what's shown)
             by_n[shown["n_filters"]] = shown
         self.count_combo.clear()
         for n, x in sorted(by_n.items()):

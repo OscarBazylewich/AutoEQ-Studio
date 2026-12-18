@@ -127,7 +127,7 @@ class Footer(QWidget):
             row.addWidget(b)
         self.close_btn = QPushButton("Close")
         self.close_btn.setAutoDefault(False)
-        self.close_btn.clicked.connect(window.reject if hasattr(window, "reject") else window.close)
+        self.close_btn.clicked.connect(window.reject)
         row.addWidget(self.close_btn)
 
     def say(self, text, ms=None, undo=None):
@@ -229,7 +229,7 @@ def focused_button(window):
 
 def enter_presses(window, button=None):
     """What Enter does in a window (UI-RULES 4): presses `button` (its accent one), or nothing; never the first
-    button Qt finds by itself (Compare's Enter pressed "Show A"). A focused button takes Enter itself (focused_button),
+    button Qt finds by itself (a window's Enter pressed its first button, "Show A"). A focused button takes Enter itself (focused_button),
     and in a box being typed in Enter is only the box's (a search box searches: its returnPressed). The keypad's Enter
     the same. Returns the watch: its .button can change (a list's chosen row)."""
     watch = _EnterOnly(window, button)

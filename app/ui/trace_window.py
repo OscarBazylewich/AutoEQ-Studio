@@ -1225,7 +1225,7 @@ class TraceWindow(QWidget):
         self.ppo.setCurrentIndex(max(0, self.ppo.findData(int(tv["ppo"]))))
         if not self.name.hasFocus():
             self.name.setText(tv["name"])
-        self.axis_note.setText(getattr(self.t, "axis_note", "") if self.t.has_image else "")
+        self.axis_note.setText(self.t.axis_note if self.t.has_image else "")
 
     def render_auto_settings(self):
         t, ta = self.t, self.t.ta
@@ -2084,7 +2084,7 @@ class TraceWindow(QWidget):
         if not t.has_image:
             return
         from ui import ocr
-        before = getattr(t, "detect_note", t.axis_note)  # (not the last reading's note: it added up)
+        before = t.detect_note  # (not the last reading's note: it added up)
         # (tc.sentences: the note of the automatic read, "Axes: 20 Hz to 20 kHz, -10 to 30 dB", has no end period)
         self.axis_note.setText(tc.sentences([before, "Reading axis labels…"]))
         t.moved = {"d": False, "f": False}

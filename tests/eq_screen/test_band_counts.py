@@ -1,7 +1,7 @@
 """FxSound's band counts in Make an EQ: a run fits each of its counts (5, 10, 15, 20, 31) and Best result selects
 one; the user selects another in Number of filters. No box of Settings holds the counts (the user decided: no
 new control), with Automatic settings on or off. The items of Number of filters, All results (no grid),
-Compare and History say "bands". Peace is as before (no box of its own). One page for the file (the eq_screen
+History says "bands". Peace is as before (no box of its own). One page for the file (the eq_screen
 fixture: Automatic settings off at its start)."""
 import html
 

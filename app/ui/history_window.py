@@ -10,8 +10,7 @@ Clear history… removes them all, asked first (saved files stay). The footer is
 window's (window_parts.Footer): Clear history… at the left, the window's own message line, Close.
 Show and ⋯ show Windows 11's symbols; only the first row's Show (the newest of those listed) is in the accent, as
 Windows 11 keeps the accent for one main action (every row's was: a column of them), and Enter presses it.
-A row's target is in the theme's quieter colour, redone when Windows switches light/dark (follow_theme, which
-Compare's graph uses too).
+A row's target is in the theme's quieter colour, redone when Windows switches light/dark (follow_theme).
 Each row is a card, its words starting where a card's do; in a narrow window (History at its smallest, or in the
 Guide's frame) its buttons go on a line under its words, so the words keep room to be read (_fit_row).
 """

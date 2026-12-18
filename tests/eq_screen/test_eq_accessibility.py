@@ -1,5 +1,5 @@
 """Accessibility on Make an EQ (app\\tools\\a11y.py): every control on the page (both settings folds open) and in its
-windows (All results, Compare, Run several, History, Find…, Sources) has a name a screen reader reads, and Tab
+windows (All results, History, Find…, Sources) has a name a screen reader reads, and Tab
 reaches it; the tracer's buttons stay out of the Tab order on purpose (Space is the picture's), so there only the
 names. On a page opened by the eq_screen fixture, with a result on the card (two runs, saved as "UI check" and
 brought back with History's Show; All results reads the result shown), offline. An

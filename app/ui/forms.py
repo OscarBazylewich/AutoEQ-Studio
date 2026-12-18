@@ -659,7 +659,6 @@ class Fold(QFrame):
         self.body_lay = QVBoxLayout(self.body)
         self.body_lay.setContentsMargins(0, 4, 0, 8)
         lay.addWidget(self.body)
-        self.btn.setChecked(False)
         self._set_open(False)
 
     def _set_open(self, on):

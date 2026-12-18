@@ -42,7 +42,7 @@ BASE_DARK = {
 # Windows' default accent palette (blue): Light 3, Light 2, Light 1, the accent, Dark 1, Dark 2, Dark 3
 DEFAULT_ACCENT = ("#99ebff", "#4cc2ff", "#0091f8", "#0078d4", "#005fb8", "#003e92", "#001a68")
 # the graph: measurement, target, with the EQ, the EQ; c3, c5, c4 the extra curves in turn (search previews, Listen's
-# EQs, Compare's B; c4 the marker), then c2 the EQ again; the grid
+# EQs; c4 the marker), then c2 the EQ again; the grid
 GRAPH_LIGHT = {"meas": "#ca5010", "tgt": "#5d5d5d", "with_eq": "#0078d4", "c2": "#e3008c", "c3": "#57811b",
                "c5": "#9373c0", "c4": "#13a10e", "grid": "#e5e5e5"}
 GRAPH_DARK = {"meas": "#e46831", "tgt": "#cecece", "with_eq": "#2e91ef", "c2": "#f92f9e", "c3": "#6e9a38",
