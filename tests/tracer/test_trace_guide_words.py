@@ -2,7 +2,6 @@
 (its text was made shorter). The steps are made from the window, as the Guide makes them."""
 
 # (what the window reaches through Make an EQ: for app\tools\relevant_tests.py)
-COVERS = ("ui.trace_core", "ui.guide_trace", "ui.eq_page")
 
 
 def test_trace_guide_first_step_keeps_its_facts(eq_screen, check):

@@ -40,7 +40,7 @@ def ocr_ready():
         import PySide6.QtWidgets  # noqa: F401
         from ui import ocr
         ocr._get_engine()
-    except Exception as e:  # noqa: BLE001 - ocr.Unavailable, or the winrt packages missing
+    except Exception as e:  # ocr.Unavailable, or the winrt packages missing
         return False, f"Windows' text reader isn't available here: {e}"
     return True, "Windows' text reader"
 

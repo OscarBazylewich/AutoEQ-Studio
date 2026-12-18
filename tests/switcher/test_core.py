@@ -346,7 +346,7 @@ def test_another_parts_set_aside_file_does_not_hold_apo_file(tmp_path, check):
             got[case] = (sw.hold, sw.problem)
     finally:
         textfile.take_set_aside()
-    words = lambda bad: textfile.set_aside_words(other, other + bad)  # noqa: E731
+    words = lambda bad: textfile.set_aside_words(other, other + bad)
     check("core: a file of another part set aside before the start does not hold APO's file (only the switcher's own "
           "settings do); its words join the words of a locked settings file instead of replacing them",
           got["fine"] == (False, words(".bad")) and got["locked"][0] is False

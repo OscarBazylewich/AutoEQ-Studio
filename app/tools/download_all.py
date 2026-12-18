@@ -84,7 +84,7 @@ def main():
             try:
                 databases.download(it["id"], engines.count_points)
                 kind = "got"
-            except Exception as e:  # noqa: BLE001 - said in the log, the rest goes on
+            except Exception as e:  # said in the log, the rest goes on
                 kind = "failed"
                 with lock:
                     failed.append(f"{it['site']} · {it['name']}: {e}")

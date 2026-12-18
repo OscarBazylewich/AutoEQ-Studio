@@ -14,8 +14,7 @@ import numpy as np
 from helpers.website_graph import TICKS, as_rgb, truth_reader, website_graph
 from ui import trace_auto, trace_core
 
-COVERS = ("ui.trace_auto", "ui.trace_core")
-NO_WORDS = lambda rgb: []  # noqa: E731  (an ocr_words that reads nothing: the stand-in gives the words)
+NO_WORDS = lambda rgb: []  # (an ocr_words that reads nothing: the stand-in gives the words)
 # (a real page: the page #fafafa or #f9f9f9, the graph white, the grid's lines light gray)
 PAGE = {"page": True, "background": "#fafafa", "graph_fill": "#ffffff", "grid": ("#f0f0f0", "#f7f7f7")}
 PALE_PAGE = {"page": True, "background": "#f9f9f9", "graph_fill": "#ffffff", "grid": ("#f8f8f8", "#f6f6f6")}
@@ -161,7 +160,7 @@ def test_light_grid_lines_off_their_places(check):
     px = [(100 + 400 * float(t) + (0.0 if i in heavy else 0.8 + 2.2 * float(t) / 3), 100.0 if i in heavy else 8.0)
           for i, t in enumerate(logt)]
     fit = trace_auto.tick_fit([q[0] for q in px], 300)
-    off = lambda f: abs(f["a"] + 3 * f["b"] - 1300)  # noqa: E731  (20 kHz against its place)
+    off = lambda f: abs(f["a"] + 3 * f["b"] - 1300)  # (20 kHz against its place)
     check("with all lines alike, 20 kHz is over 1.5 px from its place", fit and off(fit) > 1.5, fit and off(fit))
     new = trace_auto.heavy_fit(fit, px)
     check("weighted by height, it is within 0.3 px", off(new) < 0.3 and abs(new["a"] - 100) < 0.3, (off(new), new["a"]))
@@ -175,7 +174,7 @@ def test_frequency_labels_read_without_their_k(check, monkeypatch):
     """In a JPEG of a dark page the reader gave "1" to "20" for "1k" to "20k": ten labels voted for a thousandth
     of the grid against the nine under 1 kHz, and the labels were refused."""
     a, b = 100.0, 400.0
-    at = lambda f: a + b * float(np.log10(f / 20))  # noqa: E731
+    at = lambda f: a + b * float(np.log10(f / 20))
     low, high = (20, 30, 50, 100, 200, 500), (1000, 2000, 3000, 5000, 10000, 15000, 20000)
     seen = {("l", f): {"v": float(f), "x": at(f), "n": 1, "w": {"text": str(f)}, "strict": True} for f in low}
     seen.update({("h", f): {"v": f / 1000, "x": at(f), "n": 1, "w": {"text": str(f // 1000)}, "strict": True}

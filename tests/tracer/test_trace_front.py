@@ -10,7 +10,6 @@ from ui import trace_core
 from ui.trace_window import sample_image
 
 # (what the window reaches through Make an EQ: for app\tools\relevant_tests.py)
-COVERS = ("ui.trace_core", "ui.ocr", "ui.eq_page", "ui.eq_page_files", "eq.service", "eq.inputs")
 
 
 def _ways(page, monkeypatch):

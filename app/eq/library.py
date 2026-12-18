@@ -214,7 +214,7 @@ def refresh_app():
     search of 5,000 files in work: 0.9 to 7 ms a call, the longest 37 ms; measured 2026-11-12)."""
     try:
         _refresh_app()
-    except Exception:  # noqa: BLE001 - (the file was added or removed: that must not give an error)
+    except Exception:  # (the file was added or removed: that must not give an error)
         import traceback
         traceback.print_exc()
 
@@ -253,7 +253,7 @@ def _good_cache(cache):
     another form, e.g. AutoEQ Local's brought over, made every search end in an error and was never written again)."""
     if not isinstance(cache, dict):
         return {}
-    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
     return {k: c for k, c in cache.items() if isinstance(c, list) and len(c) == 3 and num(c[0]) and num(c[1])
             and (c[2] is None or isinstance(c[2], dict) and all(num(c[2].get(f)) for f in ("points", "fmin", "fmax")))}
 

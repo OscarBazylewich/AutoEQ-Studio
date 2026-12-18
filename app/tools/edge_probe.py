@@ -34,7 +34,7 @@ def case(name, fn, *a, **k):
         note, tag = str(e), "msg"
         if any(w in note for w in TECHNICAL):
             tag = "CRASH"
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         note, tag = f"{type(e).__name__}: {e}", "CRASH"
     results.append((tag, name, note))
     print(f"{tag:5} {name}  [{time.time() - t:.1f}s]  {str(note)[:230]}", flush=True)

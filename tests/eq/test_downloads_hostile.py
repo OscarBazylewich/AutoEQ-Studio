@@ -195,7 +195,7 @@ def test_a_download_makes_a_capped_number_of_requests(db_guard, monkeypatch, giv
     db_guard.stub_get(fake)
     try:
         databases.download("i", lambda text: 0)
-    except Exception:  # noqa: BLE001 - every file missing: the download fails, as for a real 404
+    except Exception:  # every file missing: the download fails, as for a real 404
         pass
     check("downloads: at most samples × channels × folders requests, all on the site's own address",
           0 < len(asked) <= databases.MAX_SAMPLES * databases.MAX_CHANNELS * 2 * 2

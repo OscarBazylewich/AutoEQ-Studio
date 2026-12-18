@@ -263,8 +263,8 @@ def test_refused_download_shows_the_links_with_no_new_load_of_the_lists(eq_scree
         urllib.error.HTTPError(url, 403, "made in the test", None, None)))
     # (the config of Super* Review with no targets: the refusal then adds no entries, and only the number of changes
     # tells Find… that its rows changed. The saved lists of the tests (1.6.1) have no targets for it)
-    conf = databases._confs.get("https://squig.link/")  # noqa: SLF001 - the config that the lists keep in memory
-    monkeypatch.setitem(databases._confs, "https://squig.link/", dict(conf or {}, targets=[]))  # noqa: SLF001
+    conf = databases._confs.get("https://squig.link/")  # the config that the lists keep in memory
+    monkeypatch.setitem(databases._confs, "https://squig.link/", dict(conf or {}, targets=[]))
     page = online
     pk = _picker(page, "measurement", "truthear gate")
     count = len(pk.db["items"])

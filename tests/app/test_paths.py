@@ -15,7 +15,6 @@ import paths
 from helpers import subproc
 
 # (what the copies run, as text: app\tools\relevant_tests.py can't see these imports otherwise)
-COVERS = ("paths", "eq.paths", "eq.bring_over", "start")
 
 
 def _without_own_variables(**more):
@@ -77,7 +76,7 @@ def test_installed_copy_places(installed, check):
     code = ("import os, sys, json; sys.path.insert(0, sys.argv[1]); import paths, eq.paths as e, eq.bring_over as b\n"
             "paths.first_start()\n"
             "print(json.dumps({'installed': paths.INSTALLED, 'root': paths.ROOT, 'data': paths.DATA, 'log': paths.LOG,"
-            " 'cache': e.CACHE, 'downloads': e.DOWNLOAD_DIR, 'samples': paths.SAMPLES, 'targets': e.TARGET_DIR,"
+            " 'cache': e.CACHE, 'downloads': e.DOWNLOAD_DIR, 'targets': e.TARGET_DIR,"
             " 'eqdata': e.DATA, 'docs': paths._documents(), 'bring': b.default_source(), 'old': paths.old_app('EQ Switcher'),"
             " 'seeded': sorted(os.path.relpath(os.path.join(d, n), paths.ROOT) for d, _s, ns in os.walk(paths.ROOT) for n in ns),"
             " 'lists': os.path.isfile(os.path.join(e.CACHE, 'databases.json'))}))")
@@ -87,7 +86,7 @@ def test_installed_copy_places(installed, check):
     want = {"installed": True, "root": os.path.join(p.get("docs") or "?", "AutoEQ Studio"),
             "data": os.path.join(roam, "AutoEQ Studio"), "log": os.path.join(roam, "AutoEQ Studio", "app.log"),
             "cache": os.path.join(local, "AutoEQ Studio", "cache"), "downloads": os.path.join(local, "AutoEQ Studio", "downloads"),
-            "samples": os.path.join(prog, "samples"), "targets": os.path.join(p.get("docs") or "?", "AutoEQ Studio", "Targets"),
+            "targets": os.path.join(p.get("docs") or "?", "AutoEQ Studio", "Targets"),
             "eqdata": os.path.join(roam, "AutoEQ Studio", "eq"), "bring": None, "old": os.path.join(top, "EQ Switcher"),
             "docs": os.path.join(top, "docs"), "seeded": [os.path.join("Targets", "T.txt")], "lists": True}
     wrong = {k: (p.get(k), v) for k, v in want.items() if not _same(p.get(k), v)}

@@ -389,7 +389,7 @@ def test_builder_keeps_autoeq_s_two_kinds_apart(tmp_path, check):
     for name in ("An IEM (Src).csv", "A Headphone (Src).csv", "In Both (Src).csv", "Not Listed (Src).csv"):
         with open(os.path.join(folder, name), "w", encoding="utf-8") as fh:
             fh.write("frequency,raw\n20,0\n20000,0\n")
-    item = lambda name, form: {"kind": "measurement", "name": name, "sub": f"Src · {form}"}  # noqa: E731
+    item = lambda name, form: {"kind": "measurement", "name": name, "sub": f"Src · {form}"}
     lists = {"https://github.com/jaakkopasanen/AutoEq": {"items": [
         item("An IEM", "in-ear"), item("A Headphone", "over-ear"), item("In Both", "in-ear"), item("In Both", "over-ear")]}}
     units = {"autoeq|Src|in-ear": {"name": "AutoEq: Src (in-ear)", "device": "iem", "rig": "711", "confidence": "stated"},

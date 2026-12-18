@@ -14,8 +14,6 @@ import pytest
 
 from helpers import paths
 
-COVERS = ("a11y",)  # (app\tools\a11y.py, imported by its name through helpers.paths.import_tool)
-
 
 @pytest.fixture(scope="module", autouse=True)
 def _unthemed(qapp):

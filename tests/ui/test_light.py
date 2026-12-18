@@ -2,8 +2,6 @@
 website's maths in V8). In a Python of its own, since this process may have loaded them already."""
 from helpers import session, subproc
 
-COVERS = ("switcher.core", "switcher.apo", "switcher.devices", "ui.window", "ui.icons", "ui.winsys")
-
 
 def test_tray_and_window_stay_light(check):
     code = ("import sys; sys.path.insert(0, sys.argv[1]); from switcher import core, apo, devices; from ui import window, "

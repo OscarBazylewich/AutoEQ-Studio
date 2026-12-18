@@ -12,7 +12,6 @@ stand-in APO folder in the test's folder, and the test checks what it prints.
 import net
 from helpers import qt, session, stand_in_app, subproc, window_app
 
-COVERS = ("ui.window", "switcher.core", "switcher.apo", "switcher.devices", "net")
 
 # The window in a Python of its own. argv: the app's copy, the test's
 # folder (holding apo\config: the fake_apo fixture), the screen to start on ("devices": shown, then its event loop

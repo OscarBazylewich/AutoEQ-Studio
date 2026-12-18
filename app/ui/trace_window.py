@@ -326,7 +326,7 @@ def prepared(qimg, name, jpeg, v, ta):
     out = {"rgb": rgb, "mark": picture_mark(rgb), "qimg": stage_image(rgb), "tracer": t, "error": None}
     try:
         t.load(rgb, name, jpeg)
-    except Exception as e:  # noqa: BLE001 - a picture whose axes trip the reader: said by the window
+    except Exception as e:  # a picture whose axes trip the reader: said by the window
         traceback.print_exc()
         out["error"] = e
     return out
@@ -1597,7 +1597,7 @@ class TraceWindow(QWidget):
             # same picture again then gives a focus, focus_after_load. Else no control had the focus)
             try:
                 res, err = prepared(qimg, shown, jpeg, v, ta), None
-            except Exception as e:  # noqa: BLE001 - as in tasks.background: the box of a large picture follows
+            except Exception as e:  # as in tasks.background: the box of a large picture follows
                 import traceback
                 traceback.print_exc()
                 res, err = None, e
@@ -2065,7 +2065,7 @@ class TraceWindow(QWidget):
             return
         try:
             t.detect()
-        except Exception as e:  # noqa: BLE001 - (as on loading)
+        except Exception as e:  # (as on loading)
             import traceback
             traceback.print_exc()
             self.box("warning", "Trace", f"Couldn't detect axes ({e})")

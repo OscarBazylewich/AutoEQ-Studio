@@ -14,7 +14,6 @@ from helpers import qt, session
 
 # (for app\tools\relevant_tests.py: the tools this test imports through helpers.paths.import_tool, and the icon they
 # draw. It reads no other file of the project's: only this Python's own)
-COVERS = ("brand_exe", "make_installer", "paths", "ui.icons")
 
 
 def certificate_table(path):

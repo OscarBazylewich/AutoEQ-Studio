@@ -9,7 +9,6 @@ import pytest
 
 from ui import audio
 
-COVERS = ("eq.engines",)  # (each version's filters as biquads, and their loudness: reached through ui.audio)
 
 BOOST = [{"type": "PK", "freq": 1000, "gain": 6, "q": 1}]
 

@@ -18,7 +18,7 @@ from concurrent.futures import FIRST_COMPLETED, wait
 
 import numpy as np
 
-from . import settings  # noqa: E402
+from . import settings
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 JS_FILES = [os.path.join(HERE, "vendor", "squiglink", "equalizer.js"),
@@ -426,7 +426,7 @@ def _starting_points(t):
     starts = []
     try:
         starts.append(_autoeq_seed(n, t["freq_low"], t["freq_high"], t["gain_min"], t["gain_max"], qmin, qmax))
-    except Exception:  # noqa: BLE001 - one starting point less
+    except Exception:  # one starting point less
         pass
     rng = np.random.default_rng(n * 1000 + int(qmax * 10) + int(t["gain_max"]))
     for _ in range(t["starts"]):

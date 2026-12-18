@@ -4,7 +4,6 @@ comtypes==1.4.17
 numpy==2.5.3
 scipy==1.18.1
 mini-racer==0.14.1
-tabulate==0.10.0
 pyqtgraph==0.14.0
 colorama==0.4.6
 sounddevice==0.5.6

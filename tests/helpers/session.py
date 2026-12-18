@@ -253,7 +253,7 @@ def prepare():
                AUTOEQSTUDIO_DATA=data, AUTOEQSTUDIO_DOCUMENTS=os.path.join(home, "Documents"),
                AUTOEQSTUDIO_DOWNLOADS=os.path.join(home, "Downloads"),  # (Windows' own answer ignores USERPROFILE)
                AUTOEQSTUDIO_APO_CONFIG=apo_config, AUTOEQSTUDIO_OLD_SETTINGS=os.path.join(root, "old", "settings.json"),
-               AUTOEQSTUDIO_NO_MESSAGE_BOX="1", AUTOEQSTUDIO_TEST_SESSION=root, QT_QPA_PLATFORM="offscreen",
+               AUTOEQSTUDIO_NO_MESSAGE_BOX="1", QT_QPA_PLATFORM="offscreen",
                PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8",
                # (a Guide's demo plays in every test process and in what it starts, whatever Windows' "Animation
                # effects" are on the machine: ui\tour.py's _animations_on reads this first. With the effects off a

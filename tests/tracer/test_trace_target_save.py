@@ -14,7 +14,6 @@ from helpers.website_graph import target_graph, truth_reader, website_graph
 from ui import trace_auto
 
 # (what the window reaches through Make an EQ: for app\tools\relevant_tests.py)
-COVERS = ("ui.trace_core", "ui.trace_auto", "ui.ocr", "ui.eq_page", "eq.service", "eq.inputs")
 ENTRY = {"name": "Sample Target", "tag": "Site 1", "site": "Sample.Site", "link": "https://example.invalid/t",
          "kind": "target"}
 HEAD = "Traced target “Sample Target” from “Sample.Site”."

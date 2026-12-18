@@ -58,7 +58,7 @@ def _skip_pyside_source_check():
         if callable(getattr(feature, "_mod_uses_pyside", None)) and \
                 isinstance(getattr(feature, "pyside_feature_dict", None), dict):
             feature._mod_uses_pyside = _never
-    except Exception:  # noqa: BLE001 - (another PySide6: its check stays as it is)
+    except Exception:  # (another PySide6: its check stays as it is)
         pass
 
 

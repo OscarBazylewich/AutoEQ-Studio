@@ -124,14 +124,14 @@ def _make_classes():
         for mod, name in names[i:i + PER_TURN]:
             try:
                 getattr(mod, name, None)
-            except Exception:  # noqa: BLE001 - (a name Qt can't make here: nobody can use it, on any thread)
+            except Exception:  # (a name Qt can't make here: nobody can use it, on any thread)
                 pass
         _state["made"] = i + PER_TURN
         if _state["made"] < len(names):
             QTimer.singleShot(0, _make_classes)  # (the window answers between slices)
             return
         threading.Thread(target=_load, name=THREAD_NAME, daemon=True).start()
-    except Exception as e:  # noqa: BLE001 - (no thread then: the window imports the code itself, as before)
+    except Exception as e:  # (no thread then: the window imports the code itself, as before)
         _on_ready(e)
 
 
@@ -140,7 +140,7 @@ def _eq_part_wanted():
     try:
         import userfiles
         pairs, sources = userfiles.old_places()
-    except Exception:  # noqa: BLE001 - (can't tell: left to the page, which loads it after the move is offered)
+    except Exception:  # (can't tell: left to the page, which loads it after the move is offered)
         return False
     return not pairs and not sources
 
@@ -154,7 +154,7 @@ def _load():
             _go.wait()
             try:
                 importlib.import_module(name)
-            except Exception as e:  # noqa: BLE001 - (said by error(): the window imports it itself, as before)
+            except Exception as e:  # (said by error(): the window imports it itself, as before)
                 err = e
                 print(f"Make an EQ's code wasn't loaded ahead ({name}: {type(e).__name__}: {e}); it's loaded as it "
                       "opens instead")
@@ -164,7 +164,7 @@ def _load():
                 _go.wait()
                 try:
                     importlib.import_module(name)
-                except Exception:  # noqa: BLE001 - (the page's own loading imports it again and says what's wrong)
+                except Exception:  # (the page's own loading imports it again and says what's wrong)
                     break
         told = True
         if not _tell(err) or err is not None:
@@ -176,7 +176,7 @@ def _load():
             _go.wait()
             try:
                 importlib.import_module(name)
-            except Exception:  # noqa: BLE001 - (imported again where it's used, and said there)
+            except Exception:  # (imported again where it's used, and said there)
                 break
     finally:
         if not told:  # (stopped by something other than an import's error: the window imports it itself)
@@ -199,7 +199,7 @@ def _on_ready(err):
     for fn in waiting:
         try:
             fn()
-        except Exception as e:  # noqa: BLE001 - (each one called; then the first error said, as Qt's call-backs say it)
+        except Exception as e:  # (each one called; then the first error said, as Qt's call-backs say it)
             first = first or e
     _handled.set()
     if first is not None:

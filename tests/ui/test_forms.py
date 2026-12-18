@@ -13,8 +13,6 @@ from PySide6.QtWidgets import QApplication
 from helpers import qt, session, subproc
 from ui import forms
 
-COVERS = ("ui.forms", "ui.theme_sheet")  # (reached through another Python: its code names them as text)
-
 
 def test_lists_read_and_shown_back(check):
     got = (forms.parse_list("4-7", True), forms.parse_list("6, 4 4", True), forms.parse_list("1-99", True),

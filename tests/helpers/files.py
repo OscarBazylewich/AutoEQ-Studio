@@ -39,7 +39,7 @@ def saved_under_cut(folder, save):
     with power_cut():
         try:
             save()
-        except Exception as e:  # noqa: BLE001 - the save's own handling (a quiet cache gives none) is what is tested
+        except Exception as e:  # the save's own handling (a quiet cache gives none) is what is tested
             err = e
     after = snapshot(folder)
     changed = {p: (before.get(p), after.get(p)) for p in set(before) | set(after) if before.get(p) != after.get(p)}

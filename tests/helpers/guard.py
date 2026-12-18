@@ -169,7 +169,7 @@ def _hook(event, args):
     _busy.on = True
     try:
         why = _judge(event, args)
-    except Exception:  # noqa: BLE001 - the guard's own mistake never stops what a test does
+    except Exception:  # the guard's own mistake never stops what a test does
         why = None
     finally:
         _busy.on = False

@@ -32,7 +32,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import run_tests  # noqa: E402
+import run_tests
 
 
 def _jobs(text):

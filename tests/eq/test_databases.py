@@ -162,7 +162,7 @@ def graph_configs(monkeypatch):
         try:
             old = databases._squig_config({"url": "https://a.test/"})
             new = databases._squig_config({"url": "https://m.test/"})
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             old = new = {"error": repr(e)}
     return old, new
 

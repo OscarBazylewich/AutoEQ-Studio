@@ -7,7 +7,6 @@ import os
 from helpers import paths as project
 
 # (for app\tools\relevant_tests.py: the tools these tests import through helpers.paths.import_tool)
-COVERS = ("selftest", "run_tests")
 
 
 def test_front_of_the_runner(check, monkeypatch):

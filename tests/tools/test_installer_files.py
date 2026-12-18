@@ -11,7 +11,6 @@ from helpers import subproc
 
 # (for app\tools\relevant_tests.py: the tools these tests import through helpers.paths.import_tool, what the copy
 # loads (run as text), and the files the lists are made from)
-COVERS = ("make_installer", "brand_exe", "ui.app", "eq.service", "eq.paths")
 COVERS_FILES = ("app/**", "samples/**", "app/tools/sample_sources.json")
 
 # (the tools for working on the app, never shipped: app\requirements-dev.txt's packages and what they need, and pip,

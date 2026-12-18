@@ -564,7 +564,7 @@ class Listen(QGroupBox):
         self.tone_changed()
         try:
             self.engine.start()
-        except Exception as e:  # noqa: BLE001 - no sound card, a driver refusing: said
+        except Exception as e:  # no sound card, a driver refusing: said
             self.play_btn.setText("Play")
             QMessageBox.warning(self, "Listen", f"Couldn't open playback device: {e}")
             return

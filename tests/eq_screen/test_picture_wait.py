@@ -77,8 +77,8 @@ def stand_in(ok=True, fail="trace_curve", target=False, error=None, delay=0.0, c
         if fail == "axes_plot" and not ok:
             return AutoRead(False, t, [Check("axes_plot", False, "No graph grid found")], None, None, None, None, None,
                             0.01)
-        X = lambda f: SL + (math.log10(f) - math.log10(20)) / 3 * (SW - SL - SR) - cx  # noqa: E731
-        Y = lambda v: ST + (HI - v) / (HI - LO) * (SH - ST - SB) - cy  # noqa: E731
+        X = lambda f: SL + (math.log10(f) - math.log10(20)) / 3 * (SW - SL - SR) - cx
+        Y = lambda v: ST + (HI - v) / (HI - LO) * (SH - ST - SB) - cy
         t.cal.update(x1=X(20), x2=X(20000), y1=Y(HI), y2=Y(LO))
         t.v.update(f1="20", f2="20000", d1=str(HI), d2=str(LO), every=False)
         curve = {"label": "Average", "colour": (232, 116, 59), "ys": column_values(chan, cx, cy, t.W)}
@@ -581,7 +581,7 @@ def test_file_that_another_program_holds(eq_screen, flow, monkeypatch, check):
     with open(path, "wb") as fh:
         fh.write(_png())
     held = [True]
-    same = lambda p: os.path.normcase(os.path.abspath(str(p))) == os.path.normcase(os.path.abspath(path))  # noqa: E731
+    same = lambda p: os.path.normcase(os.path.abspath(str(p))) == os.path.normcase(os.path.abspath(path))
 
     def held_open(p, *a, **k):
         if held[0] and same(p):

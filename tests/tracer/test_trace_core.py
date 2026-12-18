@@ -18,14 +18,12 @@ from ui import ocr, trace_core
 from ui.trace_core import Tracer
 from ui.trace_window import rgb_of, sample_image
 
-COVERS = ("ui.eq_page",)  # (the tracer's window opened from Make an EQ: page.open_trace)
-
 
 def test_ten_gridlines_before_first_decade(check):
     try:
         vals = trace_core.freq_values([0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 400, 410, 420])
         crash = ""
-    except Exception as e:  # noqa: BLE001 - (the crash it had, said)
+    except Exception as e:  # (the crash it had, said)
         vals, crash = None, repr(e)
     check("review: the tracer reads an axis with ten gridlines before its first decade line (it crashed)",
           not crash and vals is not None, crash)

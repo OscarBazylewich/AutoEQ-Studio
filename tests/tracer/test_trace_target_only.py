@@ -15,8 +15,7 @@ import pytest
 from helpers.website_graph import as_rgb, target_graph, truth_reader, website_graph
 from ui import trace_auto, trace_core
 
-COVERS = ("ui.trace_auto", "ui.trace_core")
-NO_WORDS = lambda rgb: []  # noqa: E731  (an ocr_words that reads nothing: the stand-in gives the words)
+NO_WORDS = lambda rgb: []  # (an ocr_words that reads nothing: the stand-in gives the words)
 
 
 def dark(rgb):

@@ -156,7 +156,7 @@ def compare(cfg, query, target, rig_override=None, progress=None):
                 it = databases.item(cands[i]["id"])
                 links.append({"id": it["id"], "name": it["name"], "site": it["site"],
                               "rig": RIGS.get(rigs.source_rig(it)[0]), "link": it.get("link")})
-            except Exception as e:  # noqa: BLE001 - one bad entry shouldn't stop the rest
+            except Exception as e:  # one bad entry shouldn't stop the rest
                 errors.append(f"{cands[i]['name']} ({cands[i]['source']}): {e}")
             if progress:
                 progress(i + 1, len(futs))

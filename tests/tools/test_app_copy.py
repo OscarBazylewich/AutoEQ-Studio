@@ -8,7 +8,6 @@ from helpers import paths as project
 from helpers import subproc
 
 # (for app\tools\relevant_tests.py: the tool these tests import through helpers.paths.import_tool)
-COVERS = ("app_copy",)
 
 
 def _norm(p):

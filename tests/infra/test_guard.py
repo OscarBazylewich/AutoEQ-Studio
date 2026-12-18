@@ -29,7 +29,7 @@ def _attempt(fn):
         fn()
     except PermissionError as e:
         return "blocked" if str(e).startswith("test guard:") else f"PermissionError: {e}"
-    except Exception as e:  # noqa: BLE001 - any other error: the attempt wasn't blocked by the guard
+    except Exception as e:  # any other error: the attempt wasn't blocked by the guard
         return type(e).__name__
     return "done"
 

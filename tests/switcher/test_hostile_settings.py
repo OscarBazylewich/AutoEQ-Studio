@@ -137,7 +137,7 @@ def test_eq_switchers_settings_of_the_wrong_shape(tmp_path, check):
         try:
             n = sw.bring_over(old_settings, old_profiles)
             seen[name] = (n, sorted(sw.s["profiles"]), sw.s["devices"].get(KEY, {}).get("guids"))
-        except Exception as e:  # noqa: BLE001 - the check says it
+        except Exception as e:  # the check says it
             seen[name] = repr(e)
     check("bring over: EQ Switcher's settings of the wrong shape bring their good profiles, no error",
           seen["devices a list"][:2] == (1, ["g"]) and seen["profiles a number"][:2] == (1, ["g"])

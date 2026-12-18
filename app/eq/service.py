@@ -87,7 +87,7 @@ def call(path, body=None):
         return {"error": f"Missing {e.args[0] if e.args else 'field'}"}
     except net.Offline as e:  # (expected while offline: the message is enough, no traceback in the log)
         return {"error": str(e)}
-    except Exception as e:  # noqa: BLE001 - shown to the user
+    except Exception as e:  # shown to the user
         traceback.print_exc()
         return {"error": str(e) or type(e).__name__}
 
@@ -517,7 +517,7 @@ def _run_job(job_id, mode, cfg, analysis=None):
     except engines.Cancelled:
         with JOB_LOCK:
             JOB.update(status="cancelled", message="Canceled")
-    except Exception as e:  # noqa: BLE001 - shown to the user
+    except Exception as e:  # shown to the user
         traceback.print_exc()
         with JOB_LOCK:
             JOB.update(status="error", message=str(e))

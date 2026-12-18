@@ -13,7 +13,6 @@ from PySide6.QtWidgets import QPushButton, QWidget
 from helpers import eqpage, qt
 
 # (what the page reaches that the imports here do not show: for app\tools\relevant_tests.py)
-COVERS = ("ui.eq_page_parts", "ui.eq_page_cards")
 
 # (px: the main window's smallest width with Make an EQ shown, at 100 % scale, where the page's view is 829 px wide:
 # measured; and a wider window)

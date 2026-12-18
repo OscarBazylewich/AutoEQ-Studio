@@ -230,7 +230,7 @@ def test_add_item_and_insert_item_found_and_forgotten(qapp, check):
         qt.take_layout_breaks()
         v.addItem(filled())  # (not on the line record: helpers.qt's LAYOUT_CALLS says why)
         seen["after addItem"] = len([o for o in qt.made_item_objects() if id(o) not in base])
-        insert = lambda: v.insertItem(0, filled())  # noqa: E731
+        insert = lambda: v.insertItem(0, filled())
         insert()
         made = [o for o in qt.made_item_objects() if id(o) not in base]
         seen["recorded"] = [where for _test, where in qt.take_layout_breaks()]
@@ -255,7 +255,7 @@ def test_placed_names_the_line_that_called_it(qapp, check):
         row = QHBoxLayout()
         row.addWidget(QLabel("a"))
         qt.take_layout_breaks()
-        give = lambda: placed(v, row)  # noqa: E731
+        give = lambda: placed(v, row)
         give()
         seen = [where for _test, where in qt.take_layout_breaks()]
     finally:

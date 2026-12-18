@@ -23,8 +23,6 @@ from PySide6.QtWidgets import QApplication, QPushButton, QSlider, QWidget
 
 from helpers import eqpage, qt
 
-COVERS = ("ui.focus_frame",)
-
 
 def _frame_module():
     """ui.focus_frame, or None on the code before the focus frame (each check then fails with what was seen)."""

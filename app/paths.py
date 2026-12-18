@@ -72,7 +72,7 @@ def locate():
     """Work out where everything is: when this module loads, and again after your files' folder is chosen while the
     app runs (before the EQ part has loaded: its modules keep the folders they were given)."""
     global DATA, LOCAL, SETTINGS, LOG, DEFAULT_FILES, ROOT, TARGETS, MEASUREMENTS, SAVED_EQS, SOURCES, \
-        CACHE, DOWNLOADS, SAMPLES
+        CACHE, DOWNLOADS
     env_root, env_data = os.environ.get("AUTOEQSTUDIO_ROOT"), os.environ.get("AUTOEQSTUDIO_DATA")
     if INSTALLED:
         data = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), NAME)
@@ -90,7 +90,6 @@ def locate():
     SOURCES = os.path.join(DATA, "eq", "sources.json")  # (which database each of your files came from: its rig)
     CACHE = os.path.join(LOCAL, "cache") if LOCAL else os.path.join(DATA, "eq", "cache")
     DOWNLOADS = os.path.join(LOCAL or env_root or PROGRAM, "downloads")
-    SAMPLES = os.path.join(env_root or PROGRAM, "samples")
 
 
 locate()

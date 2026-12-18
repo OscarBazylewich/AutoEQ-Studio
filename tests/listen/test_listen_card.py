@@ -22,7 +22,6 @@ from helpers import eqpage, qt
 from ui.history_window import HistoryWindow
 
 # (what the card reaches through the page: for app\tools\relevant_tests.py)
-COVERS = ("ui.listen", "ui.audio", "ui.eq_page", "eq.service", "eq.listening", "switcher.core", "switcher.apo")
 
 
 @pytest.fixture(scope="module")

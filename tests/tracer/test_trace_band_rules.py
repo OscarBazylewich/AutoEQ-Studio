@@ -15,8 +15,7 @@ from helpers import website_graph as wg
 from helpers.website_graph import STEEP_END, as_rgb, target_graph, truth_reader, website_graph
 from ui import trace_auto, trace_core
 
-COVERS = ("ui.trace_auto", "ui.trace_core")
-NO_WORDS = lambda rgb: []  # noqa: E731  (an ocr_words that reads nothing: the stand-in gives the words)
+NO_WORDS = lambda rgb: []  # (an ocr_words that reads nothing: the stand-in gives the words)
 CREAM = (255, 247, 234)
 BLUE = (26, 72, 160)
 GREEN = (46, 139, 87)
@@ -102,9 +101,9 @@ def test_piece_that_goes_on_from_a_kept_piece(check):
     """band(): a short piece that starts where a kept piece ends, in its rows, is the same line after a JPEG break."""
     near = (slice(120, 123), slice(300, 361))  # (a kept near piece: the other channel)
     # (13 columns from the column after `near`, a row lower: the two touch at a corner only, two pieces)
-    short = lambda rows, a=361: (rows, slice(a, a + 13))  # noqa: E731
+    short = lambda rows, a=361: (rows, slice(a, a + 13))
     # (the band's bottom edge before its cuts: lost_channel leaves out the columns after a second line's end)
-    full = lambda b, x: float(b["full_bot"][x - b["x0"]])  # noqa: E731
+    full = lambda b, x: float(b["full_bot"][x - b["x0"]])
     b = _band_of(near, short(slice(123, 126)))
     check(f"a piece of 13 pixels (under {trace_auto.NEAR_PIECE_PX}) from the column after a kept piece, next to its "
           f"rows: a part of the band", abs(full(b, 367) - 125.5) < 0.6, full(b, 367))
@@ -224,7 +223,7 @@ def test_two_lines_that_meet_at_a_steep_part(monkeypatch, check):
             (2, 116.4, 129.7, 118.2, 125.6), (2, 117.4, 134.3, 118.6, 130.1), (2, 115.8, 138.8, 117.6, 134.5),
             (2, 112.7, 143.9, 115.4, 139.1), (2, 109.5, 149.5, 112.6, 144.5)]
     nruns, top, bot, c1, c2 = (np.array(v, float) for v in zip(*rows))
-    lost = lambda: trace_auto.lost_channel_run(top, bot, nruns.astype(int), c1, c2, 1.82, 5.89, 602)  # noqa: E731
+    lost = lambda: trace_auto.lost_channel_run(top, bot, nruns.astype(int), c1, c2, 1.82, 5.89, 602)
     check("two lines that close by 6 rows for each column and cross: no channel lost", not lost().any(),
           np.flatnonzero(lost()))
     monkeypatch.setattr(trace_auto, "LOST_CLOSING", 99.0)
@@ -299,7 +298,7 @@ def test_exit_beside_the_line_s_own_tip(check):
     for x in range(10, 20):  # (a line that falls 10 rows for each column from row 4 and leaves in column 19)
         solid[4 + (x - 10) * 10:min(100, 16 + (x - 10) * 10), x] = True
     solid[92:97, 20] = True  # (its tip in the next column, 3 rows from the edge)
-    edge = lambda s: (np.where(s.any(0), s.argmax(0), np.nan),  # noqa: E731
+    edge = lambda s: (np.where(s.any(0), s.argmax(0), np.nan),
                       np.where(s.any(0), s.shape[0] - s[::-1].argmax(0) - 0.5, np.nan))
     got = np.flatnonzero(trace_auto.steep_exit(solid, *edge(solid), (-0.5, 99.5), 0, 2.0))
     check("a steep line that leaves at the bottom with its tip in the next column: its columns are an exit",

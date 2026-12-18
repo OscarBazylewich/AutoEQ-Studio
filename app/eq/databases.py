@@ -876,7 +876,7 @@ def refresh_now(sites, force=False):
             return site, c, str(e) or type(e).__name__
         # (an error of the code, as a KeyError for a list with a field missing: its words are no sentence ('items'),
         # so the name of its type stays before them; it is what a report of the fault needs)
-        except Exception as e:  # noqa: BLE001 - a site that's down: an older list is kept if there is one
+        except Exception as e:  # a site that's down: an older list is kept if there is one
             return site, c, f"{type(e).__name__}: {e}" if str(e) else type(e).__name__
 
     with ThreadPoolExecutor(10) as ex:
@@ -980,7 +980,7 @@ def start_refresh(cfg, force=False):
             try:
                 try:
                     directory(refresh=force)  # (squig.link's list: new databases join the next lists)
-                except Exception:  # noqa: BLE001 - offline: the saved list is used
+                except Exception:  # offline: the saved list is used
                     pass
                 refresh_now(sites_for(cfg), force)
             except Exception as e:
@@ -1127,7 +1127,7 @@ def download(item_id, count_points):
                 pass
         try:
             text, _ = _get(url)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             code = getattr(e, "code", None)
             missing.append(code == 404)
             answers.append(code if isinstance(e, urllib.error.HTTPError) else None)

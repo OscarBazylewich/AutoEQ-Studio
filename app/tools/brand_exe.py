@@ -171,7 +171,7 @@ def write_icon_file(dest):
     from PySide6.QtCore import QBuffer, QByteArray, QIODevice
     from PySide6.QtGui import QGuiApplication
     from ui import icons
-    _app = QGuiApplication.instance() or QGuiApplication([])  # noqa: F841 - (drawing needs one)
+    _app = QGuiApplication.instance() or QGuiApplication([])  # (drawing needs one)
     pngs = []
     for s in SIZES:
         data = QByteArray()

@@ -130,7 +130,7 @@ def test_a_backup_whose_settings_are_nested_too_deep(place, check):
     try:
         got = backup.restore(_zip(os.path.join(top, "deep.zip"), members), prof)
         said = got["files"]
-    except Exception as e:  # noqa: BLE001 - the check says it
+    except Exception as e:  # the check says it
         said = repr(e)
     check("backup: a backup whose settings are nested too deep is restored whole, its settings as they are",
           said == 4 and sorted(os.listdir(prof)) == ["Conv.txt", "Real.txt"], (said, os.listdir(prof)))

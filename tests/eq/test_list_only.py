@@ -151,7 +151,7 @@ def _refused(lists, monkeypatch, code, site=SITE):
     try:
         databases.download(gate["id"], lambda t: 99)
         return None, gate
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         return e, gate
 
 
@@ -195,7 +195,7 @@ def _use(entry_id):
     try:
         databases.download(entry_id, lambda t: 99)
         return None
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         return e
 
 
@@ -271,7 +271,7 @@ def test_other_errors_are_not_a_refusal(lists, monkeypatch, check):
         monkeypatch.setattr(databases, "_get", fn)
         try:
             databases.download(_gate["id"], lambda t: 99)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             err = e
         seen[name] = (type(err).__name__, bool(databases.refusals()),
                       any(it.get("link") for it in databases.items() if it["site_url"] == URL))
@@ -283,7 +283,7 @@ def test_other_errors_are_not_a_refusal(lists, monkeypatch, check):
     try:
         databases.download(gate["id"], lambda t: 99)
         err = None
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         err = e
     check("list only: a refusal of some addresses only (the others 404) is not a refusal of the entry",
           type(err) is ValueError and not databases.refusals(), repr(err))
@@ -300,7 +300,7 @@ def test_autoeq_refusal_stays_an_error(lists, monkeypatch, check):
     try:
         databases.download(entries[0]["id"], lambda t: 99)
         err = None
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         err = e
     check("list only: a refusal by AutoEq (GitHub, not a graph page) stays an error, with no mark",
           type(err) is ValueError and not databases.refusals() and not databases.list_only(auto)
@@ -360,7 +360,7 @@ def test_a_damaged_mark_file_gives_no_error(lists, check):
         databases.load_refusals()
         try:
             seen[name] = (databases.list_only(SITE), sorted(databases.refusals()))
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             seen[name] = repr(e)
     good = (False, [other])
     check("list only: a damaged list_only.json (a time that is not a number, a list) gives no error: the damaged "

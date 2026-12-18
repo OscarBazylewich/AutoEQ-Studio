@@ -22,8 +22,6 @@ from helpers.tracer_reads import ok_read, save_row
 from ui.trace_window import sample_image
 
 # (what the window reaches through Make an EQ: for app\tools\relevant_tests.py)
-COVERS = ("ui.trace_core", "ui.trace_auto", "ui.ocr", "ui.eq_page", "ui.guide_trace", "ui.tour", "eq.service",
-          "eq.inputs", "a11y")
 TARGET = paths.SAMPLE_TARGET
 ENTRY = {"name": "Truthear Gate", "tag": "Hangout 5128", "site": "Hangout.Audio", "link": "https://example.invalid/x"}
 CHOICES = [("measurement", "A measurement"), ("difference", "A measurement as the difference from a target"),
@@ -265,7 +263,7 @@ def test_each_type_sends_its_files(eq_screen, monkeypatch, tmp_path, check):
     tw.comp.setCurrentIndex(-1)
     tw.remove_image()
     tw.close()
-    as_sent = lambda outs: [{"name": o["file"], "content": o["text"]} for o in outs]  # noqa: E731
+    as_sent = lambda outs: [{"name": o["file"], "content": o["text"]} for o in outs]
     check("tracer: “A measurement”: Add as measurement sends the measurement curves as the picture shows them (the "
           "2 files of trace_core's outputs, no target added)",
           got["measurement"]["kind"] == "measurement" and got["measurement"]["files"] == as_sent(plain)
@@ -391,7 +389,7 @@ def test_the_app_selects_the_type(eq_screen, monkeypatch, check):
     tw = page.tracer
     tw.set_shows("measurement")
     img, _s = sample_image()
-    state = lambda: (tw.shows.currentData(), tw.save_btn.text(), tw.comp.isVisible(), tw.users_work())  # noqa: E731
+    state = lambda: (tw.shows.currentData(), tw.save_btn.text(), tw.comp.isVisible(), tw.users_work())
 
     def read(entry, **kw):
         monkeypatch.setattr(trace_core, "auto_read", ok_read(**kw))

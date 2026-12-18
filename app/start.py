@@ -18,7 +18,7 @@ import traceback
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import paths  # noqa: E402
+import paths
 
 # one copy per Windows user; a test copy (its own data or APO folder) has a channel of its own, so it can never reach
 # the copy the user is running

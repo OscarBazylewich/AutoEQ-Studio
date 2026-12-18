@@ -20,7 +20,7 @@ class _Job(QRunnable):
     def run(self):
         try:
             res, err = self.fn(), None
-        except Exception as e:  # noqa: BLE001 - handed to done()
+        except Exception as e:  # handed to done()
             traceback.print_exc()
             res, err = None, e
         try:

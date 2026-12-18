@@ -17,7 +17,7 @@ from helpers.website_graph import STEEP_END, as_rgb, truth_reader, website_graph
 from ui import trace_auto, trace_core
 
 REAL = ("#002b83", "#0048b4")  # (the colors of the left and right curve of the real screen copy)
-NO_WORDS = lambda rgb: []  # noqa: E731  (the stand-in gives the words)
+NO_WORDS = lambda rgb: []  # (the stand-in gives the words)
 CREAM = (255, 247, 234)
 BLUE = (0, 72, 180)
 OUT_TOP = (lambda f: 120 - STEEP_END[0](f), lambda f: 120 - STEEP_END[1](f))  # (upside down: out at the top)
@@ -156,7 +156,7 @@ def test_dip_out_of_the_grid(qapp, monkeypatch, check):
     points would join the two sides with a straight line, so the gaps check fails with that reason. The parts out of
     the grid in the middle count as out of the grid in the curve check too: the gaps check is the first check that
     fails, and the window's status line shows its reason (before: the curve check failed first, "only 92 %")."""
-    dip = lambda fn: lambda f: fn(f) - 30 * math.exp(-math.log2(f / 1000) ** 2 / 0.02)  # noqa: E731
+    dip = lambda fn: lambda f: fn(f) - 30 * math.exp(-math.log2(f / 1000) ** 2 / 0.02)
     for w in (1000, 1396):
         _truth, r = read(monkeypatch, w, chan_fns=(dip(STEEP_END[0]), dip(STEEP_END[1])))
         words = reason(r, "trace_gaps")
@@ -266,7 +266,7 @@ def test_curve_that_ends_early(qapp, monkeypatch, check):
     check("the frequency in \"Traced to\" is the frequency of the last traced column",
           words.endswith(f"Traced to {last_column_hz(r)}."), (words, last_column_hz(r)))
     # (between 86 % and 90 %: a curve that falls out of the grid near 9.8 kHz, 88 % of the width)
-    fall = lambda fn: lambda f: fn(f) - 40 * max(0.0, math.log2(f / 7500))  # noqa: E731
+    fall = lambda fn: lambda f: fn(f) - 40 * max(0.0, math.log2(f / 7500))
     truth, r = read(monkeypatch, 1000, chan_fns=(fall(STEEP_END[0]), fall(STEEP_END[1])))
     words = reason(r, "trace_curve")
     e = errors(truth, r)

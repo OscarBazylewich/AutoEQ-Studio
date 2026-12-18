@@ -41,7 +41,7 @@ def _loads_damaged(check, name, path, load):
         try:
             load()
             said[text[:10]] = "ok"
-        except Exception as e:  # noqa: BLE001 - the check says it
+        except Exception as e:  # the check says it
             said[text[:10]] = repr(e)
     check(f"{name}: a damaged file loads with no error", set(said.values()) == {"ok"}, said)
 
@@ -121,7 +121,7 @@ def test_saved_eq_files(tmp_path, check):
     out = os.path.join(tmp_path, "Saved EQs")
     cfg = settings.with_auto({"mode": "best_fit"})
     path = os.path.join(out, exports.file_base("My EQ") + " - ParametricEQ.txt")
-    save = lambda gain: exports.write(cfg, [dict(FILTERS[0], gain=gain)], -2.0, "My EQ", formats=["apo"],  # noqa: E731
+    save = lambda gain: exports.write(cfg, [dict(FILTERS[0], gain=gain)], -2.0, "My EQ", formats=["apo"],
                                       out_dir=out)
     written, _pre = save(-2.0)
     path = next(iter(written.values()))

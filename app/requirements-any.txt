@@ -3,7 +3,6 @@ comtypes
 numpy>=1.26
 scipy>=1.11
 mini-racer>=0.12
-tabulate>=0.9
 pyqtgraph>=0.13.7
 sounddevice
 soundfile

@@ -1000,7 +1000,7 @@ def test_code_that_cant_load_is_said(qapp, stub_app, tmp_path, monkeypatch, chec
         try:
             win.show_page("eq", remember=False)
             win.start_guide()
-        except Exception as e:  # noqa: BLE001 - (what the check reports)
+        except Exception as e:  # (what the check reports)
             raised = f"{type(e).__name__}: {e}"
         qt.pump(400)
         words = [lab.text() for lab in win.stack.currentWidget().findChildren(QLabel)]

@@ -295,5 +295,5 @@ def card_rate():
     try:
         import sounddevice
         return int(sounddevice.query_devices(kind="output")["default_samplerate"])
-    except Exception:  # noqa: BLE001 - no sound card, no driver: the default
+    except Exception:  # no sound card, no driver: the default
         return 48000

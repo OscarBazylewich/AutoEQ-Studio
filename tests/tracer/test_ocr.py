@@ -9,8 +9,6 @@ from helpers import capabilities
 from ui import ocr
 from ui.trace_window import sample_image
 
-COVERS = ("ui.trace_core", "ui.eq_page")  # (the labels read into the tracer's values; the tracer opened from Make an EQ)
-
 
 def test_axis_labels_read_or_said(eq_screen, check):
     page = eq_screen.page

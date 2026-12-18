@@ -27,9 +27,8 @@ from helpers.website_graph import as_rgb, truth_reader, website_graph
 from ui import ocr, trace_auto, trace_core
 from ui.trace_core import Tracer
 
-COVERS = ("ui.trace_auto", "ui.trace_core")
 REAL_READ_STRIP = trace_auto.read_strip  # (the real one, for the tests with Windows' text reader)
-NO_WORDS = lambda rgb: []  # noqa: E731  (an ocr_words that reads nothing: the stand-in gives the words)
+NO_WORDS = lambda rgb: []  # (an ocr_words that reads nothing: the stand-in gives the words)
 ORANGE = ("#e67e22", "#c96a15")
 CREAM = (255, 247, 234)
 
@@ -217,8 +216,8 @@ def test_target(read, check, kind, jpeg):
 
 
 def test_target_where_the_band_hides_it(qapp, monkeypatch, check):
-    cross = lambda f: wg._iem(f) + 3.5 * math.sin(math.log2(f) * 3.1)  # noqa: E731 (crosses the curve many times)
-    near = lambda f: (wg._left(f) + wg._right(f)) / 2 - 1.5  # noqa: E731 (1.5 dB under the curve)
+    cross = lambda f: wg._iem(f) + 3.5 * math.sin(math.log2(f) * 3.1)  # (crosses the curve many times)
+    near = lambda f: (wg._left(f) + wg._right(f)) / 2 - 1.5  # (1.5 dB under the curve)
     for w, jpeg, kw, what in ((1000, 60, {"target": "dashed", "target_fn": cross}, "a dashed target that crosses the "
                                "curve many times, JPEG 60"),
                               (600, 60, {"target": "dashed"}, "600 px, dashed, JPEG 60"),
@@ -260,7 +259,7 @@ def test_target_off_the_line(qapp, monkeypatch, check):
     """Targets that were wrong with ok=True: follow() went from the line onto text
     far from the band (30 dB), or past a part's end (1 to 3 dB). No target, or each point 1.0 dB or less from the
     true target."""
-    avg = lambda f: (wg._left(f) + wg._right(f)) / 2  # noqa: E731
+    avg = lambda f: (wg._left(f) + wg._right(f)) / 2
     for w, jpeg, kind, fn, what in ((700, 30, "dashed", lambda f: avg(f) - 1, "dashed, 1 dB under the curve, 700 px, "
                                      "JPEG 30: gray text at the top right"),
                                     (500, 50, "solid", lambda f: avg(f) + 1, "solid, 1 dB over the curve, 500 px, JPEG "
@@ -298,7 +297,7 @@ def test_target_off_the_line(qapp, monkeypatch, check):
 def test_target_near_gray_text(qapp, monkeypatch, check):
     """Targets with a dB axis that puts the band near the gray text at the top right:
     a short traced part on the text stayed after target_ends (14.07 dB at 1 point, 6.26 dB at 5 points)."""
-    avg = lambda f: (wg._left(f) + wg._right(f)) / 2  # noqa: E731
+    avg = lambda f: (wg._left(f) + wg._right(f)) / 2
     for w, jpeg, kind, fn, rng, what in ((700, None, "dashed", lambda f: avg(f) - 1, (32, 72), "dashed, 1 dB under"),
                                          (1000, 30, "solid", lambda f: avg(f) + 1, (33, 73), "solid, 1 dB over")):
         truth, _rgb, r = fresh(monkeypatch, w, jpeg, target=kind, target_fn=fn, db_range=rng)
@@ -451,7 +450,7 @@ def test_not_a_graph(qapp, check):
             fp = trace_auto.find_plot(rgb)
             r = trace_core.auto_read(rgb, NO_WORDS, False, "x")
             err = ""
-        except Exception as e:  # noqa: BLE001 - (the error, said)
+        except Exception as e:  # (the error, said)
             fp, r, err = None, None, repr(e)
         check(f"find_plot and auto_read do not raise for a picture of any size, color or form ({what})",
               not err and not fp["ok"] and not r.ok and r.checks[0].name == "axes_plot", err or (fp, r.checks))
@@ -463,7 +462,7 @@ def test_rgba_graph(read, check):
     try:
         r4 = trace_core.auto_read(rgba, NO_WORDS, False, "Sample IEM")
         err = ""
-    except Exception as e:  # noqa: BLE001 - (the error, said)
+    except Exception as e:  # (the error, said)
         r4, err = None, repr(e)
     check("a graph as an RGBA array (H x W x 4): read as its RGB channels, the same points, no error",
           not err and r4.ok and r4.points == r.points and r4.tracer.px.shape[2] == 3, err or failed(r4))
@@ -476,7 +475,7 @@ def test_app_sample_graph(qapp, monkeypatch, check):
     try:
         r = trace_core.auto_read(rgb_of(img), NO_WORDS, False, "Sample IEM")
         err = ""
-    except Exception as e:  # noqa: BLE001 - (the error, said)
+    except Exception as e:  # (the error, said)
         r, err = None, repr(e)
     check("the app's sample graph (two colors): the one-measurement check fails, no error",
           not err and "trace_single" in failed(r), err or failed(r))
@@ -494,7 +493,7 @@ def _erase_curve(cols):
 
 
 def test_trace_curve_and_gaps_fail(qapp, monkeypatch, check):
-    at = lambda f, n: lambda truth: range(int(truth["x"](f)), int(truth["x"](f)) + n)  # noqa: E731
+    at = lambda f, n: lambda truth: range(int(truth["x"](f)), int(truth["x"](f)) + n)
     _t, _rgb, r = fresh(monkeypatch, edit=_erase_curve(at(700, 12)))
     words = (reason(r, "trace_gaps") or "").split()
     check("1.2 % of the curve not in the picture: the traced-parts check fails with the width of the part (11 to 15 "
@@ -856,7 +855,7 @@ def _band_of(*pieces):
 def test_near_pieces(check):
     """band() keeps a piece of the band's color near the band only when it has the form of a line, and only where the
     widest piece is one line (the other channel, cut from the band by a JPEG break)."""
-    at = lambda b, x: float(b["bot"][x - b["x0"]])  # noqa: E731 (the band's bottom edge at a column)
+    at = lambda b, x: float(b["bot"][x - b["x0"]])  # (the band's bottom edge at a column)
     b = _band_of((slice(120, 123), slice(300, 361)))
     check("a near line of 61 pixels: a part of the band", abs(at(b, 330) - 122.5) < 0.6, at(b, 330))
     def word(a, b, every):
@@ -919,7 +918,7 @@ def test_piece_beside_the_widest_piece(check):
     rgb[108:111, 600:641] = BLUE  # (a piece of 41 columns 2 rows under the wide piece: the other channel)
     rgb[150:153, 720:761] = BLUE  # (a piece of 41 columns where no wide piece is: a faded end cut off by a break)
     b = trace_auto.band(rgb, {"x0": 10.0, "x1": 789.0, "y0": 10, "y1": 290}, CREAM, BLUE)
-    at = lambda x: float(b["bot"][x - b["x0"]])  # noqa: E731
+    at = lambda x: float(b["bot"][x - b["x0"]])
     check("a piece beside the widest piece, 94 rows from the wide piece in its columns (more than 0.15 of the grid's "
           "height): not a part of the band", abs(at(530) - 106.5) < 0.6, at(530))
     check("a piece beside the widest piece, 2 rows from the wide piece in its columns: a part of the band",
@@ -938,7 +937,7 @@ def test_piece_beside_the_widest_piece(check):
         return trace_auto.band(rgb, {"x0": 10.0, "x1": 789.0, "y0": 10, "y1": 290}, CREAM, BLUE)
     near = 0.15 * 280  # (42 rows: 0.15 of the grid's height)
     b = beside((slice(137, 140), slice(600, 641)))
-    at = lambda x: float(b["bot"][x - b["x0"]])  # noqa: E731
+    at = lambda x: float(b["bot"][x - b["x0"]])
     check(f"a piece beside the widest piece, 31 rows from the wide piece (between half of {near:g} rows and {near:g}): "
           f"a part of the band", abs(at(620) - 139.5) < 0.6, at(620))
     b = beside((slice(167, 173), slice(650, 671)))
@@ -973,7 +972,7 @@ def test_word_beside_a_kept_piece(check):
     rgb[200:206, 520:541] = BLUE  # (a word of 21 columns, 94 rows under the first piece)
     rgb[30:36, 700:721] = BLUE  # (a word of 21 columns, 72 rows over the second piece)
     b = trace_auto.band(rgb, {"x0": 10.0, "x1": 789.0, "y0": 10, "y1": 290}, CREAM, BLUE)
-    at = lambda x, k: float(b[k][x - b["x0"]])  # noqa: E731
+    at = lambda x, k: float(b[k][x - b["x0"]])
     check("a word 94 rows under a kept piece of 18 %: not a part of the band (the bottom edge at column 530 is the "
           "piece's own edge)", abs(at(530, "bot") - 106.5) < 0.6, at(530, "bot"))
     check("a word 72 rows over a kept piece of 18 %: not a part of the band (the top edge at column 710 is the piece's "
@@ -1181,7 +1180,7 @@ def test_lost_channel_parts_and_middle(check):
     """lost_channel(): a short part between long gaps, the distance of LOST_APART from the band's full width, the
     middle from the median of the 3 columns, and two lines again at 0.6 of the distance (each rule with a test)."""
     n = 500
-    nan = lambda: np.full(n, np.nan)  # noqa: E731
+    nan = lambda: np.full(n, np.nan)
     top, bot, c1, c2, runs = nan(), nan(), nan(), nan(), np.zeros(n, int)
     p = slice(300, 320)  # (the only part with a curve: 20 columns between long gaps)
     top[p], c1[p], c2[p], bot[p], runs[p] = 100.0, 101.5, 121.5, 123.0, 2
@@ -1346,7 +1345,7 @@ def test_two_measurements(qapp, monkeypatch, check):
                                                                               "most prominent one", failed(r))
     # a second measurement in a near color, 3 dB from the first and crossing it, JPEG 60: its
     # pieces near the band are not the band's other channel (the band has its two channels there)
-    near = lambda f: wg._iem(f) + 3 * math.sin(math.log2(f) * 0.5)  # noqa: E731
+    near = lambda f: wg._iem(f) + 3 * math.sin(math.log2(f) * 0.5)
     _truth, _rgb, r = fresh(monkeypatch, 1000, 60, extra=[(near, "#5a48c0")])
     check("a second measurement in a near color (#5a48c0) beside the two channels: the one-measurement check fails",
           "trace_single" in failed(r) and not r.ok, failed(r))
@@ -1449,7 +1448,7 @@ def test_take_of_a_result_with_no_picture(qapp, check):
         try:
             t.take(r.tracer)
             err = ""
-        except Exception as e:  # noqa: BLE001 - (the error, said)
+        except Exception as e:  # (the error, said)
             err = repr(e)
         check(f"Tracer.take of a result with no picture: no error, no picture ({what})",
               not err and not t.has_image and t.axis_note == "", err)

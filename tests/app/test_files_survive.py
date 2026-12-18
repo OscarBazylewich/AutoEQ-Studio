@@ -55,7 +55,12 @@ def test_a_process_killed_while_it_saves_leaves_a_whole_file(tmp_path, check):
             seen.append(f"cut off: {e}")
     left = [n for n in os.listdir(tmp_path) if n.endswith(".tmp")]
     for n in left:  # (the killed writer's own temporary file: it had no chance to remove it)
-        os.remove(os.path.join(tmp_path, n))
+        for _ in range(80):  # (held a moment longer by the killed process, as above)
+            try:
+                os.remove(os.path.join(tmp_path, n))
+                break
+            except PermissionError:
+                time.sleep(0.025)
     check("files: a process killed while it saves leaves the file whole each time (the one before or after)",
           all(isinstance(n, int) for n in seen), seen)
 

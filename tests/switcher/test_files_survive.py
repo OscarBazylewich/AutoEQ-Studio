@@ -47,7 +47,7 @@ def test_the_switchers_settings(tmp_path, check):
         try:
             again = _sw(top, sw.apo.config)
             said[raw[:8]] = (again.s["profiles"] == {}, os.path.isfile(sw.path + ".bad") or raw == b"")
-        except Exception as e:  # noqa: BLE001 - the check says it
+        except Exception as e:  # the check says it
             said[raw[:8]] = repr(e)
     check("settings: a damaged file is kept aside and the Switcher starts with fresh settings",
           all(v == (True, True) for v in said.values()), said)
@@ -73,7 +73,7 @@ def test_apos_config_txt_and_its_kept_copy(tmp_path, check):
             apo.referenced_files()
             apo.install_line()
             said[raw[:8]] = apo.includes_studio()
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             said[raw[:8]] = repr(e)
     check("config.txt: a damaged one is read, and Set up writes it again with AutoEQ Studio's line",
           all(v is True for v in said.values()), said)
@@ -103,7 +103,7 @@ def test_switcher_txt_and_the_compare_file(tmp_path, check):
             sw.compare_toggle(KEY)
             sw.compare_toggle(KEY)
             said[raw[:8]] = "Mine" in textfile.read(own)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             said[raw[:8]] = repr(e)
     check("switcher.txt and the compare file: damaged ones are written again whole at the next switch",
           all(v is True for v in said.values()), said)
@@ -132,7 +132,7 @@ def test_the_profiles_eq_files(tmp_path, check):
             sw.set_active(KEY, None)
             sw.set_active(KEY, pid)
             said[raw[:8]] = "ok"
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             said[raw[:8]] = repr(e)
     check("profiles: a damaged profile file is read with no error, and the device switches to it and away",
           set(said.values()) == {"ok"}, said)

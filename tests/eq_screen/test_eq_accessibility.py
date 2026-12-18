@@ -9,8 +9,6 @@ import pytest
 
 from helpers import eqpage, qt
 
-COVERS = ("a11y",)  # (app\tools\a11y.py, imported through helpers.paths.import_tool: no import statement shows it)
-
 
 @pytest.fixture(scope="module")
 def as_old(eq_screen):

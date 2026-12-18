@@ -66,7 +66,7 @@ def test_nothing_could_be_loaded(monkeypatch, check):
     nothing_loads(monkeypatch)
     try:
         res, err = compare.compare(settings.with_auto({}), "Truthear GATe", studio.target_path()), None
-    except Exception as e:  # noqa: BLE001 - the bug: an error instead of an answer
+    except Exception as e:  # the bug: an error instead of an answer
         res, err = {}, f"{type(e).__name__}: {e}"
     check("compare: when none of the model's measurements can be loaded (offline, nothing downloaded before), it says "
           "so, with each one's reason, instead of failing with \"list index out of range\"",

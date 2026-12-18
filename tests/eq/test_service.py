@@ -457,7 +457,7 @@ def test_files_add_source_of_a_wrong_type(fresh_studio, eq_cfg, check):
                 r = service.files_add({"kind": "measurement", "files": [{"name": name, "content": CURVE}],
                                        "settings": eq_cfg, "source": src})
                 seen[what] = (r.get("names"), name in rigs.sources())
-            except Exception as e:  # noqa: BLE001 - the fault this test is for
+            except Exception as e:  # the fault this test is for
                 seen[what] = ("error", str(e))
         check("service: /api/files/add with a source of a wrong type (a list, a dict, a number) adds the file with no "
               "source record, and gives no error", all(v == ([f"Odd source {i}.txt"], False)

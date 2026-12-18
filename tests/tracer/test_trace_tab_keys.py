@@ -20,7 +20,6 @@ from PySide6.QtWidgets import QAbstractButton, QApplication, QComboBox, QLineEdi
 from helpers import qt
 from ui.trace_window import sample_image
 
-COVERS = ("ui.eq_page",)  # (the window is opened for Make an EQ's page)
 KINDS = (QLineEdit, QComboBox, QSlider)  # (a text box, a list, a slider)
 
 

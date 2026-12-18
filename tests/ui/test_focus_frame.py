@@ -19,7 +19,6 @@ import pytest
 
 from helpers import qt, session, subproc
 
-COVERS = ("ui.focus_frame", "ui.theme", "ui.theme_tokens", "ui.theme_sheet")
 
 FRAME = r'''
 import json, sys, time

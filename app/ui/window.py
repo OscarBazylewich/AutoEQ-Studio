@@ -337,7 +337,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
         Its code that can't be loaded (a damaged copy) is said where Make an EQ shows, as the page says its own."""
         try:
             from ui.eq_page import EqPage  # (imported already; after the preload's error, again here)
-        except Exception as e:  # noqa: BLE001 - (said on the screen and in the log, as the page's own errors are)
+        except Exception as e:  # (said on the screen and in the log, as the page's own errors are)
             import traceback
             traceback.print_exc()
             self._eq_error = e
@@ -369,7 +369,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
     def _ahead_wanted(self):
         try:
             return self._ahead_ok is not None and bool(self._ahead_ok())
-        except Exception:  # noqa: BLE001 - (can't tell: made on the click, as for a first opening)
+        except Exception:  # (can't tell: made on the click, as for a first opening)
             return False
 
     def _make_eq_ahead(self, hurry=False):

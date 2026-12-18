@@ -17,7 +17,6 @@ import pytest
 from eq import bring_over
 from helpers import session, subproc
 
-COVERS = ("eq.bring_over", "eq.paths", "paths")  # (the chain reaches them only through text: python -c, in its copy)
 
 # The chain eqa-178 -> 179 -> 180, run in the copy: sys.argv[1] is the copy's main folder. Its last line: what each
 # step did, as JSON.

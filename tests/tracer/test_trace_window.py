@@ -16,7 +16,6 @@ from helpers import eqpage
 from ui.trace_window import sample_image
 
 # (what the window reaches through Make an EQ: for app\tools\relevant_tests.py)
-COVERS = ("ui.trace_core", "ui.ocr", "ui.eq_page", "eq.service", "eq.inputs")
 # (the key of Limits of each value box, as the window makes them)
 BOX_LIMITS = {"d1": "trace.db", "d2": "trace.db", "f1": "trace.hz", "f2": "trace.hz", "fmin": "trace.save",
               "fmax": "trace.save"}

@@ -6,8 +6,6 @@ plain), and what Enter does (the window's accent button or nothing, never a butt
 typed in, only the box's own)."""
 from helpers import qt
 
-COVERS = ("ui.window_parts",)
-
 
 def test_message_line_with_undo(qapp, check):
     from ui.window_parts import READ_MS, SAID_MS, UNDO_MS, MessageLine

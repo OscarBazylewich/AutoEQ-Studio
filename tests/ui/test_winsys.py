@@ -128,11 +128,11 @@ class _Dwm:
     def __init__(self, answer=0):
         self.answer, self.asked = answer, []
 
-    def DwmSetWindowAttribute(self, hwnd, attribute, value, size):  # noqa: N802 - (Windows' own name)
+    def DwmSetWindowAttribute(self, hwnd, attribute, value, size):  # (Windows' own name)
         self.asked.append((attribute, value._obj.value))
         return self.answer
 
-    def DwmExtendFrameIntoClientArea(self, hwnd, margins):  # noqa: N802 - (Windows' own name)
+    def DwmExtendFrameIntoClientArea(self, hwnd, margins):  # (Windows' own name)
         m = margins._obj
         self.asked.append(("frame", m.left, m.right, m.top, m.bottom))
         return self.answer

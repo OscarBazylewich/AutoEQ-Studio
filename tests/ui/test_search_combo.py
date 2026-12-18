@@ -5,7 +5,6 @@ Drawn themed in a Python of their own (applying the theme restyles the whole app
 order and search are checked with Find… (tests\\eq_screen\\test_picker.py)."""
 from helpers import session, subproc
 
-COVERS = ("ui.search_combo", "ui.theme_sheet")  # (reached through another Python: its code names them as text)
 
 # A short drop-down (three choices, the second chosen) and a long one (twenty), each opened and read back from its
 # picture: its surface, its edge, the chosen row's fill and the colour at its left (the accent's bar), and for the long

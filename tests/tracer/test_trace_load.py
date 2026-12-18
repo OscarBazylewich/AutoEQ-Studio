@@ -19,7 +19,6 @@ from ui import trace_core, trace_window
 from ui.trace_window import SYNC_PIXELS, sample_image
 
 # (what the window reaches through Make an EQ: for app\tools\relevant_tests.py)
-COVERS = ("ui.trace_core", "ui.ocr", "ui.eq_page", "eq.service", "eq.inputs")
 
 
 def _large():

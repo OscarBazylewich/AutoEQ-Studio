@@ -57,7 +57,7 @@ def test_autoeqs_list_of_another_form(db_guard, answer, check):
     try:
         databases._index_autoeq({"url": "https://github.com/jaakkopasanen/AutoEq", "short": "AutoEq"})
         said = "read"
-    except Exception as e:  # noqa: BLE001 - refresh_now's one() keeps such an error as that list's, words and all
+    except Exception as e:  # refresh_now's one() keeps such an error as that list's, words and all
         said = type(e).__name__
     check("autoeq: a list of another form is an error of that list, not of the app", said != "read", said)
 

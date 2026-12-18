@@ -57,7 +57,7 @@ def test_a_drop_whose_picture_data_is_no_picture(eq_screen, check):
         ev = QDropEvent(QPointF(5, 5), Qt.CopyAction, md, Qt.LeftButton, Qt.NoModifier)
         tw.dropEvent(ev)
         qt.pump(100)
-    except Exception as e:  # noqa: BLE001 - the check says it
+    except Exception as e:  # the check says it
         errors.append(repr(e))
     tw.close()
     if shiboken6.isValid(md):
@@ -121,7 +121,7 @@ def test_make_an_eqs_paste_and_drop_of_pictures_that_cant_be_read(eq_screen, tmp
             took = page._picture_to_tracer(md)
             qt.pump(100)
             seen[name] = (took, page.tracer.picture_mark == had, len(DIALOGS.asked) - asked)
-        except Exception as e:  # noqa: BLE001 - the check says it
+        except Exception as e:  # the check says it
             errors.append((name, repr(e)))
         if shiboken6.isValid(md):
             shiboken6.delete(md)

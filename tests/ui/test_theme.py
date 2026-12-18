@@ -11,7 +11,6 @@ laxer. The rest only read the colours.
 """
 from helpers import session, subproc
 
-COVERS = ("ui.theme", "ui.theme_tokens", "ui.theme_sheet", "ui.icons")
 # a few of Windows' accent colours as its palettes (Light 3 … Dark 3; the yellow and red as Windows has them, near
 # enough), to try the text's contrast on
 ACCENTS = {"blue (Windows' default)": ("#99ebff", "#4cc2ff", "#0091f8", "#0078d4", "#005fb8", "#003e92", "#001a68"),

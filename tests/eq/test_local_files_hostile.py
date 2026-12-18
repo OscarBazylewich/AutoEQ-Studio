@@ -18,7 +18,7 @@ def test_eq_text_with_extreme_numbers(check):
     try:
         got = eqtext.read("\n".join(lines))
         said = (len(got["filters"]), got["left_out"], got["preamp"])
-    except Exception as e:  # noqa: BLE001 - the check says it
+    except Exception as e:  # the check says it
         said = repr(e)
     check("eq text: lines with extreme numbers are left out with a reason, the good filter is kept",
           isinstance(said, tuple) and said[0] == 2 and any("too large or too small) ×3" in w for w in said[1])
@@ -36,7 +36,7 @@ def test_history_of_another_form(monkeypatch, tmp_path, check):
     try:
         got = history.entries()
         said = {e["key"]: (e["when"], len(e["filters"]), e["n_filters"]) for e in got}
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         said = repr(e)
     check("history: entries of another form are left out or made usable: each kept one has a time, filters and a "
           "count", said == {"inf": (0.0, 1, 0), "ok": (5.0, 1, 1)}, said)
@@ -116,7 +116,7 @@ def test_eq_settings_nested_too_deep(tmp_path, check):
     try:
         s = settings.load(path)
         said = isinstance(s, dict) and s.get("mode") == settings.DEFAULTS["mode"]
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         said = repr(e)
     check("settings: EQ settings nested too deep give the defaults, the file kept aside", said is True
           and os.path.isfile(path + ".bad"), (said, os.listdir(tmp_path)))

@@ -11,8 +11,7 @@ import pytest
 from helpers.website_graph import as_rgb, target_graph, truth_reader, website_graph
 from ui import trace_auto, trace_core
 
-COVERS = ("ui.trace_auto", "ui.trace_core")
-NO_WORDS = lambda rgb: []  # noqa: E731  (an ocr_words that reads nothing: the stand-in gives the words)
+NO_WORDS = lambda rgb: []  # (an ocr_words that reads nothing: the stand-in gives the words)
 
 
 def read(monkeypatch, w=1000, jpeg=None, look=False, want=None, **kw):
@@ -382,7 +381,7 @@ def test_limit_text_across_the_line(qapp, monkeypatch, check):
     # (gray text across the target line: 1.02 dB at 6 points with all checks passed, 1000 px, JPEG 85)
     from PySide6.QtCore import QPointF
     from PySide6.QtGui import QColor, QFont, QPainter
-    flat = lambda f: 0.3  # noqa: E731
+    flat = lambda f: 0.3
     img, truth = website_graph(plot_w=1000, curves=False, target="dashed", target_fn=flat, db_range=(-20, 20),
                                target_colour="#9ca29a")
     s = truth["scale"]

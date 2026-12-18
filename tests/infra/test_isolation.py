@@ -53,7 +53,6 @@ def test_paths_on_the_studio(check):
     import paths as app_paths
     from eq import paths as eq_paths
     wanted = {"paths.ROOT": (app_paths.ROOT, S.studio), "paths.DATA": (app_paths.DATA, S.data),
-              "paths.SAMPLES": (app_paths.SAMPLES, os.path.join(S.studio, "samples")),
               "eq.paths.TARGET_DIR": (eq_paths.TARGET_DIR, os.path.join(S.studio, "Targets")),
               "eq.paths.MEAS_DIR": (eq_paths.MEAS_DIR, os.path.join(S.studio, "Measurements")),
               "eq.paths.CACHE": (eq_paths.CACHE, os.path.join(S.data, "eq", "cache")),

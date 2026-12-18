@@ -17,8 +17,6 @@ from helpers import qt
 from ui.search_combo import SEARCH_FROM
 from ui.trace_window import TOOLS, TraceWindow, sample_image
 
-COVERS = ("ui.eq_page",)  # (the window is opened for Make an EQ's page)
-
 
 def _new(eq_screen):
     """A tracer's window of this test's own, at its usual size, as Make an EQ opens it (qt.close deletes it)."""

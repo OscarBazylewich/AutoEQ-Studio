@@ -747,7 +747,7 @@ def plot_with(rgb, bg=None):
         inner = background(rgb[y0:y1 + 1, xa:xb])
         if np.abs(inner - bg).max() > OWN_BG:
             again = plot_with(rgb, inner)
-            full = lambda f: f["hits"] >= 22 or f["few"]  # noqa: E731  (auto_read's axes_grid)
+            full = lambda f: f["hits"] >= 22 or f["few"]  # (auto_read's axes_grid)
             if again["ok"] and len(again["hy"]) >= len(py) and (full(again["fit"]) or not full(fit)) and \
                     (again["fit"]["hits"] >= fit["hits"] or not full(fit)):
                 return again
@@ -1388,7 +1388,7 @@ def lost_channel_run(top, bot, nruns, c1, c2, lw, px_db=None, full=None, cols=No
             # splits one steep line into two runs nearer than its height)
             apart = min(0.6 * sep, max(1.5 * lw, one_line))
             back = lambda j, order=order, apart=apart: j < n and fin[order[j]] and nruns[order[j]] >= 2 and \
-                c2[order[j]] - c1[order[j]] >= apart  # noqa: E731
+                c2[order[j]] - c1[order[j]] >= apart
             # the middle of the two lines at x: the median of the 3 columns' middles, each moved by the slope, the
             # median of the slopes of the 4 edges (a junk run in one column moves one edge only)
             slope = float(np.median([a_[p[2]] - a_[p[0]] for a_ in (top, bot, c1, c2)])) / (cols[p[2]] - cols[p[0]])
@@ -2300,7 +2300,7 @@ def target_ends(ys, width, apart=0.01):
     kx = sorted(ys)
     trim = max(3, int(math.ceil(TARGET_END * width)))
     out = []
-    is_short = lambda p: p[-1] - p[0] + 1 < max(4 * trim, 0.02 * width)  # noqa: E731
+    is_short = lambda p: p[-1] - p[0] + 1 < max(4 * trim, 0.02 * width)
     parts = np.split(np.array(kx, int), np.flatnonzero(np.diff(kx) > max(8, apart * width)) + 1) if kx else []
     for i, part in enumerate(parts):
         # (a short part is not the line: follow() went onto gray text near the band, 14 dB off at 1 point, 700 px)
@@ -2705,7 +2705,7 @@ def _read_labels(fn, rgb, ocr_words, plot):
     except ocr.Unavailable as e:
         why = str(e).strip()
         return None, (" " + why[:1].upper() + why[1:] + ("" if why.endswith((".", "!", "?")) else ".")) if why else ""
-    except Exception:  # noqa: BLE001 - any other error of the text reader: a fixed reason, no error
+    except Exception:  # any other error of the text reader: a fixed reason, no error
         return None, " Windows OCR returned an error"
 
 
@@ -2893,8 +2893,8 @@ def read_once(rgb, ocr_words=None, jpeg=False, name="Traced graph", want=None, w
     # traced columns between the first and the last tick; and the columns where the curve is out of the grid (out_parts)
     ca, cb = int(math.ceil(tick_px[0])), int(math.floor(tick_px[-1]))
     lo_c, hi_c = max(0, ca), min(t.W, cb + 1)
-    hz_at = lambda c: fmt_hz(20 * k10 * 10 ** ((c + lo_c + cx0 - fit["a"]) / fit["b"]))  # noqa: E731
-    out_of = lambda side: "above" if side < 0 else "below"  # noqa: E731
+    hz_at = lambda c: fmt_hz(20 * k10 * 10 ** ((c + lo_c + cx0 - fit["a"]) / fit["b"]))
+    out_of = lambda side: "above" if side < 0 else "below"
     n_axes = len(checks)  # (the checks of the axes: the same for the target line alone)
 
     def target_alone(tg, lw):

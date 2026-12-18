@@ -22,7 +22,7 @@ def rig_status(cfg, target_path, meas_paths):
     """The measurement's and the target's rigs, and the conversion between them if there is one (never fails)."""
     try:
         return rigconv.status(cfg, target_path, meas_paths)
-    except Exception as e:  # noqa: BLE001 - a rig lookup problem mustn't stop the curves loading
+    except Exception as e:  # a rig lookup problem mustn't stop the curves loading
         return {"state": "unknown", "applied": False, "error": str(e)}
 
 
