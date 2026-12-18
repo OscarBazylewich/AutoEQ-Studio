@@ -672,14 +672,13 @@ class Tracer:
         slider chose once; tested on the sample graph clean and degraded (benchmarks: trace_test.py) every
         way took under about a second, the middle and this the same but for one picture, and the quick end missed
         dashed targets: the slider went (the user's ask)."""
-        return {"ocr_scale": 4, "ocr_retry": True, "subpixel": True, "retries": 2}
+        return {"retries": 2}
 
-    def follow(self, x0, y0, c, dashed=None, subpixel=None, tol=None, tint=0):
+    def follow(self, x0, y0, c, dashed=None, tol=None, tint=0):
         """The curve of colour c through (x0, y0), followed both ways: {column: y}.
         tint: for a grey curve in a picture with no coloured curve, its pixels may be tinted this much more than
         GREY (a JPEG tints a grey line on a cream background's grid line by the background's own tint)."""
         dashed = self.v["dashed"] if dashed is None else dashed
-        sub = self.accuracy_settings()["subpixel"] if subpixel is None else subpixel
         tol2 = (self.v["tol"] if tol is None else tol) ** 2
         box = self.box
         box_h = box["y1"] - box["y0"]
@@ -688,7 +687,7 @@ class Tracer:
             return None
         start.sort(key=lambda r: abs((r[0] + r[1]) / 2 - y0))
         t = min(12, max(1, start[0][1] - start[0][0] + 1))  # (the line's thickness)
-        got = {x0: self.centre(x0, start[0], c) if sub else (start[0][0] + start[0][1]) / 2}
+        got = {x0: self.centre(x0, start[0], c)}
         width = box["x1"] - box["x0"]
         max_gap = max(40, round(width * 0.06)) if dashed else max(12, round(width * 0.025))
         # the gridlines drawn in the curve's own colour: only a run on one of them can be just the gridline (a curve
@@ -746,7 +745,7 @@ class Tracer:
                         break
                     x += direction
                     continue
-                y = self.centre(x, best, c) if sub else (best[0] + best[1]) / 2
+                y = self.centre(x, best, c)
                 slope = max(-8.0, min(8.0, (0.8 if dashed else 0.6) * slope + (0.2 if dashed else 0.4) * (y - y_prev) / (x - x_prev)))
                 got[x] = y
                 y_prev, x_prev, gap = y, x, 0
@@ -1032,7 +1031,7 @@ class Tracer:
     def read_labels(self, ocr_words):
         """The axis labels read (blocking: run it off the window's thread). Returns {token, hz, db, seconds, scale};
         apply it with use_labels() on the window's thread."""
-        token, cr, box, W, H = self.label_token, self.accuracy_settings(), self.box, self.W, self.H
+        token, box, W, H = self.label_token, self.box, self.W, self.H
         t0 = time.perf_counter()
         pad = _js_round(min(W, H) * 0.03)
 
@@ -1051,16 +1050,16 @@ class Tracer:
                 db = self.db_pairs(inside, False)
             return self.hz_pairs([w for w in rows if w["y0"] < top + row_h * 1.2]), db
         try:
-            hz, db = read(cr["ocr_scale"])
-            if cr["ocr_retry"] and (not hz or not db) and token == self.label_token:
-                hz2, db2 = read(2 if cr["ocr_scale"] == 4 else 4)
+            hz, db = read(4)  # (labels at 4× size, then a second try at 2×)
+            if (not hz or not db) and token == self.label_token:
+                hz2, db2 = read(2)
                 hz, db = hz or hz2, db or db2
         except Exception:
             if token != self.label_token:  # (the picture was removed or replaced while reading: nothing to say)
                 hz = db = None
             else:
                 raise
-        return {"token": token, "hz": hz, "db": db, "seconds": time.perf_counter() - t0, "scale": cr["ocr_scale"]}
+        return {"token": token, "hz": hz, "db": db, "seconds": time.perf_counter() - t0, "scale": 4}
 
     def use_labels(self, res, before):
         """What was read, into the lines and values (unless typed or dragged meanwhile). Returns the axis note, or

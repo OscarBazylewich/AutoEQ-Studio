@@ -618,12 +618,11 @@ class Form(QWidget):
         show = self._show_of.get(path)
         return path in self.fields and (show is None or bool(show()))
 
-    def refresh(self, tags=None, shown=None, why=None):
-        """Show the settings' values (shown: {path: value} shown in place of the setting's own, which stays as it is);
-        hide what doesn't apply; the automatic settings' tags ({path: state}) and how each default value was set
+    def refresh(self, tags=None, why=None):
+        """Show the settings' values; hide what doesn't apply; the automatic settings' tags ({path: state}) and how each default value was set
         (why: {path: words})."""
         for path, f in self.fields.items():
-            f.show_value((shown or {}).get(path, self.get(path)))
+            f.show_value(self.get(path))
             f.set_tag((tags or {}).get(path), (why or {}).get(path, ""))
         for widgets, show in self.rows:
             if show is not None:

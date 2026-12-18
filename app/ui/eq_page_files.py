@@ -324,9 +324,9 @@ class EqFiles:
             self._save_files()
         return undo
 
-    def file_moved(self, kind, name, before, say=None):
-        """A file moved between Target and Measurement (Find…), said with Undo (it goes back, the choice too); in Find…'s
-        own line when it passes `say` (said in the main window's, it was behind Find…: UI-RULES 7)."""
+    def file_moved(self, kind, name, before, say):
+        """A file moved between Target and Measurement (Find…), said with Undo (it goes back, the choice too) in Find…'s
+        own line, `say` (said in the main window's, it was behind Find…: UI-RULES 7)."""
         def undo():
             r = self.svc.call("/api/files/move", {"kind": "measurement" if kind == "target" else "target", "name": name,
                                                   "settings": self.S})
@@ -335,7 +335,7 @@ class EqFiles:
                 return
             self.S["files"] = before
             self._save_files()
-        (say or self.notify)(f"Moved “{name}” to {'Measurement' if kind == 'target' else 'Target'}", undo)
+        say(f"Moved “{name}” to {'Measurement' if kind == 'target' else 'Target'}", undo)
 
     def reload_state(self):
         st = self.svc.call("/api/state")

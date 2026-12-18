@@ -123,7 +123,6 @@ class EqHistory:
         """Show: its files and target adjustments back when they're still in the app, then the EQ as
         a run of its own on the result card."""
         from ui.history_window import day_of, time_of
-        tell = self.status
         names = {m["name"] for m in self.inputs["measurements"]}
         have_m = bool(e.get("meas_files")) and all(n in names for n in e["meas_files"])
         have_t = e.get("target_file") in self.inputs["targets"]
@@ -144,7 +143,7 @@ class EqHistory:
             self.curves_loaded(curves)
             self.show_settings()
         elif self.curves:
-            tell(f"{_missing(have_m, have_t)} not found. Showing EQ "
+            self.status(f"{_missing(have_m, have_t)} not found. Showing EQ "
                  "filters on your current measurement and target.", 10000)
         if not self.curves:  # (nothing to show its filters on: what's needed first, in a box: UI-RULES 25)
             if have_m and have_t:  # (both found, but the curves failed: their error, not "not found")
@@ -158,7 +157,7 @@ class EqHistory:
         if band and list(band) != list(S["scoring"]["band_hz"]):
             # (:g: History keeps the range as numbers with decimals, "20.0–20000.0 Hz")
             now = S["scoring"]["band_hz"]
-            tell(f"Fit range changed from {band[0]:g}–{band[1]:g} Hz to {now[0]:g}–{now[1]:g} Hz, so the "
+            self.status(f"Fit range changed from {band[0]:g}–{band[1]:g} Hz to {now[0]:g}–{now[1]:g} Hz, so the "
                  "displayed error differs from History", 10000)
         res = dict(e.get("result") or {}, id=1, filters=[dict(f) for f in e["filters"]])
         res.setdefault("n_filters", e.get("n_filters", len(e["filters"])))
