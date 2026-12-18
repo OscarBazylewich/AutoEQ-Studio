@@ -194,3 +194,13 @@ def test_a_saved_eq_as_a_wav_file(tmp_path, check):
                                                                       formats=[fmt], out_dir=out))
     check("saved EQ: a power cut while the impulse response is saved leaves it as it was", not changed and not left,
           (err, sorted(changed), left))
+
+
+def test_two_curve_files_added_at_once(monkeypatch, tmp_path, check):
+    # (a measurement's two files are written one after the other: a cut leaves neither half)
+    where = os.path.join(tmp_path, "Measurements")
+    monkeypatch.setattr(inputs, "folder", lambda kind: where)
+    err, changed, left = saved_under_cut(tmp_path, lambda: inputs.add_files("measurement", [("M L.txt", CURVE),
+                                                                                            ("M R.txt", CURVE)]))
+    check("added curves: a power cut while two files are added leaves no half file and no temporary file",
+          not changed and not left, (err, sorted(changed), left))

@@ -258,3 +258,27 @@ def test_a_site_on_a_local_network_address(db_guard, monkeypatch, tmp_path, chec
     err = next((s["error"] for s in state["sites"] if s["url"] == site["url"]), None)
     check("downloads: a site on a local network address that can't be reached is that list's error, nothing written "
           "but the lists' own file", bool(err) and set(os.listdir(tmp_path)) - before <= {"databases.json"}, (err, state))
+
+
+def test_a_downloads_names_fit_windows_path_limit(db_guard, monkeypatch, tmp_path, check):
+    # (names of 110 characters in a deep folder made paths over 259 characters: Use failed with Windows' words)
+    deep = os.path.join(tmp_path, "d" * 60, "downloads")
+    monkeypatch.setattr(databases, "DOWNLOAD_DIR", deep)
+    it = {"id": "i", "site": "S" * 110, "site_url": "https://s.test/", "name": "N" * 110, "tag": "T" * 30,
+          "kind": "measurement", "ref": {"file": "N"}}
+    monkeypatch.setattr(databases, "item", lambda item_id: it)
+    monkeypatch.setattr(databases, "_conf_for", lambda item: {"base": "https://s.test/data/", "samples": 0,
+                                                              "channels": ["L", "R"]})
+    curve = "".join(f"{20 * 1.1 ** i:.2f}\t{80 + i % 5}\n" for i in range(80))
+    db_guard.stub_get(lambda url, **k: (curve, url))
+    paths, _it = databases.download("i", lambda text: 80)
+    check("downloads: each downloaded file's path fits Windows' 259 characters, its name cut to the room left",
+          paths and all(len(p) <= databases.PATH_MAX and os.path.isfile(p) for p in paths), [len(p) for p in paths])
+    monkeypatch.setattr(databases, "DOWNLOAD_DIR", os.path.join(tmp_path, "x" * 240))
+    try:
+        databases.download("i", lambda text: 80)
+        said = "downloaded"
+    except ValueError as e:
+        said = str(e)
+    check("downloads: a downloads folder too deep for any name is said in the app's words",
+          said.startswith("The downloads folder's path is too long"), said)

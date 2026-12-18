@@ -173,7 +173,8 @@ def test_find_demos_while_find_redraws(s, check):
     # (a fault this caught: the demos kept a row of Find…'s list across their
     # pauses, while Find… draws its rows again every half second until its lists and This PC's search finish; the demo
     # then reached for a deleted row and stopped short, with an error inside a Qt call-back. Here Find… redraws every
-    # 100 ms while both demos play at their own speed, so their pauses always see their rows drawn again)
+    # 50 ms while both demos play at twice their speed, so their pauses always see their rows drawn again: the pauses and
+    # the redraws in the proportion of 100 ms at their own speed, in half the time)
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
     from helpers import qt
@@ -194,11 +195,11 @@ def test_find_demos_while_find_redraws(s, check):
     played, stuck = [], []
     t = guide.start_eq(page)
     t.all_chk.setChecked(False)
-    timer.start(100)
+    timer.start(50)
     try:
         for title in ("Select your IEM or headphone", "Many results?"):
             t.go_to_step(next(n for n, st in enumerate(t.steps) if st["title"] == title))
-            t.speed = 1.0
+            t.speed = 2.0
             t.replay()
             (played if wait_for(lambda: not t.demo_running, 90) else stuck).append(title)
     finally:

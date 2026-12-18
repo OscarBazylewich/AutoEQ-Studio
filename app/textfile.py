@@ -14,6 +14,7 @@ import os
 import re
 import threading
 import time
+import unicodedata
 
 _DATA = re.compile(r"\s*[-+]?(\d|\.\d)")
 _COMMA_DECIMAL = re.compile(r"\s*[-+]?\d+,\d+\s*[;\t ]\s*[-+]?\d")  # "20,5;85,3", "20,5<tab>85,3", "20,5 85,3"
@@ -109,7 +110,9 @@ def safe_name(name, fallback="file", max_len=150, keep_ext=True):
     (and its extension, a short one of letters and digits after the last period, when keep_ext): never a long text
     after a period ("v2.1 - best fit") taken for the extension. keep_ext=False: the caller adds the extension, so
     the whole name is the part that can be cut ("HD 600 Mk.II"). A cut name does not end in " (" or " -"."""
-    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name or "").strip().rstrip(". ")
+    # (no format character: a right-to-left override showed a file's name reversed, "graph\u202egnp.exe")
+    name = "".join(ch for ch in (name or "") if unicodedata.category(ch) != "Cf")
+    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip().rstrip(". ")
     if _reserved(name):
         name = "_" + name
     if len(name) > max_len:  # (well within Windows' 260-character paths, with the app's folder in front)
@@ -219,7 +222,7 @@ def take_set_aside():
     return " ".join(set_aside_words(p, b) for p, b in take_set_aside_files())
 
 
-def copy_atomic(src, dst):
+def copy_atomic(src, dst, retries=40):
     """Copy a file in one step: its bytes streamed into a temporary file beside dst (any size: a file of gigabytes read
     whole ran out of memory), on the disk (fsync), its times and read-only mark kept as shutil.copy2 kept them, then
     renamed onto dst. An interrupted copy leaves the old file or none, never half of it."""
@@ -231,7 +234,7 @@ def copy_atomic(src, dst):
             fout.flush()
             os.fsync(fout.fileno())
         shutil.copystat(src, tmp)
-        for _ in range(40):
+        for _ in range(retries):  # (retries: tries of 25 ms while a reader holds dst; 0: at once, the caller goes on)
             try:
                 os.replace(tmp, dst)
                 return
@@ -256,8 +259,14 @@ def move_file(src, dst):
     except OSError:
         if not os.path.isfile(src):
             raise
+        had = os.path.exists(dst)
         copy_atomic(src, dst)
-        os.remove(src)
+        try:
+            os.remove(src)
+        except OSError:  # (held by another program: the copy taken back, no file twice; the move fails as a whole)
+            if not had:
+                os.remove(dst)
+            raise
 
 
 def write_json(path, data, indent=None, quiet=True):

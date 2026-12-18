@@ -128,6 +128,11 @@ def test_run_uses_only_its_own_analysis(fresh_studio, eq_cfg, monkeypatch, check
     key = autoset.analysis_key(cfg, mts, tts)
     analysed, real_an = [], autoset.analyse
     monkeypatch.setattr(autoset, "analyse", lambda *a: (analysed.append(1), real_an(*a))[1])
+    # (the plan's values applied in full, then the fit kept to the runs' small counts (_small): what is checked is which
+    # analysis the run takes; two runs with every filter count took 47 s alone, 100 s beside the other tests)
+    real_apply = autoset.apply
+    monkeypatch.setattr(autoset, "apply", lambda cfg, values: (real_apply(cfg, values), cfg["best_fit"].update(
+        filter_counts=[3, 5], random_starts=0))[0])
     try:
         for an in ({"key": "an old IEM's"}, dict(real_an(cfg, cs, mts), key=key)):
             service.JOB.update(id="t", status="running")

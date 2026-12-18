@@ -180,10 +180,13 @@ def _after(text, start_pattern, end_char):
     return text[m.end():j] if j >= 0 else None
 
 
+PATH_MAX = 259  # characters of a whole path that Windows takes when its long paths are off (Windows 11 Home's default)
+
+
 @functools.lru_cache(maxsize=8192)  # (asked for every database for each file found: 2.9 million times a list)
-def folder_name(name):
+def folder_name(name, max_len=110):
     """The folder in the downloads folder for a database (or a file name part): a name Windows accepts, not too long."""
-    return textfile.safe_name(name, "file", max_len=110)
+    return textfile.safe_name(name, "file", max_len=max_len)
 
 
 def norm_url(u):
@@ -1071,18 +1074,26 @@ def download(item_id, count_points):
     it = item(item_id)
     if it.get("link"):
         raise ListOnly(BROWSE_NOTE.format(site=it["site"]), it["id"])
-    folder = os.path.join(DOWNLOAD_DIR, folder_name(it["site"]))
+    # (the database's folder cut only when the path would pass Windows' limit: 24 characters kept for the file's name)
+    folder = os.path.join(DOWNLOAD_DIR, folder_name(it["site"], max_len=max(12, min(
+        110, PATH_MAX - len(os.path.join(DOWNLOAD_DIR, "")) - 40 - 24))))
     os.makedirs(folder, exist_ok=True)
     # (another entry of that database has this name: told apart by its file, or for AutoEq's by its address)
     own = (it["ref"].get("file") or hashlib.sha1(it["ref"].get("url", "").encode()).hexdigest()[:6]) if it.get("dup") \
         else ""
-    label = folder_name(f"{it['name']}{' [' + own + ']' if own else ''} ({it['tag']})")
+    # (the name cut to the room its folder leaves: a path over 259 characters made Use fail with Windows' words,
+    # "No such file or directory". 40: the longest ending, " 12 <channel of 20>20.txt")
+    room = PATH_MAX - len(os.path.join(folder, "")) - 40
+    if room < 12:
+        raise ValueError(f"The downloads folder's path is too long for {it['site']}'s files. Choose a folder for your "
+                         "files with a shorter path in Settings › Your files.")
+    label = folder_name(f"{it['name']}{' [' + own + ']' if own else ''} ({it['tag']})", max_len=min(110, room))
     if "url" in it["ref"]:  # AutoEq: one CSV
         tries = [(None, [(it["ref"]["url"], os.path.join(folder, label + ".csv"))])]
     elif it["kind"] == "target":
         conf = _conf_for(it)
         f = urllib.parse.quote(it["ref"]["file"])
-        path = os.path.join(folder, folder_name(f"{it['name']} Target ({it['tag']})") + ".txt")
+        path = os.path.join(folder, folder_name(f"{it['name']} Target ({it['tag']})", max_len=min(110, room)) + ".txt")
         # (modernGraphTool: targets in their own folder; the graph tool: in targets/ or next to the measurements)
         tries = [(None, [(conf["targets_base"] + f + ".txt", path)])] if conf.get("targets_base") else []
         tries += [(None, [(conf["base"] + "targets/" + f + ".txt", path)]), (None, [(conf["base"] + f + ".txt", path)])]

@@ -147,3 +147,25 @@ def test_a_profiles_undo(tmp_path, check):
     err, changed, left = saved_under_cut(sw.apo.profiles, lambda: sw.restore_profile(pid, before))
     check("profiles: a power cut in the middle of an Undo leaves the profile's file as it was",
           not changed and not left, (err, sorted(changed), left))
+
+
+def test_a_profiles_rename_and_eq_switchers_copies(tmp_path, check):
+    # (a profile renamed writes its file under the new name; EQ Switcher's profiles are copied in at the first start)
+    top = str(tmp_path)
+    sw = _sw(top)
+    pid = sw.import_profile(_eq(top), "Mine")
+    err, changed, left = saved_under_cut(sw.apo.profiles, lambda: sw.rename_profile(pid, "Renamed"))
+    check("profiles: a power cut in the middle of a rename leaves the profile's file as it was", not changed and not left,
+          (err, sorted(changed), left))
+    old_profiles = os.path.join(top, "old profiles")
+    os.makedirs(old_profiles)
+    _eq(old_profiles, "Good.txt")
+    here = os.path.join(top, "fresh")
+    os.makedirs(here)
+    sw2 = _sw(here)
+    old = os.path.join(here, "eq switcher.json")
+    textfile.write_json(old, {"profiles": {"g": {"name": "Good", "file": "Good.txt"}}})
+    os.makedirs(sw2.apo.profiles, exist_ok=True)
+    err, changed, left = saved_under_cut(sw2.apo.profiles, lambda: sw2.bring_over(old, old_profiles))
+    check("bring over: a power cut while EQ Switcher's profiles are copied leaves no half profile",
+          not changed and not left, (err, sorted(changed), left))

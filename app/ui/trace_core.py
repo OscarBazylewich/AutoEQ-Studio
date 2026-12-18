@@ -16,6 +16,7 @@ The workflow follows UsyTrace (usyless.uk/trace); the code is AutoEQ Local's own
 Everything is in picture pixels: x a column, y a row. A trace is a float per column (NaN: none there).
 """
 import math
+import unicodedata
 import re
 import time
 
@@ -23,6 +24,7 @@ import numpy as np
 
 INK = 60          # how far from the background colour a pixel must be to count as drawn
 FAINT = 16        # (pale gridlines that run unbroken across most of the picture still count)
+OCR_SIDE = 9000  # px: the longest side given to Windows' text reader (it refuses more than 10,000)
 MAX_PIXELS = 16e6  # bigger pictures are scaled down
 DISTANCE_ROWS = 256
 GREY = 20  # a pixel whose channels differ by less than this is grey (measured on the sample graph as a JPEG of quality
@@ -352,7 +354,9 @@ class Tracer:
         self.unload()
         self.px = np.ascontiguousarray(rgb, np.uint8)
         self.H, self.W = self.px.shape[:2]
-        self.src_name = name or "Traced graph"
+        # (no format character: a right-to-left override in a file's name showed it, and the traced file's first line,
+        # in reverse)
+        self.src_name = "".join(ch for ch in (name or "") if unicodedata.category(ch) != "Cf").strip() or "Traced graph"
         self.v["name"] = self.src_name
         ta = self.ta
         ta.update(jpeg=bool(jpeg), notes={}, dashed_found=False)
@@ -965,9 +969,12 @@ class Tracer:
         x1, y1 = min(self.W, math.ceil(x1)), min(self.H, math.ceil(y1))
         if x1 - x0 < 8 or y1 - y0 < 8:
             return []
-        k = max(1.0, min(scale, 4000 / max(x1 - x0, y1 - y0)))
+        side = max(x1 - x0, y1 - y0)
+        # (made smaller when it is larger than Windows' text reader takes: 10,000 px; a page's copy 12,000 px high gave
+        # its error in its own words, "Image dimensions are too large")
+        k = OCR_SIDE / side if side > OCR_SIDE else max(1.0, min(scale, 4000 / side))
         part = self.px[y0:y1, x0:x1]
-        big = ndimage.zoom(part, (k, k, 1), order=1) if k > 1 else part
+        big = ndimage.zoom(part, (k, k, 1), order=1) if k != 1 else part
         ky, kx = big.shape[0] / (y1 - y0), big.shape[1] / (x1 - x0)
         return [dict(w, x0=x0 + w["x0"] / kx, x1=x0 + w["x1"] / kx, y0=y0 + w["y0"] / ky, y1=y0 + w["y1"] / ky)
                 for w in ocr_words(big)]

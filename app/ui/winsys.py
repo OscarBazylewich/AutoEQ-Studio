@@ -125,7 +125,7 @@ def make_launcher(folder=None):
     try:
         if not os.path.isfile(dst) or not filecmp.cmp(src, dst, shallow=False):
             import textfile
-            textfile.copy_atomic(src, dst)  # (whole or not at all: a half copy of the launcher wouldn't start)
+            textfile.copy_atomic(src, dst, retries=0)  # (whole or not at all; in use: the one there stays, at once)
     except OSError:  # (in use: it's running, from an earlier start; or the folder can't be written)
         pass
     return dst if os.path.isfile(dst) else None

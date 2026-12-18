@@ -196,3 +196,25 @@ def test_the_tracers_curves_saved_as_txt(eq_screen, monkeypatch, tmp_path, check
         tw.close()
     check("tracer: a power cut while a traced curve is saved leaves no half file; the next save is whole",
           cut == ([], []) and whole == "20 80\n1000 82\n", (cut, whole))
+
+
+def test_a_region_too_large_for_the_text_reader_is_made_smaller(check):
+    # (Windows' text reader refuses a picture over 10,000 px: a page's copy 12,000 px high gave its own error words)
+    import numpy as np
+    t = trace_core.Tracer()
+    t.load(np.full((12000, 300, 3), 255, np.uint8), "tall")
+    given = []
+    t.read_region(lambda img: given.append(img.shape[:2]) or [], 0, 0, 300, 12000, 2.0)
+    check("labels: a region taller than the reader takes is made smaller to fit", given
+          and max(given[0]) <= trace_core.OCR_SIDE, given)
+
+
+def test_direction_marks_are_taken_out_of_a_pictures_name(check):
+    # (a right-to-left override in a file's name showed it reversed: "graph\u202egnp.exe" read as "graphexe.png")
+    import numpy as np
+    import textfile
+    t = trace_core.Tracer()
+    t.load(np.full((50, 50, 3), 255, np.uint8), "graph\u202egnp.exe\u200f")
+    check("pictures: a picture's name has no direction mark, in the tracer and in a file name made of it",
+          t.src_name == "graphgnp.exe" and "\u202e" not in textfile.safe_name("graph\u202egnp.exe.png"),
+          (t.src_name, textfile.safe_name("graph\u202egnp.exe.png")))

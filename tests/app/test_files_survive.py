@@ -258,3 +258,56 @@ def test_a_first_start_cut_between_its_folders(place, monkeypatch, check):
     check("first start: a whole copy left before its rename is renamed; the folder there is left as it is",
           os.listdir(paths.MEASUREMENTS) == ["M.txt"] and os.listdir(paths.TARGETS) == ["Mine.txt"]
           and not os.path.exists(paths.MEASUREMENTS + ".part"), (os.listdir(top)))
+
+
+def test_a_copy_onto_a_file_in_use_gives_up_at_once_when_asked(tmp_path, check):
+    # (the launcher's copy while the launcher runs: it waited a second of tries, then gave up as before)
+    src = os.path.join(tmp_path, "pythonw.exe")
+    dst = os.path.join(tmp_path, "AutoEQ Studio.exe")
+    for p, data in ((src, b"new"), (dst, b"old")):
+        with open(p, "wb") as fh:
+            fh.write(data)
+    held = open(dst, "rb")  # (open without delete sharing, as a running program's file: Windows refuses its replace)
+    started = time.monotonic()
+    try:
+        textfile.copy_atomic(src, dst, retries=0)
+        said = "copied"
+    except PermissionError:
+        said = "in use"
+    finally:
+        took = time.monotonic() - started
+        held.close()
+    check("files: a copy onto a file in use, with no retries, gives up at once and leaves it as it was",
+          said == "in use" and took < 0.3 and open(dst, "rb").read() == b"old"
+          and not [n for n in os.listdir(tmp_path) if n.endswith(".tmp")], (said, took))
+
+
+def test_a_move_to_another_drive_of_a_file_in_use_leaves_no_duplicate(tmp_path, check):
+    # (copied to the other drive, the source held by another program could not be removed: the file was then there
+    # twice. Now the copy is taken back and the move fails as a whole)
+    src = os.path.join(tmp_path, "a.txt")
+    with open(src, "w", encoding="utf-8") as fh:
+        fh.write("the file")
+    dst = os.path.join(tmp_path, "other", "a.txt")
+    os.makedirs(os.path.dirname(dst))
+    real_replace, real_remove = os.replace, os.remove
+
+    def no_rename(a, b):
+        if a == src:
+            raise OSError(17, "not the same drive (test)")
+        return real_replace(a, b)
+
+    def held(p):
+        if p == src:
+            raise PermissionError(32, "used by another process (test)")
+        return real_remove(p)
+    os.replace, os.remove = no_rename, held
+    try:
+        textfile.move_file(src, dst)
+        said = "moved"
+    except OSError as e:
+        said = type(e).__name__
+    finally:
+        os.replace, os.remove = real_replace, real_remove
+    check("files: a move whose source is in use leaves the file once, where it was",
+          said == "PermissionError" and os.path.isfile(src) and not os.path.exists(dst), (said, os.listdir(tmp_path)))
