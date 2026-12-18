@@ -6,7 +6,8 @@ it is until the new app uses them.
 - `curves\`: measurement and target files read onto the app's frequency grid, levelled, smoothed and averaged, the
   target adjustments, the filter formulas and the GraphicEQ text. `curves\BEHAVIOUR.md` says what each step does.
 - `tools\`: `record_curve_fixtures.py` records what the Python app does today (`curves\tests\fixtures\curves.json`,
-  the results the library is checked against); `make_char_tables.py` writes `curves\src\char_tables.rs` from Python.
+  the results the library is checked against); `make_char_tables.py` writes `curves\src\char_tables.rs` from Python;
+  `make_loudness_tables.py` writes `curves\src\loudness_tables.rs` (the loudness levelling's numbers).
 
 Commands (from this folder; Rust from https://rustup.rs):
 

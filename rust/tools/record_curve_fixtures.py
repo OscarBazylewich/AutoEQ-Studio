@@ -269,6 +269,9 @@ def record(top, times):
 
     fx = {"made_by": "rust/tools/record_curve_fixtures.py", "db_places": DB_PLACES}
     fx["grid"] = js("f_values")
+    # the loudness levelling's tables, as the engine holds them (offsets taken off): the Rust copy must equal them
+    fx["loudness_tables"] = {f"iso_{y}": [js(f"ISO{y}_params.{k}") for k in ("f", "a_f", "L_U", "T_f")] for y in ("2023", "2003")}
+    fx["loudness_tables"].update({f"free_field_{y}": js(f"ISO{y}_free_field") for y in ("2023", "2003")})
     fx["graphic_bands"] = js("Equalizer.config.GraphicEQFrequences")
 
     # -- texts: the sample files (read the app's way) and crafted ones
@@ -400,12 +403,19 @@ def record(top, times):
               "Infinity frequency", "huge and tiny values", "first field empty"):
         load("crafted " + k + " against the 5128 target", ["crafted " + k], "file " + target_df)
     load("crafted target: descending", sets["EarPods"][0], "crafted descending")
-    # the loudness (phon) levelling, which the app can't choose (settings.clamp forces "Hz~"): recorded so the Rust
-    # side can list it as not built
+    # the loudness (phon) levelling, which the app itself can't choose (settings.clamp forces "Hz~")
     for table in ("ISO 226:2023", "ISO 226:2003"):
-        for phon in (60, 75):
+        for phon in (40, 60, 75, 90):
             load(f"EarPods, loudness levelling at {phon} phon, {table}", sets["EarPods"][0], "file " + sets["EarPods"][1],
                  {"normalization": "dB", "norm_db": phon, "phon_table": table}, keep_channels=False)
+        for sname in ("GATe 10 seatings", "oratory1990 csv", "Astro"):
+            load(f"{sname}, loudness levelling, {table}", sets[sname][0], "file " + sets[sname][1],
+                 {"normalization": "dB", "phon_table": table}, keep_channels=False)
+        load(f"EarPods, loudness levelling unsmoothed, {table}", sets["EarPods"][0], "file " + sets["EarPods"][1],
+             {"normalization": "dB", "phon_table": table, "smooth_level": 0}, keep_channels=False)
+        for d in folders:
+            preview(f"device {d}, loudness levelling, {table}", ["file " + p for p in paths if os.path.dirname(p) == d],
+                    {"normalization": "dB", "phon_table": table})
     # refused ones
     load("no measurement files", [], "file " + target_df)
     load("a measurement without rows", ["crafted tabs", "crafted no rows"], "file " + target_df)

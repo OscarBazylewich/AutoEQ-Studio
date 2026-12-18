@@ -163,6 +163,16 @@ fn every_recorded_result_is_made_again() {
             r.problems.push(format!("grid point {i}: recorded {w}, made {g}"));
         }
     }
+    // the loudness tables: every number equal to the engine's
+    let tables = &fx["loudness_tables"];
+    let list = |v: &Value| -> Vec<f64> { v.as_array().unwrap().iter().map(|x| x.as_f64().unwrap()).collect() };
+    for (name, iso, ff) in [("2023", &curves::loudness::tables::ISO_2023, &curves::loudness::tables::FREE_FIELD_2023[..]),
+                            ("2003", &curves::loudness::tables::ISO_2003, &curves::loudness::tables::FREE_FIELD_2003[..])] {
+        let want_iso: Vec<Vec<f64>> = tables[format!("iso_{name}")].as_array().unwrap().iter().map(list).collect();
+        let got_iso: Vec<Vec<f64>> = iso.iter().map(|r| r.to_vec()).collect();
+        r.same("loudness table", name, want_iso, got_iso);
+        r.same("free-field table", name, list(&tables[format!("free_field_{name}")]), ff.to_vec());
+    }
     let bands: Vec<f64> = fx["graphic_bands"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
     r.same("GraphicEQ bands", "", bands, graphic_bands().to_vec());
 
@@ -209,17 +219,8 @@ fn every_recorded_result_is_made_again() {
         }
     }
 
-    let mut not_built = Vec::new();
     for l in fx["loads"].as_array().unwrap() {
         let name = l["name"].as_str().unwrap();
-        if l["site"]["normalization"] == "dB" {
-            // the loudness (phon) levelling: not built (its free-field tables exist only in the code this library
-            // replaces, and the app can't choose it). The library must refuse such settings, not guess.
-            let refused = serde_json::from_value::<Site>(l["site"].clone()).is_err();
-            r.same("loudness levelling refused", name, true, refused);
-            not_built.push(name.to_owned());
-            continue;
-        }
         let site: Site = serde_json::from_value(l["site"].clone()).unwrap();
         let adjust: TargetAdjust = serde_json::from_value(l["adjust"].clone()).unwrap();
         let owned: Vec<String> = l["measurements"].as_array().unwrap().iter().map(|t| texts.get(t)).collect();
@@ -277,9 +278,6 @@ fn every_recorded_result_is_made_again() {
     println!("largest differences: {largest:?}");
     for p in &r.problems {
         println!("DIFFERENT {p}");
-    }
-    for n in &not_built {
-        println!("KNOWN DIFFERENCE {n}: the loudness (phon) levelling is not built (its tables are the replaced code's own data; the app can't choose it): refused");
     }
     assert!(r.problems.is_empty(), "{} differences (listed above)", r.problems.len());
 }

@@ -75,6 +75,20 @@ below 20 log10 of the smallest double step (2.2e-16). No values: not a number.
 - "Hz~" (the app's): every smoothed channel's values from the grid point at f/4 to the one at f*4 (the first grid
   point above each, within the grid's first 479), averaged together; the offset is 60 dB minus that.
 - "Hz": the same at the single grid point above f.
+- "dB" (by loudness; the app itself never asks for it): the smoothed channels' pressure average (one channel: that
+  channel) is given the total loudness of `norm_db` phon. For each grid frequency f the ISO 226 table (2023 or
+  2003, `phon_table`) gives a_f, L_U and T_f, read off between its two neighbouring rows on a log-frequency line
+  (a row cursor that moves on by one row each time f reaches the next row's frequency; outside the table, the end
+  row). Then m = a_f (log10 4 - 10 + L_U/10), k = 0.005076 / 10^m - 10^(a_f T_f/10), and a weight
+  c = 10^(9.4 + 4m) / (number of grid points). The free-field correction is the table value at
+  floor(0.5 + 48 log2(f / 19.4806)), held to 0..479. With I = e^((ln 10/10)(dB + offset - correction)), the
+  loudness sum is the sum of c (k + I^a_f)^4; Newton's method on ln(sum) = phon x ln 10/10 from offset 0, stopping
+  after the first step of 0.01 dB or less; a step that isn't a number ends it with that, and none in 1000 steps
+  gives not a number (the app's engine has no such limit; no real curve takes more than about 15). A curve that
+  isn't on the grid has no loudness level here. The tables (src/loudness_tables.rs) are numbers copied from the
+  app's current engine, with its offsets already taken off (13 dB from the 2023 free-field table, 7 dB from the
+  2003 one): the one thing the library takes from it (the user allowed it, 2026-12-18). A table name other than
+  "ISO 226:2003" means the 2023 table.
 
 ## 9. The curves for a fit (`load_curves`) and a preview (`preview_curve`)
 

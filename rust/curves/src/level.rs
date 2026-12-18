@@ -2,7 +2,8 @@
 
 use crate::grid::index_above;
 use crate::number::{max_or_nan, mean_of_numbers, EPSILON};
-use crate::Leveling;
+use crate::loudness::phon_offset;
+use crate::{Leveling, Site};
 
 fn to_pressure(db: f64) -> f64 {
     10f64.powf(db / 20.0)
@@ -29,10 +30,11 @@ pub fn average_channels(channels: &[Vec<f64>]) -> Vec<f64> {
     }
 }
 
-/// The dB to add to a curve so that it sits at 60 dB, from its smoothed channels (on the grid; points a shorter
-/// channel lacks are left out).
-pub fn offset(smoothed: &[Vec<f64>], how: Leveling, hz: f64) -> f64 {
-    match how {
+/// The dB to add to a curve so that it sits at 60 dB around or at `norm_hz`, or ("dB") has the loudness `norm_db`
+/// phon, from its smoothed channels (on the grid; points a shorter channel lacks are left out).
+pub fn offset(smoothed: &[Vec<f64>], site: &Site) -> f64 {
+    let hz = site.norm_hz;
+    match site.normalization {
         Leveling::HzRange => {
             let (lo, hi) = (index_above(hz / 4.0), index_above(hz * 4.0));
             let part = |c: &Vec<f64>| c[lo.min(c.len())..(hi + 1).min(c.len())].to_vec();
@@ -41,6 +43,10 @@ pub fn offset(smoothed: &[Vec<f64>], how: Leveling, hz: f64) -> f64 {
         Leveling::Hz => {
             let i = index_above(hz);
             60.0 - pressure_mean_db(smoothed.iter().filter_map(|c| c.get(i).copied()))
+        }
+        Leveling::Phon => {
+            let curve = if smoothed.len() == 1 { smoothed[0].clone() } else { average_channels(smoothed) };
+            phon_offset(&curve, site.norm_db, site.phon_table)
         }
     }
 }
@@ -59,14 +65,17 @@ mod tests {
     #[test]
     fn a_flat_curve_is_moved_to_60_db() {
         let c = vec![vec![75.0; 480]];
-        assert!((offset(&c, Leveling::HzRange, 500.0) + 15.0).abs() < 1e-12);
-        assert!((offset(&c, Leveling::Hz, 500.0) + 15.0).abs() < 1e-12);
+        let by = |normalization| Site { normalization, ..Site::default() };
+        assert!((offset(&c, &by(Leveling::HzRange)) + 15.0).abs() < 1e-12);
+        assert!((offset(&c, &by(Leveling::Hz)) + 15.0).abs() < 1e-12);
     }
 
     #[test]
     fn channels_of_the_wrong_length_do_not_panic() {
         assert_eq!(average_channels(&[vec![1.0, 2.0], vec![1.0]]).len(), 1);
-        assert!(offset(&[vec![]], Leveling::HzRange, 500.0).is_nan());
-        assert!(offset(&[vec![1.0]], Leveling::Hz, 500.0).is_nan());
+        let by = |normalization| Site { normalization, ..Site::default() };
+        assert!(offset(&[vec![]], &by(Leveling::HzRange)).is_nan());
+        assert!(offset(&[vec![1.0]], &by(Leveling::Hz)).is_nan());
+        assert!(offset(&[], &by(Leveling::Phon)).is_nan());
     }
 }

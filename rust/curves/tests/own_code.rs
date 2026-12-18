@@ -94,3 +94,31 @@ fn the_check_finds_a_planted_name() {
     assert_eq!(findings("#[path = \"../x.rs\"] mod x;\ninclude!(\"y.rs\");"), vec![(1, "#[path"), (2, "include!(")]);
     assert_eq!(findings("boa_engine = \"0.20\""), vec![(1, "boa_engine")]);
 }
+
+/// The one exception the user allowed (2026-12-18): the loudness levelling's tables, numbers copied from the old
+/// engine (src/loudness_tables.rs, written by rust/tools/make_loudness_tables.py). The file may hold numbers and
+/// the four table names only: no code.
+#[test]
+fn the_copied_loudness_tables_are_numbers_only() {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src").join("loudness_tables.rs");
+    let text = std::fs::read_to_string(path).expect("loudness_tables.rs");
+    let mut tables = Vec::new();
+    for (n, line) in text.lines().enumerate() {
+        let l = line.trim();
+        if l.is_empty() || l.starts_with("//") || matches!(l, "[" | "]," | "];") {
+            continue;
+        }
+        if let Some(rest) = l.strip_prefix("pub const ") {
+            // exactly "NAME: [f64; N] = [" or "NAME: [[f64; N]; 4] = [", nothing else on the line
+            let (name, ty) = rest.split_once(": ").unwrap_or(("", ""));
+            let digits = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
+            let ok_type = ty.strip_prefix("[f64; ").and_then(|t| t.strip_suffix("] = [")).is_some_and(digits)
+                || ty.strip_prefix("[[f64; ").and_then(|t| t.strip_suffix("]; 4] = [")).is_some_and(digits);
+            assert!(ok_type && name.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_'), "line {}: {l}", n + 1);
+            tables.push(name.to_owned());
+            continue;
+        }
+        assert!(l.chars().all(|c| c.is_ascii_digit() || " ,.-e".contains(c)), "line {} isn't numbers: {l}", n + 1);
+    }
+    assert_eq!(tables, ["ISO_2023", "FREE_FIELD_2023", "ISO_2003", "FREE_FIELD_2003"]);
+}

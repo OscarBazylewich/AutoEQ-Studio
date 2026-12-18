@@ -190,6 +190,8 @@ fn absurd_settings_and_filters_do_not_crash_it() {
             Site { norm_hz: x, ..Site::default() },
             Site { norm_hz: x, normalization: Leveling::Hz, ..Site::default() },
             Site { sample_rate: x, ..Site::default() },
+            Site { normalization: Leveling::Phon, norm_db: x, ..Site::default() },
+            Site { normalization: Leveling::Phon, smooth_level: x, phon_table: curves::LoudnessTable::Iso2003, ..Site::default() },
         ];
         for s in &sites {
             let _ = preview_curve(s, &[&meas]);
@@ -272,5 +274,9 @@ fn results_go_out_as_json_with_null_for_what_is_not_a_number() {
     assert!(json.contains("null") && !json.contains("inf") && !json.contains("NaN"), "{}", &json[..80]);
     let site: Site = serde_json::from_str(r#"{"scale_smoothing":0.2,"smooth_level":3,"normalization":"Hz~","norm_hz":500,"norm_db":60,"phon_table":"ISO 226:2023","sample_rate":48000}"#).unwrap();
     assert_eq!(site, Site::default());
-    assert!(serde_json::from_str::<Site>(r#"{"scale_smoothing":0.2,"smooth_level":3,"normalization":"dB","norm_hz":500,"sample_rate":48000}"#).is_err());
+    let phon: Site = serde_json::from_str(r#"{"scale_smoothing":0.2,"smooth_level":3,"normalization":"dB","norm_hz":500,"sample_rate":48000}"#).unwrap();
+    assert_eq!((phon.normalization, phon.norm_db), (Leveling::Phon, 60.0));
+    let odd: Site = serde_json::from_str(r#"{"scale_smoothing":0.2,"smooth_level":3,"normalization":"dB","norm_hz":500,"phon_table":"ISO 226:1987","sample_rate":48000}"#).unwrap();
+    assert_eq!(odd.phon_table, curves::LoudnessTable::Iso2023);
+    assert!(serde_json::from_str::<Site>(r#"{"scale_smoothing":0.2,"smooth_level":3,"normalization":"phon","norm_hz":500,"sample_rate":48000}"#).is_err());
 }

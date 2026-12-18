@@ -9,6 +9,8 @@ mod char_tables;
 pub mod filters;
 pub mod grid;
 pub mod level;
+pub mod loudness;
+mod loudness_tables;
 pub mod number;
 pub mod smooth;
 pub mod text;
@@ -19,6 +21,7 @@ use serde::{Deserialize, Serialize};
 
 pub use adjust::TargetAdjust;
 pub use filters::Filter;
+pub use loudness::LoudnessTable;
 pub use text::{count_points, read_curve_file, rows};
 
 use filters::{filters_db, running_max};
@@ -27,14 +30,20 @@ use level::{average_channels, offset};
 use number::to_fixed;
 use smooth::{for_grid, Smoother};
 
-/// How a curve's level is found: over the four octaves around a frequency ("Hz~", the app's), or at the frequency
-/// alone ("Hz").
+/// How a curve's level is found: over the four octaves around a frequency ("Hz~", the app's), at the frequency
+/// alone ("Hz"), or by its total loudness in phon ("dB").
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Leveling {
     #[serde(rename = "Hz~")]
     HzRange,
     #[serde(rename = "Hz")]
     Hz,
+    #[serde(rename = "dB")]
+    Phon,
+}
+
+fn sixty() -> f64 {
+    60.0
 }
 
 /// The curve settings as the app's settings hold them ("site"). Other keys there are left out.
@@ -44,13 +53,26 @@ pub struct Site {
     pub smooth_level: f64,
     pub normalization: Leveling,
     pub norm_hz: f64,
+    /// The loudness in phon that the "dB" levelling brings a curve to.
+    #[serde(default = "sixty")]
+    pub norm_db: f64,
+    #[serde(default)]
+    pub phon_table: LoudnessTable,
     pub sample_rate: f64,
 }
 
 impl Default for Site {
     /// The app's values (only the sample rate can be changed in the app).
     fn default() -> Self {
-        Site { scale_smoothing: 0.2, smooth_level: 3.0, normalization: Leveling::HzRange, norm_hz: 500.0, sample_rate: 48000.0 }
+        Site {
+            scale_smoothing: 0.2,
+            smooth_level: 3.0,
+            normalization: Leveling::HzRange,
+            norm_hz: 500.0,
+            norm_db: 60.0,
+            phon_table: LoudnessTable::Iso2023,
+            sample_rate: 48000.0,
+        }
     }
 }
 
@@ -116,7 +138,7 @@ fn shifted(c: &[f64], by: f64) -> Vec<f64> {
 
 fn level_of(channels: &[Vec<f64>], site: &Site, smoother: &Smoother) -> f64 {
     let smoothed: Vec<Vec<f64>> = channels.iter().map(|c| smoother.apply(c)).collect();
-    offset(&smoothed, site.normalization, site.norm_hz)
+    offset(&smoothed, site)
 }
 
 /// The measurement and target curves for a fit, from the files' texts (BEHAVIOUR.md section 9).
