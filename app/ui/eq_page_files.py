@@ -123,7 +123,7 @@ class EqFiles:
 
     def _picture_to_tracer(self, md):
         """A picture in dragged or pasted data: into the tracer. Returns whether there was one."""
-        if self.svc is None or md is None:
+        if md is None:
             return False
         from ui.trace_window import IMAGE_SUFFIXES
         # (a better picture after a poor automatic read of a picture from a website keeps its entry, as the same

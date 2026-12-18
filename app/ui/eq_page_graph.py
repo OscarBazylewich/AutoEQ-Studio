@@ -140,8 +140,6 @@ class EqGraph:
     def refresh_auto(self):
         """The automatic settings for these curves: their values go into the settings (not yours), and Settings
         to try's line says what a run tries and how long it takes."""
-        if self.svc is None:
-            return
         a = self.svc.call("/api/auto", {"settings": self.S, "analysis": self.analysis})
         if a.get("error"):
             self.show_estimate_error(str(a["error"]))

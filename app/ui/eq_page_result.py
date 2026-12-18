@@ -136,7 +136,7 @@ class EqResult:
         if j.get("status") == "done":
             self.runs += 1
             shown = self.run_result
-            if getattr(self, "way", "auto") == "hand" and shown is not None and shown.get("mode") == "manual":
+            if self.way == "hand" and shown is not None and shown.get("mode") == "manual":
                 # (a manual EQ begun while it was calculated stays on the card: the result took its place while you
                 # edited it, the user. The result waits in EQs that you made; History gets it when it is
                 # first shown (show_run), as an entry is made from the card)
