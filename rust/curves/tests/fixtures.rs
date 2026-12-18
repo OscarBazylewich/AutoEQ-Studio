@@ -209,8 +209,17 @@ fn every_recorded_result_is_made_again() {
         }
     }
 
+    let mut not_built = Vec::new();
     for l in fx["loads"].as_array().unwrap() {
         let name = l["name"].as_str().unwrap();
+        if l["site"]["normalization"] == "dB" {
+            // the loudness (phon) levelling: not built (its free-field tables exist only in the code this library
+            // replaces, and the app can't choose it). The library must refuse such settings, not guess.
+            let refused = serde_json::from_value::<Site>(l["site"].clone()).is_err();
+            r.same("loudness levelling refused", name, true, refused);
+            not_built.push(name.to_owned());
+            continue;
+        }
         let site: Site = serde_json::from_value(l["site"].clone()).unwrap();
         let adjust: TargetAdjust = serde_json::from_value(l["adjust"].clone()).unwrap();
         let owned: Vec<String> = l["measurements"].as_array().unwrap().iter().map(|t| texts.get(t)).collect();
@@ -268,6 +277,9 @@ fn every_recorded_result_is_made_again() {
     println!("largest differences: {largest:?}");
     for p in &r.problems {
         println!("DIFFERENT {p}");
+    }
+    for n in &not_built {
+        println!("KNOWN DIFFERENCE {n}: the loudness (phon) levelling is not built (its tables are the replaced code's own data; the app can't choose it): refused");
     }
     assert!(r.problems.is_empty(), "{} differences (listed above)", r.problems.len());
 }

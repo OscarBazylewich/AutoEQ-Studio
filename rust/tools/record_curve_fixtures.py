@@ -400,6 +400,12 @@ def record(top, times):
               "Infinity frequency", "huge and tiny values", "first field empty"):
         load("crafted " + k + " against the 5128 target", ["crafted " + k], "file " + target_df)
     load("crafted target: descending", sets["EarPods"][0], "crafted descending")
+    # the loudness (phon) levelling, which the app can't choose (settings.clamp forces "Hz~"): recorded so the Rust
+    # side can list it as not built
+    for table in ("ISO 226:2023", "ISO 226:2003"):
+        for phon in (60, 75):
+            load(f"EarPods, loudness levelling at {phon} phon, {table}", sets["EarPods"][0], "file " + sets["EarPods"][1],
+                 {"normalization": "dB", "norm_db": phon, "phon_table": table}, keep_channels=False)
     # refused ones
     load("no measurement files", [], "file " + target_df)
     load("a measurement without rows", ["crafted tabs", "crafted no rows"], "file " + target_df)
