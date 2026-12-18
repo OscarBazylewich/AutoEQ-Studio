@@ -52,7 +52,7 @@ def unnamed(root):
             continue  # (a table's header is read as part of its table)
         n = re.sub(r"[^\w]", "", name_of(w))
         if len(n) < 2:
-            out.append((type(w).__name__, getattr(w, "text", lambda: "")() if hasattr(w, "text") else "",
+            out.append((type(w).__name__, w.text() if hasattr(w, "text") else "",
                         w.toolTip()[:40], _where(w)))
     return out
 
@@ -70,5 +70,5 @@ def unreachable(root):
         if isinstance(w, QAbstractButton) and w.group() is not None and w.group().exclusive():
             continue  # (one of a group, like radio buttons: the checked one is in the Tab order, arrows move on)
         if not (w.focusPolicy() & Qt.TabFocus):
-            out.append((type(w).__name__, getattr(w, "text", lambda: "")() if hasattr(w, "text") else "", _where(w)))
+            out.append((type(w).__name__, w.text() if hasattr(w, "text") else "", _where(w)))
     return out
