@@ -1177,7 +1177,7 @@ def test_a_demos_window_goes_its_gap_from_the_control_and_the_card_moves_at_once
             w.resize(120, 40)
             placed = []
             t.place_card = lambda *a, placed=placed, **k: placed.append(1)
-            t.show_inside(w, near=near, below=True, gap=gap)
+            t.show_inside(w, near=near, gap=gap)
             seen[gap] = (w.y() - r.bottom(), w.parentWidget() is t, len(placed))
             w.hide()
             w.deleteLater()

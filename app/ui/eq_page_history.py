@@ -119,13 +119,11 @@ class EqHistory:
         if record:
             self.add_to_history(True)
 
-    def show_history_entry(self, e, say=None):
+    def show_history_entry(self, e):
         """Show: its files and target adjustments back when they're still in the app, then the EQ as
-        a run of its own on the result card. say: the message line to tell it in (Compare's, UI-RULES 7; none: the
-        main window's)."""
+        a run of its own on the result card."""
         from ui.history_window import day_of, time_of
-        notes = []  # (a window's one line: its notes said after "From History: …", not one over the other)
-        tell = self.status if say is None else lambda text, _ms: notes.append(text)
+        tell = self.status
         names = {m["name"] for m in self.inputs["measurements"]}
         have_m = bool(e.get("meas_files")) and all(n in names for n in e["meas_files"])
         have_t = e.get("target_file") in self.inputs["targets"]
@@ -177,10 +175,7 @@ class EqHistory:
         self.show_result(1)
         self.history_note()
         done = f"From History: {e.get('device')} → {e.get('target')}, {day_of(e['when'])} {time_of(e['when'])}"
-        if say is None:
-            self.status(done, 8000)
-        else:
-            say(" · ".join([done] + notes))
+        self.status(done, 8000)
 
     # ---------------------------------------------------------------- the Undo of Settings' Revert to defaults
     def put_settings(self, s):

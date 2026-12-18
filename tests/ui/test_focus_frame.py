@@ -12,8 +12,7 @@ first key in it; one move of the focus takes less than 1 ms, and the frame's cod
 other controls.
 
 The theme is applied in a Python of its own, as in test_theme.py (applied here, it would stay for the other tests of
-this folder). FRAME is that Python's code: it prints what it saw as one JSON line, and the checks below read it. On
-the code before the focus frame it runs too (no ui.focus_frame there), and each check fails with what was seen.
+this folder). FRAME is that Python's code: it prints what it saw as one JSON line, and the checks below read it.
 """
 import pytest
 

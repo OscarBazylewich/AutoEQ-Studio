@@ -969,7 +969,6 @@ class EqResult:
     def use_on(self, key):
         """The EQ shown becomes a profile of this device, switched on (APO applies it while the device plays)."""
         from switcher.core import shown
-        run, r = self.current()
         text = self._apo_text("Use on device")
         if text is None:
             return

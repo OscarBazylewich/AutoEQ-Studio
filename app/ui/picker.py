@@ -574,8 +574,8 @@ class Picker(QDialog):
         self._fails[id(r)] = out
         return out
 
-    def passes(self, r, f, skip=None):
-        return all(k == skip for k in self.failed_filters(r, f))
+    def passes(self, r, f):
+        return not self.failed_filters(r, f)
 
     def set_filter(self, key, value):
         self.filters[self.kind][key] = value

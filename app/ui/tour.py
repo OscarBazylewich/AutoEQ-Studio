@@ -601,14 +601,14 @@ class Api:
         self.stage_blocked(box.isChecked, box.setChecked, on, box)
 
     # what the demo opens inside the tour
-    def mock(self, near, items, current=-1, width=None, below=True, kind="list", search=None, typed=False):
+    def mock(self, near, items, current=-1, width=None, kind="list", search=None, typed=False):
         """A list as it would open just under (or over) a control (kind "list": a drop-down's, at least as wide as its
         box, as the real one; "menu": a menu's, as wide as its rows), its look the real one's (Mock; search: its search
         box's words, typed: typed in it); closed when the demo ends."""
         if width is None and kind == "list" and near is not None:
             width = near.width()
         m = Mock(self.t, items, current, width, kind, search, typed)
-        self.t.show_inside(m, near, below, gap=2)
+        self.t.show_inside(m, near, gap=2)
         return m
 
     def _frame(self, title):
@@ -668,7 +668,7 @@ class Api:
         else:
             v.addWidget(w, 1)
         QWidget.resize(frame, width, height)
-        self.t.show_inside(frame, near, True, side=side)
+        self.t.show_inside(frame, near, side=side)
         self.t.setFocus()
         w.frame = frame
         self._refit(frame, w)  # (laid out now: what's around it measured, not guessed, 1 px short before)
@@ -1357,7 +1357,7 @@ class Tour(QWidget):
             self.layer.update()
 
     # ---------------------------------------------------------------- inside the tour: lists, windows, notes
-    def show_inside(self, w, near=None, below=True, side=False, gap=3):
+    def show_inside(self, w, near=None, side=False, gap=3):
         """A widget the demo shows (a list, a window), placed under (or over) a control with gap px between them, the
         card kept off it; side: a window at the left, the card's room at the right."""
         if w.parentWidget() is not self:
@@ -1378,7 +1378,7 @@ class Tour(QWidget):
             x = max(8, min(r.left(), W - ww - 8))
             room_below = H - r.bottom() - 10
             under, over = r.bottom() + 1 + gap, r.top() - gap - wh
-            y = under if (below and room_below >= wh) or over < 8 else over
+            y = under if room_below >= wh or over < 8 else over
             if y + wh > H - 8:
                 y = max(8, H - 8 - wh)
         else:

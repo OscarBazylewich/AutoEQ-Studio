@@ -33,12 +33,12 @@ from ui.search_combo import SearchCombo
 
 
 # ---------------------------------------------------------------- values as text, and back
-def fmt_list(a, dash="-"):
+def fmt_list(a):
     if not isinstance(a, list) or not a:
         return ""
     if all(isinstance(v, int) and not isinstance(v, bool) for v in a) and len(a) > 2 \
             and all(a[i] == a[i - 1] + 1 for i in range(1, len(a))):
-        return f"{a[0]}{dash}{a[-1]}"
+        return f"{a[0]}-{a[-1]}"
     return ", ".join(number_text(v) for v in a)
 
 

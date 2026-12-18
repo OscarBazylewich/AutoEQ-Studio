@@ -80,8 +80,8 @@ def _muted_label(text):
     return lab
 
 
-def _opts(values, names=None):
-    return [(v, (names or {}).get(v, f"{v:g}" if isinstance(v, float) else str(v))) for v in values]
+def _opts(values):
+    return [(v, f"{v:g}" if isinstance(v, float) else str(v)) for v in values]
 
 
 def _adjust_part(part):
