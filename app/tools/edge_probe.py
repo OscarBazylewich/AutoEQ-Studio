@@ -63,7 +63,7 @@ def probe_modules(top):
             fh.write(text)
         return pipeline.load(cfg, target or good_target, [p])
 
-    def load_and_run(text, modes=("best_fit",), target_text=None):
+    def load_and_run(text, target_text=None):
         tp = None
         if target_text is not None:
             tp = os.path.join(probe_dir, "probe_target.txt")
@@ -71,12 +71,10 @@ def probe_modules(top):
                 fh.write(target_text)
         c = load_meas(text, target=tp)[0]
         notes = [f"{len(c['f'])} pts, no-EQ {engines.rms_error(c['f'], c['meas'], c['target'], cfg['scoring']['band_hz']):.2f} dB"]
-        for m in modes:
-            run_cfg = settings.with_auto({"best_fit": {"filter_counts": [4]}})
-            pipeline.check_run(m, run_cfg, c)
-            r = pipeline.run_mode(m, run_cfg, c)
-            b = r["best"]
-            notes.append(f"{m}: {b.get('n_filters')} filters, {b['rms']:.2f} dB, pre-amp {b.get('preamp')}")
+        run_cfg = settings.with_auto({"best_fit": {"filter_counts": [4]}})
+        pipeline.check_run("best_fit", run_cfg, c)
+        b = pipeline.run_mode("best_fit", run_cfg, c)["best"]
+        notes.append(f"best_fit: {b.get('n_filters')} filters, {b['rms']:.2f} dB, pre-amp {b.get('preamp')}")
         return "; ".join(notes)
 
     print("-- parsing and running odd files", flush=True)

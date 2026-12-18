@@ -300,7 +300,7 @@ def fit_count(bf):
 _bf = None  # a worker process's fitting data (bestfit_worker_init)
 
 
-def bestfit_worker_init(curves, band, fs, penalties, shared=None):
+def bestfit_worker_init(curves, band, fs, penalties, shared):
     """A worker process for Best fit: the scored band's curves and the penalties, ready for every fit. shared: the
     run's grow_shared() values (growing fits tell each other where they reached the target)."""
     global _bf

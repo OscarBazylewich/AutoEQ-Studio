@@ -1257,7 +1257,7 @@ class Tour(QWidget):
         self.setGeometry(self.win.rect())
         self.raise_()
         # (the window resized mid-demo: the kept graph picture laid out again for it, what the demo shows kept inside)
-        pin, src = getattr(self, "pin", None), getattr(self, "pin_src", None)
+        pin, src = self.pin, self.pin_src
         if pin is not None and src is not None and _alive(pin) and _alive(src):
             pin.setGeometry(self._pin_rect(src))
             self._pin_refresh()
@@ -1786,7 +1786,7 @@ class Tour(QWidget):
         except (RuntimeError, AttributeError, KeyError, IndexError, TypeError, ValueError) as e:
             import traceback
             traceback.print_exc()  # (a demo that fails ends as if it had finished: said in the log)
-            steps, i = getattr(self, "steps", []), getattr(self, "i", -1)
+            steps, i = self.steps, self.i
             title = steps[i].get("title", "?") if 0 <= i < len(steps) else "?"
             self.demo_errors.append(f"{title}: {type(e).__name__}: {e}")
             self._finish_demo()

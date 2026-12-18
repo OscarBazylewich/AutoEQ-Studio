@@ -589,7 +589,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
     # ---------------------------------------------------------------- the banner
     def render_banner(self):
         apo = self.sw.apo
-        if hasattr(self, "stack") and self.page() == "eq":  # (APO's set-up matters on the device screens)
+        if self.page() == "eq":  # (APO's set-up matters on the device screens)
             self.banner_holder.hide()
             return
         self.banner_holder.show()
@@ -602,7 +602,7 @@ class Window(DevicesScreen, ProfilesScreen, SettingsScreen, QMainWindow):
                                           "your Windows folder permissions, then restart AutoEQ Studio."), \
                 "Open APO's config folder", \
                 "folder"
-        elif not apo.includes_studio() and not (hasattr(self, "stack") and self.page() == "settings"):
+        elif not apo.includes_studio() and self.page() != "settings":
             # (not on Settings: its Equalizer APO card says "Not connected to Equalizer APO", with the same button in
             # the accent. "Cannot write" above stays there: the card has no word of it)
             text, btn, self._banner_do = "Equalizer APO isn't loading AutoEQ Studio. Check config.txt.", \

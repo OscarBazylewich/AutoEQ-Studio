@@ -361,7 +361,6 @@ class Tracer:
         ta.update(jpeg=bool(jpeg), notes={}, dashed_found=False)
         ta["manual"].clear()
         self.curves, self.cur = [self.new_curve(0)], 0
-        self.typed = {"d": False, "f": False}
         note = self.detect()
         ta["noise"] = self.colour_noise()
         if ta["enabled"]:
