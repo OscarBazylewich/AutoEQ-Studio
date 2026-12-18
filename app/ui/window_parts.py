@@ -62,7 +62,7 @@ class MessageLine(QWidget):
     (ui\\bubble.Messages). A long message never widens the window: it's cut at the edge, its tooltip whole (Find…'s
     line wraps to more lines in place of the cut: picker.py)."""
 
-    def __init__(self, role="muted"):
+    def __init__(self):
         super().__init__()
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
@@ -70,8 +70,7 @@ class MessageLine(QWidget):
         self.text = QLabel()
         self.text.setTextFormat(Qt.PlainText)  # (messages name devices, profiles, files: their characters)
         self.text.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        if role:
-            theme.mark(self.text, role=role)
+        theme.mark(self.text, role="muted")
         row.addWidget(self.text, 1)
         from ui import icons
         self.undo_btn = QPushButton("Undo")
@@ -111,9 +110,9 @@ class MessageLine(QWidget):
 class Footer(QWidget):
     """A window's last row (UI-RULES 1): its extra actions at the left, then its message line (self.line: say()), then
     its main action when it has one (main, as a Windows dialog's OK), then Close at the right: no
-    accent, no symbol; Esc does the same (a dialog's own). close=False: no Close."""
+    accent, no symbol; Esc does the same (a dialog's own)."""
 
-    def __init__(self, window, extras=(), close=True, main=()):
+    def __init__(self, window, extras=(), main=()):
         super().__init__()
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
@@ -126,12 +125,10 @@ class Footer(QWidget):
         row.addWidget(self.line, 1)
         for b in main:  # (a window's main action, as a Windows dialog's: right before Close, in the accent)
             row.addWidget(b)
-        self.close_btn = None
-        if close:
-            self.close_btn = QPushButton("Close")
-            self.close_btn.setAutoDefault(False)
-            self.close_btn.clicked.connect(window.reject if hasattr(window, "reject") else window.close)
-            row.addWidget(self.close_btn)
+        self.close_btn = QPushButton("Close")
+        self.close_btn.setAutoDefault(False)
+        self.close_btn.clicked.connect(window.reject if hasattr(window, "reject") else window.close)
+        row.addWidget(self.close_btn)
 
     def say(self, text, ms=None, undo=None):
         self.line.say(text, ms, undo)

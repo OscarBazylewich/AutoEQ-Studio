@@ -52,7 +52,7 @@ def test_every_tagged_control_has_help(eq_screen, check):
     from PySide6.QtWidgets import QLineEdit, QWidget
     from ui import help_window
     page = eq_screen.page
-    eqpage.open_traced_sample(eq_screen)  # (page.tracer, as trace_checks left it: line 2772)
+    eqpage.open_traced_sample(eq_screen)  # (page.tracer)
     page.resize(1100, 900)
     tagged = [w.property("help_key") for root in (page, page.tracer) for w in root.findChildren(QWidget)
               if w.property("help_key")]

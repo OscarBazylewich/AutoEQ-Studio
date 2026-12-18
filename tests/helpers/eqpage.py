@@ -182,7 +182,7 @@ def use_on_device(s, name="UI check"):
 
 
 def open_traced_sample(s) -> tuple:
-    """The tracer on the app's sample graph (lines 2770-2795): opened, the picture loaded, its axis labels read (or
+    """The tracer on the app's sample graph: opened, the picture loaded, its axis labels read (or
     +90 and +40 dB typed when Windows has no text reader), Auto trace three times. (tracer window, the sample's
     truth, the three Auto trace messages)."""
     from ui import ocr

@@ -870,7 +870,7 @@ class _Steps(QFrame):
 
 # ---------------------------------------------------------------- the tour
 class Tour(QWidget):
-    def __init__(self, host, steps, on_end=None, start=0, had_focus=None):
+    def __init__(self, host, steps, on_end=None, had_focus=None):
         """had_focus: the control with the focus before the Guide (the focus goes back to it at the end, end_focus);
         None: the window's control with the focus now."""
         win = host.window()
@@ -925,7 +925,7 @@ class Tour(QWidget):
         from PySide6.QtWidgets import QApplication
         QApplication.instance().focusChanged.connect(self._keep_focus)
         self.follow_timer.start()
-        self.go_to_step(start)
+        self.go_to_step(0)
 
     def _build_card(self):
         self.bubble = QFrame(self)

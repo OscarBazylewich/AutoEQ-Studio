@@ -208,7 +208,7 @@ def test_a_form_made_in_two_halves(qapp, check):
         qt.close(halves)
 
 
-def _fold_form(sections, shown=None):
+def _fold_form(sections):
     """A form (as Settings') in a closed fold, in a window of its own (a dialog: never a stray)."""
     from PySide6.QtWidgets import QDialog, QVBoxLayout
     dlg = QDialog()

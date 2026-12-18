@@ -555,7 +555,7 @@ class CompareWindow(QDialog):
         """btn off while its job runs. With the focus, it gives the focus to Close first (in sight, under the list): Qt
         gave it to the next control in the window's order, the next measurement's Use, and the list scrolled to it (79
         to 136 px). Returns what turns btn on again, with the focus back when it had it (a refusal)."""
-        had = self.footer.close_btn is not None and self.focusWidget() is btn
+        had = self.focusWidget() is btn
         if had:
             self.footer.close_btn.setFocus(Qt.OtherFocusReason)
         btn.setEnabled(False)

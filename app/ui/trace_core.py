@@ -10,7 +10,8 @@ a picture of a frequency-response graph becomes a curve file.
 3. The trace is resampled at so many points per octave and saved (a graph drawn relative to a target gets it added
    back).
 Automatic settings fit the colour tolerance, points per octave and the range to save to the picture; a value you
-change is yours until handed back. It always works carefully (accuracy_settings()).
+change is yours until handed back. It always works carefully: labels read at 4× size with a second try, the trace
+between pixels, a trace that stops early tried again as dashed and then with more colour tolerance.
 The workflow follows UsyTrace (usyless.uk/trace); the code is AutoEQ Local's own.
 
 Everything is in picture pixels: x a column, y a row. A trace is a float per column (NaN: none there).
@@ -18,7 +19,6 @@ Everything is in picture pixels: x a column, y a row. A trace is a float per col
 import math
 import unicodedata
 import re
-import time
 
 import numpy as np
 
@@ -43,7 +43,7 @@ NAMES = {"tol": "Color tolerance", "ppo": "Points per octave", "fmin": "Save fro
 # Copied from the other tracer: what describes the picture and what was read from it.
 TAKE_COPIED = ("px", "W", "H", "h_lines", "v_lines", "grid_x", "box", "label_words", "src_name", "curves", "cur", "cal",
                "bg", "dbg", "axis_note", "detect_note",
-               "ta.jpeg", "ta.noise", "ta.px_oct", "ta.notes", "ta.auto", "ta.dashed_found", "ta.last_ocr", "ta.last_trace",
+               "ta.jpeg", "ta.noise", "ta.px_oct", "ta.notes", "ta.auto", "ta.dashed_found",
                "v.name", "v.f1", "v.f2", "v.d1", "v.d2", "v.every")
 # Kept: the user's selections that are not for one picture (with the automatic settings on, fit_settings() then sets
 # tol, ppo, fmin and fmax, and "dashed" is set as load() sets it).
@@ -316,7 +316,7 @@ class Tracer:
     def __init__(self):
         # ("auto": the value that the automatic settings give each setting, also one that is yours now)
         self.ta = {"enabled": True, "manual": set(), "notes": {}, "auto": {}, "noise": 0.0, "jpeg": False,
-                   "px_oct": 0.0, "last_ocr": None, "last_trace": None, "dashed_found": False}
+                   "px_oct": 0.0, "dashed_found": False}
         self.v = {"d1": "", "d2": "", "f1": "", "f2": "", "tol": 64, "ppo": 48, "fmin": 20, "fmax": 20000,
                   "dashed": False, "snap": True, "every": True, "name": ""}
         self.typed = {"d": False, "f": False}  # values typed by hand aren't overwritten by the label reader
@@ -665,15 +665,6 @@ class Tracer:
         w = k.sum()
         return float((yy * k).sum() / w) if w else (r[0] + r[1]) / 2
 
-    def accuracy_settings(self):
-        """How carefully it works: labels read at 4× size with a second try, the trace between pixels, a trace that
-        stops early tried again as dashed and then with more colour tolerance; up to 48 points per octave (the app's
-        own curves are on squiglink's 1/48-octave grid: more would add nothing once loaded). A speed-accuracy
-        slider chose once; tested on the sample graph clean and degraded (benchmarks: trace_test.py) every
-        way took under about a second, the middle and this the same but for one picture, and the quick end missed
-        dashed targets: the slider went (the user's ask)."""
-        return {"retries": 2}
-
     def follow(self, x0, y0, c, dashed=None, tol=None, tint=0):
         """The curve of colour c through (x0, y0), followed both ways: {column: y}.
         tint: for a grey curve in a picture with no coloured curve, its pixels may be tinted this much more than
@@ -776,7 +767,6 @@ class Tracer:
                 if dx * dx + dy * dy < sd:
                     sd, sx, sy = dx * dx + dy * dy, xx, yy
         x, y = sx, sy
-        t0 = time.perf_counter()
         y0 = min(max(y, box["y0"]), box["y1"])
         got = self.follow(x, y0, c)
         span = lambda g: (max(g) - min(g)) if g else 0
@@ -784,10 +774,13 @@ class Tracer:
         retried = ""
         ta = self.ta
         if ta["enabled"] and got and span(got) < full:
-            n, dashed_now, tries = self.accuracy_settings()["retries"], self.v["dashed"], []
-            if n >= 1 and not dashed_now and not self.is_your_value("dashed"):
+            # (a trace that stops early: tried again as dashed, then with more colour tolerance. A speed-accuracy
+            # slider chose once; tested on the sample graph clean and degraded (benchmarks: trace_test.py) every way
+            # took under about a second and the quick end missed dashed targets: the slider went, the user's ask)
+            dashed_now, tries = self.v["dashed"], []
+            if not dashed_now and not self.is_your_value("dashed"):
                 tries.append({"dashed": True, "why": "dashed"})
-            if n >= 2 and not self.is_your_value("tol"):
+            if not self.is_your_value("tol"):
                 tries.append({"dashed": dashed_now or not self.is_your_value("dashed"),
                               "tol": min(128, _js_round(self.v["tol"] * 1.4 / 5) * 5), "why": "tol"})
             for o in tries:
@@ -804,7 +797,6 @@ class Tracer:
                                               "more than expected")
                     if span(got) >= full:
                         break
-        ta["last_trace"] = time.perf_counter() - t0
         if not got or len(got) < 3:
             return ("Couldn't follow the curve from there. Try clicking another spot on it, or increase Color "
                     "tolerance.")
@@ -1029,10 +1021,9 @@ class Tracer:
         return run if len(run) >= 2 else None
 
     def read_labels(self, ocr_words):
-        """The axis labels read (blocking: run it off the window's thread). Returns {token, hz, db, seconds, scale};
+        """The axis labels read (blocking: run it off the window's thread). Returns {token, hz, db};
         apply it with use_labels() on the window's thread."""
         token, box, W, H = self.label_token, self.box, self.W, self.H
-        t0 = time.perf_counter()
         pad = _js_round(min(W, H) * 0.03)
 
         def read(scale):
@@ -1059,7 +1050,7 @@ class Tracer:
                 hz = db = None
             else:
                 raise
-        return {"token": token, "hz": hz, "db": db, "seconds": time.perf_counter() - t0, "scale": 4}
+        return {"token": token, "hz": hz, "db": db}
 
     def use_labels(self, res, before):
         """What was read, into the lines and values (unless typed or dragged meanwhile). Returns the axis note, or
@@ -1067,7 +1058,6 @@ class Tracer:
         if res["token"] != self.label_token:
             return None
         hz, db = res["hz"], res["db"]
-        self.ta["last_ocr"] = {"seconds": res["seconds"], "scale": res["scale"]}
         self.label_words = [p["w"] for p in (db or []) + (hz or [])]
         parts = []
         if db and not self.typed["d"] and not self.moved["d"]:

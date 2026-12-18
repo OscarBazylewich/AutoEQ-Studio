@@ -252,7 +252,7 @@ def test_placeholder_while_nothing_is_chosen(check):
     out = subproc.run_python(PLACEHOLDER, session.SESSION.app)
     d = out.data or {}
 
-    def ok(m, dark):
+    def ok(m):
         ink, muted = m["tokens"]
         for kind in ("short", "long"):
             k = m[kind]
@@ -270,7 +270,7 @@ def test_placeholder_while_nothing_is_chosen(check):
           "shows the placeholder in gray (the text boxes' placeholder colour), keeps nothing chosen when sorted, "
           "opens its list with no row marked as chosen, "
           "shows a chosen row in the text's colour, and shows the placeholder again with nothing chosen; light and "
-          "dark", set(d) == {"dark", "light"} and all(ok(d[m], m == "dark") for m in d), d or out.stderr[-300:])
+          "dark", set(d) == {"dark", "light"} and all(ok(d[m]) for m in d), d or out.stderr[-300:])
 
 
 def test_choice_whole_at_the_drop_downs_own_size(check):

@@ -619,8 +619,8 @@ class Form(QWidget):
         return path in self.fields and (show is None or bool(show()))
 
     def refresh(self, tags=None, why=None):
-        """Show the settings' values; hide what doesn't apply; the automatic settings' tags ({path: state}) and how each default value was set
-        (why: {path: words})."""
+        """Show the settings' values; hide what doesn't apply; the automatic settings' tags ({path: state}) and how
+        each default value was set (why: {path: words})."""
         for path, f in self.fields.items():
             f.show_value(self.get(path))
             f.set_tag((tags or {}).get(path), (why or {}).get(path, ""))
@@ -638,7 +638,7 @@ class Fold(QFrame):
     with sub=True a row in a card (its title 14 px bold, a title in a card: Settings in EQ method)."""
     toggled = Signal(bool)
 
-    def __init__(self, title, open_=False, sub=False):
+    def __init__(self, title, sub=False):
         super().__init__()
         if not sub:
             theme.mark(self, card=True)
@@ -659,8 +659,8 @@ class Fold(QFrame):
         self.body_lay = QVBoxLayout(self.body)
         self.body_lay.setContentsMargins(0, 4, 0, 8)
         lay.addWidget(self.body)
-        self.btn.setChecked(open_)
-        self._set_open(open_)
+        self.btn.setChecked(False)
+        self._set_open(False)
 
     def _set_open(self, on):
         self.btn.setArrowType(Qt.DownArrow if on else Qt.RightArrow)

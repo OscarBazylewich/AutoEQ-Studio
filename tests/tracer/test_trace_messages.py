@@ -65,7 +65,7 @@ def test_label_read_after_the_automatic_note(check):
     # (1 Axes' note of the automatic read, "Axes: … dB", has no end period: a label read that finds no labels adds
     # its sentence after a period, not run together)
     t = _tracer()
-    note = t.use_labels({"token": t.label_token, "hz": None, "db": None, "seconds": 0.1, "scale": 1},
+    note = t.use_labels({"token": t.label_token, "hz": None, "db": None},
                         "Axes: 20 Hz to 20 kHz, 40 to 90 dB")
     check("tracer: a label read with no labels after the automatic read's note joins the two with a period",
           note == "Axes: 20 Hz to 20 kHz, 40 to 90 dB. Couldn't read axis labels. Enter the red and blue line values "

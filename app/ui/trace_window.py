@@ -1944,7 +1944,7 @@ class TraceWindow(QWidget):
         self._reading_graph(False)
         t.unload()  # (also the typed values and moved lines: trace_core)
         t.v.update(d1="", d2="", f1="", f2="", name="")
-        t.ta.update(notes={}, auto={}, dashed_found=False, last_ocr=None, last_trace=None)
+        t.ta.update(notes={}, auto={}, dashed_found=False)
         if t.ta["enabled"] and not t.is_your_value("dashed"):
             t.v["dashed"] = False
         self.reading = False

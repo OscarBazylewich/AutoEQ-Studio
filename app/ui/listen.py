@@ -145,7 +145,7 @@ class Listen(QGroupBox):
         self.engine = None
         self.playing, self.blind_order, self.revealed = False, None, False
         self.blind_picks, self.blind_rounds = {}, 0  # (a blind test: how often each version was the pick)
-        self.file_data, self.file_name = None, ""
+        self.file_data = None
         self.pins, self.pins_for = [], None  # this IEM's EQs to compare, and which IEM they're for
         self._rows_of = None  # the list that the rows of the EQs to compare show (render_pins)
         st = page.sw.s.get("listen") or {}
@@ -711,7 +711,7 @@ class Listen(QGroupBox):
                 if play_after:
                     self.stop()
                 return
-            self.file_data, self.file_name = data, name
+            self.file_data = data
             self.file_lab.setText(f"{name} ({round(len(data) / sr)} s, loops)")
             self.src.setCurrentIndex(self.src.findData("file"))
             self.source_changed()

@@ -1457,7 +1457,7 @@ def test_take_of_a_result_with_no_picture(qapp, check):
 # what take() copies from the result (a list of its own, not trace_core's tuples: a value in the wrong group fails)
 COPIED = ["px", "W", "H", "h_lines", "v_lines", "grid_x", "box", "label_words", "src_name", "curves", "cur", "cal",
           "bg", "dbg", "axis_note", "detect_note", "ta.jpeg", "ta.noise", "ta.px_oct", "ta.notes", "ta.dashed_found",
-          "ta.last_ocr", "ta.last_trace", "v.name", "v.f1", "v.f2", "v.d1", "v.d2", "v.every"]
+          "v.name", "v.f1", "v.f2", "v.d1", "v.d2", "v.every"]
 
 
 @pytest.mark.parametrize("auto", [True, False])

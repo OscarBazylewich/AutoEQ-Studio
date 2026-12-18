@@ -2608,7 +2608,7 @@ def test_find_in_its_modal_loop(eq_screen, monkeypatch, check):
 def test_same_row_after_an_entry_with_an_other_row_before(eq_screen, flow, monkeypatch, check):
     """A picture of the user with an other row of "The graph shows", then a picture from a website: the entry sets
     row 0. The user selects row 0 again: no change of the user (the value before is row 0, not the row of the picture
-    before). (The only test with a different row before an entry, which holds comp_value after the
+    before). (The only test with a different row before an entry, which holds that other row after the
     entry's row 0. The other row is "A measurement as the difference from a target" with
     its target in "Target of the graph", and the value before is shows_value.)"""
     page = flow["page"]
