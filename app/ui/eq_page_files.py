@@ -242,7 +242,7 @@ class EqFiles:
             return
         QApplication.alert(tw)
         app = getattr(self.window(), "app", None)
-        if app is not None and hasattr(app, "tray_message"):
+        if app is not None:
             from ui.picture_wait import short_words  # (a name of 600 words: NAME_MAX characters, then "…")
             app.tray_message("Graph screenshot captured", f"“{short_words(entry['name'])}” is ready in the tracer")
 
