@@ -13,6 +13,7 @@ Commands (from this folder; Rust from https://rustup.rs):
 
     cargo test                                  every test, about 3 seconds once built
     cargo run --release --example speed         times the curves library on the sample files
+    cargo run --release --example whole_run     one whole run of the fixtures' jobs (rust\tools\time_whole_run.py: the app's time)
 
 After a change to how the Python app reads curves, record the fixtures again (from the project folder):
 
