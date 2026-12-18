@@ -512,7 +512,7 @@ class EqCards:
         v.addWidget(self.progress_text)
         self.show_settings()
         self.fill_manual_sources()
-        self.set_way((self.sw.s.get("make_way") if self.sw is not None else None) or "auto", remember=False)
+        self.set_way(self.sw.s.get("make_way") or "auto", remember=False)
         self._line_up_ways()
         return box
 

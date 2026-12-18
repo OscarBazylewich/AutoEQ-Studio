@@ -206,11 +206,11 @@ class EqLive:
     """The page's part for its floating graph (a plain class: EqPage joins it with its other parts)."""
 
     def live_graph_on(self):
-        return self.sw is None or self.sw.s.get("live_graph", True) is not False
+        return self.sw.s.get("live_graph", True) is not False
 
     def set_live_graph_on(self, on):
         """The tick box (or the card's ✕): the floating graph on or off, kept for the next start."""
-        if self.sw is not None and self.sw.s.get("live_graph", True) != bool(on):
+        if self.sw.s.get("live_graph", True) != bool(on):
             self.sw.set("live_graph", bool(on), tell=False)
         if self.live_check.isChecked() != bool(on):
             self.live_check.blockSignals(True)
@@ -230,19 +230,18 @@ class EqLive:
 
     def live_graph_place(self):
         """The place and size that you gave it, [x, y, width, height] in the page's view, or None: the app's."""
-        p = self.sw.s.get("live_graph_place") if self.sw is not None else None
+        p = self.sw.s.get("live_graph_place")
         ok = isinstance(p, (list, tuple)) and len(p) == 4 and all(isinstance(v, (int, float)) for v in p)
         return [int(v) for v in p] if ok else None
 
     def live_graph_placed(self, rect):
         """You moved it or gave it a size: kept, and used from now on."""
-        if self.sw is not None:
-            self.sw.set("live_graph_place", [rect.x(), rect.y(), rect.width(), rect.height()], tell=False)
+        self.sw.set("live_graph_place", [rect.x(), rect.y(), rect.width(), rect.height()], tell=False)
         self.place_live_graph()
 
     def live_graph_reset(self):
         """A double-click on its head: the app's place and size again."""
-        if self.sw is not None and self.sw.s.get("live_graph_place") is not None:
+        if self.sw.s.get("live_graph_place") is not None:
             self.sw.set("live_graph_place", None, tell=False)
         self.place_live_graph()
 

@@ -548,7 +548,7 @@ class EqResult:
             self.fill_manual_sources()  # (the profiles as they are now)
         else:
             self.show_hand_rows()
-        if remember and self.sw is not None and self.sw.s.get("make_way") != way:
+        if remember and self.sw.s.get("make_way") != way:
             self.sw.set("make_way", way, tell=False)
 
     def fill_manual_sources(self):
@@ -561,7 +561,7 @@ class EqResult:
             c.clear()
             for key, words, _note in HAND_SOURCES:
                 c.addItem(words, key)
-            profiles = list(self.sw.profiles().items()) if self.sw else []
+            profiles = list(self.sw.profiles().items())
             for pid, p in profiles:
                 used = self.sw.used_by(pid)
                 c.addItem(f"Profile: {p['name']}" + (f"  ·  {', '.join(used)}" if used else ""), f"profile:{pid}")
