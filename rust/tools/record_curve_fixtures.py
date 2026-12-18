@@ -344,6 +344,9 @@ def record(top, times):
         "smoothing 4": ({"smooth_level": 4}, {}), "smoothing 5": ({"smooth_level": 5}, {}),
         "scale 0.05": ({"scale_smoothing": 0.05}, {}), "scale 1": ({"scale_smoothing": 1.0}, {}),
         "level at 500 Hz": ({"normalization": "Hz"}, {}), "level at 2 kHz": ({"normalization": "Hz", "norm_hz": 2000}, {}),
+        # (the app offers one loudness table and forces it, settings.clamp; under its levelling no table is used)
+        "loudness table ISO 226:2023": ({"phon_table": "ISO 226:2023"}, {}),
+        "loudness table ISO 226:2003": ({"phon_table": "ISO 226:2003"}, {}),
         "level around 1 kHz": ({"norm_hz": 1000}, {}), "level around 125 Hz": ({"norm_hz": 125}, {}),
         "bass +6 at 80 Hz, Q 0.5": ({}, {"bass_gain": 6, "bass_freq": 80, "bass_q": 0.5}),
         "bass -11 Q 0.8": ({}, {"bass_gain": -11, "bass_q": 0.8}),
