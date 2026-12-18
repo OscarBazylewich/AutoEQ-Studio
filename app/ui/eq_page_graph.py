@@ -403,15 +403,14 @@ class EqGraph:
             if len(vals) == len(f):
                 curve(PREVIEW + name, f"{name} (preview)", sub(vals),
                       pg.mkPen(t[("c3", "c5", "c4", "c2")[i % 4]], width=1.6, style=Qt.DotLine))
-        if hasattr(self, "listen"):
-            from eq import engines
-            from ui.listen import COLOURS
-            for i, pin in enumerate(self.listen.pins):
-                if pin.get("shown", True):
-                    pg_ = engines.eq_gain(f, [x for x in pin["filters"] if x.get("enabled", True) is not False],
-                                          self.S["site"]["sample_rate"])
-                    curve(PIN + pin["name"], pin["name"], sub(meas + pg_),
-                          pg.mkPen(t[COLOURS[pin.get("color", i) % len(COLOURS)]], width=1.6, style=Qt.DashLine))
+        from eq import engines
+        from ui.listen import COLOURS
+        for i, pin in enumerate(self.listen.pins):
+            if pin.get("shown", True):
+                pg_ = engines.eq_gain(f, [x for x in pin["filters"] if x.get("enabled", True) is not False],
+                                      self.S["site"]["sample_rate"])
+                curve(PIN + pin["name"], pin["name"], sub(meas + pg_),
+                      pg.mkPen(t[COLOURS[pin.get("color", i) % len(COLOURS)]], width=1.6, style=Qt.DashLine))
         self.marker = pg.InfiniteLine(angle=90, movable=False, pen=pg.mkPen(t["c4"], width=1.5))
         self.marker.hide()
         self.plot.addItem(self.marker)
@@ -503,7 +502,7 @@ class EqGraph:
         m = getattr(self, "marker", None)
         if m is None:
             return
-        hz = self.listen.marker_hz() if hasattr(self, "listen") else None
+        hz = self.listen.marker_hz()
         if hz:
             m.setValue(np.log10(hz))
             m.show()

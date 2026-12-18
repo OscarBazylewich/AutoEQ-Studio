@@ -33,7 +33,7 @@ class EqKept:
 
     def kept_changed(self):
         """Values were put aside or came back: shown, saved, and the curves again."""
-        if getattr(self, "_kept_dirty", False):
+        if self._kept_dirty:
             self._kept_dirty = False
             self.changed(curves=True)
 

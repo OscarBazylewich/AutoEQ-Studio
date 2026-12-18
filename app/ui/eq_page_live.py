@@ -212,7 +212,7 @@ class EqLive:
         """The tick box (or the card's ✕): the floating graph on or off, kept for the next start."""
         if self.sw is not None and self.sw.s.get("live_graph", True) != bool(on):
             self.sw.set("live_graph", bool(on), tell=False)
-        if getattr(self, "live_check", None) is not None and self.live_check.isChecked() != bool(on):
+        if self.live_check.isChecked() != bool(on):
             self.live_check.blockSignals(True)
             self.live_check.setChecked(bool(on))
             self.live_check.blockSignals(False)
@@ -284,8 +284,8 @@ class EqLive:
 
     def _adjust_rect(self, vp):
         """Adjust…'s window while it is open: its place in the page's view (it floats over the page), else None."""
-        st = getattr(self, "settings", None)
-        if st is None or not st.adjust_open():
+        st = self.settings
+        if not st.adjust_open():
             return None
         g = st.adjust_window.frameGeometry()
         return QRect(vp.mapFromGlobal(g.topLeft()), g.size())
@@ -375,7 +375,7 @@ class EqLive:
         s = getattr(self, "_live_series", None)
         if lg is None or not s or not lg.isVisible():
             return
-        yr = self.plot.getViewBox().viewRange()[1] if hasattr(self, "plot") else None
+        yr = self.plot.getViewBox().viewRange()[1]
         st = self.stats() if self.current()[1] else None
         numbers = (f"Error {st['rms']:.2f} dB  ·  Pre-amp {self.preamp_text(st['preamp_raw'])} dB"
                    if st and st["rms"] is not None else "")

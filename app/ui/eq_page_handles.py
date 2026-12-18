@@ -158,8 +158,7 @@ class EqHandles:
         self.editor.show_values()
         if run.get("mode") == "manual":
             r["filters"], r["n_filters"] = [dict(x) for x in self.EDIT], st["n"]
-        if hasattr(self, "listen"):
-            self.listen.update_sound()
+        self.listen.update_sound()
         self.sync_applied()
 
     def handle_let_go(self):
@@ -197,7 +196,7 @@ class EqHandles:
         f = self.EDIT[i]
         q = self._limited("q", f["q"] * 1.1 ** (delta / 120))
         f["q"] = round(q, 3) if q < 1 else round(q, 2)
-        if i < len(getattr(self, "_handles", [])):
+        if i < len(self._handles):
             self._handles[i].setToolTip(self.handle_tip(i))
         self.follow()
         if not hasattr(self, "_settle_timer"):

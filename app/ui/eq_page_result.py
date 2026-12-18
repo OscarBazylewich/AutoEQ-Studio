@@ -419,8 +419,7 @@ class EqResult:
         self.pick_lab.setVisible(bool(note))
         self.show_numbers(st)
         self.revert_btn.setEnabled(ed)  # (always there, off until an edit: nothing moves when you edit, UI-RULES 25)
-        if hasattr(self, "listen"):
-            self.listen.refresh()
+        self.listen.refresh()
         if not self.name_edit.text().strip() or self.name_edit.property("auto") is not False:
             self.name_edit.setText(self.auto_name())
             self.name_edit.setCursorPosition(0)  # (the name's start in sight: a long one showed only its end)
@@ -442,7 +441,7 @@ class EqResult:
     def features_changed(self):
         """Settings › Features changed: the parts of the page that are not one control follow (a tab in use that is
         now hidden gives way to the other; the handles are drawn again or go)."""
-        if not getattr(self, "ready", False):
+        if not self.ready:
             return
         if self.way == "hand" and not features.shown("manual"):
             self.set_way("auto", remember=False)
