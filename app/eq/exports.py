@@ -91,7 +91,7 @@ def clean_preamp(preamp):
     return p
 
 
-def preamp_value(cfg, preamp):
+def preamp_value(preamp):
     """The pre-amp to write: the EQ's own (minus its highest boost), rounded down to 0.1 dB so it never
     under-attenuates (export.preamp_rounding "safe" and export.extra_headroom 0 are fixed: settings.FIXED)."""
     return math.floor(preamp * 10 + 1e-9) / 10
@@ -465,7 +465,7 @@ def write(cfg, filters, preamp_raw, base_name, formats=None, out_dir=OUTPUT_DIR,
     os.makedirs(out_dir, exist_ok=True)
     formats = _formats(cfg, formats)
     written = {}
-    preamp = preamp_value(cfg, preamp_raw)
+    preamp = preamp_value(preamp_raw)
     safe = file_base(base_name)
     names = file_names(cfg, base_name, formats)
 

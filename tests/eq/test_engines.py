@@ -273,7 +273,7 @@ def test_points_and_graphic_eq_one_v8_per_thread(sample_curves, eq_cfg, monkeypa
 
 
 # ---------------------------------------------------------------- Best fit: the scored range's top
-def test_falloff_at_20k_followed(sample_curves, eq_cfg, check):
+def test_falloff_at_20k_followed(sample_curves, check):
     # scored to 20 kHz, a measurement falling off at the top: the grid's point past 20 kHz (no data) isn't guarded, so
     # the EQ isn't pulled back to 0 dB there (a filter was spent cutting at 20 kHz: 0.35 dB left, now 0.05); a pool
     curves = sample_curves[0]

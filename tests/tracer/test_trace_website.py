@@ -1520,7 +1520,7 @@ def _stand_in_words(seen, k, copies, w, h):
     return words
 
 
-def test_read_strip(monkeypatch, check):
+def test_read_strip(check):
     """read_strip with a stand-in ocr_words: the part enlarged k times with 24 px of edge, the words back at their
     place in the picture."""
     paper, ink = (250, 228, 190), (40, 70, 170)  # (a blue mark on a cream background: a color in each)

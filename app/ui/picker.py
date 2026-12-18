@@ -688,7 +688,7 @@ class Picker(QDialog):
                 later.append(lambda r=r: self._add_row(r))
                 if r.get("device") and r["device"]["name"] in self.expanded:
                     for fl in r["device"]["files"]:
-                        later.append(lambda r=r, fl=fl: self._add_file_row(r, fl))
+                        later.append(lambda fl=fl: self._add_file_row(fl))
             shown += min(len(rows), lim)
             if len(rows) > lim:
                 more = f"{len(rows) - lim:,} more: refine your search" +\
@@ -912,7 +912,7 @@ class Picker(QDialog):
         w.ensurePolished()
         it.setSizeHint(w.sizeHint())
 
-    def _add_file_row(self, r, fl):
+    def _add_file_row(self, fl):
         it = QListWidgetItem()
         it.setFlags(Qt.NoItemFlags)
         w = QWidget()

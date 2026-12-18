@@ -36,13 +36,12 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QFrame, QGridLayout, QHBoxLay
 
 import net
 from ui import help_window, icons, placed, tasks, theme
-from ui.eq_page_parts import CurveNames
+from ui.eq_page_parts import TICKS, CurveNames
 from ui.forms import Fold
 from ui.search_combo import SearchCombo
 from ui.theme_sheet import CARD
 from ui.window_parts import Footer, esc, fit_to_screen, warning_card
 
-TICKS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]
 # (a measurement's or an average's box is a card frame, whose padding leaves 4 px for its layout's own margin: with Qt's
 # 9 its words started 5 px further in than a card's, 16 px inside its border as Make an EQ's cards)
 CARD_MARGINS = (4, 4, 4, 4)

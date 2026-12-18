@@ -98,7 +98,7 @@ def test_no_name_begins_a_line_of_apo(tmp_path, check):
                                              for l in written.splitlines()), written)
 
 
-def test_extreme_numbers_in_a_profile(tmp_path, check):
+def test_extreme_numbers_in_a_profile(check):
     # (Preamp: -5000 dB or 4000 dB, GraphicEQ of -5000: 10 ** (g / 10) overflowed or log10(0) failed, and the
     # Devices screen and APO's file failed for that device)
     from switcher import level

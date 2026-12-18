@@ -80,7 +80,7 @@ def test_targets_of_a_marked_database_with_links(lists, check):
           st[URL]["list_only"] is True and st[URL]["count"] == 4, st[URL])
 
 
-def test_modern_graph_tool_link_is_the_page(lists, eq_cfg, check):
+def test_modern_graph_tool_link_is_the_page(lists, check):
     got = lists([dict(SITE, browse=True)], conf=dict(CONF, targets_base=URL + "data/target/"))
     check("list only: for modernGraphTool (no known share link) the link of each entry is the page of the database",
           got and all(it.get("link") == URL for it in got), [it.get("link") for it in got])
@@ -114,7 +114,7 @@ def test_saved_lists_keep_the_links_for_version_1_6_1(db_guard, monkeypatch, tmp
     check("list only: this version gives the same links to the entries of the lists", now == links, now)
 
 
-def test_link_of_an_address_with_a_query_and_of_a_name_with_a_comma(lists, eq_cfg, check):
+def test_link_of_an_address_with_a_query_and_of_a_name_with_a_comma(lists, check):
     # (an added address with a query got a second "?"; the graph tool divides the
     # names of its share link at each comma (from memory, not verified): such an entry gets the page of the database)
     query = "https://graphs.example.org/iems/?lang=en"
@@ -454,7 +454,7 @@ def test_which_measurement_lists_refused_entries_with_links(lists, monkeypatch, 
           [lnk["link"] for lnk in r2["links"]] == [URL + "?share=Gate"] and not r2.get("errors"), r2)
 
 
-def test_state_marks_a_learned_database(lists, monkeypatch, eq_cfg, check):
+def test_state_marks_a_learned_database(lists, monkeypatch, check):
     monkeypatch.setattr(databases, "SITES", databases.SITES + [SITE])
     _refused(lists, monkeypatch, 403)
     st = service.state({})

@@ -32,9 +32,8 @@ def test_uapp_refuses_shelves(check):
     check("formats: USB Audio Player PRO refuses shelves (and says why)", exports.uapp_xml(F, 0, "x", notes) is None and notes)
 
 
-def test_preamp_rounded_down(eq_cfg, check):
-    cfg = eq_cfg
-    check("formats: pre-amp rounded down", exports.preamp_value(cfg, -3.55) == -3.6)
+def test_preamp_rounded_down(check):
+    check("formats: pre-amp rounded down", exports.preamp_value(-3.55) == -3.6)
 
 
 def test_soundsource_text(eq_cfg, check):

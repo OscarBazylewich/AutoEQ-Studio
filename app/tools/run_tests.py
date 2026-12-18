@@ -88,19 +88,16 @@ _EXTENDED_LIMITS = 9                 # JobObjectExtendedLimitInformation
 _ACCOUNTING = 1                      # JobObjectBasicAccountingInformation
 _SET_QUOTA_AND_TERMINATE = 0x0100 | 0x0001
 
-if sys.platform == "win32":
-    _k32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    _k32.CreateJobObjectW.restype = wintypes.HANDLE
-    _k32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
-    _k32.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
-    _k32.QueryInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
-                                               ctypes.c_void_p]
-    _k32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
-    _k32.OpenProcess.restype = wintypes.HANDLE
-    _k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
-    _k32.CloseHandle.argtypes = [wintypes.HANDLE]
-else:  # (the app is Windows only: no job objects elsewhere)
-    _k32 = None
+_k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+_k32.CreateJobObjectW.restype = wintypes.HANDLE
+_k32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
+_k32.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+_k32.QueryInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
+                                           ctypes.c_void_p]
+_k32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+_k32.OpenProcess.restype = wintypes.HANDLE
+_k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+_k32.CloseHandle.argtypes = [wintypes.HANDLE]
 
 
 class Job:
@@ -110,9 +107,6 @@ class Job:
     def __init__(self):
         self.handle = None
         self.error = None
-        if _k32 is None:
-            self.error = "no job objects here (not Windows)"
-            return
         handle = _k32.CreateJobObjectW(None, None)
         if not handle:
             self.error = f"Windows error {ctypes.get_last_error()} making a job object"

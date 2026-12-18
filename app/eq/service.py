@@ -566,7 +566,7 @@ def text(body):
     """The filters as text, for the clipboard."""
     cfg = cfg_from(body)
     filters = exports.clean_filters(body.get("filters"))
-    pre = exports.preamp_value(cfg, exports.clean_preamp(body.get("preamp")))
+    pre = exports.preamp_value(exports.clean_preamp(body.get("preamp")))
     return {"apo": exports.apo_text(cfg, filters, pre), "graphic": engines.graphic_eq_text(cfg, filters), "preamp": pre}
 
 

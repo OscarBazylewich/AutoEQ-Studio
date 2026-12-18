@@ -25,11 +25,8 @@ from helpers import eqpage, qt
 
 
 def _frame_module():
-    """ui.focus_frame, or None on the code before the focus frame (each check then fails with what was seen)."""
-    try:
-        from ui import focus_frame
-    except ImportError:
-        return None
+    """ui.focus_frame (loaded with the page's modules)."""
+    from ui import focus_frame
     return focus_frame
 
 
@@ -298,8 +295,7 @@ def test_sliders_keep_their_own_ring_and_the_floating_graph_is_above(eq_screen, 
         ring = _rings(page)
         kids = area.viewport().findChildren(QWidget, options=Qt.FindDirectChildrenOnly)
         above = {"the graph floats": floats and lg.isVisible(),
-                 "a frame on a control of the page": bool(ring) and (_frame_module() is not None
-                                                                     and _frame_module().framed() is add_btn),
+                 "a frame on a control of the page": bool(ring) and _frame_module().framed() is add_btn,
                  "both in the page's view": bool(ring) and ring[0].parentWidget() is area.viewport()
                  and lg is not None and lg.parentWidget() is area.viewport(),
                  "the graph is above the frame": bool(ring) and lg in kids and kids.index(lg) > kids.index(ring[0])}

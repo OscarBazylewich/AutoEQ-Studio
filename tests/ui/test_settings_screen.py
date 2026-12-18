@@ -177,7 +177,7 @@ def test_a_restore_names_equalizer_apo_only_for_its_own_files(devices_window, ch
           "out, not for another file left out", got == [False, True, False], (got, said))
 
 
-def test_a_hotkey_box_keeps_the_key_while_you_type(devices_window, monkeypatch, check):
+def test_a_hotkey_box_keeps_the_key_while_you_type(devices_window, check):
     # (Qt empties the box at the first key press of a new hotkey, and that empty value was
     # said as "no hotkey": the app saved it and took the hotkey off, so a key that Windows then refused could not put
     # the old key back)

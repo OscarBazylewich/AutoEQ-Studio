@@ -32,10 +32,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QGroupBox, QHBo
 qapp = QApplication([])
 from ui import theme, theme_tokens
 from ui.search_combo import SearchCombo
-try:
-    from ui import focus_frame
-except ImportError:  # (the code before the focus frame: every check of it then fails, with what was seen)
-    focus_frame = None
+from ui import focus_frame
 theme.accent_palette = lambda: theme_tokens.DEFAULT_ACCENT
 
 
@@ -165,7 +162,7 @@ def run(look):
         return not any(s == [outer_c, outer_c, inner_c] for s in sides(c, img)) and not rings()
 
     def on():
-        f = focus_frame.framed() if focus_frame is not None else None
+        f = focus_frame.framed()
         return next((k for k, v in w.items() if v is f), None if f is None else "?")
 
     def differ(a, b, rect=None, corners=0):
@@ -432,7 +429,7 @@ def run(look):
             qapp.processEvents()
 
     def no_keyboard():
-        return focus_frame is not None and not focus_frame.keyboard_in_use()
+        return not focus_frame.keyboard_in_use()
     nothing_there = QPoint(view.width() - 30, 40)  # (in the card, right of its buttons: only the page takes the wheel)
     bar.setValue(0)
     click(w["label"])
@@ -470,59 +467,58 @@ def run(look):
     qapp.processEvents()
     d["wheel"] = whl
     # ---- the time of one move of the focus, and what the frame's code runs on
-    if focus_frame is not None:
-        a, b2, far = w["accent"], w["more"], w["top"]
-        key(Qt.Key_Tab)
-        times = {}
-        for name, pair in (("in one parent", (a, b2)), ("to another parent", (far, b2))):
-            took = []
-            for i in range(200):
-                t0 = time.perf_counter()
-                pair[i % 2].setFocus(Qt.OtherFocusReason)
-                took.append(time.perf_counter() - t0)
-            times[name] = round(sorted(took)[len(took) // 2] * 1e6, 1)
-        click(w["label"])
+    a, b2, far = w["accent"], w["more"], w["top"]
+    key(Qt.Key_Tab)
+    times = {}
+    for name, pair in (("in one parent", (a, b2)), ("to another parent", (far, b2))):
         took = []
         for i in range(200):
             t0 = time.perf_counter()
-            (a, b2)[i % 2].setFocus(Qt.OtherFocusReason)
+            pair[i % 2].setFocus(Qt.OtherFocusReason)
             took.append(time.perf_counter() - t0)
-        times["mouse in use"] = round(sorted(took)[len(took) // 2] * 1e6, 1)
-        d["microseconds for one move of the focus"] = times
-        calls = []
+        times[name] = round(sorted(took)[len(took) // 2] * 1e6, 1)
+    click(w["label"])
+    took = []
+    for i in range(200):
+        t0 = time.perf_counter()
+        (a, b2)[i % 2].setFocus(Qt.OtherFocusReason)
+        took.append(time.perf_counter() - t0)
+    times["mouse in use"] = round(sorted(took)[len(took) // 2] * 1e6, 1)
+    d["microseconds for one move of the focus"] = times
+    calls = []
 
-        def prof(frame, event, arg):
-            if event == "call" and frame.f_code.co_filename.replace("\\", "/").endswith("ui/focus_frame.py"):
-                calls.append(frame.f_code.co_name)
+    def prof(frame, event, arg):
+        if event == "call" and frame.f_code.co_filename.replace("\\", "/").endswith("ui/focus_frame.py"):
+            calls.append(frame.f_code.co_name)
 
-        def events(n):
-            """n times three events that have nothing to do with the focus, for controls that the frame does not
-            watch: a plain event, a mouse move and a paint."""
-            other = w["low"][5]
-            for i in range(n):
-                QApplication.sendEvent(w["label"], QEvent(QEvent.User))
-                QApplication.sendEvent(other, QMouseEvent(QEvent.MouseMove, QPointF(3 + i % 5, 3),
-                                                          QPointF(other.mapToGlobal(QPoint(3 + i % 5, 3))),
-                                                          Qt.NoButton, Qt.NoButton, Qt.NoModifier))
-                w["label"].repaint()
-            qapp.processEvents()
-        ran = {}
-        by_code(a)  # (the mouse in use: only the control with the focus is watched, for a key)
-        sys.setprofile(prof)
-        events(300)
-        QTest.mouseMove(handle, w["label"].mapTo(win, QPoint(9, 9)))  # (the mouse moves over the window)
-        QTest.mouseMove(handle, w["label"].mapTo(win, QPoint(19, 9)))
+    def events(n):
+        """n times three events that have nothing to do with the focus, for controls that the frame does not
+        watch: a plain event, a mouse move and a paint."""
+        other = w["low"][5]
+        for i in range(n):
+            QApplication.sendEvent(w["label"], QEvent(QEvent.User))
+            QApplication.sendEvent(other, QMouseEvent(QEvent.MouseMove, QPointF(3 + i % 5, 3),
+                                                      QPointF(other.mapToGlobal(QPoint(3 + i % 5, 3))),
+                                                      Qt.NoButton, Qt.NoButton, Qt.NoModifier))
+            w["label"].repaint()
         qapp.processEvents()
-        sys.setprofile(None)
-        ran["mouse in use"] = len(calls)
-        calls.clear()
-        key(Qt.Key_Tab)
-        ran["frame shown meanwhile"] = framed(QApplication.focusWidget())
-        sys.setprofile(prof)
-        events(300)
-        sys.setprofile(None)
-        ran["keyboard in use"] = len(calls)
-        d["calls of the frame's code for 900 events of other controls"] = ran
+    ran = {}
+    by_code(a)  # (the mouse in use: only the control with the focus is watched, for a key)
+    sys.setprofile(prof)
+    events(300)
+    QTest.mouseMove(handle, w["label"].mapTo(win, QPoint(9, 9)))  # (the mouse moves over the window)
+    QTest.mouseMove(handle, w["label"].mapTo(win, QPoint(19, 9)))
+    qapp.processEvents()
+    sys.setprofile(None)
+    ran["mouse in use"] = len(calls)
+    calls.clear()
+    key(Qt.Key_Tab)
+    ran["frame shown meanwhile"] = framed(QApplication.focusWidget())
+    sys.setprofile(prof)
+    events(300)
+    sys.setprofile(None)
+    ran["keyboard in use"] = len(calls)
+    d["calls of the frame's code for 900 events of other controls"] = ran
     win.close()
     win.deleteLater()
     qapp.processEvents()

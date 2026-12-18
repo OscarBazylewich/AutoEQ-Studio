@@ -38,7 +38,7 @@ A demo's actions (each with "say": a few words, shown in the card, which stays s
   is unchanged); keep: it stays until the demo ends, or until api.untype(field) takes it away
 - {"drag": control, "from": (x, y), "to": (x, y), "set": f(p), "undo": g, "label": f(p)}: press and drag, leaving a
   trail; set(p) shows each moment (0-1), undo() puts it back, label(p) the words of that moment (in the card)
-- {"run": f(api)}: a generator: the demo's own moves (api: move, ripple, sleep, tween, note, mock lists, a window
+- {"run": f(api)}: a generator: the demo's own moves (api: move, ripple, tween, note, mock lists, a window
   shown inside the tour, the graph kept in sight, curves on the graph, staging a control; every change undone)
 - {"note": control, "text": "…"}: a message under the control, as the app would show it
 - {"key": "Enter"}: a key shown as a key cap by the pointer
@@ -457,16 +457,13 @@ class _Note(QLabel):
 
 # ---------------------------------------------------------------- what a demo's own moves can use
 class Api:
-    """For a demo's own moves (run, or then(api)): generators to yield from (move, ripple, sleep, tween, note, key)
+    """For a demo's own moves (run, or then(api)): generators to yield from (move, ripple, tween, note, key)
     and helpers; every change made through it is undone when the demo ends."""
 
     def __init__(self, tour):
         self.t = tour
 
-    # timing and the pointer
-    def sleep(self, ms):
-        yield ms
-
+    # the pointer
     def pt(self, w, fx=0.5, fy=0.5):
         return self.t._point(w, fx, fy)
 

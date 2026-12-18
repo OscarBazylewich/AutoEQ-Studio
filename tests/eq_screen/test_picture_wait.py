@@ -1264,7 +1264,7 @@ def test_website_graph_is_not_compensated(eq_screen, flow, monkeypatch, check):
           and "the app added this target" not in first and outs[0]["text"] == plain[0]["text"], (before, now, first))
 
 
-def test_line_end_in_entry_name(eq_screen, flow, monkeypatch, check):
+def test_line_end_in_entry_name(eq_screen, flow, check):
     """An entry's words come from a website's list: a line end in its name must not make data lines in the file."""
     page = flow["page"]
     entry = page.svc.call("/api/db/entry", {"id": flow["row"]["id"]})["entry"]

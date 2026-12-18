@@ -107,7 +107,7 @@ def test_saving_without_db_value(eq_screen, check):
     tw.close()
 
 
-def test_add_as_measurement(eq_screen, fresh_studio, monkeypatch, check):
+def test_add_as_measurement(eq_screen, fresh_studio, check):
     page = eq_screen.page
     # (the two curves the chain's check before this one has: the sample loaded again, its labels' reading waited
     # for, the dB values typed, Auto trace twice: L and R. test_trace_core.py checks

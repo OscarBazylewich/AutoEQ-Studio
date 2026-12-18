@@ -35,26 +35,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import run_tests
 
 
-def _jobs(text):
-    try:
-        value = int(text)
-    except ValueError:
-        value = 0
-    if value < 1:
-        raise argparse.ArgumentTypeError(f"not a number of parts at once (1 or more): {text}")
-    return value
-
-
-def _minutes(text):
-    try:
-        value = float(text)
-    except ValueError:
-        value = 0.0
-    if not value > 0:
-        raise argparse.ArgumentTypeError(f"not a number of minutes above 0 (e.g. 30, or 0.5): {text}")
-    return value
-
-
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     extra = []
@@ -67,8 +47,8 @@ def main(argv=None) -> int:
     parser.add_argument("--quick", action="store_true", help="leave out Make an EQ's screen and long fitting runs")
     parser.add_argument("--all", action="store_true", dest="show_all", help="also every check's own line")
     parser.add_argument("--out", help="keep the logs in this folder")
-    parser.add_argument("--jobs", type=_jobs, help="how many processes run at once")
-    parser.add_argument("--timeout", type=_minutes, default=run_tests.DEFAULT_TIMEOUT,
+    parser.add_argument("--jobs", type=run_tests._positive_int, help="how many processes run at once")
+    parser.add_argument("--timeout", type=run_tests._minutes, default=run_tests.DEFAULT_TIMEOUT,
                         help="minutes a part may run (default 30)")
     parser.add_argument("--timings", action="store_true", help="write the timings file after a full run that passed")
     try:

@@ -402,10 +402,10 @@ def plan(cfg, an, mode=None):
     return {"values": p.values, "notes": [{"path": path, "text": t} for path, t in p.notes]}
 
 
-def describe(cfg, mode=None):
+def describe(cfg):
     """What a run with these settings will try, in words."""
     from . import engines
-    mode = mode or cfg["mode"]
+    mode = cfg["mode"]
     if mode == "best_fit":
         bf = cfg["best_fit"]
         if layouts.is_fixed(bf["layout"]):
@@ -435,11 +435,11 @@ def _many(n, word):
     return f"{n} {word}{'' if n == 1 else 's'}"
 
 
-def describe_short(cfg, mode=None):
+def describe_short(cfg):
     """What a run with these settings will try, in a few words (EQ method's Settings to try: "36 EQs, 1 to 32
     filters"); describe() has the whole text."""
     from . import engines
-    mode = mode or cfg["mode"]
+    mode = cfg["mode"]
     if mode == "best_fit":
         bf = cfg["best_fit"]
         if layouts.is_fixed(bf["layout"]):

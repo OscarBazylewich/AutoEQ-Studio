@@ -135,7 +135,7 @@ def _load(c, cfg):
             "fmax": max(i["fmax"] for i in info)}
 
 
-def compare(cfg, query, target, rig_override=None, progress=None):
+def compare(cfg, query, target, rig_override=None):
     """Every measurement of the model, levelled together and ranked for the target (score()). rig_override: the
     target's rig chosen by the user ("none": ignore the rig)."""
     tgt_rig, how = (rig_override, "selected by you") if rig_override else rigs.target_rig(target or "")
@@ -158,8 +158,6 @@ def compare(cfg, query, target, rig_override=None, progress=None):
                               "rig": RIGS.get(rigs.source_rig(it)[0]), "link": it.get("link")})
             except Exception as e:  # one bad entry shouldn't stop the rest
                 errors.append(f"{cands[i]['name']} ({cands[i]['source']}): {e}")
-            if progress:
-                progress(i + 1, len(futs))
     # the same file in several places (a database copy in the app, on this PC …) counts once
     seen, items = {}, []
     for c in loaded:
