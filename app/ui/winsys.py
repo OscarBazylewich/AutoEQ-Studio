@@ -114,7 +114,6 @@ def make_launcher(folder=None):
     """"AutoEQ Studio.exe" beside the environment's pythonw.exe (folder: where it is, for checks), copied again when
     pythonw.exe changed (setup made the environment again). Its path, or None when it can't be made."""
     import filecmp
-    import shutil
     import paths
     if paths.INSTALLED and folder is None:  # (installed: the installer's own launcher, named and with the app's icon
         exe = os.path.join(os.path.dirname(sys.executable), LAUNCHER)  # (tools\brand_exe.py): never copied over)
@@ -125,7 +124,8 @@ def make_launcher(folder=None):
     dst = os.path.join(os.path.dirname(src), LAUNCHER)
     try:
         if not os.path.isfile(dst) or not filecmp.cmp(src, dst, shallow=False):
-            shutil.copy2(src, dst)
+            import textfile
+            textfile.copy_atomic(src, dst)  # (whole or not at all: a half copy of the launcher wouldn't start)
     except OSError:  # (in use: it's running, from an earlier start; or the folder can't be written)
         pass
     return dst if os.path.isfile(dst) else None

@@ -214,15 +214,24 @@ def clipboard_picture():
         if u.isLocalFile():
             path = u.toLocalFile()
             ext = os.path.splitext(path)[1].lower()
-            if ext in IMAGE_SUFFIXES:
+            # (not a file on another computer: the clipboard is read by itself during the wait, and a \\server\share
+            # path made Windows connect to that server, with the user's login, the window waiting)
+            if ext in IMAGE_SUFFIXES and not path.startswith(("//", "\\\\")):
                 img = QImage(path)
                 if not img.isNull():
                     return img, ext in JPEG_SUFFIXES
     if md.hasImage():
-        img = QImage(md.imageData())
+        img = mime_image(md)
         if not img.isNull():
             return img, False
     return None, False
+
+
+def mime_image(md):
+    """The picture of a drop's or the clipboard's data: an empty QImage when its data is no picture (hasImage() was
+    True for data of Qt's picture type that wasn't one, and QImage() of it raised TypeError in the window's handler)."""
+    img = md.imageData()
+    return QImage(img) if isinstance(img, QImage) else QImage()
 
 
 class PathLine(QLabel):

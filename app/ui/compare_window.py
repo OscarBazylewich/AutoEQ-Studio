@@ -369,6 +369,7 @@ class CompareWindow(QDialog):
         if c.get("also"):
             bits.append("also " + ", ".join(c["also"]))
         src = QLabel(" · ".join(bits))
+        src.setTextFormat(Qt.PlainText)  # (a database's names and a file's: their characters, never rich text)
         src.setWordWrap(True)
         theme.mark(src, role="good" if self.data.get("target_rig") and c.get("rig") == self.data["target_rig"] else "muted")
         main.addWidget(src)

@@ -68,6 +68,7 @@ class MessageLine(QWidget):
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(8)
         self.text = QLabel()
+        self.text.setTextFormat(Qt.PlainText)  # (messages name devices, profiles, files: their characters)
         self.text.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         if role:
             theme.mark(self.text, role=role)
@@ -354,10 +355,13 @@ def scroll_bar_in_margin(area, layout, side=14):
     bar = area.verticalScrollBar()
 
     def follow(*_a):
-        m = layout.contentsMargins()
-        right = 2 if bar.maximum() > 0 else side  # (the theme's scroll bar is 12 px wide)
-        if m.right() != right:
-            layout.setContentsMargins(m.left(), m.top(), right, m.bottom())
+        try:
+            m = layout.contentsMargins()
+            right = 2 if bar.maximum() > 0 else side  # (the theme's scroll bar is 12 px wide)
+            if m.right() != right:
+                layout.setContentsMargins(m.left(), m.top(), right, m.bottom())
+        except RuntimeError:  # (the screen is going: its bar's range still changed after Python let go of the bar)
+            pass
     bar.rangeChanged.connect(follow)
     follow()
 

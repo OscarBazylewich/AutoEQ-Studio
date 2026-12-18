@@ -87,7 +87,7 @@ class EqFiles:
         said, read = [], []
         for f in files:
             try:
-                read.append({"name": os.path.basename(f), "content": textfile.read(f)})
+                read.append({"name": os.path.basename(f), "content": textfile.read_limited(f)})
             except OSError as e:
                 said.append(f"Couldn't add {os.path.basename(f)}: {e}")
         # (a measurement's files as one set: one number for all when names are taken, so they stay one device;
@@ -134,9 +134,9 @@ class EqFiles:
                 self.tracer.open_file(u.toLocalFile(), self.tracer.kept_entry())
                 return True
         if md.hasImage():
-            from PySide6.QtGui import QImage
+            from ui.picture_wait import mime_image
             self.open_trace()
-            self.tracer.load_image(QImage(md.imageData()), entry=self.tracer.kept_entry())
+            self.tracer.load_image(mime_image(md), entry=self.tracer.kept_entry())
             return True
         return False
 

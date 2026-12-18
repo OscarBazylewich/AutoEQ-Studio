@@ -176,3 +176,64 @@ def test_each_curve_its_own_file(sample, check):
           [o["file"] for o in outs] == ["Sample IEM L.txt", "Sample IEM R.txt"] and "Duplicate curve name “R”" in same
           and outs[0]["text"].startswith("* Traced from Sample IEM") and 470 < len(outs[0]["text"].splitlines()) < 480,
           ([o["file"] for o in outs], same, len(outs[0]["text"].splitlines())))
+
+
+def _white(width=400):
+    t = Tracer()
+    t.load(np.full((300, width, 3), 255, np.uint8), "Traced graph")
+    assert t.has_image, "the white picture didn't load"
+    return t
+
+
+def test_default_values_are_of_the_picture_taken(check):
+    # (a value set back to its default is default again, 2026-12-06: the defaults are the picture's, so they go with
+    # a picture that the tracer takes; the tracer kept the ones of the picture before)
+    t = _white()
+    t.v.update(f1="20", f2="20000", d1="90", d2="40")
+    t.cal.update(x1=10.0, x2=390.0, y1=10.0, y2=290.0)
+    t.fit_settings()
+    before = dict(t.ta["auto"])
+    other = _white()  # (no axis values: no default for the points per octave or the range to save)
+    t.take(other)
+    after = dict(t.ta["auto"])
+    t.v["fmax"] = before.get("fmax")
+    t.mark_your_value("fmax")
+    check("trace: a picture taken from another tracer brings its own default values: the range to save of the "
+          "picture before is no default of a picture with no axis values",
+          {"ppo", "fmin", "fmax"} <= set(before) and set(after) == {"tol"} and t.is_your_value("fmax"),
+          (before, after, t.ta["manual"]))
+
+
+def test_raised_color_tolerance_is_the_default(check, monkeypatch):
+    # (a trace that stops early is tried again with more colour tolerance: that value is then the default one, so
+    # the box set to another value and back says default again, 2026-12-06)
+    t = _white()
+    t.add_curve()
+    t.fit_settings()
+    first = t.v["tol"]
+    box = t.box
+    mid = ((box["x0"] + box["x1"]) // 2, (box["y0"] + box["y1"]) // 2)
+    width = box["x1"] - box["x0"]
+    t.v["dashed"] = True  # (so the only second try is the one with more colour tolerance)
+    t.ta["manual"].add("dashed")
+    monkeypatch.setattr(t, "pick_colour", lambda x, y, hue=None: (200, 0, 0))
+    monkeypatch.setattr(t, "squared_colour_distance", lambda y, x, c: 0)
+    asked = []
+
+    def follow(x, y, c, dashed=None, tol=None):
+        asked.append(tol)
+        n = width - 4 if tol else width // 4
+        return {box["x0"] + 2 + i: float(mid[1]) for i in range(n)}
+    monkeypatch.setattr(t, "follow", follow)
+    said = t.trace_at(*mid)
+    raised = t.v["tol"]
+    t.v["tol"] = raised + 5
+    t.mark_your_value("tol")
+    changed = t.is_your_value("tol")
+    t.v["tol"] = raised
+    t.mark_your_value("tol")
+    check("trace: the colour tolerance that a second try raised is the default value: changed, it is yours; set "
+          "back to the raised value, it is default again",
+          "(higher color tolerance)" in said and asked == [None, raised] and raised > first and changed
+          and not t.is_your_value("tol") and t.ta["auto"]["tol"] == raised,
+          (said, asked, first, raised, changed, t.ta["manual"], t.ta["auto"]))

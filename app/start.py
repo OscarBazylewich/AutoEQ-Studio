@@ -77,6 +77,63 @@ def _server_pid(sock):
     return 0
 
 
+def _same_user(pid):
+    """Whether that process runs as this Windows user (its token's user, compared as text). False when it can't be
+    told: another user's process can't be opened, and a channel of another user's is not this app's."""
+    import ctypes
+    from ctypes import wintypes
+    try:
+        # (each handle typed: without, ctypes passes a 64-bit handle as a 32-bit int and the calls fail)
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        adv = ctypes.WinDLL("advapi32", use_last_error=True)
+        k32.OpenProcess.restype = wintypes.HANDLE
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        k32.CloseHandle.argtypes = [wintypes.HANDLE]
+        k32.LocalFree.argtypes = [ctypes.c_void_p]
+        adv.OpenProcessToken.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE)]
+        adv.GetTokenInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
+                                            ctypes.POINTER(wintypes.DWORD)]
+        adv.ConvertSidToStringSidW.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.LPWSTR)]
+
+        def user_of(process):
+            token = wintypes.HANDLE()
+            if not adv.OpenProcessToken(process, 0x0008, ctypes.byref(token)):  # (TOKEN_QUERY)
+                return None
+            try:
+                size = wintypes.DWORD(0)
+                adv.GetTokenInformation(token, 1, None, 0, ctypes.byref(size))  # (TokenUser: its size first)
+                buf = ctypes.create_string_buffer(size.value)
+                if not adv.GetTokenInformation(token, 1, buf, size, ctypes.byref(size)):
+                    return None
+                text = wintypes.LPWSTR()
+                sid = ctypes.cast(buf, ctypes.POINTER(ctypes.c_void_p))[0]  # (TOKEN_USER's first field: the SID)
+                if not adv.ConvertSidToStringSidW(sid, ctypes.byref(text)):
+                    return None
+                out = text.value
+                k32.LocalFree(text)
+                return out
+            finally:
+                k32.CloseHandle(token)
+        other = k32.OpenProcess(0x1000, False, pid)  # (PROCESS_QUERY_LIMITED_INFORMATION)
+        if not other:
+            return False
+        try:
+            theirs = user_of(other)
+        finally:
+            k32.CloseHandle(other)
+        mine = user_of(k32.GetCurrentProcess())
+        return theirs is not None and theirs == mine
+    except (AttributeError, OSError, ValueError):
+        return False
+
+
+def _qt_args(argv):
+    """What Qt is given of the command line: the program's name only. Qt reads its own options there
+    (-platformpluginpath loads the libraries of a folder, -stylesheet a file); the app's own (--tray, --quit) are read
+    from sys.argv."""
+    return list(argv[:1])
+
+
 def _wait_process_gone(pid, seconds):
     """True when that process has ended within `seconds`, False when it still runs, None when it can't be watched."""
     import ctypes
@@ -100,7 +157,13 @@ def ask_running(message, wait_gone=0.0):
     sock.connectToServer(SERVER)
     if not sock.waitForConnected(500):
         return None
-    serving = _server_pid(sock) if wait_gone else 0
+    serving = _server_pid(sock)
+    # (a channel of the same name made by another Windows user's program, first: not this app, nothing is sent and
+    # this copy starts. A server that can't be told stays trusted, as before)
+    if serving and not _same_user(serving):
+        sock.abort()
+        return None
+    serving = serving if wait_gone else 0
     sock.write(message)
     sock.waitForBytesWritten(500)
     sock.disconnectFromServer()
@@ -142,7 +205,7 @@ def main():
         os.environ.setdefault(v, "1")
     if "--quit" in sys.argv or "--uninstall" in sys.argv:  # (the installer's: no window)
         from PySide6.QtCore import QCoreApplication
-        QCoreApplication(sys.argv)
+        QCoreApplication(_qt_args(sys.argv))
         gone = ask_running(b"quit", wait_gone=15) is not False
         if "--uninstall" in sys.argv:
             open_log()
@@ -155,7 +218,7 @@ def main():
         pass
     from PySide6.QtNetwork import QLocalServer, QLocalSocket
     from PySide6.QtWidgets import QApplication
-    qapp = QApplication(sys.argv)
+    qapp = QApplication(_qt_args(sys.argv))
     qapp.setApplicationName("AutoEQ Studio")
     qapp.setApplicationVersion(paths.VERSION)
     qapp.setQuitOnLastWindowClosed(False)
@@ -174,6 +237,7 @@ def main():
     open_log()
     from ui.app import App
     server = QLocalServer()
+    server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)  # (this Windows user's programs only)
     QLocalServer.removeServer(SERVER)
     server.listen(SERVER)
     if not _TEST or paths.TEST_BUILD:  # (the installer sees by it that AutoEQ Studio runs, and offers to close it:
@@ -190,7 +254,17 @@ def main():
     def other_start():
         sock = server.nextPendingConnection()
         if sock:  # ("show": another start; "quit": the installer, before it updates or removes the program)
-            sock.readyRead.connect(lambda: app.quit() if b"quit" in bytes(sock.readAll()) else app.win.show_front())
+            sock.readyRead.connect(lambda: said(sock))
+            sock.disconnected.connect(sock.deleteLater)
+
+    def said(sock):
+        """Only the two words, whole: any message with "quit" in it closed the app, any other brought it to the front,
+        and a message was read whatever its length."""
+        word = bytes(sock.read(16)).strip()
+        if word == b"quit":
+            app.quit()
+        elif word == b"show":
+            app.win.show_front()
     server.newConnection.connect(other_start)
     print(f"AutoEQ Studio {paths.VERSION} started ({'installed' if paths.INSTALLED else 'from its folder'}; "
           f"APO config folder: {app.sw.apo.config})")

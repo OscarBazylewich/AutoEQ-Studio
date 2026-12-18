@@ -580,3 +580,18 @@ def test_nan_typed_in_a_box_is_no_number(own_editor, check):
     check("filter editor: “nan” and “inf” typed in a box are marked and change no filter; the columns are made "
           "again without an error", len(seen) >= 4 and all(same for same, _bad in seen.values())
           and all(bad is True for (k, text), (_s, bad) in seen.items() if text != "left"), seen)
+
+
+def test_an_editor_of_its_own_loses_its_last_filter(own_editor, check):
+    # (the last filter's ✕ pressed: the focus goes to empty_focus, which only Make an EQ's card sets. An editor in a
+    # window of its own has none: no error, the filters gone)
+    from PySide6.QtTest import QTest
+    ed = own_editor
+    ed.set_filters([dict(FILTERS[0])])
+    qt.pump(50)
+    x = ed.control("Remove filter 1")
+    x.setFocus(Qt.TabFocusReason)
+    QTest.keyClick(x, Qt.Key_Space)
+    qt.pump(50)
+    check("filters: in an editor of its own, the ✕ of the last filter removes it with the focus on it",
+          ed.filters == [], ed.filters)

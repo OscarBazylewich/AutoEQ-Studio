@@ -359,8 +359,8 @@ def test_too_large_file_names_the_limit(monkeypatch, check):
             return "https://example.invalid/"
 
     import net
-    monkeypatch.setattr(net, "check", lambda what=None: None)  # (no connection is made: urlopen is stood in for)
-    monkeypatch.setattr(databases.urllib.request, "urlopen", lambda req, timeout=0: Answer())
+    monkeypatch.setattr(net, "check", lambda what=None: None)  # (no connection is made: the opener is stood in for)
+    monkeypatch.setattr(databases, "_open", lambda req, timeout=0: Answer())
     said = {}
     for limit in (20_000_000, 3_000_000):
         try:

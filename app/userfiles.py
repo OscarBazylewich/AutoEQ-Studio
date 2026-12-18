@@ -9,7 +9,6 @@ from (inputs\\sources.json then; paths.SOURCES now) is merged, ours first.
 """
 import filecmp
 import os
-import shutil
 
 import paths
 import textfile
@@ -98,7 +97,7 @@ def move_tree(old, new):
                 (dest, copy), renamed = _unused_path(dest), renamed + 1
                 highest = max(highest, copy)
             os.makedirs(os.path.dirname(dest), exist_ok=True)
-            shutil.move(src, dest)
+            textfile.move_file(src, dest)  # (a rename, or a copy whole and then the source removed)
             moved += 1
     for d, _subs, _names in sorted(os.walk(old), key=lambda w: -len(w[0])):  # (deepest first)
         try:

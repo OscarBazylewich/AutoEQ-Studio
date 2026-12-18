@@ -8,7 +8,6 @@ logs, and the rig builds' download cache (data\\cache\\rig-build: for AutoEQ Loc
 along: it's how long runs took on this PC, for the time estimates.
 """
 import os
-import shutil
 
 from . import paths
 import paths as studio_paths  # (the app's own: installed or not)
@@ -39,7 +38,7 @@ def needed():
 def _copy_file(src, dst, done):
     if os.path.isfile(src) and not os.path.exists(dst):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copy2(src, dst)
+        textfile.copy_atomic(src, dst)  # (whole or not at all: a half copy was kept, as a file already here)
         done.append(dst)
 
 
@@ -67,7 +66,9 @@ def bring_over(source=None):
         _copy_file(os.path.join(data, "cache", n), os.path.join(paths.CACHE, n), done)
     for name, dst_root in FOLDERS:
         src_root = os.path.join(source, name)
-        for d, _subs, names in os.walk(src_root):
+        for d, subs, names in os.walk(src_root):
+            # (no folder link: a junction back to a folder above made the walk go round)
+            subs[:] = [s for s in subs if not (os.path.islink(os.path.join(d, s)) or os.path.isjunction(os.path.join(d, s)))]
             for n in names:
                 src = os.path.join(d, n)
                 _copy_file(src, os.path.join(dst_root, os.path.relpath(src, src_root)), done)

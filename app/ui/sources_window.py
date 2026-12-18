@@ -292,7 +292,9 @@ class Sources(QDialog):
                   "on": url_key(s["url"]) not in off, "extra": True, "builtin": False}
                  for s in self.st.get("sites") or [] if s.get("extra") and url_key(s["url"]) in mine]
         have = {url_key(r["url"]) for r in rows}
-        rest = [u for u in S["databases"]["extra"] if url_key(u) not in have]
+        # (web addresses only: an address of a file from a restored backup's settings opened as a program at its ↗)
+        rest = [u for u in S["databases"]["extra"] if url_key(u) not in have
+                and str(u).lower().startswith(("http://", "https://"))]
         named = self.svc.call("/api/db/added", {"urls": rest}).get("sites") or {} if rest else {}
         for u in rest:
             if url_key(u) in have:  # (the same address twice in the settings: one row)
@@ -365,7 +367,8 @@ class Sources(QDialog):
                 it.setCheckState(0, Qt.Checked if d["on"] else Qt.Unchecked)
                 it.setData(0, Qt.UserRole, ("site", d))
                 if s and s.get("error"):
-                    it.setToolTip(1, s["error"])
+                    from ui.picture_wait import plain_tip  # (a server's own words can be in the error)
+                    it.setToolTip(1, plain_tip(s["error"]))
                 top.addChild(it)
                 # (the row's website as a quiet button, as every row's command: it was plain text that a click in its
                 # column opened. Not in the Tab sequence: about 150 of them came after
@@ -451,7 +454,7 @@ class Sources(QDialog):
         """A database's ↗ website: its page in the browser (offline: said, nothing opens)."""
         if net.offline():  # (said in this window's line, as every "Offline: …", UI-RULES 7)
             self.footer.say(net.OFFLINE_WEBSITES)
-        else:
+        elif str(d.get("url", "")).lower().startswith(("http://", "https://")):  # (never a file: it would run)
             QDesktopServices.openUrl(QUrl(d["url"]))
 
     def remove_added(self, d):

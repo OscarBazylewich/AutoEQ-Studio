@@ -43,7 +43,7 @@ def copies(tmp_path_factory):
         json.dump({"offline": True, "hotkey": "", "onoff_hotkey": ""}, fh)  # (never online, never the hotkey: see above)
     env = session.child_env(AUTOEQSTUDIO_APO_CONFIG=conf, AUTOEQSTUDIO_OLD_SETTINGS=os.path.join(top, "none.json"),
                             AUTOEQSTUDIO_DATA=data, AUTOEQSTUDIO_ROOT=os.path.join(run, "root"))
-    state = types.SimpleNamespace(program=subproc.RunningCopy(app, env), conf=conf, running=None)
+    state = types.SimpleNamespace(program=subproc.RunningCopy(app, env), conf=conf, data=data, running=None)
     try:
         yield state
     finally:
@@ -58,6 +58,31 @@ def test_one_copy_at_a_time(copies, check):
     check("one copy: starting it again shows the running one and ends; the first keeps running (review 2)",
           second.returncode == 0 and copies.running.poll() is None and c.started() == 1,
           (second.returncode, copies.running.poll(), second.stderr[-300:]))
+
+
+def test_odd_messages_on_the_one_copy_channel(copies, check, qapp):
+    # (any message with "quit" in it closed the app, any other brought it to the front, of any length: any program of
+    # the user's could send them. Only "show" and "quit", whole, do something now)
+    import zlib
+    from PySide6.QtNetwork import QLocalSocket
+    if copies.running is None:
+        pytest.fail("This test continues test_one_copy_at_a_time (it sends to the copy that test starts): run the "
+                    "whole file.", pytrace=False)
+    data = copies.data
+    name = "AutoEQStudio-" + os.environ.get("USERNAME", "user") + f"-test{zlib.crc32(os.path.normcase(data).encode()):08x}"
+    sent = []
+    for message in (b"xxquit", b"quitquit", b"\x00" * 100_000 + b"quit", b"please quit now", b"\xff\xfe junk"):
+        sock = QLocalSocket()
+        sock.connectToServer(name)
+        if sock.waitForConnected(qt.time_limit(5) * 1000):
+            sock.write(message)
+            sock.waitForBytesWritten(2000)
+            sent.append(len(message))
+        sock.disconnectFromServer()
+        qt.pump(200)
+    time.sleep(1)
+    check("one copy: odd messages on the one-copy channel leave the running copy running",
+          len(sent) == 5 and copies.running.poll() is None, (sent, copies.running.poll()))
 
 
 def test_uninstall_quits_and_takes_apos_line_out(copies, check):
@@ -129,3 +154,39 @@ def test_uninstall_turns_start_with_windows_off(monkeypatch, check):
     monkeypatch.setattr(winsys, "autostart_on", lambda value=None: True)
     start.uninstall()
     check("installer: --uninstall turns this copy's Start with Windows off", turned == [False], turned)
+
+
+def test_qt_reads_none_of_the_command_line(monkeypatch, check):
+    # (Qt reads options of its own in the command line: -platformpluginpath loads the libraries of a folder)
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    import start
+    got = start._qt_args(["AutoEQ Studio.exe", "-platformpluginpath", "C:\\evil", "-stylesheet", "x.qss", "--tray"])
+    check("start: Qt is given the program's name only", got == ["AutoEQ Studio.exe"], got)
+
+
+def test_a_channel_of_another_windows_user_is_not_this_app(monkeypatch, check, qapp):
+    # (another Windows account's program could make the channel of the same name first: this copy then sent "show" to
+    # it and ended, at every start. A channel served by another user's process is no running copy now)
+    from PySide6.QtNetwork import QLocalServer
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    import start
+    check("start: this process runs as this user; Windows' own System process does not",
+          start._same_user(os.getpid()) is True and start._same_user(4) is False, "")
+    name = f"AutoEQStudio-test-squat-{os.getpid()}"
+    server = QLocalServer()
+    QLocalServer.removeServer(name)
+    server.listen(name)
+    got = []
+    server.newConnection.connect(lambda: got.append(server.nextPendingConnection()))
+    monkeypatch.setattr(start, "SERVER", name)
+    monkeypatch.setattr(start, "_server_pid", lambda sock: 12345)
+    monkeypatch.setattr(start, "_same_user", lambda pid: False)
+    try:
+        answer = start.ask_running(b"quit")
+        qt.pump(200)
+        sent = b"".join(bytes(s.readAll()) for s in got if s is not None)
+    finally:
+        server.close()
+        server.deleteLater()
+    check("start: a channel served by another user's program: nothing is sent and this copy starts",
+          answer is None and sent == b"", (answer, sent))

@@ -389,6 +389,43 @@ def close(widget):
     wait_for(lambda: not shiboken6.isValid(widget), 5)
 
 
+def outside(window) -> list:
+    """The names of the controls that `window` (a window or screen of the app) keeps as its own (an attribute, or in
+    a list, tuple or dict that is one) but that are in no window: made, given to a layout that was never put into
+    the window, and so never in sight. (A row's layout made and filled but not added left Find…'s search box out of
+    the window while every test passed: each test wrote into the box itself.) A window of its own (a dialog, a
+    menu, a widget with a parent or one that is showing) is not one of them."""
+    from PySide6.QtWidgets import QDialog, QMenu, QWidget
+
+    def each(value):
+        if isinstance(value, dict):
+            value = list(value.values())
+        return value if isinstance(value, (list, tuple, set)) else [value]
+    found = []
+    for name, value in vars(window).items():
+        for w in each(value):
+            try:
+                lost = (isinstance(w, QWidget) and not isinstance(w, (QDialog, QMenu)) and w is not window
+                        and w.parent() is None and not w.isVisible())
+            except RuntimeError:  # (Qt deleted it already)
+                continue
+            if lost and name not in found:
+                found.append(name)
+    return found
+
+
+def delete_what_was_asked():
+    """Delete now every Qt object that was asked to go (deleteLater): tests\\conftest.py, after each test. The app's
+    own event loop does this as each event ends. A test has no loop running, so Qt kept them: after the 116 tests of
+    test_picture_wait.py 27,000 widgets were still there (850 after the first), and each change of the light or dark
+    look, which restyles every widget, took 5 s where it takes half a second."""
+    if "PySide6.QtCore" not in sys.modules:
+        return
+    from PySide6.QtCore import QCoreApplication, QEvent
+    if QCoreApplication.instance() is not None:
+        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
 def free_leftovers() -> list[str]:
     """Python's garbage collector run now (tests\\conftest.py: after each test, once its fixtures are taken down, when
     Qt is handling no event), and the Qt objects among what it found deleted now, as Qt deletes (deleteLater): those

@@ -125,12 +125,13 @@ class ProfilesScreen:
         t = self.prof_table
         chosen = self._selected_profile()  # (chosen again once the table is drawn again: its commands stay on)
         t.blockSignals(True)
+        from ui.picture_wait import plain_tip  # (names from files and from Windows: never rich text)
         t.setRowCount(0)
         for pid, p in sorted(self.sw.profiles().items(), key=lambda x: natural_key(x[1]["name"])):  # (UI-RULES 22)
             r = t.rowCount()
             t.insertRow(r)
             name = QTableWidgetItem(p["name"])
-            name.setToolTip(p["name"])  # (whole, when the column is too narrow for it)
+            name.setToolTip(plain_tip(p["name"]))  # (whole, when the column is too narrow for it)
             name.setData(Qt.UserRole, pid)
             t.setItem(r, 0, name)
             for c, text in ((1, profile_line(p) + ("  (file missing)" if self.sw.profile_missing(pid) else "")),
@@ -139,9 +140,9 @@ class ProfilesScreen:
                 item = QTableWidgetItem(text)
                 item.setFlags(item.flags() & ~Qt.ItemIsEditable)
                 if c == 2:
-                    item.setToolTip(text)  # (whole, when the column is too narrow for it)
+                    item.setToolTip(plain_tip(text))  # (whole, when the column is too narrow for it)
                 if c == 3:
-                    item.setToolTip(p.get("source", ""))
+                    item.setToolTip(plain_tip(p.get("source", "")))
                 t.setItem(r, c, item)
             if pid == chosen:
                 t.selectRow(r)

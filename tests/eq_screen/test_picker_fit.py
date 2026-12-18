@@ -101,10 +101,13 @@ def test_messages_whole(eq_screen, look, check):
                 line = pk.footer.line
                 for k, (text, undo) in enumerate(_messages("Truthear Gate (Wide Bore Tips) L1 5128.txt")):
                     pk.footer.say(text, 0, undo)
-                    qt.pump(50)
                     lab = line.text
                     # (the height its words need at its width, as the label lays them out; one line: their length)
-                    need = lab.heightForWidth(lab.width()) if lab.wordWrap() else lab.sizeHint().height()
+                    def needed(lab=lab):
+                        return lab.heightForWidth(lab.width()) if lab.wordWrap() else lab.sizeHint().height()
+                    # (laid out, as the window shows it: a fixed 50 ms measured it before its layout on a busy PC)
+                    qt.wait_for(lambda lab=lab, needed=needed: lab.height() >= needed(), 2)
+                    need = needed()
                     whole = lab.height() >= need and (lab.wordWrap() or lab.fontMetrics().horizontalAdvance(text)
                                                       <= lab.width())
                     inside = pk.rect().contains(lab.geometry().translated(line.mapTo(pk, line.rect().topLeft())))

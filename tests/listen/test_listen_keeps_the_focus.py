@@ -438,6 +438,7 @@ def test_a_click_in_a_name_box_after_a_new_name_keeps_its_caret(eq_screen, liste
     box = _rows(lis, QLineEdit)[1]
     QTest.mouseClick(box, Qt.LeftButton, Qt.NoModifier, QPoint(40, box.height() // 2))
     qt.pump(150)
+    qt.wait_for(lambda: len(_versions(lis)) >= 3, 5)  # (the card's buttons made again: later on a busy PC)
     row = [_at(_rows(lis, kind), 0) for kind in (QLineEdit, QCheckBox, QPushButton)]
     shown = (lis.pins[0]["name"], row[0].text(), [w.accessibleName() for w in row], _versions(lis)[2].text())
     check("listen: after that click, the card shows the new name: in its name box, on the button of its version, and "

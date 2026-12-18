@@ -230,3 +230,33 @@ def test_a_focus_moved_during_the_run_stays_there(eq_screen, check):
           "that control when the run is done",
           on_cancel and done and moved_to not in (None, page.cancel_btn, page.run_btn) and end_focus is moved_to,
           (on_cancel, done, _name(moved_to), _name(end_focus)))
+
+
+def test_the_focus_goes_with_cancel_and_comes_back(eq_screen, check):
+    # (Calculate goes off while a run goes on, and each Cancel goes when it ends: a button that goes with the focus
+    # gave it to the next control of the page, and the page scrolled there. Calculate gives it to Cancel; Manual's
+    # Cancel gives it to Start)
+    page = eq_screen.page
+    _quick(page, counts=(4, 6, 8, 10))
+    seen = {}
+    try:
+        _at_calculate(page)
+        page.run_btn.setFocus(Qt.TabFocusReason)
+        QTest.keyClick(page.run_btn, Qt.Key_Space)
+        page._poll.stop()  # (the run's end read only when the test has looked)
+        qt.pump(50)
+        seen["Calculate pressed"] = _name(QApplication.focusWidget())
+        page.start_manual([{"freq": 900.0, "gain": 2.0, "q": 1.0}], "from a test", "By hand")
+        qt.pump(100)
+        page.hand_cancel.setFocus(Qt.TabFocusReason)
+        qt.pump(30)
+        had = QApplication.focusWidget() is page.hand_cancel
+        page._poll.start()
+        done = qt.wait_for(lambda: not page._poll.isActive(), 120)
+        qt.pump(150)
+        seen["the run ended"] = (had, done, QApplication.focusWidget() is page.hand_start)
+    finally:
+        page.set_way("auto", remember=False)
+    check("eq page: Space on Calculate gives the focus to Cancel; Manual's Cancel, gone with the focus when the run "
+          "ends, gives it to Start",
+          seen == {"Calculate pressed": _name(page.cancel_btn), "the run ended": (True, True, True)}, seen)

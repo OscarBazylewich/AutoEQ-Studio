@@ -116,7 +116,8 @@ class ElidedRadio(QRadioButton):
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
-        self.setToolTip(self.text() if self.is_cut() else "")
+        from ui.picture_wait import plain_tip
+        self.setToolTip(plain_tip(self.text()) if self.is_cut() else "")
 
     def paintEvent(self, _e):
         p = QStylePainter(self)
@@ -207,8 +208,9 @@ class DevicesScreen:
             item.setIcon(icons.dot(kind))  # (its place in the row; DeviceRows draws it in the colours of the moment)
             item.setData(DOT, kind)
             item.setData(Qt.UserRole, key)
-            item.setToolTip(f"{shown(rec)}\n{where} · {eq}" + (f"\nWindows name: {rec['label']}"
-                                                                     if rec.get("nickname") else ""))
+            from ui.picture_wait import plain_tip  # (a device's name is Windows' or the user's: never rich text)
+            item.setToolTip(plain_tip(f"{shown(rec)}\n{where} · {eq}" + (f"\nWindows name: {rec['label']}"
+                                                                                if rec.get("nickname") else "")))
             self.dev_list.addItem(item)
             if key == self.selected:
                 self.dev_list.setCurrentItem(item)
@@ -254,12 +256,15 @@ class DevicesScreen:
         words = placed(hl, QVBoxLayout(), 1)
         words.setSpacing(2)
         title = QLabel(shown(rec))
+        title.setTextFormat(Qt.PlainText)  # (a device's name from Windows, a USB or Bluetooth device's own: its characters)
         theme.mark(title, role="heading")  # (a card's title: 16 px bold)
         title.setWordWrap(True)
         words.addWidget(title)
         where, _ = self._device_state(key)
-        words.addWidget(muted(where + ("" if d else " (not in Windows device list)")
-                              + (f" · Windows name: {rec['label']}" if rec.get("nickname") else "")))
+        state = muted(where + ("" if d else " (not in Windows device list)")
+                      + (f" · Windows name: {rec['label']}" if rec.get("nickname") else ""))
+        state.setTextFormat(Qt.PlainText)
+        words.addWidget(state)
         ren = QPushButton("Rename…")
         icons.put(ren, "rename")
         ren.clicked.connect(lambda: self.rename_device(key))

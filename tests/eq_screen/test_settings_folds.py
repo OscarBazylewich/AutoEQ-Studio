@@ -43,7 +43,8 @@ def test_past_a_limit_and_to_below_from(eq_screen, fold, check):
     hi.box.setText("10")
     hi._typed()
     check("ui: settings: past a limit it moves to the limit on leaving (said); a “to” below its “from” is red",
-          page.S["scoring"]["band_hz"][0] == 20 and any("Adjusted to 20" in s for s in said) and hi.box.property("bad"),
+          page.S["scoring"]["band_hz"][0] == 20 and any(s.startswith("Adjusted to 20 (allowed: ") and s.endswith(")")
+                                                          for s in said) and hi.box.property("bad"),
           (page.S["scoring"]["band_hz"], said[-1:]))
 
 

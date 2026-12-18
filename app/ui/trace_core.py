@@ -279,11 +279,12 @@ def join_words(ws):
 
 def db_num(s):
     s = re.sub(r"d?B$", "", re.sub("[−–—]", "-", s), flags=re.IGNORECASE)
-    return float(s) if re.fullmatch(r"[+-]?\d+(\.\d+)?", s) else None
+    # (at most 6 digits each side of the point: a "label" of 300 nines read by the text reader set the axis to 1e300)
+    return float(s) if re.fullmatch(r"[+-]?\d{1,6}(\.\d{1,6})?", s) else None
 
 
 def hz_num(s):
-    m = re.fullmatch(r"(\d+(?:\.\d+)?)([kK]?)", re.sub(r"Hz$", "", s, flags=re.IGNORECASE))
+    m = re.fullmatch(r"(\d{1,6}(?:\.\d{1,6})?)([kK]?)", re.sub(r"Hz$", "", s, flags=re.IGNORECASE))
     return float(m.group(1)) * (1000 if m.group(2) else 1) if m else None
 
 
@@ -592,8 +593,14 @@ class Tracer:
                 # a grey curve (most targets): only greyish pixels are it. The soft edge of an orange or green curve,
                 # or a JPEG's smeared colour around one, is close to grey in levels and still tinted; where a curve
                 # crossed or neared a dashed grey target, the trace went off along it (7 dB at a dip)
-                p = self.px[ys, xs].astype(np.int16)
-                ok &= (p.max(-1) - p.min(-1)) < GREY + tint
+                # (each pixel's highest channel less its lowest, once per plot area: it was worked out again for
+                # each colour tried, 654 times in the reads of one 2,234 px picture, half of their time)
+                area = (b["y0"], b["y1"], b["x0"], b["x1"])
+                spread = self._match.get("spread")
+                if spread is None or spread[0] != area:
+                    p = self.px[ys, xs]
+                    spread = self._match["spread"] = (area, p.max(-1) - p.min(-1))
+                ok &= spread[1] < GREY + tint
             m = {"ok": ok, "cols": {}}
             if len(self._match) > 60:
                 self._match.clear()

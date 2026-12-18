@@ -829,8 +829,8 @@ class Listen(QGroupBox):
         if not f:
             return
         try:
-            text = textfile.read(f)
-        except OSError as e:  # (no rights, an offline OneDrive file, one another program holds)
+            text = textfile.read_limited(f)
+        except OSError as e:  # (no rights, an offline OneDrive file, one another program holds, too large)
             QMessageBox.warning(self, "EQs to compare", f"Couldn't read file: {e}")
             return
         self._add_text(text, os.path.splitext(os.path.basename(f))[0], f"from {os.path.basename(f)}",

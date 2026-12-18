@@ -72,6 +72,9 @@ def join(lines):
 
 def run(apo, guid, timeout=60):
     """Benchmark for one endpoint (its {guid}): parse()'s answer, or raises OSError with a plain message."""
+    from .apo import device_id_ok
+    if not device_id_ok(guid):
+        raise OSError("This device's id isn't one Windows gives. Remove the device and connect it again.")
     exe = os.path.join(apo.install, "Benchmark.exe") if apo.install else ""
     if not exe or not os.path.isfile(exe):
         raise OSError("Benchmark tool not found. Install Equalizer APO 1.3 or newer.")

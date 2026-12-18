@@ -735,8 +735,8 @@ class EqResult:
         if not f:
             return
         try:
-            text = textfile.read(f)
-        except OSError as e:  # (no rights, an offline OneDrive file, one another program holds)
+            text = textfile.read_limited(f)
+        except OSError as e:  # (no rights, an offline OneDrive file, one another program holds, too large)
             QMessageBox.warning(self, "Manual", f"Couldn't read the file: {e}")
             return
         self._manual_from_text(text, f"from {os.path.basename(f)}", os.path.splitext(os.path.basename(f))[0],

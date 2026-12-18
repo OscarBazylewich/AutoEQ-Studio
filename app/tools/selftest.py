@@ -4,6 +4,7 @@ registry and the internet are never used; the windows are drawn off-screen). Run
 saying a piece of work is done:
 
     ".venv\Scripts\python.exe" "app\tools\selftest.py" [--quick] [--all] [--out DIR] [--jobs N] [--timeout MINUTES]
+                                                    [--timings]
 
 --quick    leaves out only the slow tests: Make an EQ's screen (the page and its windows, Listen's card, the
            tracer's window) and long fitting runs. Everything else runs, the installer's, the launcher's
@@ -12,7 +13,9 @@ saying a piece of work is done:
 --all      also prints every check's own line, ok or FAIL.
 --out DIR  keeps each part's logs in DIR (pytest's output and its check log); without it they're deleted when
            everything passed, and kept (their place printed) when not.
---jobs N   how many parts run at once (else a quarter of this PC's cores, 1 to 4).
+--jobs N   how many processes run at once (else 15/32 of this PC's logical processors, 1 to 15). A part that
+           takes long runs as several processes, each with a piece of its tests.
+--timings  after a run that passed, writes tests\timings.json: each test's time, which cuts the long parts.
 --timeout  a part still running after this many minutes (default 30) is ended, with everything it started.
 
 It prints a line per part: "ok" with its number of checks, or a FAIL line for each check that failed (naming its
@@ -64,15 +67,16 @@ def main(argv=None) -> int:
     parser.add_argument("--quick", action="store_true", help="leave out Make an EQ's screen and long fitting runs")
     parser.add_argument("--all", action="store_true", dest="show_all", help="also every check's own line")
     parser.add_argument("--out", help="keep the logs in this folder")
-    parser.add_argument("--jobs", type=_jobs, help="how many parts run at once")
+    parser.add_argument("--jobs", type=_jobs, help="how many processes run at once")
     parser.add_argument("--timeout", type=_minutes, default=run_tests.DEFAULT_TIMEOUT,
                         help="minutes a part may run (default 30)")
+    parser.add_argument("--timings", action="store_true", help="write the timings file after a full run that passed")
     try:
         args = parser.parse_args(argv)
     except SystemExit as e:  # (a wrong command line: argparse said why; --help: 0)
         return e.code if isinstance(e.code, int) else 2
     return run_tests.run([os.path.join(run_tests.PROJECT, "tests")], quick=args.quick, jobs=args.jobs, out=args.out,
-                         show_all=args.show_all, extra=extra, timeout=args.timeout)
+                         show_all=args.show_all, extra=extra, timeout=args.timeout, timings=args.timings)
 
 
 if __name__ == "__main__":

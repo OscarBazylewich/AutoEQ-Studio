@@ -49,6 +49,12 @@ class _Entry:
     def is_dir(self, follow_symlinks=True):
         return self._real.is_dir(follow_symlinks=follow_symlinks)
 
+    def is_symlink(self):
+        return self._real.is_symlink()
+
+    def is_junction(self):
+        return self._real.is_junction()
+
     def stat(self):
         st = self._real.stat()
         return types.SimpleNamespace(st_mtime=st.st_mtime, st_size=st.st_size, st_file_attributes=self._attributes)

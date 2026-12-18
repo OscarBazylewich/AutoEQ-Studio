@@ -107,3 +107,15 @@ def test_listed_app_ignores_a_stale_layout(check):
     check("EQ app entries: a listed app (or a generic entry) with another layout saved loads with its own layout",
           found == {"peace": "app:peace", "fxsound": "app:fxsound", "apo": "any", "other_graphic_15": "graphic_15"},
           found)
+
+
+def test_gain_limits_have_no_plus_sign(check):
+    # (the app's texts write a positive dB value with no sign: the limits said "-36 to +18 dB")
+    import re
+    signed = re.compile(r"\+\d[\d.]* ?dB")
+    summaries = {k: eq_apps.summary(k) for k, a in eq_apps.APPS.items() if "gain" in a}
+    notes = {k: a["note"] for k, a in eq_apps.APPS.items() if a.get("note")}
+    bad = sorted(k for k, text in list(summaries.items()) + list(notes.items()) if signed.search(text))
+    one = eq_apps.summary("moondrop_free_dsp")
+    check("EQ app entries: the gain limits in an app's summary and note have no plus sign (-12 to 3 dB)",
+          len(summaries) > 5 and not bad and "-12 to 3 dB" in one, (bad, one))

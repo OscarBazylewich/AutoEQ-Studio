@@ -15,16 +15,16 @@ def test_front_of_the_runner(check, monkeypatch):
     calls = []
     monkeypatch.setattr(st.run_tests, "run", lambda paths, **kw: calls.append((list(paths), kw)) or 0)
     whole = [os.path.join(st.run_tests.PROJECT, "tests")]
-    code = st.main(["--quick", "--all", "--out", "OUT", "--jobs", "3", "--timeout", "0.5", "--", "-x"])
+    code = st.main(["--quick", "--all", "--out", "OUT", "--jobs", "3", "--timeout", "0.5", "--timings", "--", "-x"])
     check("selftest.py: the whole tests folder through run_tests.py, with its options (--quick, --all, --out, --jobs, "
-          "--timeout, and what follows -- for pytest)",
+          "--timeout, --timings, and what follows -- for pytest)",
           code == 0 and calls == [(whole, {"quick": True, "jobs": 3, "out": "OUT", "show_all": True, "extra": ["-x"],
-                                           "timeout": 0.5})], calls)
+                                           "timeout": 0.5, "timings": True})], calls)
     calls.clear()
     default = st.main([])
     first = list(calls)
     bad = [st.main(args) for args in (["--nope"], ["--jobs", "0"], ["--timeout", "x"], ["tests/ui"])]
     check("selftest.py: with no options every test (Make an EQ's too); a wrong command line refused (exit code 2) "
           "before anything runs",
-          default == 0 and len(first) == 1 and first[0][0] == whole and first[0][1]["quick"] is False
+          default == 0 and len(first) == 1 and first[0][0] == whole and first[0][1]["quick"] is False and first[0][1]["timings"] is False
           and bad == [2, 2, 2, 2] and calls == first, (default, bad, calls))

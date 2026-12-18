@@ -72,7 +72,8 @@ _SOURCES_LOCK = threading.Lock()  # (worker threads write the file too, ui\tasks
 
 def sources():
     """{file name in the app: where it came from (site_url, site, sub, name, rig, of)}."""
-    return textfile.read_json(SOURCES_PATH, {})
+    d = textfile.read_json(SOURCES_PATH, {})
+    return d if isinstance(d, dict) else {}  # (a damaged file of another form: none, written again at the next record)
 
 
 def record_source(names, it):

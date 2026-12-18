@@ -715,3 +715,29 @@ def test_a_refused_use_leaves_a_focus_that_you_moved(eq_screen, monkeypatch, che
     check("which measurement: a focus moved to the Model box while the job of Use or of the average's Use runs stays "
           "there when the job is refused (it went back to the button)",
           seen == {"Use": (True, True, True), "Use the average": (True, True, True)}, seen)
+
+
+def test_each_reason_is_in_sight(eq_screen, monkeypatch, check):
+    # (the reasons' grid is put into the row as it is made, ui.placed: filled and not put in, no reason showed)
+    from PySide6.QtWidgets import QLabel
+    cw = _shown_with(eq_screen.page, monkeypatch)
+    try:
+        shown = [lab.text() for lab in cw.findChildren(QLabel) if lab.isVisible()]
+        seen = {text: shown.count(text) for text in ("Same rig as your target", "Stops at 16 kHz")}
+    finally:
+        cw.close()
+        cw.deleteLater()
+    check("ui: Which measurement to use shows each measurement's reasons, a line each",
+          seen == {"Same rig as your target": 2, "Stops at 16 kHz": 2}, seen)
+
+
+def test_the_list_starts_at_the_windows_inset(eq_screen, monkeypatch, check):
+    # (its cards' edges in line with the chart's and the folds': the list had Qt's own 9 px around it)
+    cw = _shown_with(eq_screen.page, monkeypatch)
+    try:
+        m = cw.scroll.widget().layout().contentsMargins()
+        seen = (m.left(), m.top(), m.right(), m.bottom())
+    finally:
+        cw.close()
+        cw.deleteLater()
+    check("ui: Which measurement to use: no margin of its own around the list of measurements", seen == (0, 0, 0, 0), seen)

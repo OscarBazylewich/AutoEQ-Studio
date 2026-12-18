@@ -881,6 +881,9 @@ def test_error_of_the_read(eq_screen, flow, monkeypatch, check):
           "2 Trace", tw.status.text() == f"Couldn't auto-trace this image. Complete 1{NB}Axes and 2{NB}Trace "
           f"manually, then go to 3{NB}Save."
           and "made-up failure" not in tw.status.text() + tw.axis_note.text(), tw.status.text())
+    from PySide6.QtWidgets import QApplication
+    check("website flow: after an error of the read, the focus is on the picture (the tracer's keys act on it)",
+          QApplication.focusWidget() is tw.stage, repr(QApplication.focusWidget()))
 
 
 # (a picture pasted in the tracer after a poor read keeps the entry: test_ctrl_v_two_times_or_held_keeps_the_entry,

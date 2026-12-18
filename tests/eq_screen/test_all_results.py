@@ -479,3 +479,34 @@ def test_a_run_of_more_results_than_the_table_lists(eq_screen, history_eq, check
     check("all results: a run of more results than the table lists says that the lowest errors are listed; a run "
           "that fits says nothing", cut == (True, "The 10 lowest errors are listed", 10, "All 18 results")
           and whole == (True, 18), (cut, whole))
+
+
+def test_a_row_of_the_website_s_grid_says_its_rows(check):
+    # (the website's grid has no Best fit cells to count: its rows are the filter rows typed into the site)
+    said = [AllResults._row_words(n, {}, True) for n in (1, 2)]
+    check("all results: a row of the website's grid says its number of filter rows", said == ["1 row", "2 rows"], said)
+
+
+def test_all_results_columns_fit_after_the_rows_are_made(four, check):
+    # (the columns are measured after the rows are in the table and sorted: measured before, they kept the widths
+    # of the rows before)
+    ar = four
+    t = ar.table
+    shown = [c for c in range(t.columnCount()) if not t.isColumnHidden(c)]
+    for c in shown:
+        t.setColumnWidth(c, 30)
+    ar.render()
+    after = [t.columnWidth(c) for c in shown]
+    ar._fit_columns()
+    again = [t.columnWidth(c) for c in shown]
+    check("all results: its columns are as wide as the new rows need when the table is made again",
+          after == again and min(after) > 30, (after, again))
+
+
+def test_how_many_filters_a_result_tried_from_the_window(four, check):
+    # (tried() needs no window: the class asks it for each row, and a caller with the window asks it the same)
+    ar = four
+    r = {"rows": 4, "low_shelf": True, "high_shelf": False, "yours": 1}
+    said = (ar.tried(r), AllResults.tried(r))
+    check("all results: how many filters a result tried, asked of the window or of the class: its rows, shelves and "
+          "your filters", said == (6, 6), said)

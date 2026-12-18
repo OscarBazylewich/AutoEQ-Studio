@@ -530,3 +530,34 @@ def test_a_step_on_a_bad_text_at_a_limit_shows_the_value_in_use(qapp, check):
         qt.close(b.dlg)
     check("settings boxes: ↓ in a box with a bad text (abc) whose value is at its limit shows the value in use, its bad "
           "mark gone", got == (True, "0.03", None, 0.03), got)
+
+
+def test_a_new_value_waits_while_you_type_in_its_box(qapp, check):
+    # (a value that comes while the caret is in a number box (clicked, not reached from its tag) does not replace
+    # what you type; with the caret elsewhere it shows at once)
+    from PySide6.QtWidgets import QDialog, QLineEdit, QVBoxLayout
+    holder = QDialog()
+    form = forms.Form([("Saved files", [("Extra headroom (dB)", [("export.extra_headroom", "num")])])],
+                      forms.Limits({}, []), lambda p: 1.0, lambda p, v: None, lambda p: None, lambda s: None)
+    QVBoxLayout(holder).addWidget(form)
+    holder.show()
+    holder.activateWindow()
+    qt.pump(30)
+    f = form.fields["export.extra_headroom"]
+    box = f.box if isinstance(f.box, QLineEdit) else f.box.findChild(QLineEdit)
+    try:
+        f.show_value(1.0, force=True)
+        f.box.setFocus(Qt.MouseFocusReason)
+        qt.pump(20)
+        typing = f.editing()
+        f.show_value(7.5)
+        kept = box.text()
+        holder.setFocus()
+        qt.pump(20)
+        f.show_value(7.5)
+        shown = box.text()
+    finally:
+        holder.close()
+        holder.deleteLater()
+    check("forms: a value that comes while you type in the box waits; with the caret elsewhere it shows",
+          typing and "7.5" not in kept and "7.5" in shown, (typing, kept, shown))

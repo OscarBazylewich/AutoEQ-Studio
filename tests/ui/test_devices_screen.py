@@ -1311,3 +1311,91 @@ def test_pictures_of_the_card_and_the_message(themed_window, check, fake_apo, tm
               for m in ("dark", "light") for s in ("usual", "smallest"))
           and all(d.get(f"{m} message") == [message, True] and d.get(f"{m} undo") == [True, True]
                   for m in ("dark", "light")) and len(pics) == 14, d or out.stderr[-600:])
+
+
+def test_the_window_holds_the_controls_of_each_screen(devices_window, check):
+    # (a row's layout is put into its screen as it is made, ui.placed: filled and not put in, the device card had no
+    # name and Settings no Open the folder button, while the tests that click such a button directly passed)
+    from PySide6.QtWidgets import QLabel
+
+    from helpers import qt
+    win = devices_window.win
+    win.render_device_panel()
+    qt.pump(50)
+    names = [lab.text() for lab in win.dev_panel.findChildren(QLabel) if lab.isVisible()]
+    check("ui: the device card shows its device's name, and every control that the window keeps is in the window "
+          "(Settings' Open the folder too)",
+          "Headset (EarPods)" in names and qt.outside(win) == [] and win.isAncestorOf(win.btn_files_open),
+          (names, qt.outside(win)))
+
+
+def test_the_cards_buttons_keep_the_focus_and_space_switches_a_profile_on(set_up_window, check, qapp, monkeypatch):
+    # (the card is made again after each change: the focus stays on Rename…, Remove and Open APO's Configurator, each
+    # by its place in the card; and Space on a profile's round button switches that profile on)
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QPushButton, QRadioButton
+    win, sw = set_up_window.win, set_up_window.sw
+    was = sw.record(KEY)["active"]
+    pid = sw.record(KEY)["profiles"][0]  # (the device's profile: on or off when this test starts)
+    seen = {}
+
+    def named(kind, words):
+        return next(w for w in win.dev_panel.findChildren(kind) if w.isVisible() and w.text() == words)
+    # (the device has no Equalizer APO: with a Configurator on the PC, its card has the button that opens it)
+    monkeypatch.setattr(type(sw.apo), "configurator", property(lambda apo: "C:\\no such folder\\Configurator.exe"))
+    try:
+        win.selected = KEY
+        win.show_page("devices", remember=False)
+        win.render_all()
+        win.activateWindow()
+        qapp.processEvents()
+        for words in ("Rename…", "Remove", "Open APO's Configurator"):
+            named(QPushButton, words).setFocus(Qt.TabFocusReason)
+            win.render_device_panel()
+            for _ in range(5):
+                qapp.processEvents()
+            seen[words] = _card_focus(win)
+        sw.set_active(KEY, None)
+        win.render_all()
+        qapp.processEvents()
+        rb = named(QRadioButton, sw.profiles()[pid]["name"])
+        rb.setFocus(Qt.TabFocusReason)
+        QTest.keyClick(rb, Qt.Key_Space)
+        for _ in range(5):
+            qapp.processEvents()
+        on = sw.record(KEY)["active"]
+    finally:
+        monkeypatch.undo()
+        sw.set_active(KEY, was)
+        win.render_all()
+        qapp.processEvents()
+    check("devices: the card made again keeps the focus on Rename…, Remove and Open APO's Configurator",
+          len(seen) == 3 and all(got and got.startswith(w) for w, got in seen.items()), seen)
+    check("devices: Space on a profile's round button switches the profile on", on == pid, (on, pid))
+
+
+def test_a_device_name_that_looks_like_rich_text_shows_as_its_characters(set_up_window, check, qapp):
+    # (a device's name from Windows, a USB or Bluetooth device's own, with <b> and <img src=file://...>: Qt showed it
+    # as rich text, and an <img> could make it read a file on another computer)
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QLabel
+    win, sw = set_up_window.win, set_up_window.sw
+    rec = sw.record(KEY)
+    was = rec["label"]
+    rec["label"] = '<b>Bold</b><img src="file://attacker.example/share/a.png">'
+    try:
+        win.selected = KEY
+        win.show_page("devices", remember=False)
+        win.render_all()
+        qapp.processEvents()
+        rich = [lab.text() for lab in win.dev_panel.findChildren(QLabel)
+                if "<b>" in lab.text() and lab.textFormat() != Qt.PlainText]
+        shown = [lab.text() for lab in win.dev_panel.findChildren(QLabel) if "<b>" in lab.text()]
+        tips = [win.dev_list.item(i).toolTip() for i in range(win.dev_list.count())]
+    finally:
+        rec["label"] = was
+        win.render_all()
+        qapp.processEvents()
+    check("devices: a device's name with tags shows as its characters, in the card and in its tooltip",
+          shown and rich == [] and any("&lt;b&gt;" in t for t in tips), (shown, rich, tips))

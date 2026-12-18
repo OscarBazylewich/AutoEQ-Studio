@@ -130,8 +130,9 @@ def _pictures(t):
     into a file of its own and puts it in place."""
     import os
     import tempfile
-    from PySide6.QtCore import QPointF, QRectF
+    from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QPointF, QRectF
     from PySide6.QtGui import QPainter, QPen, QPixmap
+    import textfile
 
     def tick(p):
         p.setPen(QPen(QColor(t["on_accent"]), 3.2, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
@@ -160,22 +161,23 @@ def _pictures(t):
                                         ("pill_h", t["accent"], (16, 3), bar(16, 3, t["accent"])),
                                         ("pill_v", beside, (3, 16), bar(3, 16, beside))):
         path = os.path.join(tempfile.gettempdir(), f"autoeq-studio-{name}-{colour.lstrip('#')}.png")
-        if not os.path.exists(path):
+        # (drawn again when the saved one doesn't load: one cut off by a power loss showed no tick or arrow)
+        if not os.path.exists(path) or QPixmap(path).isNull():
             pm = QPixmap(w, h)
             pm.fill(Qt.transparent)
             p = QPainter(pm)
             p.setRenderHint(QPainter.Antialiasing)
             draw(p)
             p.end()
-            part = f"{path}.{os.getpid()}.part"  # (whole or not at all: another copy may draw it at the same moment)
-            pm.save(part, "PNG")
-            try:
-                os.replace(part, path)
+            data = QByteArray()
+            buf = QBuffer(data)
+            buf.open(QIODevice.WriteOnly)
+            pm.save(buf, "PNG")
+            buf.close()
+            try:  # (whole or not at all: another copy may draw it at the same moment)
+                textfile.write_atomic(path, bytes(data))
             except OSError:  # (another copy put the same picture there first)
-                try:
-                    os.remove(part)
-                except OSError:
-                    pass
+                pass
         out[name] = path.replace("\\", "/")
     return out
 

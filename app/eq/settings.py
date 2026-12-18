@@ -361,7 +361,7 @@ def load(path=PATH):
             except FileNotFoundError:
                 user = {}
                 break
-            except ValueError:
+            except (ValueError, RecursionError):  # (RecursionError: nested deeper than json reads)
                 user = None
                 if attempt >= 2:
                     break

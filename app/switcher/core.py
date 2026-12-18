@@ -32,6 +32,7 @@ Listeners (on_change) are told after every change, with what changed: "devices" 
 playing), "profiles", "active" (an EQ switched), "settings", "apo".
 """
 import copy
+import math
 import os
 import re
 import time
@@ -42,7 +43,7 @@ import textfile
 from . import devices as devices_mod
 from . import eqfile
 from . import level
-from .apo import Apo
+from .apo import Apo, device_id_ok, plain_profile_file
 from .apo import OLD_TRIAL_FILE
 COMPARE_FILE = "_compare.txt"
 _UPDATED = ("filters", "preamp", "graphic", "changed", "source")
@@ -50,6 +51,21 @@ _UPDATED = ("filters", "preamp", "graphic", "changed", "source")
 
 def shown(rec):
     return (rec.get("nickname") or rec["label"]) if rec else ""
+
+
+def _checked_profile(p):
+    """A profile record from a settings file, its values of the types the app uses: a pre-amp that is no finite number
+    is 0, filters that are no list none, a source that is no text none (a hand edit, a restored backup or EQ Switcher's
+    record had null or words there, and the Devices and Profiles screens failed as they were drawn). "filters" is
+    the number of filters switched on (eqfile.summary's)."""
+    p = dict(p)
+    pre = p.get("preamp", 0.0)
+    p["preamp"] = float(pre) if isinstance(pre, (int, float)) and not isinstance(pre, bool) and math.isfinite(pre) else 0.0
+    n = p.get("filters", 0)
+    p["filters"] = n if isinstance(n, int) and not isinstance(n, bool) and n >= 0 else 0
+    if "source" in p and not isinstance(p["source"], str):
+        del p["source"]
+    return p
 
 
 def _file_name(name, suffix):
@@ -117,14 +133,14 @@ class Switcher:
         # (keys of other parts, e.g. Listen's and the tracer's choices, kept as they are)
         out = {k: v for k, v in s.items() if k not in DEFAULTS}
         out.update({k: s.get(k, v) if isinstance(s.get(k, v), type(v)) else v for k, v in DEFAULTS.items()})
-        out["profiles"] = {k: p for k, p in out["profiles"].items()
-                           if isinstance(p, dict) and isinstance(p.get("name"), str) and isinstance(p.get("file"), str)}
+        out["profiles"] = {k: _checked_profile(p) for k, p in out["profiles"].items()
+                           if isinstance(p, dict) and isinstance(p.get("name"), str) and plain_profile_file(p.get("file"))}
         devs = {}
         for k, d in out["devices"].items():
             if not isinstance(d, dict):
                 continue
             ids = [i for i in d.get("profiles", []) if i in out["profiles"]] if isinstance(d.get("profiles"), list) else []
-            devs[k] = {"label": str(d.get("label") or k), "guids": [g for g in d.get("guids", []) if isinstance(g, str)]
+            devs[k] = {"label": str(d.get("label") or k), "guids": [g for g in d.get("guids", []) if device_id_ok(g)]
                        if isinstance(d.get("guids"), list) else [], "profiles": ids,
                        "active": d.get("active") if d.get("active") in ids else None}
             if isinstance(d.get("nickname"), str) and d["nickname"].strip():
@@ -458,7 +474,11 @@ class Switcher:
         Use on device was made from a file of a moment), a file in Equalizer APO's config folder (config.txt can
         name it), one that Windows won't rename."""
         src = p.get("source") or ""
-        if self.read_only or not os.path.isfile(src):
+        if self.read_only or not isinstance(src, str) or not os.path.isfile(src):
+            return
+        try:  # (only an EQ file: a settings file from a backup could name any file of the user's)
+            eqfile.read_eq(src)
+        except (OSError, ValueError):
             return
         inside = os.path.normcase(os.path.abspath(self.apo.config)) + os.sep
         if os.path.normcase(os.path.abspath(src)).startswith(inside):
@@ -776,21 +796,26 @@ class Switcher:
             return 0
         os.makedirs(self.apo.profiles, exist_ok=True)
         for pid, p in old["profiles"].items():
-            if not (isinstance(p, dict) and isinstance(p.get("file"), str) and isinstance(p.get("name"), str)):
+            if not (isinstance(p, dict) and plain_profile_file(p.get("file")) and isinstance(p.get("name"), str)):
                 continue
             src = os.path.join(old_profiles, p["file"])
             if not os.path.isfile(src):
                 continue
             with open(src, "rb") as fh:
                 textfile.write_atomic(os.path.join(self.apo.profiles, p["file"]), fh.read())
-            self.s["profiles"][pid] = dict(p)
-        for key, d in (old.get("devices") or {}).items():
+            # (without the file it was made from: renaming would rename it; the user, 2026-12-18)
+            self.s["profiles"][pid] = _checked_profile({k: v for k, v in p.items() if k != "source"})
+        devices = old.get("devices") if isinstance(old.get("devices"), dict) else {}
+        for key, d in devices.items():
             if not isinstance(d, dict):
                 continue
             rec = self.s["devices"].setdefault(key, {"label": str(d.get("label") or key), "guids": [], "profiles": [],
                                                      "active": None})
-            rec["guids"] += [g for g in d.get("guids") or [] if isinstance(g, str) and g not in rec["guids"]]
-            rec["profiles"] = [i for i in d.get("profiles") or [] if i in self.s["profiles"]]
+            guids, ids = d.get("guids"), d.get("profiles")
+            rec["guids"] += [g for g in (guids if isinstance(guids, list) else []) if device_id_ok(g)
+                             and g not in rec["guids"]]
+            rec["profiles"] = [i for i in (ids if isinstance(ids, list) else []) if isinstance(i, str)
+                               and i in self.s["profiles"]]
             rec["active"] = d.get("active") if d.get("active") in rec["profiles"] else None
         for k in ("notify", "hotkey"):
             if isinstance(old.get(k), type(DEFAULTS[k])):

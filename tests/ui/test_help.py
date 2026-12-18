@@ -355,3 +355,102 @@ def test_help_starts_a_cards_room_from_its_edges(qapp, check):
         w.close()
     check("help: its words and lists start CARD (16 px) from the window's edges, as every window's", edges == (CARD,) * 4,
           edges)
+
+
+def test_going_to_an_entry_opens_its_page_once(qapp, monkeypatch, check):
+    # (the entry's row made the current one opened its page too: the page was made two times for one F1)
+    from ui import help_window as hw
+    w = hw.open_at()
+    opened = []
+    real = type(w).show_page
+    monkeypatch.setattr(type(w), "show_page", lambda self, *a, **k: opened.append(a[0]) or real(self, *a, **k))
+    try:
+        w.show_entry("set-best-fit-filter-counts")
+        cur = _current(w)
+    finally:
+        w.close()
+    check("help: going to an entry opens its page once, and its row is the current one",
+          opened == ["set-best-fit-filter-counts"] and cur == "set-best-fit-filter-counts", (opened, cur))
+
+
+def test_two_entries_say_what_the_app_does(check):
+    # (Help said that an EQ changes the measurement, and that Known rig hides only the guessed rigs: an EQ changes
+    # the sound, and the tick box in Find… hides the unknown, the guessed and the mixed ones)
+    from ui import help_window as hw
+    words = {i: " ".join(x for b in hw._by_id()[i]["body"] for x in (b if isinstance(b, list) else [b]))
+             for i in ("frequency-response", "set-pk-f-sure")}
+    check("help: Frequency response says that the EQ changes the sound, not the measurement; Known rig names the "
+          "three kinds of item that it hides",
+          "changes the sound of your IEM or headphone" in words["frequency-response"]
+          and "changes the measurement" not in words["frequency-response"]
+          and all(w in words["set-pk-f-sure"] for w in ("unknown rig", "guessed rig", "mixed rigs")), words)
+
+
+def test_sentences_that_a_correction_wrote_stay_whole(check):
+    # (each was corrected once: a wrong time for Undo, a setting that the app no longer has, half a sentence lost.
+    # A sentence is one piece of text in Help: a part missing from it is missing here)
+    from ui.help_texts import WIKI
+    texts = []
+
+    def walk(v):
+        if isinstance(v, str):
+            texts.append(v)
+        for x in (v.values() if isinstance(v, dict) else v if isinstance(v, list) else ()):
+            walk(x)
+    walk(WIKI)
+    wanted = (
+        "When you click the row, the app updates the profile immediately. The message has Undo for 20 seconds "
+        "(Ctrl+Z does the same). After Undo, the profile has its previous EQ again. Undo is not possible after you "
+        "delete the profile, or after its file changes again.",
+        "A calculation in progress continues when you start a manual EQ: its progress and Cancel stay in the card. "
+        "When it ends, the manual EQ stays in Your result. The calculated EQ is in “EQs that you made”.",
+        "If the app cannot trace the image automatically, the tracer opens on the tab where your input is necessary.",
+        "Add a database: one from the list of squig.link, or a page of the same type. A database that you added "
+        "stays in the list when disabled",
+        "The app downloads an online curve when you use it or show a preview of it. Some databases do not let the "
+        "app download their files.",
+        "It sorts them for your target and gives the causes (rig, consensus, bass, averaging, data). It can also "
+        "calculate the average of more than one measurement from one rig.",
+        "Select it as Your EQ app. Save filters writes its file to your Saved EQs folder",
+        "Add as measurement saves the curve and does not change it.",
+        "Add as target saves the selected curve as a target and does not change it.",
+        # (the tracer keeps its result while no curve from the picture is added, the target line too: "the curve")
+        "You can paste the same image again before you add a curve from it. Then the tracer keeps the result and "
+        "your changes.")
+    gone = [w for w in wanted if not any(w in t for t in texts)]
+    check("help: the sentences that a correction wrote are whole", not gone, gone)
+
+
+def test_all_settings_a_theme_change_and_help_over_the_next_window(qapp, monkeypatch, check):
+    # (All settings' first lines whole, with its list; a change of the theme draws the page that shows again, not
+    # only the contents; and Help that comes back over the next window is in front and takes input)
+    from PySide6.QtCore import Qt
+    from ui import help_window as hw
+    w = hw.open_at()
+    seen = {}
+    try:
+        w.show_page("settings")
+        text = w.view.toPlainText()
+        seen["All settings"] = ("change the value by one step." in " ".join(text.split()), "<ul" in w.view.toHtml())
+        w.show_entry("set-best-fit-filter-counts")
+        before = w.view.toPlainText()
+        opened = []
+        real = type(w).show_page
+        monkeypatch.setattr(type(w), "show_page", lambda self, *a, **k: opened.append(a[0]) or real(self, *a, **k))
+        w._retheme()
+        seen["theme"] = (opened, w.view.toPlainText() == before)
+        monkeypatch.undo()
+        front = []
+        monkeypatch.setattr(type(w), "raise_", lambda self: front.append("raised"))
+        monkeypatch.setattr(type(w), "activateWindow", lambda self: front.append("active"))
+        w.setWindowModality(Qt.ApplicationModal)
+        hw._under_gone(w)
+        seen["in front"] = front
+    finally:
+        monkeypatch.undo()
+        w.setWindowModality(Qt.NonModal)
+        w.close()
+    check("help: All settings has its first lines and its list; a theme change draws the page that shows again; Help "
+          "shown again after the window under it closed is in front and active",
+          seen == {"All settings": (True, True), "theme": (["set-best-fit-filter-counts"], True),
+                   "in front": ["raised", "active"]}, seen)

@@ -77,7 +77,10 @@ def level(text, fs=48000):
         elif cmd == "filter":
             kind, b = apoline.parse(rest)
             if kind == "biquad" and b["on"]:
-                c = apoline.coefficients(b, fs)
+                try:
+                    c = apoline.coefficients(b, fs)
+                except ArithmeticError:  # (a gain of 1e308 dB: 10 ** (gain / 40) overflows; not measured)
+                    c = None
                 if c is None:
                     complete = False
                     continue
@@ -90,5 +93,8 @@ def level(text, fs=48000):
                 gains = [g + _graphic_db(pts, f) for g, f in zip(gains, GRID)]
         elif cmd in _UNMEASURED:
             complete = False
+    # (each gain kept within ±300 dB: a file's Preamp of -5000 or 4000 dB made 10 ** (g / 10) overflow or the sum 0,
+    # and the Devices screen and APO's file failed for that device)
+    gains = [max(-300.0, min(300.0, g)) if math.isfinite(g) else 0.0 for g in gains]
     loud = 10 * math.log10(sum(w * 10 ** (g / 10) for w, g in zip(AW, gains)) / _AW_SUM)
     return {"db": round(loud, 2), "peak": round(max(gains), 2), "complete": complete}

@@ -161,7 +161,10 @@ def read(text, fs=FS):
             if cmd in COMMANDS:
                 leave(COMMANDS[cmd])
                 continue
-            kind, value = filter_line(rest, fs)
+            try:
+                kind, value = filter_line(rest, fs)
+            except ArithmeticError:  # (Gain 1e308 dB, BW Oct 1e300, Q 1e-200: an overflow, a division by 0)
+                kind, value = "bad", "a number too large or too small"
             if kind == "filter":
                 why = outside_limits(value)
                 if why:
@@ -173,7 +176,11 @@ def read(text, fs=FS):
             elif kind == "bad":
                 leave(f"an unreadable filter line ({value})")
             continue
-        f = plain_line(s)
+        try:
+            f = plain_line(s)
+        except ArithmeticError:
+            leave("an unreadable filter line (a number too large or too small)")
+            continue
         if f is not None:
             why = outside_limits(f)
             if why:

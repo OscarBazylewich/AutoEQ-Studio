@@ -198,3 +198,64 @@ def test_a_bubble_is_an_announcement_not_an_alert(win, check, monkeypatch):
     check("bubble: a bubble's words go to a screen reader as an announcement, and no alert is sent (the alert "
           "plays Windows' sound)", bool(sent) and all(isinstance(e, QAccessibleAnnouncementEvent) for e in sent)
           and not any(alert for _n, alert in kinds), kinds)
+
+
+def test_a_bubble_is_measured_once_for_its_words(win, check, monkeypatch):
+    # (a bubble follows its control with a timer, 150 ms: each time it measured its size again, the slow part, with
+    # the same words and the same place)
+    from ui import bubble
+    b = bubble.tell(win.nav["settings"], "Do this first.")
+    qt.pump(3)
+    measured = []
+    real = type(b).adjustSize
+    monkeypatch.setattr(type(b), "adjustSize", lambda self: measured.append(1) or real(self))
+    at = b.geometry()
+    for _ in range(5):
+        b.place()
+    same = (len(measured), b.geometry() == at)
+    b.text.setText("Do this first, then the other one.")
+    b.place()
+    again = len(measured)
+    b.close_btn.click()
+    check("bubble: placed again with the same words it is not measured again and stays as it is; with new words it "
+          "is measured once", same == (0, True) and again == 1, (same, again))
+
+
+def test_a_bubble_that_went_is_not_watched(qapp, check):
+    # (a press anywhere closes the messages: a bubble hidden or deleted with its window meanwhile is taken off the
+    # watch at that press, and the watch on the whole app ends with the last one)
+    from PySide6.QtCore import QEvent, QPointF, Qt
+    from PySide6.QtGui import QMouseEvent
+    from ui import bubble
+
+    class Hidden:
+        def isVisible(self):
+            return False
+
+    class Deleted:
+        def isVisible(self):
+            raise RuntimeError("Internal C++ object already deleted.")
+    c = bubble._Closer()
+    press = QMouseEvent(QEvent.MouseButtonPress, QPointF(1, 1), QPointF(1, 1), Qt.LeftButton, Qt.LeftButton,
+                        Qt.NoModifier)
+    seen = []
+    for b in (Hidden(), Deleted()):
+        c.watch(b)
+        seen.append((c.watching(), c.eventFilter(None, press), c.watching()))
+    check("bubble: a press takes a hidden bubble and a deleted one off the watch, and is not kept from its control",
+          seen == [(True, False, False)] * 2, seen)
+
+
+def test_a_messages_name_that_looks_like_rich_text(win, check):
+    # (messages name devices and profiles, whose names come from Windows and from files: one with <b> and <img> was
+    # shown as rich text, and an <img> could read a file on another computer)
+    from PySide6.QtWidgets import QLabel
+    from ui import bubble
+    name = '<b>Bold</b><img src="file://attacker.example/share/a.png">'
+    win.status(f"Removed “{name}” from this device")
+    qt.pump(20)
+    shown = bubble.last("say")
+    label = shown.text if shown is not None else QLabel()
+    check("message: a name with tags shows as its characters", "&lt;b&gt;" in label.text()
+          and label.text().startswith("<span>"), label.text())
+    check("message: the app's own words are as they were", bubble.plain_words("Saved 3 files") == "Saved 3 files", "")

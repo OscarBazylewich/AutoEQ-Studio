@@ -353,6 +353,12 @@ LOOK_ALIKES = (
      "grid lines' peaks joined: passed 6.3 dB off)", 2400, 70,
      dict(colours=("#6fb3e0", "#4f97c8"), legend_xy=(600, 120), offset_db=2.0, target="dashed", chan_fns=STEEP_END,
           clip_db=True, db_range=(40, 80))),
+    ("a green pair 4 dB apart in a JPEG: the parts of a track kept in their order from left to right (pale_lines; "
+     "out of order: refused for gaps)", 700, 50,
+     dict(colours=("#2e8b57", "#1f6b41"), legend_xy=(500, 285), offset_db=4.0, db_range=(40, 80))),
+    ("a green pair 1 dB apart in a small JPEG: a short piece near the band waits for no other piece (band's near "
+     "pieces; before: refused for gaps)", 500, 70,
+     dict(colours=("#2e8b57", "#1f6b41"), legend_xy=(300, 200), offset_db=1.0, db_range=(40, 80))),
 )
 # (read by auto_read's second read only: with the limit of the first read the curve's checks fail)
 SECOND_READ = (
@@ -606,3 +612,13 @@ def test_pale_curve_beside_a_target_line(qapp, monkeypatch, check):
     check("the same with no second read: the read fails (a target line and a second line)",
           not r.ok and [c.name for c in r.checks if not c.ok] == ["trace_single"],
           (r.ok, [c.name for c in r.checks if not c.ok], e))
+
+
+def test_a_line_of_fewer_than_three_points_stays_as_it_is(check):
+    # (_smooth_parts cuts a line where two points next to each other are far apart: with no point, one or two there
+    # is nothing to cut, and it raised an error or lost a point)
+    got = [trace_auto._smooth_parts(xs, ys, 2.0, 500) for xs, ys in (
+        ([], []), ([5.0], [10.0]), (np.array([5.0, 6.0]), np.array([10.0, 40.0])))]
+    check("a line of 0, 1 or 2 points comes back as it is",
+          [(list(map(float, a)), list(map(float, b))) for a, b in got]
+          == [([], []), ([5.0], [10.0]), ([5.0, 6.0], [10.0, 40.0])], got)

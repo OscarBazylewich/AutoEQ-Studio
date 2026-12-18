@@ -1984,7 +1984,8 @@ class TraceWindow(QWidget):
                 self.open_file(u.toLocalFile(), entry)
                 return
         if md.hasImage():
-            self.load_image(QImage(md.imageData()), entry=entry)
+            from ui.picture_wait import mime_image
+            self.load_image(mime_image(md), entry=entry)
 
     def paste(self):
         img = QApplication.clipboard().image()

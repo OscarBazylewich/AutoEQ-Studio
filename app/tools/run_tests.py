@@ -9,7 +9,12 @@ PATHS      test folders or files (default: the whole tests folder; one test, fil
            worker processes and loaded modules never meet another's.
 --quick    leaves out the slow tests (Make an EQ's screen, long fitting runs). A part left with nothing to run says
            so: that's no failure.
---jobs N   how many parts run at once (AUTOEQSTUDIO_TEST_JOBS when it's set; else a quarter of the cores, 1 to 4).
+--jobs N   how many processes run at once (AUTOEQSTUDIO_TEST_JOBS when it's set; else 15/32 of the logical
+           processors, 1 to 15: on this PC's 32 (16 cores), 2026-12-17, 13 at a time took 3 min 37 s, 14 took 3 min
+           23 to 26 s, 15 took 3 min 15 to 17 s and 16 took 4 min 0 s). A part that takes
+           long runs as several processes side by side, each with a piece of its tests (tests\helpers\shards.py):
+           as many as make the whole run end soonest (plan), from the times in tests\timings.json.
+--timings  after a run of every test that passed, writes tests\timings.json: each test's time in this run.
 --out DIR  keeps each part's check log (<part>.jsonl) and pytest's output (<part>.txt) in DIR. Without it they go in
            a temporary folder, deleted when everything passed and kept (its place printed) when not.
 --all      also prints every check's own line, ok or FAIL.
@@ -37,7 +42,9 @@ import argparse
 import ctypes
 import dataclasses
 import importlib.util
+import heapq
 import json
+import math
 import os
 import re
 import shutil
@@ -230,20 +237,100 @@ def _size(root, paths):
     return total
 
 
+TIMINGS = "tests/timings.json"
+SHORTEST_PIECE = 20.0  # seconds: a part is cut into no more pieces than this leaves each
+CLOSE = 3.0  # seconds: plans whose runs end this close count as one: the one with fewer processes
+# seconds: a process's own start (Python, Qt, the test session's page; measured 2026-12-17: up to 30 s in
+# tests\eq_screen, under 10 s elsewhere). With 20 the self-test took 3 min 23 s, with 10 s 3 min 33 to 39 s
+PIECE_START = 20.0
+
+
+def read_timings(root) -> tuple:
+    """({test id: seconds}, the ids of the slow tests) from the project's timings file (--timings writes it); empty
+    without the file."""
+    try:
+        with open(os.path.join(root, *TIMINGS.split("/")), encoding="utf-8") as fh:
+            got = json.load(fh)
+        seconds = {str(k): float(v) for k, v in got.get("seconds", {}).items()}
+        slow = {str(k): float(v) for k, v in got.get("slow_seconds", {}).items()}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return {}, set()
+    return {**seconds, **slow}, set(slow)
+
+
+def estimate(paths, seconds, left_out=()) -> float:
+    """About how long a part's paths take: the timings of the tests in them, without the ones left out."""
+    total = 0.0
+    for test, took in seconds.items():
+        if test not in left_out and any(test == p or test.startswith((p + "/", p + "::", p + "[")) for p in paths):
+            total += took
+    return total
+
+
+def run_time(times, pieces, jobs) -> float:
+    """About how long a run takes: its processes, the longest first, each in the first of the `jobs` places that is
+    free (as run_all starts them), each PIECE_START longer than its tests."""
+    free = [0.0] * max(1, jobs)
+    for took in sorted((times[p] / pieces[p] + PIECE_START for p in times for _k in range(pieces[p])), reverse=True):
+        heapq.heapreplace(free, free[0] + took)
+    return max(free)
+
+
+def plan(times, jobs) -> dict:
+    """{part: its number of pieces} from {part: its seconds}: of the plans that cut each part to fit one length of a
+    process, the one whose run ends soonest (run_time; of the ones that end within CLOSE of it, the one with the fewest processes). Never more than
+    `jobs` pieces for a part, each SHORTEST_PIECE or longer; one each without times. (A part's share of the time
+    alone made more processes than places: a short part waited for a place behind the long ones' pieces, a run of
+    3 min 55 s whose longest process took 3 min 11 s.)"""
+    def most(took):
+        return max(1, min(jobs, int(took // SHORTEST_PIECE)))
+    lengths = {took / k for took in times.values() for k in range(1, most(took) + 1) if took > 0}
+    plans = [{part: 1 for part in times}]
+    for length in sorted(lengths):
+        plans.append({part: min(most(took), max(1, math.ceil(took / length - 1e-9))) for part, took in times.items()})
+    timed = [(run_time(times, pieces, jobs), sum(pieces.values()), pieces) for pieces in plans]
+    soonest = min(t for t, _n, _p in timed)
+    return dict(min((n, t, sorted(p.items())) for t, n, p in timed if t <= soonest + CLOSE)[2])
+
+
+def write_timings(root, logs) -> int:
+    """Write the project's timings file from a whole run's check logs; returns how many tests it names (the ones of
+    0.2 s or more: the others count helpers.shards.UNKNOWN)."""
+    took, slow = {}, set()
+    for log in logs:
+        for rec in read_log(log):
+            test = str(rec.get("test") or "")
+            if rec.get("event") == "report":
+                took[test] = took.get(test, 0.0) + float(rec.get("duration") or 0)
+            elif rec.get("event") == "start" and rec.get("slow"):
+                slow.add(test)
+    kept = {test: round(s, 1) for test, s in took.items() if s >= 0.2}
+    data = {"seconds": {t: s for t, s in sorted(kept.items()) if t not in slow},
+            "slow_seconds": {t: s for t, s in sorted(kept.items()) if t in slow}}
+    with open(os.path.join(root, *TIMINGS.split("/")), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(data, fh, indent=0, ensure_ascii=False)
+        fh.write("\n")
+    return len(kept)
+
+
 def default_jobs():
     try:
         jobs = int(os.environ.get("AUTOEQSTUDIO_TEST_JOBS", ""))
     except ValueError:
         jobs = 0
-    return jobs if jobs >= 1 else max(1, min(4, (os.cpu_count() or 1) // 4))
+    return jobs if jobs >= 1 else max(1, min(15, (os.cpu_count() or 1) * 15 // 32))
 
 
-def part_env(part, out, side_by_side, base=None) -> dict:
+def part_env(part, out, side_by_side, base=None, piece=None) -> dict:
     """A part's environment: its own check log and the runner's output folder; the worker cap and the time factor
     (kept when they're set already: a busy PC, or several runs at once, sets its own); no bytecode files, UTF-8
-    output, and Python's own report of a crash."""
+    output, and Python's own report of a crash. piece (k, n): the process runs piece k of the part's n
+    (tests\\helpers\\shards.py), with a check log of its own."""
     env = dict(os.environ if base is None else base)
-    env["AUTOEQSTUDIO_CHECK_LOG"] = os.path.join(out, f"{part}.jsonl")
+    env["AUTOEQSTUDIO_CHECK_LOG"] = os.path.join(out, f"{piece_name(part, piece)}.jsonl")
+    env.pop("AUTOEQSTUDIO_SHARD", None)
+    if piece:
+        env["AUTOEQSTUDIO_SHARD"] = f"{piece[0]}/{piece[1]}"
     env["AUTOEQSTUDIO_TEST_OUT"] = out
     if not env.get("AUTOEQSTUDIO_MAX_WORKERS"):
         env["AUTOEQSTUDIO_MAX_WORKERS"] = str(max(1, min(4, (os.cpu_count() or 1) // (2 * max(1, side_by_side)))))
@@ -254,6 +341,11 @@ def part_env(part, out, side_by_side, base=None) -> dict:
 
 
 # ---------------------------------------------------------------- reading a part's check log
+def piece_name(part, piece=None) -> str:
+    """The name of a process's logs: the part's, or "eq.2of3" for piece 2 of its 3."""
+    return f"{part}.{piece[0]}of{piece[1]}" if piece else part
+
+
 def read_log(path) -> list:
     """The check log's lines (one JSON object each); a line that can't be read (cut short as a process was ended)
     is left out."""
@@ -360,6 +452,7 @@ class PartResult:
     check_lines: list = dataclasses.field(default_factory=list)  # every check's own line (--all)
     left_out: list = dataclasses.field(default_factory=list)     # the slow tests --quick left out
     last_started: str = ""
+    split: object = None  # (a piece: the tests it split, tests\\helpers\\shards.py's "split" line)
 
     def lines(self, show_all=False) -> list:
         """What's printed as the part ends: (--all: every check's line, then) its ok line or its FAIL lines."""
@@ -370,6 +463,32 @@ class PartResult:
             return out + [f"ok   {self.part}: nothing to run ({self.nothing_why})"]
         return out + [f"ok   {self.part}: {_plural(self.checks, 'check')} in {_plural(self.tests, 'test')} "
                       f"({duration(self.seconds)})"]
+
+
+def combine(part, pieces, seconds) -> PartResult:
+    """One summary for a part that ran as several processes: the counts added, every line kept once."""
+    if len(pieces) == 1:
+        return pieces[0]
+    codes = [p.returncode for p in pieces]
+    worst = next((c for c in codes if c not in (0, 5)), 5 if all(c == 5 for c in codes) else 0)
+    res = PartResult(part, worst, seconds, checks=sum(p.checks for p in pieces), tests=sum(p.tests for p in pieces),
+                     nothing_to_run=all(p.nothing_to_run for p in pieces), nothing_why=pieces[0].nothing_why,
+                     last_started=pieces[-1].last_started)
+    if len({p.split for p in pieces}) > 1 or pieces[0].split is None:
+        # (a test left out of every piece would be missed with no line: each piece still ends as passed)
+        res.returncode = worst if worst not in (0, 5) else 1
+        res.nothing_to_run = False
+        res.fails.append(f"FAIL {part}: its {len(pieces)} processes did not split the same tests ("
+                         + ", ".join("no split line" if p.split is None else f"{p.split[0]} tests" for p in pieces)
+                         + "), so a test may have run in none of them. A test file or tests/timings.json changed "
+                         "during the run: run it again.")
+    for p in pieces:
+        res.fails += [line for line in p.fails if line not in res.fails]
+        res.notes += p.notes
+        res.check_lines += p.check_lines
+        res.skips += [line for line in p.skips if line not in res.skips]
+        res.left_out += [test for test in p.left_out if test not in res.left_out]
+    return res
 
 
 _PHASES = {"setup": "an error before the test ran (in setting it up)", "call": "the test failed",
@@ -395,6 +514,8 @@ def summarize(part, records, returncode, *, seconds=0.0, txt="", output="", time
         if event == "start":
             started.setdefault(test, set())
             res.last_started = test
+        elif event == "split":
+            res.split = (rec.get("tests"), rec.get("mark"))
         elif event == "check":
             name, ok, detail = str(rec.get("name", "?")), rec.get("ok"), str(rec.get("detail") or "")
             if rec.get("skipped") or ok is None:
@@ -502,10 +623,10 @@ def missing_packages() -> list:
 class _Running:
     """One part's pytest process, started in its own job object."""
 
-    def __init__(self, part, paths, out, env, quick, extra, root):
+    def __init__(self, part, paths, out, env, quick, extra, root, piece=None):
         self.part = part
-        self.log = os.path.join(out, f"{part}.jsonl")
-        self.txt = os.path.join(out, f"{part}.txt")
+        self.log = os.path.join(out, f"{piece_name(part, piece)}.jsonl")
+        self.txt = os.path.join(out, f"{piece_name(part, piece)}.txt")
         for path in (self.log, self.txt):  # (a log is added to, line by line: an old one in --out would mix in)
             if os.path.exists(path):
                 os.remove(path)
@@ -557,13 +678,14 @@ def left_out_note(n) -> str:
 
 
 def run(paths=(), quick=False, jobs=None, out=None, show_all=False, extra=(), *, timeout=DEFAULT_TIMEOUT,
-        root=None, say_left_out=False) -> int:
+        root=None, say_left_out=False, timings=False) -> int:
     """Run the tests in `paths` (default: all of them), each part in its own pytest process, up to `jobs` at once,
     and print the summary. out: a folder that keeps the logs (else a temporary one, deleted when all passed); extra:
     more arguments for pytest; timeout: minutes a part may run; root: the project's folder (default: this one's);
     say_left_out (relevant_tests.py's run, whose paths are the tests a change needs): with quick, a note before the
     last line when --quick left some of them out as slow, and then "All the checks that ran passed." instead of
-    "All checks passed.". Returns the exit code: 0 when everything passed, 1 when not, 2 for paths that aren't
+    "All checks passed."; timings: after a run of every test that passed, write the timings file (the times that
+    cut the long parts into pieces). Returns the exit code: 0 when everything passed, 1 when not, 2 for paths that aren't
     tests."""
     missing = missing_packages()
     if missing:
@@ -575,9 +697,13 @@ def run(paths=(), quick=False, jobs=None, out=None, show_all=False, extra=(), *,
     except ValueError as e:
         _say(f"run_tests.py: {e}")
         return 2
-    order = sorted(parts, key=lambda p: (-_size(root, parts[p]), p))
     jobs = max(1, int(jobs)) if jobs else default_jobs()
-    side_by_side = min(jobs, len(order)) if order else 1
+    seconds, slow = read_timings(root)
+    times = {p: estimate(parts[p], seconds, slow if quick else ()) for p in parts}
+    pieces = plan(times, jobs)
+    order = sorted(parts, key=lambda p: (-times[p] / pieces[p], -_size(root, parts[p]), p))  # (the longest first)
+    units = [(p, (k, pieces[p]) if pieces[p] > 1 else None) for p in order for k in range(1, pieces[p] + 1)]
+    side_by_side = min(jobs, len(units)) if units else 1
     temporary = not out
     out = os.path.realpath(tempfile.mkdtemp(prefix="aeqs-run-")) if temporary else os.path.abspath(out)
     os.makedirs(out, exist_ok=True)
@@ -585,21 +711,33 @@ def run(paths=(), quick=False, jobs=None, out=None, show_all=False, extra=(), *,
     limit = float(timeout or DEFAULT_TIMEOUT) * 60
     began = time.monotonic()
     results = []
-    _say(f"Running the tests: {_plural(len(order), 'part')}, {min(jobs, len(order)) or 1} at a time "
+    in_processes = f" in {len(units)} processes" if len(units) != len(order) else ""
+    _say(f"Running the tests: {_plural(len(order), 'part')}{in_processes}, {side_by_side} at a time "
          f"(each part's log: {out})")
-    pending, running = list(order), []
+    pending, running, logs = list(units), [], []
+    first_start, done = {}, {p: [] for p in order}
+
+    def ended(part, res):
+        """A process of the part ended: with its last one, the part's lines are printed."""
+        done[part].append(res)
+        if len(done[part]) == pieces[part]:
+            whole = combine(part, done[part], time.monotonic() - first_start.get(part, time.monotonic()))
+            for line in whole.lines(show_all):
+                _say(line)
+            results.append(whole)
+
     try:
         while pending or running:
             while pending and len(running) < jobs:
-                part = pending.pop(0)
+                part, piece = pending.pop(0)
+                first_start.setdefault(part, time.monotonic())
                 try:
-                    running.append(_Running(part, parts[part], out, part_env(part, out, side_by_side, base), quick,
-                                            list(extra), root))
+                    running.append(_Running(part, parts[part], out,
+                                            part_env(part, out, side_by_side, base, piece), quick, list(extra),
+                                            root, piece))
+                    logs.append(running[-1].log)
                 except OSError as e:
-                    res = PartResult(part, None, 0.0, fails=[f"FAIL {part}: pytest couldn't be started ({e})"])
-                    for line in res.lines():
-                        _say(line)
-                    results.append(res)
+                    ended(part, PartResult(part, None, 0.0, fails=[f"FAIL {part}: pytest couldn't be started ({e})"]))
             time.sleep(0.1)
             for r in list(running):
                 code = r.proc.poll()
@@ -611,7 +749,7 @@ def run(paths=(), quick=False, jobs=None, out=None, show_all=False, extra=(), *,
                     continue
                 running.remove(r)
                 r.finish()
-                results.append(_report(r, code, quick, show_all, timeout))
+                ended(r.part, _report(r, code, quick, timeout))
     except KeyboardInterrupt:
         for r in running:
             r.end()
@@ -637,6 +775,11 @@ def run(paths=(), quick=False, jobs=None, out=None, show_all=False, extra=(), *,
     if failed:
         _say(f"{len(failed)} check(s) failed.")
         return 1
+    if timings:
+        if quick or extra or parts != find_parts((), root):
+            _say("note: the timings file is not written: it needs a run of every test (no --quick, no paths)")
+        else:
+            _say(f"note: {TIMINGS} written ({_plural(write_timings(root, logs), 'test')} of 0.2 s or more)")
     if temporary:
         shutil.rmtree(out, ignore_errors=True)
     if not tests:
@@ -646,8 +789,8 @@ def run(paths=(), quick=False, jobs=None, out=None, show_all=False, extra=(), *,
     return 0
 
 
-def _report(r, code, quick, show_all, timeout):
-    """A part that ended: its summary, its lines printed at once."""
+def _report(r, code, quick, timeout):
+    """The summary of a process that ended."""
     try:
         with open(r.txt, encoding="utf-8", errors="replace") as fh:
             output = fh.read()
@@ -660,8 +803,6 @@ def _report(r, code, quick, show_all, timeout):
                          "anything it started could have been left running")
     if r.left_running:
         res.notes.append(_left_running_note(r.part, r.left_running, "ended now, with the part's job object"))
-    for line in res.lines(show_all):
-        _say(line)
     return res
 
 
@@ -696,17 +837,18 @@ def main(argv=None) -> int:
                                      "process, with a short summary.", epilog="Anything after -- goes to pytest.")
     parser.add_argument("paths", nargs="*", help="test folders or files (default: the whole tests folder)")
     parser.add_argument("--quick", action="store_true", help="leave out the slow tests")
-    parser.add_argument("--jobs", type=_positive_int, help="how many parts run at once")
+    parser.add_argument("--jobs", type=_positive_int, help="how many processes run at once")
     parser.add_argument("--out", help="keep the logs in this folder")
     parser.add_argument("--all", action="store_true", dest="show_all", help="also every check's own line")
     parser.add_argument("--timeout", type=_minutes, default=DEFAULT_TIMEOUT,
                         help="minutes a part may run (default 30)")
+    parser.add_argument("--timings", action="store_true", help="write the timings file after a run of every test")
     try:
         args = parser.parse_args(argv)
     except SystemExit as e:  # (a wrong command line: argparse said why)
         return e.code if isinstance(e.code, int) else 2
     return run(args.paths, quick=args.quick, jobs=args.jobs, out=args.out, show_all=args.show_all, extra=extra,
-               timeout=args.timeout)
+               timeout=args.timeout, timings=args.timings)
 
 
 if __name__ == "__main__":

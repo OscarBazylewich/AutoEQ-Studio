@@ -252,3 +252,28 @@ def test_a_refused_title_bar_draws_the_window_once(qapp, stub_app, tmp_path, che
     check("window: when Windows refuses the title bar, the window shows with Windows' own title bar, without its own "
           "caption buttons, and its screens are drawn once (the show again inside the first one drew them twice)",
           got == (1, None, True, [False, False, False]), got)
+
+
+def test_the_scroll_bar_of_a_screen_that_is_going(qapp, check):
+    # (a self-test under load: the bar's range changed after Python had let go of the bar, and each change was an
+    # error inside a Qt call-back, five in one test of the Guide)
+    import shiboken6
+    from PySide6.QtWidgets import QLabel, QScrollArea, QVBoxLayout, QWidget
+
+    from ui import window_parts
+    area = QScrollArea()
+    inner = QWidget()
+    lay = QVBoxLayout(inner)
+    lay.addWidget(QLabel("row"))
+    area.setWidget(inner)
+    window_parts.scroll_bar_in_margin(area, lay)
+    before = len(qt.QT_ERRORS)
+    area.verticalScrollBar().setRange(0, 40)
+    with_bar = lay.contentsMargins().right()
+    shiboken6.invalidate(area.verticalScrollBar())
+    area.verticalScrollBar().setRange(0, 0)
+    errors = [text for _test, text in qt.QT_ERRORS[before:]]
+    del qt.QT_ERRORS[before:]
+    qt.close(area)
+    check("screens: a scrolling screen's right space follows its scroll bar (2 px beside a bar), and a change of the "
+          "bar's range after Python let go of the bar is no error", with_bar == 2 and not errors, (with_bar, errors))

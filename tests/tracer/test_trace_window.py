@@ -364,6 +364,28 @@ def test_range_custom_when_only_its_end_is_set(eq_screen, check):
           and d[3] and not d[4] and not d[5], seen)
 
 
+def test_remove_image_takes_the_pictures_default_values(eq_screen, monkeypatch, check):
+    # (a value set back to its default is default again, 2026-12-06: with the picture removed its default values
+    # stayed, so its colour tolerance typed with no picture said default)
+    tw, _truth, _msgs = eqpage.open_traced_sample(eq_screen)
+    t = tw.t
+    try:
+        t.make_auto()
+        had = dict(t.ta["auto"])
+        monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *a, **k: QMessageBox.Yes))
+        tw.remove_image()
+        left = dict(t.ta["auto"])
+        tw.tol_moved(int(had["tol"]))
+        tag = tw.tags["tol"].text()
+        yours = t.is_your_value("tol")
+    finally:
+        t.make_auto()
+        tw.close()
+    check("tracer: Remove image takes the picture's default values with it: its colour tolerance set with no "
+          "picture is your value", {"tol", "ppo", "fmin", "fmax"} <= set(had) and left == {} and yours,
+          (had, left, yours, tag))
+
+
 def test_a_value_set_back_to_its_default_is_default_again(eq_screen, check):
     # (as Make an EQ's settings: a value changed and set back still said "custom ↺")
     tw, _truth, _msgs = eqpage.open_traced_sample(eq_screen)
@@ -469,3 +491,64 @@ def test_do_this_first_and_gaps_in_a_bubble(eq_screen, monkeypatch, tmp_path, ch
           and "Enter all 4 axis line values first" in (seen["save, a dB value missing"][1] or "")
           and bool(gaps) and seen["save, the gaps"] == (True, gaps) and len(seen["files"]) == 2 and not boxes,
           (seen, gaps, boxes))
+
+
+def test_a_value_box_has_its_own_tooltip_again_after_a_bad_value(eq_screen, check):
+    # (a bad value's message is the box's tooltip while the value is bad; after it, the box's own tooltip came back
+    # with another Help line for Save … to, and not at all when the app put a value into the box)
+    tw, _truth, _msgs = eqpage.open_traced_sample(eq_screen)
+    seen = {}
+    try:
+        b = tw.boxes["fmax"]
+        own = b.toolTip()
+        good = tw.t.v["fmax"]
+        b.setText("abc")
+        tw.value_typed("fmax", BOX_LIMITS["fmax"])
+        bad = b.toolTip()
+        b.setText(str(good))
+        tw.value_typed("fmax", BOX_LIMITS["fmax"])
+        seen["typed again"] = (bad, b.toolTip() == own)
+        b.setText("abc")
+        tw.value_typed("fmax", BOX_LIMITS["fmax"])
+        tw.name.setFocus()
+        tw.show_values()
+        seen["the app's value"] = (b.text() == str(good), b.toolTip() == own, bool(b.property("bad")))
+    finally:
+        tw.t.make_auto()
+        tw.close()
+    check("tracer: a value box says its problem in its tooltip while its value is bad, and has its own tooltip again "
+          "once the value is good: typed, or put in by the app",
+          own == tw.box_tip("fmax") and own != "" and seen == {"typed again": ("Enter a number", True),
+                                                             "the app's value": (True, True, False)}, (own, seen))
+
+
+def test_the_target_of_the_graph_is_part_of_what_the_graph_shows(eq_screen, check):
+    # (for both types that are a difference from a target: the second one, a target line as the difference, saved
+    # its value without the target, so a change of the target was no change of the user's)
+    tw, _truth, _msgs = eqpage.open_traced_sample(eq_screen)
+    seen = {}
+    try:
+        tw.fill_comp()
+        if tw.comp.count() == 0:
+            tw.comp.addItem("A target of the test", "A target of the test.csv")
+        tw.comp.setCurrentIndex(0)
+        target = tw.comp.currentData()
+        for kind in ("difference", "target_difference", "target"):
+            tw.shows.setCurrentIndex(tw.shows.findData(kind))
+            seen[kind] = tw.save_value("shows")
+    finally:
+        tw.shows.setCurrentIndex(0)
+        tw.close()
+    check("tracer: what the graph shows has the target of the graph for each type that is a difference from a "
+          "target, and none for the other types",
+          bool(target) and seen == {"difference": ("difference", target),
+                                    "target_difference": ("target_difference", target), "target": ("target", "")},
+          (target, seen))
+
+
+def test_remove_image_is_apart_from_open_image(eq_screen, check):
+    # (Remove last in its row and set apart, as in every row: 12 px more than the row's own spacing)
+    tw, _truth, _msgs = eqpage.open_traced_sample(eq_screen)
+    gap = tw.remove_btn.x() - (tw.open_btn.x() + tw.open_btn.width())
+    own = tw.open_btn.parentWidget().layout().spacing() if tw.open_btn.parentWidget().layout() else None
+    check("tracer: Remove image is 12 px more than the row's spacing from Open image…", gap >= 16, (gap, own))

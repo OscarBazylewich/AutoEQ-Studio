@@ -63,7 +63,7 @@ def chosen_folder():
     try:
         with open(SETTINGS, encoding="utf-8") as fh:
             v = json.load(fh).get(FILES_KEY)
-    except (OSError, ValueError, AttributeError):
+    except (OSError, ValueError, AttributeError, RecursionError):  # (RecursionError: nested deeper than json reads)
         return None
     return v if isinstance(v, str) and v.strip() else None
 
@@ -97,6 +97,13 @@ locate()
 SEED = os.path.join(PROGRAM, "first-start")  # (what a new copy puts in place: tools\make_installer.py)
 
 
+def _copy_whole(src, dst):
+    """A file copied whole or not at all (textfile.copy_atomic); for shutil.copytree too (its copy_function)."""
+    import textfile
+    textfile.copy_atomic(src, dst)
+    return dst
+
+
 def first_start():
     """A new copy, or a new folder for your files: the sample IEM and target in Measurements and Targets when you
     have neither, so a first Run works at once, and the database lists when there are none, so searching works at
@@ -104,18 +111,29 @@ def first_start():
     import shutil
     if not os.path.isdir(SEED):
         return
-    if not os.path.exists(TARGETS) and not os.path.exists(MEASUREMENTS):
-        for name, dest in ((TARGETS_NAME, TARGETS), (MEASUREMENTS_NAME, MEASUREMENTS)):
-            if os.path.isdir(os.path.join(SEED, name)):
-                shutil.copytree(os.path.join(SEED, name), dest)
+    fresh = not os.path.exists(TARGETS) and not os.path.exists(MEASUREMENTS)
+    # (whole or not at all: each folder copied beside as ".part", both before either is renamed. A first start
+    # interrupted mid-copy left half the samples, and the folder was never filled again; a ".part" folder left is that
+    # start's, finished now. Never over a folder that is there: yours)
+    todo = [(os.path.join(SEED, name), dest, dest + ".part") for name, dest in
+            ((TARGETS_NAME, TARGETS), (MEASUREMENTS_NAME, MEASUREMENTS))
+            if os.path.isdir(os.path.join(SEED, name)) and not os.path.exists(dest)
+            and (fresh or os.path.isdir(dest + ".part"))]
+    for src, _dest, part in todo:
+        if os.path.isdir(part) and not fresh:
+            continue  # (whole already: copied before the cut, only its rename was left)
+        shutil.rmtree(part, ignore_errors=True)  # (an earlier start's own copy, cut off)
+        shutil.copytree(src, part, copy_function=_copy_whole)
+    for _src, dest, part in todo:
+        os.replace(part, dest)
     if os.path.isfile(os.path.join(SEED, "sources.json")) and not os.path.exists(SOURCES):
         os.makedirs(os.path.dirname(SOURCES), exist_ok=True)
-        shutil.copy2(os.path.join(SEED, "sources.json"), SOURCES)
+        _copy_whole(os.path.join(SEED, "sources.json"), SOURCES)
     lists = os.path.join(SEED, "cache")
     for n in os.listdir(lists) if os.path.isdir(lists) else []:
         if not os.path.exists(os.path.join(CACHE, n)):
             os.makedirs(CACHE, exist_ok=True)
-            shutil.copy2(os.path.join(lists, n), os.path.join(CACHE, n))
+            _copy_whole(os.path.join(lists, n), os.path.join(CACHE, n))
 
 
 def old_app(name):

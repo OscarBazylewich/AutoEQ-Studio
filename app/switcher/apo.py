@@ -35,6 +35,20 @@ _OURS = re.compile(r"^\s*Include\s*:\s*AutoEQ Studio[\\/]switcher\.txt\s*$", re.
 _INCLUDE = re.compile(r"^\s*#*\s*(?:\([^)]*\)\s*)?Include\s*:\s*(.+?)\s*$", re.I)
 
 
+def device_id_ok(guid):
+    """A device's id as Windows gives it ("{d3bfcd09-...}"): letters, digits, dots and dashes in its braces, beginning
+    with a letter or digit (Benchmark takes "-..." as an option of its own)."""
+    return isinstance(guid, str) and re.fullmatch(r"\{?[0-9A-Za-z][0-9A-Za-z.\-]{0,100}\}?", guid) is not None
+
+
+def plain_profile_file(name):
+    """A profile's file as the app names it: a file name ending in .txt, in the profiles folder itself (no folder, no
+    drive, no stream, no control character): a name from settings that a backup or EQ Switcher brought."""
+    return (isinstance(name, str) and name.lower().endswith(".txt") and name == os.path.basename(name)
+            and name.strip(". ") != "" and not re.search(r'[\\/:*?"<>|\x00-\x1f\x7f\u2028\u2029]', name)
+            and name[:-4].split(".")[0].strip().upper() not in textfile.RESERVED)
+
+
 class Apo:
     """APO's config folder (config: its path; None when APO isn't installed)."""
 
@@ -103,10 +117,13 @@ class Apo:
             if not m or _OURS.match("Include: " + m.group(1)):
                 continue
             path = os.path.join(self.config, m.group(1).strip().strip('"'))
+            # (in APO's config folder only: an Include of \\server\share\x.txt made Setting up connect to that server)
+            if not textfile.inside(path, self.config) or path.startswith(("\\\\", "//")):
+                continue
             if not os.path.isfile(path) or os.path.normcase(path) in map(os.path.normcase, out):
                 continue
             try:
-                summary(textfile.read(path))
+                summary(textfile.read_limited(path, 2_000_000))
             except (NotAnEqFile, OSError):
                 continue
             out.append(path)
@@ -156,8 +173,14 @@ class Apo:
                "# (this file is written again each time). APO applies the lines after \"Device:\" only on that device.",
                ""]
         for label, guids, profile, *more in sections:
+            # (each part checked where it is written: a line break in a device's name, an id or a file name from the
+            # settings, a backup or EQ Switcher's, began a line of APO's own, e.g. one that loads a plug-in)
+            guids = [g for g in guids if device_id_ok(g)]
+            if profile is not None and not plain_profile_file(profile):
+                profile = None
             if not guids:
                 continue
+            label = re.sub(r"[\x00-\x1f\x7f\u2028\u2029]", " ", str(label))
             out.append(f"# {label}: {profile[:-4] if profile else 'off'}")
             # (each id as Windows names it, "{…}": APO compares whole words with "<device> <connection> <id>", so
             # an id without its { } never matches: seen in APO's Benchmark.exe trace, 2026-10-05)

@@ -338,6 +338,16 @@ def _focus_in(win):
     return None
 
 
+def plain_words(text):
+    """Words that show as their characters in a label of automatic format: escaped in a <span> when they look like
+    rich text, else as they are."""
+    from PySide6 import QtGui
+    if text and QtGui.Qt.mightBeRichText(text):
+        import html
+        return f"<span>{html.escape(text)}</span>"
+    return text
+
+
 def tell(anchor, text, near=None, links=None):
     """A "do this first" text at anchor (the button that you clicked; None: the focused control of near's window, or
     near itself). Closes on a click elsewhere, ✕ or Esc. Returns the bubble."""
@@ -376,6 +386,9 @@ class Messages:
                   context=Qt.WindowShortcut)
 
     def say(self, text, ms=None, undo=None):
+        # (a message's words as their characters: they name devices and profiles, whose names come from Windows and
+        # from files, "<img src=\\\\server\\x>" among them. No message of the app's own has rich text)
+        text = plain_words(text)
         from ui import winsys
         from ui.window_parts import READ_MS, SAID_MS, UNDO_MS
         b = self.bubble

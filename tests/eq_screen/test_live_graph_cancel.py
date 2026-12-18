@@ -164,3 +164,33 @@ def test_the_floating_graph_stays_beside_cancel_in_a_wide_window(eq_screen, chec
           and (during.x(), during.size()) == (floated.x(), floated.size())
           and not during.intersects(seen["Cancel"]) and seen["on top"] is page.cancel_btn,
           (floated and _box(floated), _told(seen)))
+
+
+def test_the_floating_graph_is_placed_again_when_a_job_has_started(eq_screen, check):
+    # (Cancel has its place only after the page's layout: the graph is placed again then, with the layouts that
+    # wait done first, so a Cancel shown for the first time is seen too)
+    page = eq_screen.page
+    seen = {"asked": 0, "placed": 0}
+    real_start, real_place = page.live_graph_as_a_job_starts, page.place_live_graph
+
+    def started():
+        seen["asked"] += 1
+        before = seen["placed"]
+        real_start()
+        seen["placed in it"] = seen["placed"] - before
+
+    def placed():
+        seen["placed"] += 1
+        real_place()
+    try:
+        lg, floated = _edited(eq_screen, WIDE)
+        page.live_graph_as_a_job_starts, page.place_live_graph = started, placed
+        QTest.mouseClick(page.run_btn, Qt.LeftButton, Qt.NoModifier, QPoint(10, 10))
+        qt.pump(100)
+        eq_screen.wait_for(lambda: page.run_btn.isEnabled(), 180)
+    finally:
+        page.__dict__.pop("live_graph_as_a_job_starts", None)
+        page.__dict__.pop("place_live_graph", None)
+        _tidy(page)
+    check("live graph: a job that starts while the graph floats places the graph again, once, after the page's layout",
+          floated is not None and seen["asked"] == 1 and seen.get("placed in it") == 1, seen)

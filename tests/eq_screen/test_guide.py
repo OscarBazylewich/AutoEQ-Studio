@@ -891,6 +891,9 @@ def test_the_card_top_and_the_step_list(s, check):
                                                                                         .topLeft()).y()
         gray = t.badge.palette().color(t.badge.foregroundRole()).name() == theme.tokens()["muted"]
         closed = (t.all_chk.isVisible(), t.speed_slider.isVisible())
+        # (the card settled first, as before a click: placing the card closes the list, and the card's timer of the
+        # step, still waiting on a busy PC, closed it during the processEvents below)
+        s.wait_for(lambda: not t.card_timer.isActive(), 5)
         t._toggle_list()
         s.qapp.processEvents()
         opened = (t.all_chk.isVisible(), t.speed_slider.isVisible(), t.step_list.isAncestorOf(t.all_chk))
@@ -1103,3 +1106,195 @@ def test_the_focus_after_the_tracers_guide_on_another_tab(s, check):
         qt.pump(50)
     check("guide: the tracer's Guide ended on a step of another tab gives the focus back to the box of 1 Axes that had "
           "it (it went to Open image…)", seen == (True, 0, True), seen)
+
+
+def test_the_markers_are_drawn_again_when_what_covers_them_moves(s, check):
+    # (with Windows' animation effects off a demo is numbered markers, drawn on a layer above the card and the step
+    # list, and not drawn under them: the layer was drawn again only where the list or the card had been, so a marker
+    # stayed away after the list closed, or stayed in sight under the card)
+    from PySide6.QtCore import QPointF
+    from ui import guide
+    page = s.page
+    t = guide.start_eq(page)
+    seen = {}
+    try:
+        t.all_chk.setChecked(False)
+        t.glide = False
+        t.go_to_step(next(n for n, st in enumerate(t.steps) if st["title"] == "How to make an EQ"))
+        t.replay()
+        t.follow(force=True)
+        t.card_timer.stop()
+        drawn, whole = [], []
+        t.layer.update = lambda *a: drawn.append(a)
+        t.update = lambda *a: whole.append(a)
+
+        def calls(act):
+            drawn.clear(), whole.clear()
+            act()
+            return len(drawn) > 0 or len(whole) > 0
+        seen["markers"] = len(t.markers)
+        seen["the list opens"] = calls(t.step_list.open)
+        seen["the list closes"] = calls(t.step_list.close_list)
+        seen["the card is placed"] = calls(t.place_card)
+        t.card_timer.stop()
+        seen["nothing moved"] = (calls(t.follow), t.card_timer.isActive())
+        spots = t._marker_spots()
+        t._marker_spots = lambda: [(QPointF(pt.x(), pt.y() + 30), n) for pt, n in spots]
+        seen["a marker moved"] = (calls(t.follow), t.card_timer.isActive())
+        t.card_timer.stop()
+        t.marker_points = lambda spots=None: []
+        seen["a marker covered"] = (calls(t.follow), t.card_timer.isActive())
+    finally:
+        for name in ("update", "_marker_spots", "marker_points"):
+            t.__dict__.pop(name, None)
+        t.layer.__dict__.pop("update", None)
+        t.end()
+    check("guide: with Windows' animation effects off, the markers' layer is drawn again when the step list opens "
+          "or closes, when the card is placed, when a marker moves (the card then placed again) and when another "
+          "marker is covered (the card left where it is); not when nothing changed",
+          seen == {"markers": 5, "the list opens": True, "the list closes": True, "the card is placed": True,
+                   "nothing moved": (False, False), "a marker moved": (True, True),
+                   "a marker covered": (True, False)}, seen)
+
+
+def test_a_demos_window_goes_its_gap_from_the_control_and_the_card_moves_at_once(s, check):
+    # (a list that a demo shows is placed `gap` px from its control: every list was 3 px away whatever gap was
+    # asked. And the card moved off it 120 ms later, on its timer: until then it showed over the list)
+    from PySide6.QtWidgets import QFrame
+    from ui import guide, tour
+    page = s.page
+    t = guide.start_eq(page)
+    seen = {}
+    try:
+        near = t.count_btn
+        r = tour._rect(t.win, [near])
+        for gap in (3, 10):
+            w = QFrame()
+            w.resize(120, 40)
+            placed = []
+            t.place_card = lambda *a, placed=placed, **k: placed.append(1)
+            t.show_inside(w, near=near, below=True, gap=gap)
+            seen[gap] = (w.y() - r.bottom(), w.parentWidget() is t, len(placed))
+            w.hide()
+            w.deleteLater()
+    finally:
+        t.__dict__.pop("place_card", None)
+        t.end()
+    check("guide: a window that a demo shows under a control starts its gap and one pixel under the control's last "
+          "row of pixels, and the card is placed at once",
+          seen == {3: (4, True, 1), 10: (11, True, 1)}, seen)
+
+
+def test_the_guides_checker_measures_a_settled_page(s, check, monkeypatch):
+    # (tour.problems, the check that each step's control is in sight: it measured straight after a step's own
+    # preparation, before the page was laid out again, and found controls "out of sight" that were not)
+    from ui import tour
+    page = s.page
+    settled, events = [], []
+    real = tour._settle
+    monkeypatch.setattr(tour, "_settle", lambda: settled.append(len(events)) or real())
+    steps = [{"title": "One", "text": "Words.", "target": lambda: page.target_combo, "before": lambda: events.append("before")},
+             {"title": "Two", "text": "Words.", "target": lambda: page.save_btn, "before": lambda: events.append("before")}]
+    found = tour.problems(page, steps)
+    check("guide: the checker lets the page settle after each step's preparation and again before it measures the "
+          "step's control", events == ["before", "before"] and settled == [1, 1, 2, 2], (found, events, settled))
+
+
+def test_what_the_card_keeps_off_and_a_list_as_wide_as_its_box(s, check):
+    # (the card of a step: placed off what the demo uses, a rectangle or a control, with a window that the demo
+    # shows weighed 8 times; off a marker of the demo; placed again when the markers show. A list that a demo opens
+    # under a drop-down is as wide as the drop-down, as the real list)
+    from PySide6.QtCore import QPointF, QRect
+    from PySide6.QtWidgets import QFrame
+    from ui import guide, tour
+    page = s.page
+    t = guide.start_eq(page)
+    seen = {}
+    try:
+        t.all_chk.setChecked(False)
+        t.glide = False
+        t.go_to_step(next(n for n, st in enumerate(t.steps) if st["title"] == "How to make an EQ"))
+        shown = QFrame(t)
+        shown.setObjectName("tourWin")
+        shown.setGeometry(40, 50, 120, 60)
+        shown.show()
+        area, run = QRect(10, 10, 20, 20), tour._rect(t.win, [page.run_btn])
+        t.avoid = [shown, page.run_btn, area]
+        seen["kept off"] = t._avoid_rects()[:3] == [(QRect(40, 50, 120, 60), 8), (run, 1), (area, 8)]
+        t.avoid = [area, page.run_btn]
+        seen["the last one"] = t._avoid_rects()[:2] == [(area, 1), (run, 8)]
+        shown.hide()
+        shown.deleteLater()
+        t.avoid = []
+        # a marker where the card is: the card goes off it
+        t.place_card(stay=False)
+        at = QPointF(t.bubble.geometry().center())
+        t.markers = [None]
+        t._marker_spots = lambda: [(at, 1)]
+        t.marker_points = lambda spots=None: []
+        t.place_card(stay=False)
+        seen["off a marker"] = not t.bubble.geometry().intersects(t._disc(at, tour.MARK_GAP).toAlignedRect())
+        for name in ("_marker_spots", "marker_points"):
+            t.__dict__.pop(name, None)
+        t.markers = []
+        # the card placed again when a demo's markers show
+        placed = []
+        real = t.place
+        t.place = lambda move_card=False: (placed.append(move_card), real(move_card))[1]
+        t.replay()
+        seen["placed with the markers"] = (len(t.markers) > 0, True in placed)
+        t.__dict__.pop("place", None)
+        m = tour.Api(t).mock(page.target_combo, ["One", "Two"])
+        seen["a list's width"] = m.width() >= page.target_combo.width() > 100
+    finally:
+        for name in ("_marker_spots", "marker_points", "place"):
+            t.__dict__.pop(name, None)
+        t.end()
+    check("guide: the card keeps off a rectangle and a control that the demo uses (the last of them and a window of "
+          "the demo 8 times), goes off a marker, and is placed again when the markers show; a demo's list is as wide "
+          "as its drop-down",
+          seen == {"kept off": True, "the last one": True, "off a marker": True,
+                   "placed with the markers": (True, True), "a list's width": True}, seen)
+
+
+def test_the_menu_of_use_on_device_shows_with_only_its_button_lit(s, monkeypatch, check):
+    # (in the demo of Save: while the menu of Use on device shows, only that button is lit and the name that the
+    # demo typed is taken away; the field's light and the typed name showed over the card)
+    from ui import guide, tour
+    page, wait_for = s.page, s.wait_for
+    t = guide.start_eq(page)
+    seen = []
+    real = tour.Api.mock
+
+    def mock(api, near, items, *a, **k):
+        if near is page.use_btn:
+            seen.append((list(t.spots) == [page.use_btn], any(e[0] is page.name_edit for e in t.typed)))
+        return real(api, near, items, *a, **k)
+    monkeypatch.setattr(tour.Api, "mock", mock)
+    try:
+        t.all_chk.setChecked(False)
+        t.go_to_step(next(n for n, st in enumerate(t.steps) if st["title"] == "Save it, or use it on a device"))
+        t.speed = 40.0
+        t.replay()
+        done = wait_for(lambda: not t.demo_running, 30)
+    finally:
+        t.end()
+    check("guide: the demo of Save shows the menu of Use on device with only that button lit and no typed name",
+          done and seen == [(True, False)], (done, seen))
+
+
+def test_the_eq_graphs_demo_drags_a_handle_when_there_is_one(s, check):
+    # (with a result on the page, the step of the EQ graph drags its first handle and names the wheel, the
+    # right-click and the double-click)
+    from helpers import eqpage
+    from ui import guide_eq
+    page = s.page
+    if not page.EDIT or not getattr(page, "_handles", None):
+        eqpage.quick_run(s)
+    step = next(st for st in guide_eq.eq_steps(page) if st["title"] == "Edit on the EQ graph")
+    acts = step["demo"]() or []
+    says = [a.get("say", "") for a in acts]
+    check("guide: the EQ graph's demo, with a result: a drag of a handle, then the sliders, the wheel and the "
+          "right-click, and the double-click",
+          len(acts) == 4 and "drag" in acts[0] and says[0].startswith("Drag a handle") and "mouse wheel" in says[2]
+          and "Double-click" in says[3], says)

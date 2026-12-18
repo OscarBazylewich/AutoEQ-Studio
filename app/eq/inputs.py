@@ -110,6 +110,8 @@ def add_files(kind, files):
         names = [_numbered(name, k) for name, _ in ready]
         if all(_free_or_same(os.path.join(where, n), c) for n, (_, c) in zip(names, ready)):
             break
+    else:  # (every number up to 999 taken by another file: the last one was written over)
+        raise ValueError(f"{ready[0][0]}: 999 files of this name are there already. Rename the file, then add it again.")
     for n, (_, content) in zip(names, ready):
         textfile.write_atomic(os.path.join(where, n), content)
     return names

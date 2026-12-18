@@ -112,3 +112,12 @@ def test_fit_range_in_the_wrong_order_said_first(sample_curves, check):
     said = raises(pipeline.check_run, "best_fit", cfg, sample_curves[0])
     check("runs: Fit from larger than Fit up to gives the message of minimum and maximum, not one of the curve points",
           said == "Fit range: minimum (10005) must be less than maximum (10000)", said)
+
+
+def test_a_run_refuses_a_fit_range_with_no_curve_points(sample_curves, check):
+    # (the check before a run says so in the range's own words: without it the method failed deep inside)
+    cfg = settings.with_auto({"mode": "best_fit"})
+    cfg["scoring"]["band_hz"] = [19900, 19950]
+    said = raises(pipeline.check_run, "best_fit", cfg, sample_curves[0])
+    check("runs: a fit range between two points of the curves is refused before the run, as too narrow",
+          said == NARROW.format(19900, 19950), said)

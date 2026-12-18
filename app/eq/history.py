@@ -5,6 +5,7 @@ The page adds an entry when an EQ is saved (and, with History keeps (in the Hist
 EQs that you save, after every run). Its key names the result and its filters, so saving the same EQ again updates
 that entry, and an edited version gets its own. At most MAX entries are kept: past that, the oldest unsaved ones go
 first."""
+import math
 import os
 import threading
 import time
@@ -21,7 +22,27 @@ TEXT = ("key", "base", "device", "target", "target_file", "mode", "label")  # (t
 
 def entries():
     # (a file that can't be read is kept as history.json.bad, never written over: textfile.read_json_kept)
-    return [e for e in textfile.read_json_kept(PATH, list) if isinstance(e, dict) and e.get("key")]
+    out = []
+    for e in textfile.read_json_kept(PATH, list):
+        kept = _as_read(e)
+        if kept is not None:
+            out.append(kept)
+    return out
+
+
+def _as_read(e):
+    """An entry from the file with each part of the type the screens use, its own time kept; None for one that isn't
+    an entry (a key that is a list made History fail as it opened, an entry without its time or filters, Show)."""
+    if not isinstance(e, dict) or not isinstance(e.get("key"), str) or not e["key"].strip():
+        return None
+    try:
+        kept = _clean(e)
+    except (ValueError, TypeError, OverflowError):
+        return None
+    when = e.get("when")
+    kept["when"] = float(when) if isinstance(when, (int, float)) and not isinstance(when, bool) and math.isfinite(when) \
+        else 0.0
+    return kept
 
 
 def _plain(d):
@@ -79,7 +100,7 @@ def _clean(entry):
         "adjust": _plain(entry.get("adjust")),
         "result": _plain(entry.get("result")),
         "rms": _number(entry.get("rms")), "preamp": _number(entry.get("preamp"), 0.0),
-        "n_filters": int(_number(entry.get("n_filters"), 0)),
+        "n_filters": int(n) if math.isfinite(n := _number(entry.get("n_filters"), 0)) else 0,
         # (what shaped the curves it was scored on: History's Show brings them back with the files)
         "site": _plain(entry.get("site")), "rig_convert": entry.get("rig_convert") is not False,
         "band": [float(x) for x in band] if isinstance(band := entry.get("band"), list) and len(band) == 2

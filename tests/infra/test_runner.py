@@ -1,7 +1,8 @@
 """The test runner (app\\tools\\run_tests.py): the parts found from the paths given, each part's
 environment, the summary built from a made-up check log (ok, FAIL, skip, xfail and note lines; a process that ended
 early; nothing to run), whole runs on a made-up project (each part in its own pytest process: a failing check, a
-process ended at once, a part with only slow tests, a part over --timeout ended with the child it started, a failed
+process ended at once, a part with only slow tests, a long part run as several processes, a part over --timeout
+ended with the child it started, a failed
 check whose detail runs over several lines counted once, and relevant_tests.py's quick run saying what --quick left
 out), the job object, the command line, and the one FAIL line without pytest.
 
@@ -206,9 +207,9 @@ def test_part_environment(tmp_path, monkeypatch, check):
         else:
             monkeypatch.setenv("AUTOEQSTUDIO_TEST_JOBS", value)
         jobs.append(run_tests.default_jobs())
-    usual = max(1, min(4, cpus // 4))
-    check("test runner: how many parts run at once: AUTOEQSTUDIO_TEST_JOBS when it's a number, else a quarter of the "
-          "cores (1 to 4)", jobs == [3, usual, usual, usual], jobs)
+    usual = max(1, min(15, cpus * 15 // 32))
+    check("test runner: how many processes run at once: AUTOEQSTUDIO_TEST_JOBS when it's a number, else 15/32 "
+          "of the logical processors (1 to 15)", jobs == [3, usual, usual, usual], jobs)
 
 
 # ---------------------------------------------------------------- the summary, from a made-up log
@@ -435,6 +436,64 @@ def test_detail_over_several_lines_counted_once(tmp_path, capsys, check):
               "[tests/lint/test_lint_like.py::test_report_over_several_lines]"], lines)
 
 
+SLEEPS = '''
+import time
+
+import pytest
+
+
+@pytest.mark.parametrize("n", range(6))
+def test_waits(check, n):
+    time.sleep(0.25)
+    check(f"made-up: waited {n}", True)
+'''
+QUICK = '''
+def test_quick(check):
+    check("made-up: quick", True)
+'''
+
+
+@pytest.mark.timeout(600)
+def test_whole_run_in_pieces(tmp_path, capsys, check):
+    proj = make_project(tmp_path / "proj", {"long/test_a.py": SLEEPS, "long/test_b.py": SLEEPS,
+                                            "short/test_q.py": QUICK})
+    ids = [f"tests/long/test_{f}.py::test_waits[{n}]" for f in "ab" for n in range(6)]
+    with open(os.path.join(proj, "tests", "timings.json"), "w", encoding="utf-8") as fh:
+        json.dump({"seconds": {i: 30.0 for i in ids}, "slow_seconds": {}}, fh)  # (long enough for 3 pieces)
+    out = os.path.join(str(tmp_path), "logs")
+    code = run_tests.run([], jobs=3, out=out, show_all=True, root=proj)
+    text = capsys.readouterr().out
+    lines = text.strip().splitlines()
+    ran = [[r["test"] for r in run_tests.read_log(os.path.join(out, f"long.{k}of3.jsonl")) if r["event"] == "start"]
+           for k in (1, 2, 3)]
+    check("test runner: a long part runs as several processes side by side, the first line says how many, and the "
+          "part still has one ok line with all its checks and tests",
+          code == 0 and lines[0].startswith("Running the tests: 2 parts in 4 processes, 3 at a time")
+          and re.search(r"^ok   long: 12 checks in 12 tests \(", text, re.M) is not None
+          and lines[-2].startswith("13 checks, 13 tests, 2 parts, ") and lines[-1] == "All checks passed.", text)
+    check("test runner: each test of a part in pieces ran once, in one of the pieces, and each piece kept its own "
+          "logs",
+          sorted(sum(ran, [])) == sorted(ids) and all(ran) and text.count("ok   made-up: waited") == 12
+          and all(os.path.isfile(os.path.join(out, f"long.{k}of3.{ext}")) for k in (1, 2, 3)
+                  for ext in ("jsonl", "txt")) and os.path.isfile(os.path.join(out, "short.jsonl")), (ran, text))
+
+    capsys.readouterr()
+    code = run_tests.run([], jobs=3, root=proj, timings=True)
+    text = capsys.readouterr().out
+    with open(os.path.join(proj, "tests", "timings.json"), encoding="utf-8") as fh:
+        written = json.load(fh)
+    check("test runner: --timings after a run of every test that passed writes each test's measured time (0.2 s "
+          "or more) into the timings file",
+          code == 0 and "note: tests/timings.json written" in text
+          and set(written) == {"seconds", "slow_seconds"}
+          and set(ids) <= set(written["seconds"]) and all(s >= 0.2 for s in written["seconds"].values())
+          and all(written["seconds"][i] < 10 for i in ids), (text, written))
+    capsys.readouterr()
+    run_tests.run(["tests/short"], jobs=3, root=proj, timings=True)
+    check("test runner: --timings with only some of the tests writes nothing and says so",
+          "note: the timings file is not written" in capsys.readouterr().out)
+
+
 @pytest.mark.timeout(600)
 def test_quick_run_says_what_it_left_out(tmp_path, capsys, check):
     # (relevant_tests.py --run --quick said "All checks passed." for a change only slow tests
@@ -546,13 +605,14 @@ def test_command_line(monkeypatch, check):
     got = []
     monkeypatch.setattr(run_tests, "run", lambda *a, **k: got.append((a, k)) or 7)
     code = run_tests.main(["tests/eq", "tests/ui", "--quick", "--jobs", "3", "--out", "logs", "--all", "--timeout",
-                           "0.5", "--", "-k", "theme", "-x"])
+                           "0.5", "--timings", "--", "-k", "theme", "-x"])
     plain = run_tests.main([])
-    check("test runner: the command line reaches the run (the paths, --quick, --jobs, --out, --all, --timeout, and "
-          "pytest's own arguments after --), and its exit code is the run's",
+    check("test runner: the command line reaches the run (the paths, --quick, --jobs, --out, --all, --timeout, "
+          "--timings, and pytest's own arguments after --), and its exit code is the run's",
           code == 7 and plain == 7 and got[0] == ((["tests/eq", "tests/ui"],), {
               "quick": True, "jobs": 3, "out": "logs", "show_all": True, "extra": ["-k", "theme", "-x"],
-              "timeout": 0.5}) and got[1][1]["timeout"] == 30.0 and got[1][1]["jobs"] is None, got)
+              "timeout": 0.5, "timings": True}) and got[1][1]["timeout"] == 30.0 and got[1][1]["jobs"] is None
+          and got[1][1]["timings"] is False, got)
     wrong = [run_tests.main(args) for args in (["--jobs", "0"], ["--timeout", "0"], ["--timeout", "soon"],
                                                ["--nothing"])]
     check("test runner: a wrong command line (no number of parts, no minutes, an unknown option) exits with 2",

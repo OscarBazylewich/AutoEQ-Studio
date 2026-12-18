@@ -103,14 +103,81 @@ class ListOnly(ValueError):
 
 
 # ---------------------------------------------------------------- helpers
-def _get(url, timeout=20, limit=20_000_000):
+WEB = ("http", "https")
+MAX_SAMPLES = 20  # (numbered samples of a measurement: a site's number made that many downloads, 10^8 an out of memory)
+MAX_CHANNELS = 8
+
+
+class _WebRedirects(urllib.request.HTTPRedirectHandler):
+    """A redirect is followed to a web address only (urllib's own also goes to ftp:)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlsplit(newurl).scheme.lower() not in WEB:
+            raise urllib.error.URLError(f"the site sent the app to an address that is not a web page ({newurl[:80]})")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+# (web addresses only: urlopen's own handlers also open file:, ftp: and data: addresses, and the addresses come from
+# the sites' own files: a config's file://server/share/ made Windows connect to that server, sending the user's login)
+_OPENER = urllib.request.OpenerDirector()
+for _h in (urllib.request.ProxyHandler(), urllib.request.UnknownHandler(), urllib.request.HTTPHandler(),
+           urllib.request.HTTPSHandler(), urllib.request.HTTPDefaultErrorHandler(), _WebRedirects(),
+           urllib.request.HTTPErrorProcessor()):
+    _OPENER.add_handler(_h)
+
+
+def _open(req, timeout):
+    return _OPENER.open(req, timeout=timeout)
+
+
+def _get(url, timeout=20, limit=20_000_000, total=90):
+    """(text, final address) of a web address. timeout: seconds of each wait for the server; total: seconds for the
+    whole file (a server that sent a byte every 19 s kept a list's loading busy for days)."""
     net.check()  # (offline: nothing goes out; net.Offline is an OSError)
+    if urllib.parse.urlsplit(url).scheme.lower() not in WEB:
+        raise ValueError(f"not a web address: {url[:80]}")
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        data = r.read(limit + 1)
-        if len(data) > limit:
-            raise ValueError(f"file is too large (over {limit // 1_000_000} MB)")
-        return data.decode("utf-8", "ignore"), r.geturl()
+    end = time.monotonic() + total
+    with _open(req, timeout) as r:
+        read = r.read1 if hasattr(r, "read1") else r.read
+        parts, got = [], 0
+        while True:
+            part = read(min(1 << 16, limit + 1 - got))
+            if not part:
+                break
+            parts.append(part)
+            got += len(part)
+            if got > limit:
+                raise ValueError(f"file is too large (over {limit // 1_000_000} MB)")
+            if time.monotonic() > end:
+                raise TimeoutError(f"the site took over {total} s to send the file")
+        return b"".join(parts).decode("utf-8", "ignore"), r.geturl()
+
+
+def _text(v, default=""):
+    """A downloaded value as text: a site's JSON can have null, a number or a list where the app needs words."""
+    return v if isinstance(v, str) else default
+
+
+def _clean_targets(raw):
+    """A config's target groups as [{"type": words, "files": [names]}]: the rest of a site's text, nested or of other
+    types, is left out (16,000 levels of nesting there made every saving of the lists fail)."""
+    out = []
+    for g in raw if isinstance(raw, list) else []:
+        if isinstance(g, dict):
+            files = [f for f in g.get("files") or [] if isinstance(f, str)] if isinstance(g.get("files"), list) else []
+            out.append({"type": _text(g.get("type"), "target") or "target", "files": files})
+    return out
+
+
+def _after(text, start_pattern, end_char):
+    """The text after the first match of start_pattern up to end_char (None when either is missing): one scan of the
+    text, where a pattern like [^]]* after each repeated opening read to the end again for each one."""
+    m = re.search(start_pattern, text)
+    if not m:
+        return None
+    j = text.find(end_char, m.end())
+    return text[m.end():j] if j >= 0 else None
 
 
 @functools.lru_cache(maxsize=8192)  # (asked for every database for each file found: 2.9 million times a list)
@@ -232,16 +299,24 @@ def directory(refresh=False):
     except Exception:
         _dir_failed["at"] = time.time()
         return _web_only(c["items"]) if c else []
+    if not isinstance(sites, list):
+        _dir_failed["at"] = time.time()
+        return _web_only(c["items"]) if c else []
     items = []
-    for s in sites:
-        kind = s.get("urlType")
-        base = ("https://squig.link" if kind == "root" else s.get("altDomain", "") if kind == "altDomain"
-                else f"https://{s['username']}.squig.link" if kind == "subdomain" else f"https://squig.link/lab/{s['username']}")
-        dbs = s.get("dbs") or []
+    for s in sites:  # (an entry with a field missing or of another type is left out, not the whole list)
+        if not isinstance(s, dict) or not isinstance(s.get("dbs") or [], list):
+            continue
+        kind, user = s.get("urlType"), _text(s.get("username"))
+        if kind in ("subdomain", None) and not user or kind not in ("root", "altDomain", "subdomain") and not user:
+            continue
+        base = ("https://squig.link" if kind == "root" else _text(s.get("altDomain")) if kind == "altDomain"
+                else f"https://{user}.squig.link" if kind == "subdomain" else f"https://squig.link/lab/{user}")
+        dbs = [d for d in s.get("dbs") or [] if isinstance(d, dict)]
         for d in dbs:
-            name = s.get("name", s.get("username", "?")) + (f" ({d.get('type')})" if len(dbs) > 1 else "")
-            items.append({"name": name, "type": d.get("type", ""), "group": _TYPE_GROUP.get(d.get("type"), "added"),
-                          "url": base.rstrip("/") + d.get("folder", "/")})
+            kind_db = _text(d.get("type"))
+            name = (_text(s.get("name")) or user or "?") + (f" ({kind_db})" if len(dbs) > 1 else "")
+            items.append({"name": name, "type": kind_db, "group": _TYPE_GROUP.get(kind_db, "added"),
+                          "url": base.rstrip("/") + (_text(d.get("folder"), "/") or "/")})
     items = _web_only(items)
     textfile.write_json(DIRECTORY_PATH, {"time": time.time(), "items": items})
     return items
@@ -431,11 +506,11 @@ def _site_targets(site, entries, conf):
     (an older list can leave them out), as entries."""
     have = {it["name"] for it in entries if it.get("kind") == "target"}
     out = []
-    for group in (conf or {}).get("targets") or []:
-        for t in (group.get("files") or []) if isinstance(group, dict) else []:
-            if isinstance(t, str) and t not in have:
+    for group in _clean_targets((conf or {}).get("targets")):
+        for t in group["files"]:
+            if t not in have:
                 have.add(t)
-                it = {"kind": "target", "name": t, "sub": group.get("type", "target"), "tag": site["short"],
+                it = {"kind": "target", "name": t, "sub": group["type"], "tag": site["short"],
                       "ref": {"file": t + " Target"}}
                 out.append(dict(it, h=entry_base(site["url"], it), site=site["name"], site_url=site["url"]))
     return out
@@ -502,6 +577,8 @@ def _index_autoeq(site):
             if e["type"] != "blob" or not p.lower().endswith(".csv"):
                 continue
             parts = p.split("/")
+            if any(part in ("", ".", "..") for part in parts):  # (a path that leaves its folder: no file of the list)
+                continue
             name = os.path.splitext(parts[-1])[0]
             if kind == "measurement":
                 source = parts[0]
@@ -521,14 +598,21 @@ def _fetch_page(url, timeout=20, redirects=3):
     page moved to its own domain that way)."""
     html, final = _get(url, timeout=timeout)
     for _ in range(redirects):
-        if re.search(r'<script[^>]+src=["\'][^"\']*config[^/"\']*\.js', html):
+        if any(re.search(r'src=["\'][^"\']*config[^/"\']*\.js', t) for t in _script_tags(html)):
             break
-        meta = [m for m in re.findall(r"<meta\b[^>]*>", html, re.I) if re.search(r"http-equiv=[\"']?refresh", m, re.I)]
+        # (a tag's text up to the next "<": a pattern up to the next ">" read on to the end from each "<meta")
+        meta = [m for m in re.findall(r"<meta\b[^<>]*>", html, re.I) if re.search(r"http-equiv=[\"']?refresh", m, re.I)]
         to = re.search(r"content=[\"']?\s*\d*\s*;?\s*url=([^\"'>\s]+)", meta[0], re.I) if meta else None
         if not to:
             break
         html, final = _get(urllib.parse.urljoin(final, to.group(1)), timeout=timeout)
     return html, final
+
+
+def _script_tags(html):
+    """The page's <script ...> tags (each read up to the next "<", one scan: [^>]+ after each "<script" read on to the
+    end of the page again for each one, seconds for a page of many)."""
+    return re.findall(r"<script\b[^<>]*>", html, re.I)
 
 
 def _modern_config(cfg_text, final):
@@ -546,16 +630,16 @@ def _modern_config(cfg_text, final):
                 d = re.search(r"\bdefault\s*:\s*\[", block)
                 block = _bracketed(block, d.end() - 1) if d else "[]"
             targets = json.loads(_js_literal_to_json(block))
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, RecursionError):
             targets = []
     return {"base": folder("PHONE_MEASUREMENT", "./data/phones"), "targets_base": folder("TARGET_MEASUREMENT", "./data/target"),
             "phone_book": urllib.parse.urljoin(final, val("PHONE_BOOK", "./data/phone_book.json")),
-            "samples": 0, "channels": ["L", "R"], "targets": [t for t in targets if isinstance(t, dict)]}
+            "samples": 0, "channels": ["L", "R"], "targets": _clean_targets(targets)}
 
 
 def _squig_config(site):
     html, final = _fetch_page(site["url"])
-    scripts = re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', html)
+    scripts = [m[1] for m in (re.search(r'src=["\']([^"\']+)["\']', t) for t in _script_tags(html)) if m]
     cfgs = [s for s in scripts if re.search(r"config[^/]*\.js", s)]
     if not cfgs:
         raise ValueError("no squig.link graph found on that page")
@@ -565,19 +649,22 @@ def _squig_config(site):
     val = lambda pat: (re.search(pat, cfg_text) or [None, None])[1]
     d = val(r'\bDIR\s*=\s*["\']([^"\']*)["\']') or "data/"
     pb = val(r'\bPHONE_BOOK\s*=\s*["\']([^"\']*)["\']')
-    ns = val(r'\bnum_samples\s*=\s*(\d+)')
-    ch = val(r'\bdefault_channels\s*=\s*(\[[^\]]*\])')
+    ns = val(r'\bnum_samples\s*=\s*(\d{1,30})')
+    ch = _after(cfg_text, r'\bdefault_channels\s*=\s*\[', "]")
     base = urllib.parse.urljoin(final, d)
     targets = []
-    m = re.search(r'\btargets\s*=\s*(\[.*?\])\s*;', cfg_text, re.S)
+    # (the first "targets = [" to its matching bracket: one scan, where [.*?] up to "];" read to the end again from
+    # each repeated "targets=[", 2.8 s for 72 KB of them and the window waiting)
+    m = re.search(r'\btargets\s*=\s*(?=\[)', cfg_text)
     if m:
         try:
-            targets = json.loads(_js_literal_to_json(m.group(1)))
-        except ValueError:
+            targets = json.loads(_js_literal_to_json(_bracketed(cfg_text, m.end())))
+        except (ValueError, RecursionError):
             targets = []
-    channels = re.findall(r'["\']([^"\']+)["\']', ch) if ch else ["L", "R"]
+    channels = re.findall(r'["\']([^"\']+)["\']', ch)[:MAX_CHANNELS] if ch else ["L", "R"]
     return {"base": base, "phone_book": urllib.parse.urljoin(final, pb) if pb else base + "phone_book.json",
-            "samples": int(ns) if ns else 0, "channels": channels or ["L", "R"], "targets": targets}
+            "samples": min(int(ns), MAX_SAMPLES) if ns else 0, "channels": channels or ["L", "R"],
+            "targets": _clean_targets(targets)}
 
 
 def _phone_variants(p):
@@ -598,7 +685,7 @@ def _phone_variants(p):
             p["suffix"] = p[k]
     if isinstance(p.get("suffix"), str):
         p["suffix"] = [p["suffix"]]
-    n = p.get("samples") if isinstance(p.get("samples"), int) and p["samples"] > 0 else 0
+    n = min(p["samples"], MAX_SAMPLES) if isinstance(p.get("samples"), int) and p["samples"] > 0 else 0
     ref = lambda f, **more: dict({"file": f}, **({"samples": n} if n else {}), **more)
     extra = [e for e in (p.get("hptfs") or []) + (p.get("variants") or []) if isinstance(e, dict)]
     f = p.get("file") or (None if extra else p["name"])
@@ -621,11 +708,11 @@ def _phone_variants(p):
         files = e.get("files") or smp.get("files")
         name = (p["name"] + " " + str(e.get("suffix") or "")).strip()
         if isinstance(files, list) and files and not e.get("file"):
-            r = {"file": str(files[0]), "files": [str(x) for x in files]}
+            r = {"file": str(files[0]), "files": [str(x) for x in files[:MAX_SAMPLES]]}
         else:
             r = {"file": str(e.get("file") or p["name"])}
             if isinstance(smp.get("count"), int) and smp["count"] > 1:
-                r["samples"] = smp["count"]
+                r["samples"] = min(smp["count"], MAX_SAMPLES)
         same = [i for i, (_, o) in enumerate(out) if o["file"] == r["file"]]
         if same:  # (a variant naming a file the entry already has replaces it, as modernGraphTool does)
             out[same[0]] = (name, r)
@@ -638,16 +725,18 @@ def _index_squig(site):
     conf = _squig_config(site)
     book = json.loads(_get(conf["phone_book"])[0])
     items = []
-    for b in book:
-        brand = b.get("name", "")
-        for p in b.get("phones", []):
+    for b in book if isinstance(book, list) else []:
+        if not isinstance(b, dict):
+            continue
+        brand = _text(b.get("name"))
+        for p in b.get("phones") if isinstance(b.get("phones"), list) else []:
             for disp, ref in _phone_variants(p):
                 full = disp if disp.lower().startswith(brand.lower()) else f"{brand} {disp}".strip()
                 items.append({"kind": "measurement", "name": full, "sub": brand, "tag": site["short"], "ref": ref})
     # (a list-only database's too: the lists give the links when they load, from the mark)
-    for group in conf["targets"]:
-        for t in group.get("files", []):
-            items.append({"kind": "target", "name": t, "sub": group.get("type", "target"), "tag": site["short"],
+    for group in _clean_targets(conf["targets"]):
+        for t in group["files"]:
+            items.append({"kind": "target", "name": t, "sub": group["type"], "tag": site["short"],
                           "ref": {"file": t + " Target"}})
     if site.get("browse"):  # (kept in the saved lists too: version 1.6.1 and before read the links only from there,
         # and without them they tried the download, HTTP 403. This version makes them again when the lists load)
@@ -669,12 +758,45 @@ def load_cache():
     except OSError:
         return {}
     try:
-        return _sites_one_at_a_time(text)
-    except (ValueError, IndexError):
+        cache = _sites_one_at_a_time(text)
+    except (ValueError, IndexError, RecursionError):
         try:
-            return json.loads(text)
-        except ValueError:
+            cache = json.loads(text)
+        except (ValueError, RecursionError):
             return {}
+    return _good_cache(cache)
+
+
+def _good_item(it):
+    """A saved entry with each part the lists use of its type: words for sub and tag, an id part "h" in words (else
+    made again), the ref's file, files and url as words, samples a whole number (a "h" of a list made the ids fail,
+    a ref's file of a list broke the links, a missing sub broke Find…'s rows)."""
+    it = dict(it, sub=_text(it.get("sub")), tag=_text(it.get("tag")))
+    if not isinstance(it.get("h"), str):
+        it.pop("h", None)
+    ref = {}
+    for k, v in (it.get("ref") or {}).items():
+        if k in ("file", "url") and isinstance(v, str) or k == "files" and isinstance(v, list) and all(
+                isinstance(x, str) for x in v) or k == "samples" and isinstance(v, int) and not isinstance(v, bool):
+            ref[k] = v
+    if "ref" in it:
+        it["ref"] = ref
+    return it
+
+
+def _good_cache(cache):
+    """The cache's sites whose saved list the app can use: {"time": a number, "items": [entries with a kind, a name
+    and no ref or a ref that is an object]}; a damaged file (another program, a disk fault) made every refresh fail until it was deleted."""
+    if not isinstance(cache, dict):
+        return {}
+    out = {}
+    for url, c in cache.items():
+        if not (isinstance(c, dict) and isinstance(c.get("time"), (int, float)) and isinstance(c.get("items"), list)):
+            continue
+        items = [_good_item(it) for it in c["items"] if isinstance(it, dict) and isinstance(it.get("kind"), str)
+                 and isinstance(it.get("name"), str) and isinstance(it.get("ref", {}), dict)]
+        out[url] = dict(c, items=items, conf=c.get("conf") if isinstance(c.get("conf"), dict) else None)
+    return out
 
 
 _SPACE = " \t\n\r"
@@ -967,14 +1089,15 @@ def download(item_id, count_points):
     else:
         conf = _conf_for(it)
         ref = it["ref"]
-        n = ref.get("samples") or conf["samples"]
+        n = next((v for v in (ref.get("samples"), conf.get("samples")) if isinstance(v, int) and v > 0), 0)
+        n = min(n, MAX_SAMPLES)
         samples = [str(k) for k in range(1, n + 1)] or [""]
         # (the channel names come from the site's config: made safe for the local name, like the label)
         mk = lambda sub, smp: [(conf["base"] + sub + urllib.parse.quote(f"{f} {ch}{s}") + ".txt",
                                 os.path.join(folder, f"{label}{' ' + str(i + 1) if len(files) > 1 else ''} "
                                                      f"{textfile.safe_name(str(ch), '', max_len=20)}{s}.txt"))
-                               for i, f in enumerate(files) for ch in conf["channels"] for s in smp]
-        files = ref.get("files") or [ref["file"]]
+                               for i, f in enumerate(files) for ch in conf["channels"][:MAX_CHANNELS] for s in smp]
+        files = (ref.get("files") or [ref["file"]])[:MAX_SAMPLES]
         # (numbered samples, else one file per channel; some sites' graph tool keeps them in a measurements/ folder)
         subs = sorted(("", "measurements/"), key=lambda sub: sub != _found_in.get(it["site_url"], ""))
         tries = [(sub, mk(sub, smp)) for sub in subs for smp in ([samples, [""]] if samples != [""] else [[""]])]

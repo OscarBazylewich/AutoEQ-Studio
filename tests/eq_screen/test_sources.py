@@ -671,3 +671,24 @@ def test_database_added_offline_says_no_loading(eq_screen, monkeypatch, check):
         page.svc.call("/api/settings", {"settings": S})
     check("sources: a database added says “Database added” offline, and “Database added. Loading list…” online",
           said == {"offline": "Database added", "online": "Database added. Loading list…"}, said)
+
+
+def test_an_added_address_that_is_no_web_page(eq_screen, check):
+    # (settings from a restored backup with an added address of a file: its row's ↗ opened it through Windows,
+    # which runs a program)
+    from ui.sources_window import Sources
+    page = eq_screen.page
+    db = page.S["databases"]
+    was = list(db["extra"])
+    db["extra"] = was + ["file:///C:/Windows/System32/calc.exe", "\\\\attacker.example\\share\\x.exe"]
+    src = Sources(page)
+    opened = len(qt.OPENED_URLS)
+    try:
+        urls = [r["url"] for r in src.rows()[0]]
+        src.open_site({"url": "file:///C:/Windows/System32/calc.exe"})
+    finally:
+        db["extra"] = was
+        qt.close(src)
+    check("sources: an added address that is no web page has no row, and is never opened",
+          not any("calc.exe" in u or "attacker" in u for u in urls) and len(qt.OPENED_URLS) == opened,
+          (urls, qt.OPENED_URLS[opened:]))

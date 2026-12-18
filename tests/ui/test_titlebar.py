@@ -402,3 +402,32 @@ def test_a_hidden_bar_is_measured_when_it_shows(win, check):
     check("titlebar: a hidden top bar keeps its names (it has no width of its own yet); shown, it is measured: narrow, "
           "only the symbols, and with room, the names", hidden == (False, names) and narrow is True
           and wide == (False, names), (hidden, narrow, wide))
+
+
+def test_the_pointer_on_maximize_and_what_windows_says_of_the_window(win, monkeypatch, check):
+    # (Maximize is Windows' own button: its pointed-at look ends only when Windows tells that the pointer left, which
+    # it does only when asked, at each move onto the button. And whether the window is maximized is Windows' answer:
+    # during a restore Qt still says that it is)
+    from ui import titlebar as T
+    w, made = win
+    n = _native(w, made, False)
+    asked, left = [], []
+
+    class User32:
+        def IsZoomed(self, hwnd):
+            return 1
+    monkeypatch.setattr(T, "_leave_message", asked.append)
+    monkeypatch.setattr(T, "user32", User32)
+    n._pointer_check = lambda: left.append(1)
+    try:
+        seen = {"onto Maximize": (n.handle(_addr(_msg(T.WM_NCMOUSEMOVE, T.HTMAXBUTTON))), list(asked)),
+                "onto the bar": (n.handle(_addr(_msg(T.WM_NCMOUSEMOVE, T.HTCAPTION))), list(asked)),
+                "the pointer left": (n.handle(_addr(_msg(T.WM_NCMOUSELEAVE))), list(left)),
+                "maximized": n._zoomed()}
+    finally:
+        del n._pointer_check
+        n._max_look()
+    check("titlebar: a move onto Maximize asks Windows to tell when the pointer leaves (a move elsewhere does not); "
+          "when it left, the button's look is checked; maximized is what Windows says",
+          seen == {"onto Maximize": ((False, 0), [FAKE_HWND]), "onto the bar": ((False, 0), [FAKE_HWND]),
+                   "the pointer left": ((False, 0), [1]), "maximized": True}, seen)

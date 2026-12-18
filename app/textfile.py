@@ -18,7 +18,7 @@ import time
 _DATA = re.compile(r"\s*[-+]?(\d|\.\d)")
 _COMMA_DECIMAL = re.compile(r"\s*[-+]?\d+,\d+\s*[;\t ]\s*[-+]?\d")  # "20,5;85,3", "20,5<tab>85,3", "20,5 85,3"
 RESERVED = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$", *(f"COM{i}" for i in range(1, 10)),
-            *(f"LPT{i}" for i in range(1, 10))}
+            *(f"LPT{i}" for i in range(1, 10)), *(f"{d}{s}" for d in ("COM", "LPT") for s in "\u00b9\u00b2\u00b3")}
 
 
 def decode(raw):
@@ -38,17 +38,37 @@ def read(path):
         return decode(fh.read())
 
 
+TEXT_LIMIT = 20_000_000  # bytes: a curve or an EQ file chosen by the user (the largest real ones are under 1 MB)
+
+
+def read_limited(path, most=TEXT_LIMIT):
+    """read(), for a file the user chose: one over `most` bytes raises OSError with its words (a file of gigabytes
+    chosen under "All files" was read whole on the window's thread, and the app froze or ran out of memory)."""
+    with open(path, "rb") as fh:
+        raw = fh.read(most + 1)
+    if len(raw) > most:
+        raise OSError(f"the file is larger than {most // 1_000_000} MB, so it isn't a curve or an EQ file")
+    return decode(raw)
+
+
 def encoding_of(path, default="utf-8"):
-    """The encoding to write a file back in, so a program that wrote it with a byte-order mark still reads it:
-    "utf-16" (with its mark), "utf-8-sig", or default (no mark, or no file)."""
+    """The encoding to write a file back in, so a program that wrote it still reads it: "utf-16" (with its mark),
+    "utf-8-sig", "cp1252" for a file without a mark that isn't UTF-8 (Notepad's ANSI: as decode() reads it; written
+    as UTF-8 its accented letters, a device's name in config.txt, changed), or default (UTF-8, or no file)."""
     try:
         with open(path, "rb") as fh:
-            head = fh.read(3)
+            raw = fh.read(TEXT_LIMIT)
     except OSError:
         return default
-    if head[:2] in (b"\xff\xfe", b"\xfe\xff"):
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
         return "utf-16"
-    return "utf-8-sig" if head == b"\xef\xbb\xbf" else default
+    if raw[:3] == b"\xef\xbb\xbf":
+        return "utf-8-sig"
+    try:
+        raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return "cp1252"
+    return default
 
 
 def normalize_fr(text):
@@ -72,7 +92,7 @@ def normalize_fr(text):
 
 
 def read_fr(path):
-    return normalize_fr(read(path))
+    return normalize_fr(read_limited(path))
 
 
 _EXT = re.compile(r"\.[A-Za-z][A-Za-z0-9]{0,4}$")  # a file's extension: ".txt", ".csv", ".json" (not ".1 - best fit")
@@ -108,13 +128,16 @@ def safe_name(name, fallback="file", max_len=150, keep_ext=True):
 # ---------------------------------------------------------------- writing, and JSON
 def write_atomic(path, text, encoding="utf-8", newline=None, errors="strict"):
     """Write text (or bytes) in one step (a temporary file, then a rename), so a reader never sees half a file: another
-    request reading settings.json, Equalizer APO reading its config. Windows refuses the rename while someone reads the
-    file, so it is tried again for about a second."""
+    request reading settings.json, Equalizer APO reading its config. The temporary file is on the disk before the
+    rename (fsync): after a crash or a power loss the file is the old one or the new one, never empty or half written.
+    Windows refuses the rename while someone reads the file, so it is tried again for about a second."""
     tmp = f"{path}.{os.getpid()}-{threading.get_ident()}.tmp"  # (each writer its own: two at once never mix)
     try:
         with (open(tmp, "wb") if isinstance(text, bytes) else
               open(tmp, "w", encoding=encoding, newline=newline, errors=errors)) as fh:
             fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
         for _ in range(40):
             try:
                 os.replace(tmp, path)
@@ -135,7 +158,7 @@ def read_json(path, default=None):
     encoding decode() knows (e.g. a settings file re-saved in Notepad as "Unicode")."""
     try:
         return json.loads(read(path))
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):  # (RecursionError: nesting deeper than Python reads)
         return default
 
 
@@ -154,7 +177,7 @@ def read_json_kept(path, kind):
         return kind()
     try:
         data = json.loads(read(path))
-    except ValueError:
+    except (ValueError, RecursionError):  # (RecursionError: nesting deeper than Python reads, kept aside as damaged)
         data = None
     if isinstance(data, kind):
         return data
@@ -194,6 +217,47 @@ def take_set_aside_files():
 def take_set_aside():
     """What set_aside() said since it was last asked ("" when nothing)."""
     return " ".join(set_aside_words(p, b) for p, b in take_set_aside_files())
+
+
+def copy_atomic(src, dst):
+    """Copy a file in one step: its bytes streamed into a temporary file beside dst (any size: a file of gigabytes read
+    whole ran out of memory), on the disk (fsync), its times and read-only mark kept as shutil.copy2 kept them, then
+    renamed onto dst. An interrupted copy leaves the old file or none, never half of it."""
+    import shutil
+    tmp = f"{dst}.{os.getpid()}-{threading.get_ident()}.tmp"
+    try:
+        with open(src, "rb") as fin, open(tmp, "wb") as fout:
+            shutil.copyfileobj(fin, fout, 1 << 20)
+            fout.flush()
+            os.fsync(fout.fileno())
+        shutil.copystat(src, tmp)
+        for _ in range(40):
+            try:
+                os.replace(tmp, dst)
+                return
+            except PermissionError:
+                time.sleep(0.025)
+        os.replace(tmp, dst)
+    except BaseException:
+        try:
+            if os.path.exists(tmp):
+                os.chmod(tmp, 0o666)  # (a read-only copy can't be removed as it is)
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def move_file(src, dst):
+    """Move a file: a rename on the same drive (one step), else copy_atomic, then the source removed (shutil.move
+    copied straight into dst on another drive: an interrupted move left half a file there)."""
+    try:
+        os.replace(src, dst)
+    except OSError:
+        if not os.path.isfile(src):
+            raise
+        copy_atomic(src, dst)
+        os.remove(src)
 
 
 def write_json(path, data, indent=None, quiet=True):

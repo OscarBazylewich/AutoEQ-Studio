@@ -140,6 +140,11 @@ def _walk(root, seen_cb, cloud_cb=lambda: None):
             continue
         for e in entries:
             try:
+                # (a link is not followed, to a folder or to a file: is_dir(follow_symlinks=False) is True for a
+                # junction, and junctions back to the folder above made the search go round, 3^16 folders; a file
+                # link to \\server\share made the search open a network path)
+                if e.is_symlink() or e.is_junction():
+                    continue
                 if e.is_dir(follow_symlinks=False):
                     if depth < MAX_DEPTH and e.name.lower() not in SKIP_DIRS and not e.name.startswith(".") \
                             and not _app_downloads(d, e.name):
@@ -243,8 +248,18 @@ def _refresh_app():
         _state["app_changes"] += 1
 
 
+def _good_cache(cache):
+    """The cache's entries of the form the search writes: [time, size, None or {"points", "fmin", "fmax"}] (a cache of
+    another form, e.g. AutoEQ Local's brought over, made every search end in an error and was never written again)."""
+    if not isinstance(cache, dict):
+        return {}
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    return {k: c for k, c in cache.items() if isinstance(c, list) and len(c) == 3 and num(c[0]) and num(c[1])
+            and (c[2] is None or isinstance(c[2], dict) and all(num(c[2].get(f)) for f in ("points", "fmin", "fmax")))}
+
+
 def _scan(folders):
-    cache = textfile.read_json(CACHE_PATH, {})  # {path: [mtime, size, sniff()]}: unchanged files aren't read again
+    cache = _good_cache(textfile.read_json(CACHE_PATH, {}))  # {path: [mtime, size, sniff()]}: unchanged ones not read again
     new_cache, found = {}, []
     with _lock:
         changes = _state["app_changes"]  # (refresh_app done while this runs: its groups of the app's folders kept)

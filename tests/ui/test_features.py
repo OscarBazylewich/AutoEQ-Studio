@@ -21,7 +21,11 @@ class _Sw:
 
 
 @pytest.fixture(autouse=True)
-def all_features_after():
+def all_features_after(monkeypatch):
+    # (the values that pages keep for the features are the module's, for the whole process: a Make an EQ page of an
+    # earlier test file, still alive, had its settings put aside in this file's stand-in settings. Each test here
+    # starts with none, and the ones it adds go with it)
+    monkeypatch.setattr(features, "_holders", {})
     yield
     features.load({})  # (every part in sight again: the other tests' state)
 

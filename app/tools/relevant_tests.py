@@ -139,8 +139,10 @@ def _per_tree(find):
 def _scan(tree):
     """One walk of a tree: [its imports as (import statement, inside a function?), its strings that could be code
     (they hold "import": plain ones, and f-strings with each {...} as a name), the tools it imports through
-    helpers.paths.import_tool("name")]."""
-    imports, strings, tools = [], [], []
+    helpers.paths.import_tool("name"), the fixtures it asks for by name (pytest.mark.usefixtures("a", "b"),
+    request.getfixturevalue("a"))]. (The fixtures were a second walk of each test file: with the tests of 2026-12-17
+    reading the project took 2.5 to 2.9 s, over test_relevant's 2 s.)"""
+    imports, strings, tools, asked = [], [], [], []
     todo = [(tree, False)]
     while todo:
         node, lazy = todo.pop()
@@ -163,8 +165,10 @@ def _scan(tree):
                 name = func.attr if isinstance(func, ast.Attribute) else func.id if isinstance(func, ast.Name) else ""
                 if name == "import_tool":
                     tools.append(child.args[0].value)
+                elif name in ("usefixtures", "getfixturevalue") and isinstance(func, ast.Attribute):
+                    asked += [a.value for a in child.args if isinstance(a, ast.Constant) and isinstance(a.value, str)]
             todo.append((child, lazy or isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda))))
-    return imports, strings, tools
+    return imports, strings, tools, asked
 
 
 def _import_nodes(tree):
@@ -289,10 +293,7 @@ class _Source:
                 self.uses.update(_params(func))
             elif func.name.startswith("test") and (cls is None or cls.name.startswith("Test")):
                 self.uses.update(_params(func))
-        for node in ast.walk(tree):  # (pytest.mark.usefixtures("a", "b"), request.getfixturevalue("a"))
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
-                    and node.func.attr in ("usefixtures", "getfixturevalue"):
-                self.uses.update(a.value for a in node.args if isinstance(a, ast.Constant) and isinstance(a.value, str))
+        self.uses.update(_scan(tree)[3])  # (pytest.mark.usefixtures("a", "b"), request.getfixturevalue("a"))
 
 
 @dataclasses.dataclass

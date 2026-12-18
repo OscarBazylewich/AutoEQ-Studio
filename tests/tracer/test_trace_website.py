@@ -605,6 +605,32 @@ def test_db_labels(qapp, monkeypatch, check):
               (got, failed(r), r.tracer.v["d1"], r.tracer.v["d2"]))
 
 
+def test_db_labels_read_no_more_than_needed(qapp, monkeypatch, check):
+    """read_db stops reading as soon as the labels agree (each read of the text reader takes time), and says how many
+    reads it took ("tries"): read well by the second read of the strip, then by the first read of each label's part."""
+    img, truth = website_graph(plot_w=1000)
+    rgb = as_rgb(img)
+    plot = trace_auto.find_plot(rgb)
+    strip = truth_reader(truth)
+    seen = {}
+    for name, good in (("the second read of the strip", lambda n, copies: n >= 2),
+                       ("the first read of each label's part", lambda n, copies: copies > 1)):
+        asked = []
+
+        def reader(rgb_, ocr_words, x0, y0, x1, y1, k, gray, copies=1, asked=asked, good=good):
+            asked.append(copies)
+            n = sum(1 for c in asked if c == 1) if copies == 1 else 0
+            return strip(rgb_, ocr_words, x0, y0, x1, y1, k, gray, copies) if good(n, copies) else []
+        monkeypatch.setattr(trace_auto, "read_strip", reader)
+        db = trace_auto.read_db(rgb, NO_WORDS, plot)
+        seen[name] = (db.get("tries"), len(asked), len(db["pairs"]))
+    lines = len(plot["hy"])
+    strips = len(trace_auto.TREATMENTS)
+    check("dB labels: no more reads than needed, and the number of reads told",
+          seen == {"the second read of the strip": (2, 2, 9),
+                   "the first read of each label's part": (strips + 1, strips + lines, 9)}, (seen, lines))
+
+
 def test_db_labels_each_by_itself(qapp, monkeypatch, check):
     """read_db reads each label's part by itself (3 copies side by side) when the strip of all labels is not enough."""
     img, truth = website_graph(plot_w=1000)

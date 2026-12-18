@@ -13,11 +13,15 @@ What else happens here, for every test:
   imports helpers.eqpage) are marked slow: selftest.py --quick leaves them out; the check log names the
   slow tests --quick left out (relevant_tests.py's quick run says how many);
 - a test that used the check fixture fails, after it ran, listing every check that failed;
-- after each test, once its fixtures (and after a file's last test, the file's) are taken down: the Qt objects it left
+- after each test, once its fixtures (and after a file's last test, the file's) are taken down: every Qt object that
+  was asked to go (deleteLater) is deleted, as the app's event loop does (helpers.qt.delete_what_was_asked); the Qt
+  objects it left
   for Python's garbage collector are deleted then, and fail it (helpers.qt.free_leftovers: left, one could be deleted
   in the middle of a later test's events, which crashes the process); then the Python objects that PySide6 made for
   layout items fail it too, and are forgotten (helpers.qt.made_item_objects: Qt can delete such an item without
   telling PySide6, and a new Qt object at its address would crash the process);
+- with AUTOEQSTUDIO_SHARD "k/n" this process runs piece k of n of the tests (helpers.shards: run_tests.py runs a
+  long part as several processes side by side);
 - the check log (AUTOEQSTUDIO_CHECK_LOG) gets a line as each test starts and one per phase of it (setup, call,
   teardown: its outcome, how long it took, and the last line of a failure, a skip's reason or an xfail's reason);
 - at the end, the stray watch's one "ok" line (no control was ever shown as a window of its own), when Qt was used.
@@ -41,11 +45,12 @@ from helpers import guard  # noqa: E402
 guard.install(SESSION)  # the audit hook
 pytest_plugins = ["helpers.fixtures_core", "helpers.fixtures_eq", "helpers.fixtures_screen"]
 
-from helpers import checks, qt  # noqa: E402
+from helpers import checks, qt, shards  # noqa: E402
 from helpers import paths as project  # noqa: E402
 
 _SCREEN = os.path.join(project.TESTS, "eq_screen")
 _eqpage_files = {}
+_slow = set()  # the ids of the tests marked slow
 
 
 def _under(path, folder):
@@ -80,6 +85,12 @@ def pytest_configure(config):
     # (tmp_path inside the session folder, spelled the long way as pytest spells it: before pytest's own
     # pytest_configure reads it)
     config.option.basetemp = os.path.join(SESSION.root, "pytest")
+    try:  # (taken out of the environment: a pytest run that a test starts runs all of its own tests)
+        piece = shards.wanted(os.environ.pop("AUTOEQSTUDIO_SHARD", ""))
+    except ValueError as e:
+        raise pytest.UsageError(str(e)) from None
+    if piece:
+        config.pluginmanager.register(shards.Plugin(*piece), "autoeqstudio-shard")
 
 
 @pytest.hookimpl(tryfirst=True)
@@ -88,6 +99,8 @@ def pytest_collection_modifyitems(config, items):
         if (_under(item.path, _SCREEN) or "eq_screen" in getattr(item, "fixturenames", ())
                 or _imports_eqpage(item.path)):
             item.add_marker(pytest.mark.slow)
+        if item.get_closest_marker("slow"):
+            _slow.add(item.nodeid)
 
 
 def pytest_deselected(items):
@@ -120,6 +133,7 @@ def pytest_runtest_teardown(item, nextitem):
     except BaseException as e:  # (a fixture's own check failed first: these checks still run, are logged, and then
         first, result = e, None  # that failure goes on as it was)
     # (after every fixture's clean-up, a moment when Qt is handling no event)
+    qt.delete_what_was_asked()
     left = qt.free_leftovers()
     made = qt.made_item_objects()  # (after the collector: what it freed is not counted)
     stale = len(qt.in_no_layout(made))
@@ -145,7 +159,8 @@ def pytest_runtest_teardown(item, nextitem):
 
 
 def pytest_runtest_logstart(nodeid, location):
-    checks.log({"event": "start", "test": nodeid})
+    # ("slow": for the runner's timings file, which a --quick run reads to leave the slow tests out of its plan)
+    checks.log({"event": "start", "test": nodeid, **({"slow": True} if nodeid in _slow else {})})
 
 
 def _message(report):
