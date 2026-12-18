@@ -218,7 +218,9 @@ def main():
     base, top = app_copy.make_copy()
     try:
         app_copy.use_copy(top)
+        t0 = time.perf_counter()
         record(top, "--times" in sys.argv)
+        print(f"all the fixtures' cases made by the app (with writing the file): {time.perf_counter() - t0:.2f} s")
     finally:
         os.chdir(ROOT)
         recycle(base)
