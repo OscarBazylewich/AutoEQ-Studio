@@ -22,6 +22,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, "rust", "curves", "tests", "fixtures", "curves.json")
 SAMPLES = os.path.join(ROOT, "samples")
+# files written the way other PCs and programs write them (decimal commas, UTF-16, not a curve):
+# test inputs only, so they are not shipped with the samples
+INPUTS = os.path.join(ROOT, "rust", "curves", "tests", "inputs")
 DB_PLACES = 7  # curve values are kept to 1e-7 dB (the check allows 0.001 dB)
 
 sys.path.insert(0, os.path.join(ROOT, "app", "tools"))
@@ -77,7 +80,7 @@ def enc_filters(fl):
 
 def sample_files():
     out = []
-    for folder, _, names in os.walk(SAMPLES):
+    for folder, _, names in [w for top in (SAMPLES, INPUTS) for w in os.walk(top)]:
         for n in sorted(names):
             if n.lower().endswith((".txt", ".csv")) and n != "README.txt":
                 out.append(os.path.relpath(os.path.join(folder, n), ROOT).replace("\\", "/"))

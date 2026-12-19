@@ -18,12 +18,5 @@ measurements\
                                          mostly in the treble (the app marks rigs that don't match the target)
   Astro A20X headset - Gadgetry          a gaming headset, left and right
 
-format tests\
-  Files written the way other PCs and programs write them. Each should be added without problems and look
-  like the EarPods curve, except the last one, which should be refused with a clear message:
-    decimal commas and semicolons  (as saved on a PC set to a European language, e.g. by Excel)
-    saved as Unicode (UTF-16)      (as Notepad's "Unicode" option or PowerShell saves text)
-    Not a frequency response       (a text file that isn't a curve)
-
 Sources: the AutoEq project (github.com/jaakkopasanen/AutoEq), listener800's 5128 database, Earphones Archive
 and Gadgetry Tech on squig.link. They're shared here only so the app can be tried out.
